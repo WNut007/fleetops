@@ -55,10 +55,42 @@ export default class OrderDetailsProofComponent extends Component {
                 seen.add(key);
                 return true;
             })
-            .map((proof) => ({
-                ...proof,
-                type: this.#getType(proof),
-            }))
-            .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
+            .map((proof) => {
+                // ShipCode: a QR code typed by hand in the driver app (data.method = manual_entry) and the
+                // photo taken with it (data.manual_entry_for = that proof) are flagged and kept together
+                const manualCode = proof.data?.method === 'manual_entry';
+                const manualPhotoFor = proof.data?.manual_entry_for ?? null;
+                const type = manualCode ? 'scan' : this.#getType(proof);
+
+                return {
+                    ...proof,
+                    type,
+                    manual: manualCode || Boolean(manualPhotoFor),
+                    manualPhotoFor,
+                    labelKey: this.#labelKey(proof, type, manualCode, manualPhotoFor),
+                };
+            })
+            .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())
+            .reduce((ordered, proof, index, all) => {
+                // place each manual-entry photo right after its code proof
+                if (proof.manualPhotoFor && all.some((other) => other.public_id === proof.manualPhotoFor)) {
+                    return ordered;
+                }
+                ordered.push(proof);
+                all.filter((other) => other.manualPhotoFor && other.manualPhotoFor === proof.public_id).forEach((photo) => ordered.push(photo));
+                return ordered;
+            }, []);
+    }
+
+    // Translation key for the API's default remarks; custom remarks are shown as written
+    #labelKey(proof, type, manualCode, manualPhotoFor) {
+        const base = 'fleetops-ui.components.order.details.proof';
+        if (manualCode) return `${base}.manual-code`;
+        if (manualPhotoFor) return `${base}.manual-photo`;
+        const remarks = proof.remarks ?? '';
+        if (remarks === 'Verified by Photo') return `${base}.verified-by-photo`;
+        if (remarks === 'Verified by Signature') return `${base}.verified-by-signature`;
+        if (remarks === 'Verified by QR Code Scan') return `${base}.verified-by-scan`;
+        return null;
     }
 }

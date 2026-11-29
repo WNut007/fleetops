@@ -5324,6 +5324,12 @@ fleetops-ui:
                     click-edit-above-to-add-a: Click edit above to add a note to this order
                     no-notes: No notes
                 proof:
+                    manual-code: Verified by a code typed by hand (no scan)
+                    manual-photo: Photo for the code typed by hand
+                    typed-by-hand: Typed by hand
+                    verified-by-photo: Verified by photo
+                    verified-by-scan: Verified by QR code scan
+                    verified-by-signature: Verified by signature
                     captured-proof-of-delivery-will-show: Captured proof of delivery will show up here
                     no-proof-of-delivery: No proof of delivery
                 route:

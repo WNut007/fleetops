@@ -22,6 +22,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -309,29 +310,46 @@ class DriverAppController extends Controller
             return $this->error('manual_photo_required', 422, $this->requestLocale($request));
         }
 
-        $codeResponse = app(ApiOrderController::class)->captureQrScan(
-            static::forwardRequest($request, ['code' => $request->input('code'), 'data' => ['method' => 'manual_entry']]),
-            $order->public_id,
-            $subjectId
-        );
+        // One unit: if the photo can't be stored, the code proof is rolled back too (no code-only proof)
+        DB::beginTransaction();
+        try {
+            $codeResponse = app(ApiOrderController::class)->captureQrScan(
+                static::forwardRequest($request, ['code' => $request->input('code'), 'data' => ['method' => 'manual_entry']]),
+                $order->public_id,
+                $subjectId
+            );
 
-        $codeProof = $codeResponse instanceof ProofResource ? $codeResponse->resource : null;
-        if (!$codeProof instanceof Proof) {
-            // code didn't match (or no subject): pass the original error through
-            return $codeResponse;
+            $codeProof = $codeResponse instanceof ProofResource ? $codeResponse->resource : null;
+            if (!$codeProof instanceof Proof) {
+                // code didn't match (or no subject): pass the original error through
+                DB::rollBack();
+
+                return $codeResponse;
+            }
+
+            $codeProof->update(['remarks' => 'Verified by manually entered code (no scan)']);
+
+            $photoResponse = app(ApiOrderController::class)->capturePhoto(
+                static::forwardRequest($request, [
+                    'photos'  => [$photo],
+                    'remarks' => 'Photo for manually entered code',
+                    'data'    => ['manual_entry_for' => $codeProof->public_id],
+                ]),
+                $order->public_id,
+                $subjectId
+            );
+
+            if ($photoResponse instanceof JsonResponse && $photoResponse->getStatusCode() >= 400) {
+                DB::rollBack();
+
+                return $photoResponse;
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
-
-        $codeProof->update(['remarks' => 'Verified by manually entered code (no scan)']);
-
-        app(ApiOrderController::class)->capturePhoto(
-            static::forwardRequest($request, [
-                'photos'  => [$photo],
-                'remarks' => 'Photo for manually entered code',
-                'data'    => ['manual_entry_for' => $codeProof->public_id],
-            ]),
-            $order->public_id,
-            $subjectId
-        );
 
         return new ProofResource($codeProof->refresh());
     }

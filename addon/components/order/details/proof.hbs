@@ -19,7 +19,12 @@
                                 <FaIcon @icon="qrcode" @size="2xl" class="text-blue-400" />
                             </div>
                         {{/if}}
-                        <div class="font-semibold text-sm mb-0.5">{{proof.remarks}}</div>
+                        {{#if proof.manual}}
+                            <span class="inline-flex items-center px-2 py-0.5 mb-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                                <FaIcon @icon="keyboard" class="mr-1" />{{t "fleetops-ui.components.order.details.proof.typed-by-hand"}}
+                            </span>
+                        {{/if}}
+                        <div class="font-semibold text-sm mb-0.5">{{#if proof.labelKey}}{{t proof.labelKey}}{{else}}{{proof.remarks}}{{/if}}</div>
                         <div class="text-xs">{{proof.public_id}}</div>
                         <div class="text-xs">{{format-date-fns proof.created_at}}</div>
                     </div>

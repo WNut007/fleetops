@@ -5196,6 +5196,12 @@ fleetops-ui:
                     click-edit-above-to-add-a: กดแก้ไขด้านบนเพื่อเพิ่มหมายเหตุให้ออเดอร์นี้
                     no-notes: ไม่มีหมายเหตุ
                 proof:
+                    manual-code: ยืนยันด้วยรหัสที่พิมพ์เอง (ไม่ได้สแกน)
+                    manual-photo: รูปประกอบรหัสที่พิมพ์เอง
+                    typed-by-hand: พิมพ์รหัสเอง
+                    verified-by-photo: ยืนยันด้วยรูปถ่าย
+                    verified-by-scan: ยืนยันด้วยการสแกน QR
+                    verified-by-signature: ยืนยันด้วยลายเซ็น
                     captured-proof-of-delivery-will-show: หลักฐานการส่งมอบจะแสดงที่นี่เมื่อบันทึกแล้ว
                     no-proof-of-delivery: ไม่มีหลักฐานการส่งมอบ
                 route:
