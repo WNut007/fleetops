@@ -14,6 +14,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class Driver extends FleetbaseResource
 {
     /**
+     * Request attribute: serialize the driver's jobs as compact list rows (Index\Order). Set by the
+     * fleet list when the live map's panel asks for drivers.jobs; other callers keep full orders.
+     */
+    public const COMPACT_JOBS = 'fleetops.compact_driver_jobs';
+
+    /**
      * Transform the resource into an array.
      *
      * @param \Illuminate\Http\Request $request
@@ -153,7 +159,13 @@ class Driver extends FleetbaseResource
      */
     public function getJobs(): AnonymousResourceCollection|FleetbaseResourceCollection
     {
-        return Order::collection($this->resource->getRelation('jobs'));
+        $jobs = $this->resource->getRelation('jobs');
+
+        if (request()->attributes->get(static::COMPACT_JOBS)) {
+            return Index\Order::collection($jobs);
+        }
+
+        return Order::collection($jobs);
     }
 
     protected function formatDateOnly($date): ?string

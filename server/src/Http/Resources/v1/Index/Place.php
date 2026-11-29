@@ -12,6 +12,8 @@ use Fleetbase\Support\Http;
  */
 class Place extends FleetbaseResource
 {
+    use CachesResolution;
+
     /**
      * Transform the resource into an array.
      *

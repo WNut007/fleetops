@@ -13,6 +13,8 @@ use Fleetbase\Support\Http;
  */
 class Driver extends FleetbaseResource
 {
+    use CachesResolution;
+
     /**
      * Transform the resource into an array.
      *

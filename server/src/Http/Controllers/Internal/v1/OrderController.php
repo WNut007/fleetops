@@ -118,7 +118,11 @@ class OrderController extends FleetOpsController
         return $resourceClass::collection($data);
     }
 
-    protected static function preloadIndexRows($orders)
+    /**
+     * Also used by the live map lists (LiveController::orders, the fleet panel's driver jobs),
+     * which serialize the same Index\Order resource.
+     */
+    public static function preloadIndexRows($orders)
     {
         if (!$orders instanceof \Illuminate\Database\Eloquent\Collection || $orders->isEmpty() || count($orders->first()->getAttributes()) <= 1) {
             return $orders;

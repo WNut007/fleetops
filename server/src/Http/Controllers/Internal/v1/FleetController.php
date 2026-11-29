@@ -2,10 +2,10 @@
 
 namespace Fleetbase\FleetOps\Http\Controllers\Internal\v1;
 
-use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Exports\FleetExport;
 use Fleetbase\FleetOps\Http\Controllers\FleetOpsController;
 use Fleetbase\FleetOps\Http\Requests\Internal\FleetActionRequest;
+use Fleetbase\FleetOps\Http\Resources\v1\Driver as DriverResource;
 use Fleetbase\FleetOps\Imports\FleetImport;
 use Fleetbase\FleetOps\Models\Driver;
 use Fleetbase\FleetOps\Models\Fleet;
@@ -13,6 +13,7 @@ use Fleetbase\FleetOps\Models\FleetDriver;
 use Fleetbase\FleetOps\Models\FleetVehicle;
 use Fleetbase\FleetOps\Models\Vehicle;
 use Fleetbase\FleetOps\Support\LiveCacheService;
+use Fleetbase\FleetOps\Support\LiveOrderQuery;
 use Fleetbase\Http\Requests\ExportRequest;
 use Fleetbase\Http\Requests\ImportRequest;
 use Illuminate\Http\Request;
@@ -27,6 +28,11 @@ class FleetController extends FleetOpsController
      * @var string
      */
     public $resource = 'fleet';
+
+    /**
+     * Most unfinished jobs sent per driver when a panel asks for drivers.jobs (newest first).
+     */
+    public const PANEL_JOBS_PER_DRIVER = 50;
 
     /**
      * Handle post save transactions.
@@ -50,12 +56,22 @@ class FleetController extends FleetOpsController
         // Panels ask for drivers.jobs to show what each driver is busy with, but the relation
         // is every order a driver ever had, each serialized with its payload, config and
         // tracking (~16 KB): the fleet list took 4+ s with a handful of orders per driver and
-        // grows without bound. Only unfinished jobs are used (Driver.activeJobs).
+        // grows without bound. Only unfinished jobs are used (Driver.activeJobs), at most
+        // PANEL_JOBS_PER_DRIVER of the newest per driver so the response stays bounded however many
+        // jobs are left open (failed orders, for one, are never closed). The panel renders them with
+        // the live map's order card, so they are sent as the same compact Index\Order resource as
+        // live/orders: the full resource added the order config, the whole payload and a QR code and
+        // barcode image generated per job (~11 KB and most of the 13 s for 765 jobs).
         $with = array_map('strval', (array) $request->input('with', []));
         if (in_array('drivers.jobs', $with, true)) {
             $query->with(['drivers.jobs' => function ($jobs) {
-                $jobs->whereNotIn('status', ['completed', 'canceled'])->with(Order::FLEET_LIST_JOB_RELATIONS);
+                $jobs->whereNotIn('status', ['completed', 'canceled'])
+                    ->with(LiveOrderQuery::listRelations())
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(static::PANEL_JOBS_PER_DRIVER);
             }]);
+            $request->attributes->set(DriverResource::COMPACT_JOBS, true);
         }
 
         // What each row reads (counts, driver users/vehicles), loaded once for the page instead of
@@ -141,6 +157,12 @@ class FleetController extends FleetOpsController
         $withVehicle = $drivers->filter(fn ($driver) => $driver->vehicle_uuid && !$driver->relationLoaded('vehicle'))->values();
         if ($withVehicle->isNotEmpty()) {
             $withVehicle->load('vehicle');
+        }
+
+        // The panel's compact job rows: what their cards read (counts, users, current orders,
+        // transactions), once for all drivers' jobs instead of per job
+        if ($drivers->first()->relationLoaded('jobs')) {
+            OrderController::preloadIndexRows(new \Illuminate\Database\Eloquent\Collection($drivers->flatMap(fn ($driver) => $driver->jobs->all())->all()));
         }
 
         return $fleets;

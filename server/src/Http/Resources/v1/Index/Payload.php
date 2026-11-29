@@ -11,6 +11,8 @@ use Fleetbase\Support\Http;
  */
 class Payload extends FleetbaseResource
 {
+    use ResolvesOncePerRequest;
+
     /**
      * Transform the resource into an array.
      *
@@ -32,13 +34,13 @@ class Payload extends FleetbaseResource
             'return_uuid'  => $this->when($isInternal, $this->return_uuid),
 
             // Minimal pickup - only what's displayed in the table
-            'pickup'     => $this->when($pickup, function () use ($pickup) {
-                return new Place($pickup);
+            'pickup'     => $this->when($pickup, function () use ($request, $pickup) {
+                return static::sharedResource($request, Place::class, $pickup);
             }),
 
             // Minimal dropoff - only what's displayed in the table
-            'dropoff'    => $this->when($dropoff, function () use ($dropoff) {
-                return new Place($dropoff);
+            'dropoff'    => $this->when($dropoff, function () use ($request, $dropoff) {
+                return static::sharedResource($request, Place::class, $dropoff);
             }),
 
             // Entity count instead of full entities. The fallbacks are closures: a plain argument

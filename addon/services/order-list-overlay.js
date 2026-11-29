@@ -4,6 +4,9 @@ import { action } from '@ember/object';
 import { debug } from '@ember/debug';
 import { task, timeout } from 'ember-concurrency';
 
+// Store records are unique instances: keep the first occurrence of each
+const uniqueRecords = (records) => [...new Set(records)];
+
 export default class OrderListOverlayService extends Service {
     @service store;
     @service fetch;
@@ -79,14 +82,15 @@ export default class OrderListOverlayService extends Service {
     }
 
     @task *load() {
-        const loadedOrders = this.store.peekAll('order');
-        const excludeIds = loadedOrders.map((o) => o.public_id);
-
         try {
-            // Run requests in sequence for clarity; convert to Promise.all if backend allows
-            yield this.loadFleets(excludeIds);
-            yield this.loadUnassignedOrders(excludeIds);
-            yield this.loadActiveOrders(excludeIds);
+            // The three lists are independent requests. Each list is the server's rows plus the
+            // matching orders already in the store, so the lists are built once all have loaded
+            // (the jobs the fleets bring in count for the order lists too, whatever finishes first).
+            const [fleets, unassigned, active] = yield Promise.all([this.fetchFleets(), this.fetchLiveOrders({ unassigned: 1 }), this.fetchLiveOrders({ active: 1 })]);
+
+            this.fleets = this.#withPanelJobs(fleets);
+            this.unassignedOrders = uniqueRecords([...unassigned, ...this.#peekUnassignedOrders()]);
+            this.activeOrders = uniqueRecords([...active, ...this.#peekActiveOrders()]);
             this.loaded = true;
         } catch (err) {
             debug(`OrderListOverlayService.load: ${err?.message ?? err}`);
@@ -98,79 +102,44 @@ export default class OrderListOverlayService extends Service {
         this.searchQuery = String(query ?? '').trim();
     }
 
-    async loadFleets(excludeOrderIds) {
+    // The server sends each driver's unfinished jobs (newest first, capped per driver) as compact rows
+    async fetchFleets() {
         try {
-            const fleets = await this.store.query('fleet', {
-                // Keep param naming as-is to avoid breaking API expectations
-                excludeDriver: excludeOrderIds,
+            return await this.store.query('fleet', {
                 with: ['serviceArea', 'drivers.jobs', 'drivers.currentJob'],
                 without: ['drivers.fleets'],
             });
+        } catch (err) {
+            debug(`OrderListOverlayService.fetchFleets: ${err?.message ?? err}`);
+            return [];
+        }
+    }
 
-            // For each driver, expose a consolidated list of active jobs the panel cares about
-            const mapped = fleets.map((fleet) => {
-                fleet.drivers = fleet.drivers.map((driver) => {
-                    driver.set('_panelActiveJobs', [...driver.activeJobs, ...this.#peekDriverActiveOrders(driver)]);
-                    return driver;
-                });
-                return fleet;
+    // No list of the order ids already loaded is sent (it grew with every order seen and made
+    // each URL, and so the server's live cache key, unique); duplicates are dropped here instead.
+    async fetchLiveOrders(params) {
+        try {
+            return await this.fetch.get('fleet-ops/live/orders', params, {
+                normalizeToEmberData: true,
+                normalizeModelType: 'order',
+                expirationInterval: 5,
+                expirationIntervalUnit: 'minute',
             });
-
-            this.fleets = mapped;
         } catch (err) {
-            debug(`OrderListOverlayService.#loadFleets: ${err?.message ?? err}`);
+            debug(`OrderListOverlayService.fetchLiveOrders: ${err?.message ?? err}`);
+            return [];
         }
     }
 
-    async loadUnassignedOrders(excludeOrderIds) {
-        try {
-            const unassigned = await this.fetch.get(
-                'fleet-ops/live/orders',
-                {
-                    unassigned: 1,
-                    exclude: excludeOrderIds,
-                },
-                {
-                    normalizeToEmberData: true,
-                    normalizeModelType: 'order',
-                    expirationInterval: 5,
-                    expirationIntervalUnit: 'minute',
-                }
-            );
-
-            this.unassignedOrders = [...unassigned, ...this.#peekUnassignedOrders()];
-        } catch (err) {
-            debug(`OrderListOverlayService.#loadUnassignedOrders: ${err?.message ?? err}`);
-        }
-    }
-
-    async loadActiveOrders(excludeOrderIds) {
-        try {
-            const active = await this.fetch.get(
-                'fleet-ops/live/orders',
-                {
-                    active: 1,
-                    exclude: excludeOrderIds,
-                },
-                {
-                    normalizeToEmberData: true,
-                    normalizeModelType: 'order',
-                    expirationInterval: 5,
-                    expirationIntervalUnit: 'minute',
-                }
-            );
-
-            this.activeOrders = [...active, ...this.#peekActiveOrders()];
-
-            // If needed later: lazily ensure tracker data exists
-            // for (const order of this.activeOrders) {
-            //   if (!order.tracker_data && typeof order.loadTrackerData === 'function') {
-            //     yield order.loadTrackerData();
-            //   }
-            // }
-        } catch (err) {
-            debug(`OrderListOverlayService.#loadActiveOrders: ${err?.message ?? err}`);
-        }
+    // For each driver, the active jobs the panel shows: its own plus those assigned to it in the store
+    #withPanelJobs(fleets) {
+        return fleets.map((fleet) => {
+            fleet.drivers = fleet.drivers.map((driver) => {
+                driver.set('_panelActiveJobs', uniqueRecords([...driver.activeJobs, ...this.#peekDriverActiveOrders(driver)]));
+                return driver;
+            });
+            return fleet;
+        });
     }
 
     #peekOrders(filterFn) {

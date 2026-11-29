@@ -148,20 +148,24 @@ class Place extends Model
     }
 
     /**
+     * Country data by country code, kept for the life of the process: it never changes.
+     */
+    protected static array $countryDataByCode = [];
+
+    /**
      * Get the country data for the model instance.
+     *
+     * Read from the process instead of the shared cache: a cache round trip and unserializing the
+     * whole country record cost ~0.8 ms per read, and the address string reads it more than once,
+     * so every place in a list cost ~2 ms (two per order card: 5 s for the live map's 765 jobs).
      */
     public function getCountryDataAttribute(): array
     {
-        return $this->fromCache(
-            'country_data',
-            function () {
-                if (empty($this->country)) {
-                    return [];
-                }
+        if (empty($this->country)) {
+            return [];
+        }
 
-                return Utils::getCountryData($this->country);
-            }
-        );
+        return static::$countryDataByCode[$this->country] ??= (Utils::getCountryData($this->country) ?? []);
     }
 
     /**

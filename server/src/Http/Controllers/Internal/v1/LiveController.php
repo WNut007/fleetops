@@ -155,6 +155,10 @@ class LiveController extends Controller
 
             $orders = $query->get();
 
+            // Counts, users, current orders and transactions the cards read, for all rows at once
+            // (was ~8 queries per order: 524 queries for the 60 active orders)
+            OrderController::preloadIndexRows($orders);
+
             return OrderIndexResource::collection($orders);
         });
     }

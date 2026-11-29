@@ -13,6 +13,8 @@ use Fleetbase\Support\Http;
  */
 class Order extends FleetbaseResource
 {
+    use ResolvesOncePerRequest;
+
     /**
      * Transform the resource into an array.
      *
@@ -77,14 +79,14 @@ class Order extends FleetbaseResource
                 return $data;
             }),
 
-            // Lightweight driver
-            'driver_assigned'      => $this->whenLoaded('driverAssigned', function () {
-                return new Driver($this->driverAssigned);
+            // Lightweight driver (one resource for all of a driver's rows: serialized once per request)
+            'driver_assigned'      => $this->whenLoaded('driverAssigned', function () use ($request) {
+                return static::sharedResource($request, Driver::class, $this->driverAssigned);
             }),
 
             // Lightweight vehicle
-            'vehicle_assigned'     => $this->whenLoaded('vehicleAssigned', function () {
-                return new Vehicle($this->vehicleAssigned);
+            'vehicle_assigned'     => $this->whenLoaded('vehicleAssigned', function () use ($request) {
+                return static::sharedResource($request, Vehicle::class, $this->vehicleAssigned);
             }),
 
             // Lightweight tracking number with QR code

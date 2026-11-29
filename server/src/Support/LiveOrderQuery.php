@@ -46,27 +46,36 @@ class LiveOrderQuery
         }
 
         if ($withRelations) {
-            $query->with([
-                'payload.entities',
-                'payload.dropoff',
-                'payload.pickup',
-                'payload.return',
-                'payload.firstWaypointMarker.place',
-                'payload.lastWaypointMarker.place',
-                'trackingNumber',
-                'trackingStatuses',
-                'driverAssigned' => function ($query) {
-                    $query->without(['jobs', 'currentJob']);
-                },
-                'vehicleAssigned' => function ($query) {
-                    $query->without(['fleets', 'vendor']);
-                },
-                'customer' => static fn (MorphTo $relation) => CustomerIndexResource::withPhoto($relation),
-                'facilitator',
-            ]);
+            $query->with(static::listRelations());
         }
 
         return $query;
+    }
+
+    /**
+     * What an order card on the live map reads (Index\Order resource). The live order lists and the
+     * fleet panel's driver jobs load the same set, so both render the same card.
+     */
+    public static function listRelations(): array
+    {
+        return [
+            'payload.entities',
+            'payload.dropoff',
+            'payload.pickup',
+            'payload.return',
+            'payload.firstWaypointMarker.place',
+            'payload.lastWaypointMarker.place',
+            'trackingNumber',
+            'trackingStatuses',
+            'driverAssigned' => function ($query) {
+                $query->without(['jobs', 'currentJob']);
+            },
+            'vehicleAssigned' => function ($query) {
+                $query->without(['fleets', 'vendor']);
+            },
+            'customer' => static fn (MorphTo $relation) => CustomerIndexResource::withPhoto($relation),
+            'facilitator',
+        ];
     }
 
     protected static function newOrderQuery(string $companyUuid): Builder
