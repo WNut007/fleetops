@@ -285,11 +285,23 @@ function fleetopsLiveEndpointsExtendForPanel(SQLiteConnection $connection): void
         }
     });
 
+    $schema->table('files', function ($blueprint) {
+        foreach (['subject_uuid', 'subject_type', 'original_filename', 'content_type'] as $column) {
+            $blueprint->string($column)->nullable();
+        }
+    });
+
     $tables = [
         'transactions'   => ['uuid', 'public_id', 'company_uuid', 'amount', 'currency'],
         'fleets'         => ['uuid', 'public_id', 'company_uuid', 'name', 'status', 'service_area_uuid', 'zone_uuid', 'parent_fleet_uuid', 'vendor_uuid', 'task'],
         'fleet_drivers'  => ['uuid', 'fleet_uuid', 'driver_uuid'],
         'fleet_vehicles' => ['uuid', 'fleet_uuid', 'vehicle_uuid'],
+        // read by the full Driver resource (custom fields)
+        'custom_field_values' => ['uuid', 'company_uuid', 'custom_field_uuid', 'subject_uuid', 'subject_type', 'value', 'value_type'],
+        'custom_fields'       => ['uuid', 'company_uuid', 'category_uuid', 'subject_uuid', 'subject_type', 'name', 'label', 'type', 'for'],
+        // read when the fleet resource loads full driver jobs itself
+        'comments'            => ['uuid', 'public_id', 'company_uuid', 'subject_uuid', 'subject_type', 'parent_comment_uuid', 'author_uuid', 'content'],
+        'order_configs'       => ['uuid', 'public_id', 'company_uuid', 'key', 'name', 'namespace'],
     ];
     foreach ($tables as $table => $columns) {
         $schema->create($table, function ($blueprint) use ($columns) {
@@ -449,6 +461,122 @@ test('fleet panel loads each driver\'s newest unfinished jobs, capped, as compac
         ->and($row['driver_assigned']['name'])->toBe('Driver busy')
         ->and($row['payload']['pickup']['name'])->toBe('Pickup')
         ->and($row)->not->toHaveKeys(['order_config', 'qr_code', 'barcode']);
+});
+
+test('live orders page through every row with the total of the same query', function () {
+    $connection = fleetopsLiveEndpointsBoot();
+    fleetopsLiveEndpointsExtendForPanel($connection);
+    fleetopsLiveEndpointsSeedDriver($connection, 'd1');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd1', 7, 'enroute');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd1', 2, 'completed', 'done');
+
+    $page = function (int $page, int $limit = 3) {
+        $request = fleetopsLiveEndpointsInternalRequest(['active' => '1', 'page' => (string) $page, 'limit' => (string) $limit]);
+
+        return (new LiveController())->orders($request)->getData(true);
+    };
+
+    $first = $page(1);
+    $last  = $page(3);
+    expect($first['meta'])->toBe(['total' => 7, 'page' => 1, 'limit' => 3, 'last_page' => 3])
+        ->and($first['orders'])->toHaveCount(3)
+        ->and($last['orders'])->toHaveCount(1)
+        ->and($first['orders'][0]['meta']['_index_resource'])->toBeTrue();
+
+    // Newest first, and the pages together hold every order exactly once
+    $ids = array_merge(...array_map(fn ($p) => array_column($page($p)['orders'], 'id'), [1, 2, 3]));
+    expect($ids)->toHaveCount(7)
+        ->and(array_unique($ids))->toHaveCount(7)
+        ->and($ids[0])->toBe('order_o-d1-6');
+
+    // The page size is bounded; without `page` the original unpaged list (up to 60) is returned
+    expect($page(1, 1000)['meta']['limit'])->toBe(LiveController::LIVE_ORDERS_MAX_PAGE_SIZE)
+        ->and((new LiveController())->orders(fleetopsLiveEndpointsInternalRequest(['active' => '1']))->count())->toBe(7);
+});
+
+test('live orders list one driver\'s unfinished jobs by uuid or public id, and nothing for another company\'s driver', function () {
+    $connection = fleetopsLiveEndpointsBoot();
+    fleetopsLiveEndpointsExtendForPanel($connection);
+    fleetopsLiveEndpointsSeedDriver($connection, 'd1');
+    fleetopsLiveEndpointsSeedDriver($connection, 'd2');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd1', 3, 'dispatched');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd1', 1, 'completed', 'done');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd2', 2, 'failed');
+    $connection->table('drivers')->insert(['uuid' => 'foreign', 'public_id' => 'driver_foreign', 'company_uuid' => 'company-2']);
+
+    $list = fn (?string $driver) => (new LiveController())->orders(fleetopsLiveEndpointsInternalRequest(array_filter(['driver' => $driver, 'page' => '1'])))->getData(true);
+
+    expect($list('d1')['meta']['total'])->toBe(3)
+        ->and($list('driver_d1')['meta']['total'])->toBe(3)
+        ->and(array_unique(array_column(array_column($list('d2')['orders'], 'driver_assigned'), 'name')))->toBe(['Driver d2'])
+        ->and($list('foreign')['meta']['total'])->toBe(0)
+        ->and($list('driver_nobody')['meta']['total'])->toBe(0)
+        ->and($list(null)['meta']['total'])->toBe(5);
+});
+
+test('live order counts agree with the paged lists and count each driver\'s unfinished jobs', function () {
+    $connection = fleetopsLiveEndpointsBoot();
+    fleetopsLiveEndpointsExtendForPanel($connection);
+    fleetopsLiveEndpointsSeedDriver($connection, 'd1');
+    fleetopsLiveEndpointsSeedDriver($connection, 'd2');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd1', 4, 'enroute');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd1', 1, 'created', 'new');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd2', 2, 'failed');
+    fleetopsLiveEndpointsSeedOrders($connection, 'd2', 3, 'completed', 'done');
+    fleetopsLiveEndpointsSeedOrders($connection, null, 5, 'created');
+
+    $counts = (new LiveController())->orderCounts()->getData(true);
+    $total  = fn (array $query) => (new LiveController())->orders(fleetopsLiveEndpointsInternalRequest($query + ['page' => '1']))->getData(true)['meta']['total'];
+
+    // Active excludes created and the driverless; each driver counts every unfinished job
+    expect($counts)->toBe(['active' => 6, 'unassigned' => 5, 'drivers' => ['d1' => 5, 'd2' => 2]])
+        ->and($counts['active'])->toBe($total(['active' => '1']))
+        ->and($counts['unassigned'])->toBe($total(['unassigned' => '1']))
+        ->and($counts['drivers']['d1'])->toBe($total(['driver' => 'd1']))
+        ->and($counts['drivers']['d2'])->toBe($total(['driver' => 'd2']));
+});
+
+test('fleet panel in count mode sends no job lists and the drivers\' current jobs as compact rows', function () {
+    $connection = fleetopsLiveEndpointsBoot();
+    fleetopsLiveEndpointsExtendForPanel($connection);
+    $connection->table('fleets')->insert(['uuid' => 'fleet-1', 'public_id' => 'fleet_1', 'company_uuid' => 'company-1', 'name' => 'Fleet One']);
+    fleetopsLiveEndpointsSeedDriver($connection, 'busy', 'fleet-1');
+    fleetopsLiveEndpointsSeedDriver($connection, 'quiet', 'fleet-1');
+    fleetopsLiveEndpointsSeedOrders($connection, 'busy', 40, 'dispatched');
+    $connection->table('drivers')->where('uuid', 'busy')->update(['current_job_uuid' => 'order-o-busy-39']);
+
+    $request = fleetopsLiveEndpointsInternalRequest(['with' => ['drivers.currentJob'], 'driver_jobs' => 'count']);
+    $fleets  = null;
+    $queries = fleetopsLiveEndpointsQueryCount($connection, function () use ($request, &$fleets) {
+        $query = Fleet::where('company_uuid', 'company-1')->with('drivers');
+        FleetController::onQueryRecord($query, $request);
+        $fleets = $query->get();
+    });
+
+    $drivers = $fleets->first()->drivers->keyBy('uuid');
+    expect($request->attributes->get(FleetController::DRIVER_JOBS_COUNT_ONLY))->toBeTrue()
+        ->and($drivers['busy']->relationLoaded('jobs'))->toBeFalse()
+        ->and($drivers['busy']->currentJob->public_id)->toBe('order_o-busy-39')
+        ->and($queries)->toBeLessThanOrEqual(20);
+
+    // The fleet resource does not load the jobs itself either; it does for other lists that want jobs
+    $loadedDrivers = function (bool $countOnly) use ($fleets) {
+        $fleet = $fleets->first()->replicate()->setRelation('drivers', $fleets->first()->drivers->map(fn ($driver) => (clone $driver)->unsetRelation('jobs')));
+        $wants = Request::create('/x', 'GET', ['with' => ['jobs' => '1']]);
+        if ($countOnly) {
+            $wants->attributes->set(FleetController::DRIVER_JOBS_COUNT_ONLY, true);
+        }
+
+        return (new ReflectionMethod(Fleetbase\FleetOps\Http\Resources\v1\Fleet::class, 'loadedDrivers'))->invoke(new Fleetbase\FleetOps\Http\Resources\v1\Fleet($fleet), $wants);
+    };
+    expect($loadedDrivers(true)->first()->relationLoaded('jobs'))->toBeFalse()
+        ->and($loadedDrivers(false)->first()->relationLoaded('jobs'))->toBeTrue();
+
+    // The current job is a compact order card
+    $current = json_decode(json_encode((new DriverResource($drivers['busy']))->toArray($request)['current_job']), true);
+    expect($current['meta']['_index_resource'])->toBeTrue()
+        ->and($current['payload']['pickup']['name'])->toBe('Pickup')
+        ->and($current)->not->toHaveKeys(['order_config', 'qr_code', 'barcode']);
 });
 
 test('driver jobs stay full orders unless the fleet panel asked for compact ones', function () {

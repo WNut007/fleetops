@@ -104,7 +104,10 @@ class Fleet extends FleetbaseResource
     {
         $drivers = $this->resource->getRelation('drivers');
 
-        if ((Http::isInternalRequest() || $request->has('with.jobs')) && $drivers->isNotEmpty() && !$drivers->first()->relationLoaded('jobs')) {
+        // Except for the live map panel (driver_jobs=count), which loads a driver's jobs when its row is opened
+        $countOnly = (bool) $request->attributes->get(\Fleetbase\FleetOps\Http\Controllers\Internal\v1\FleetController::DRIVER_JOBS_COUNT_ONLY);
+
+        if (!$countOnly && (Http::isInternalRequest() || $request->has('with.jobs')) && $drivers->isNotEmpty() && !$drivers->first()->relationLoaded('jobs')) {
             $drivers->load(['jobs' => fn ($jobs) => $jobs->whereNotIn('status', ['completed', 'canceled'])->with(\Fleetbase\FleetOps\Models\Order::FLEET_LIST_JOB_RELATIONS)]);
         }
 

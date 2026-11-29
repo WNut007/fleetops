@@ -7,6 +7,16 @@ import { task, timeout } from 'ember-concurrency';
 // Store records are unique instances: keep the first occurrence of each
 const uniqueRecords = (records) => [...new Set(records)];
 
+/** Orders per page of the panel's order lists, and the most of a driver's jobs its row lists. */
+export const PAGE_SIZE = 30;
+export const DRIVER_JOBS_LIMIT = 50;
+
+/** The panel's order lists and the live/orders filter of each. */
+const ORDER_GROUPS = {
+    activeOrders: { active: 1 },
+    unassignedOrders: { unassigned: 1 },
+};
+
 export default class OrderListOverlayService extends Service {
     @service store;
     @service fetch;
@@ -20,6 +30,9 @@ export default class OrderListOverlayService extends Service {
     @tracked unassignedOrders = [];
     @tracked searchQuery = '';
     @tracked loaded = false;
+    /** Server totals of the order lists (the same query as their pages) and pages loaded so far. */
+    @tracked totals = { activeOrders: 0, unassignedOrders: 0 };
+    @tracked pages = { activeOrders: 0, unassignedOrders: 0 };
 
     constructor() {
         super(...arguments);
@@ -38,8 +51,21 @@ export default class OrderListOverlayService extends Service {
         return this.selectedOrders.length > 0;
     }
 
+    /** Every active order, not just the loaded pages: the map toolbar's badge shows the same number. */
     get activeOrdersCount() {
-        return this.activeOrders.length;
+        return this.totals.activeOrders;
+    }
+
+    get groupTotals() {
+        return this.totals;
+    }
+
+    /** Whether an order list has more on the server than it has loaded. */
+    get groupHasMore() {
+        return {
+            activeOrders: this.activeOrders.length < this.totals.activeOrders,
+            unassignedOrders: this.unassignedOrders.length < this.totals.unassignedOrders,
+        };
     }
 
     @action handleLoad(overlay) {
@@ -81,20 +107,61 @@ export default class OrderListOverlayService extends Service {
         this.searchTask.perform(query ?? '');
     }
 
+    /**
+     * The panel: the first page of each order list with its total, the fleets with each driver's job
+     * count (a driver's jobs load when its row is opened), all requested at once.
+     */
     @task *load() {
         try {
-            // The three lists are independent requests. Each list is the server's rows plus the
-            // matching orders already in the store, so the lists are built once all have loaded
-            // (the jobs the fleets bring in count for the order lists too, whatever finishes first).
-            const [fleets, unassigned, active] = yield Promise.all([this.fetchFleets(), this.fetchLiveOrders({ unassigned: 1 }), this.fetchLiveOrders({ active: 1 })]);
+            const [fleets, counts, active, unassigned] = yield Promise.all([
+                this.fetchFleets(),
+                this.fetchCounts(),
+                this.fetchPage(ORDER_GROUPS.activeOrders, 1),
+                this.fetchPage(ORDER_GROUPS.unassignedOrders, 1),
+            ]);
 
-            this.fleets = this.#withPanelJobs(fleets);
-            this.unassignedOrders = uniqueRecords([...unassigned, ...this.#peekUnassignedOrders()]);
-            this.activeOrders = uniqueRecords([...active, ...this.#peekActiveOrders()]);
+            this.activeOrders = active.orders;
+            this.unassignedOrders = unassigned.orders;
+            this.totals = {
+                activeOrders: active.total ?? counts.active ?? active.orders.length,
+                unassignedOrders: unassigned.total ?? counts.unassigned ?? unassigned.orders.length,
+            };
+            this.pages = { activeOrders: 1, unassignedOrders: 1 };
+            this.fleets = this.#withJobCounts(fleets, counts.drivers ?? {});
             this.loaded = true;
         } catch (err) {
             debug(`OrderListOverlayService.load: ${err?.message ?? err}`);
         }
+    }
+
+    /** The next page of an order list (activeOrders or unassignedOrders). */
+    @task({ drop: true }) *loadMore(group) {
+        if (!ORDER_GROUPS[group]) return;
+
+        const page = (this.pages[group] ?? 0) + 1;
+        const next = yield this.fetchPage(ORDER_GROUPS[group], page);
+
+        this[group] = uniqueRecords([...this[group], ...next.orders]);
+        this.pages = { ...this.pages, [group]: page };
+        if (next.total !== null) {
+            this.totals = { ...this.totals, [group]: next.total };
+        }
+    }
+
+    /** A driver row was opened or closed: list the driver's jobs the first time it opens. */
+    @action toggleDriverJobs(driver, isOpen) {
+        if (isOpen) {
+            this.loadDriverJobs.perform(driver);
+        }
+    }
+
+    @task *loadDriverJobs(driver) {
+        if (!driver || driver._panelJobsLoaded) return;
+
+        const jobs = yield this.fetchPage({ driver: driver.id }, 1, DRIVER_JOBS_LIMIT);
+        driver.set('_panelActiveJobs', jobs.orders);
+        driver.set('_panelJobCount', jobs.total ?? jobs.orders.length);
+        driver.set('_panelJobsLoaded', true);
     }
 
     @task *searchTask(query) {
@@ -102,12 +169,13 @@ export default class OrderListOverlayService extends Service {
         this.searchQuery = String(query ?? '').trim();
     }
 
-    // The server sends each driver's unfinished jobs (newest first, capped per driver) as compact rows
+    // Fleets with their drivers and each driver's current job, but no job lists (driver_jobs=count)
     async fetchFleets() {
         try {
             return await this.store.query('fleet', {
-                with: ['serviceArea', 'drivers.jobs', 'drivers.currentJob'],
+                with: ['serviceArea', 'drivers.currentJob'],
                 without: ['drivers.fleets'],
+                driver_jobs: 'count',
             });
         } catch (err) {
             debug(`OrderListOverlayService.fetchFleets: ${err?.message ?? err}`);
@@ -115,52 +183,40 @@ export default class OrderListOverlayService extends Service {
         }
     }
 
-    // No list of the order ids already loaded is sent (it grew with every order seen and made
-    // each URL, and so the server's live cache key, unique); duplicates are dropped here instead.
-    async fetchLiveOrders(params) {
+    // Totals of the order lists and each driver's unfinished jobs, from the same query as the lists
+    async fetchCounts() {
         try {
-            return await this.fetch.get('fleet-ops/live/orders', params, {
-                normalizeToEmberData: true,
-                normalizeModelType: 'order',
-                expirationInterval: 5,
-                expirationIntervalUnit: 'minute',
-            });
+            return (await this.fetch.get('fleet-ops/live/orders/counts')) ?? {};
         } catch (err) {
-            debug(`OrderListOverlayService.fetchLiveOrders: ${err?.message ?? err}`);
-            return [];
+            debug(`OrderListOverlayService.fetchCounts: ${err?.message ?? err}`);
+            return {};
         }
     }
 
-    // For each driver, the active jobs the panel shows: its own plus those assigned to it in the store
-    #withPanelJobs(fleets) {
+    // One page of live orders ({ orders, total }); total is null when the request failed
+    async fetchPage(params, page, limit = PAGE_SIZE) {
+        try {
+            const json = await this.fetch.get('fleet-ops/live/orders', { ...params, page, limit });
+            const orders = this.fetch.normalizeModel(json?.orders ?? [], 'order');
+
+            return { orders: uniqueRecords(orders), total: json?.meta?.total ?? null };
+        } catch (err) {
+            debug(`OrderListOverlayService.fetchPage: ${err?.message ?? err}`);
+            return { orders: [], total: null };
+        }
+    }
+
+    // Each driver row shows its job count; its jobs are listed (again) when the row is opened
+    #withJobCounts(fleets, counts) {
         return fleets.map((fleet) => {
             fleet.drivers = fleet.drivers.map((driver) => {
-                driver.set('_panelActiveJobs', uniqueRecords([...driver.activeJobs, ...this.#peekDriverActiveOrders(driver)]));
+                driver.set('_panelActiveJobs', []);
+                driver.set('_panelJobCount', counts[driver.id] ?? 0);
+                driver.set('_panelJobsLoaded', false);
                 return driver;
             });
             return fleet;
         });
-    }
-
-    #peekOrders(filterFn) {
-        const records = this.store.peekAll('order');
-        const predicate = typeof filterFn === 'function' ? filterFn : () => true;
-        return records.filter(predicate);
-    }
-
-    #peekUnassignedOrders() {
-        return this.#peekOrders((order) => !order.driver_assigned_uuid);
-    }
-
-    #peekActiveOrders() {
-        // Consider an order "active" if it has an assigned driver and is not terminal
-        const TERMINAL = ['created', 'completed', 'canceled', 'expired', 'order_canceled', 'pending'];
-        return this.#peekOrders((order) => !!order.driver_assigned && !TERMINAL.includes(order.status));
-    }
-
-    #peekDriverActiveOrders(driver) {
-        const TERMINAL = ['created', 'completed', 'canceled', 'expired', 'order_canceled', 'pending'];
-        return this.#peekOrders((order) => !!order.driver_assigned && order.driver_assigned?.id === driver.id && !TERMINAL.includes(order.status));
     }
 
     setOverlay(overlay) {

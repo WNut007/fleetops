@@ -3202,6 +3202,7 @@ order-list-overlay:
     create-fleet: Create new fleet...
     active-orders: Active Orders
     unassigned-orders: Unassigned Orders
+    load-more: Load more
 
 route-list:
     expand: Tap to expand

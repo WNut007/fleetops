@@ -3094,6 +3094,7 @@ order-list-overlay:
   create-fleet: สร้าง Fleet ใหม่...
   active-orders: ออเดอร์ที่กำลังวิ่ง
   unassigned-orders: ออเดอร์ที่ยังไม่มอบหมาย
+  load-more: โหลดเพิ่ม
 route-list:
   expand: แตะเพื่อขยาย
   collapse: แตะเพื่อย่อ

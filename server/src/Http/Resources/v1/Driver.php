@@ -14,8 +14,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class Driver extends FleetbaseResource
 {
     /**
-     * Request attribute: serialize the driver's jobs as compact list rows (Index\Order). Set by the
-     * fleet list when the live map's panel asks for drivers.jobs; other callers keep full orders.
+     * Request attribute: serialize the driver's jobs and current job as compact list rows
+     * (Index\Order). Set by the fleet list for the live map's panel (drivers.jobs or
+     * driver_jobs=count); other callers keep full orders.
      */
     public const COMPACT_JOBS = 'fleetops.compact_driver_jobs';
 
@@ -58,7 +59,7 @@ class Driver extends FleetbaseResource
             'assigned_orders_count'         => $this->when(Http::isInternalRequest(), fn () => $this->assignedOrdersCount()),
             'current_order_reference'       => $this->when(Http::isInternalRequest(), fn () => $this->currentOrderReference()),
             'vehicle'                       => $this->whenLoaded('vehicle', fn () => new VehicleWithoutDriver($this->vehicle)),
-            'current_job'                   => $this->whenLoaded('currentJob', fn () => new Order($this->currentJob)),
+            'current_job'                   => $this->whenLoaded('currentJob', fn () => request()->attributes->get(static::COMPACT_JOBS) ? new Index\Order($this->currentJob) : new Order($this->currentJob)),
             'current_job_id'                => $this->when(Http::isInternalRequest(), data_get($this, 'currentJob.tracking')),
             'jobs'                          => $this->whenLoaded('jobs', fn () => $this->getJobs()),
             'vendor'                        => $this->whenLoaded('vendor', fn () => new Vendor($this->vendor)),

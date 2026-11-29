@@ -45,6 +45,11 @@ class LiveOrderQuery
             $query->whereNull('driver_assigned_uuid');
         }
 
+        // One driver's unfinished jobs (the live map panel's driver row, loaded when it is opened)
+        if (!empty($options['driver'])) {
+            $query->where('driver_assigned_uuid', $options['driver']);
+        }
+
         if ($withRelations) {
             $query->with(static::listRelations());
         }

@@ -35,6 +35,11 @@ class FleetController extends FleetOpsController
     public const PANEL_JOBS_PER_DRIVER = 50;
 
     /**
+     * Request attribute: the fleet list sends no driver job lists (driver_jobs=count).
+     */
+    public const DRIVER_JOBS_COUNT_ONLY = 'fleetops.driver_jobs_count_only';
+
+    /**
      * Handle post save transactions.
      */
     public function afterSave(Request $request, Fleet $fleet)
@@ -72,6 +77,17 @@ class FleetController extends FleetOpsController
                     ->limit(static::PANEL_JOBS_PER_DRIVER);
             }]);
             $request->attributes->set(DriverResource::COMPACT_JOBS, true);
+        }
+
+        // driver_jobs=count: the live map panel's driver rows show only how many unfinished jobs a
+        // driver has (live/orders/counts) and load the list when a row is opened (live/orders?driver=),
+        // so no job list is sent here at all; a driver's current job comes as a compact row.
+        if ($request->input('driver_jobs') === 'count') {
+            $request->attributes->set(static::DRIVER_JOBS_COUNT_ONLY, true);
+            $request->attributes->set(DriverResource::COMPACT_JOBS, true);
+            if (in_array('drivers.currentJob', $with, true)) {
+                $query->with(['drivers.currentJob' => fn ($order) => $order->with(LiveOrderQuery::listRelations())]);
+            }
         }
 
         // What each row reads (counts, driver users/vehicles), loaded once for the page instead of
@@ -163,6 +179,11 @@ class FleetController extends FleetOpsController
         // transactions), once for all drivers' jobs instead of per job
         if ($drivers->first()->relationLoaded('jobs')) {
             OrderController::preloadIndexRows(new \Illuminate\Database\Eloquent\Collection($drivers->flatMap(fn ($driver) => $driver->jobs->all())->all()));
+        }
+
+        // The same for the drivers' current jobs when they are sent as compact rows (driver_jobs=count)
+        if (request()->attributes->get(static::DRIVER_JOBS_COUNT_ONLY) && $drivers->first()->relationLoaded('currentJob')) {
+            OrderController::preloadIndexRows(new \Illuminate\Database\Eloquent\Collection($drivers->map(fn ($driver) => $driver->currentJob)->filter()->values()->all()));
         }
 
         return $fleets;

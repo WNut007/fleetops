@@ -35,6 +35,7 @@ class LiveController extends Controller
             'coordinates'           => 'list order',
             'routes'                => 'list order',
             'orders'                => 'list order',
+            'orderCounts'           => 'list order',
             'drivers'               => 'list driver',
             'vehicles'              => 'list vehicle',
             'operationsMonitor'     => 'list order',
@@ -47,6 +48,10 @@ class LiveController extends Controller
     protected const DEFAULT_VIEWPORT_LIMIT    = 500;
     protected const MAX_VIEWPORT_LIMIT        = 1000;
     protected const VIEWPORT_BOUNDS_PRECISION = 4;
+
+    /** Paged live/orders (the order panel): default and largest page. */
+    public const LIVE_ORDERS_PAGE_SIZE     = 30;
+    public const LIVE_ORDERS_MAX_PAGE_SIZE = 100;
 
     /**
      * Get coordinates for active orders.
@@ -134,24 +139,38 @@ class LiveController extends Controller
         $exclude     = $request->inputArray('exclude');
         $active      = $request->boolean('active');
         $unassigned  = $request->boolean('unassigned');
+        $driver      = $this->resolveLiveDriverUuid($request->input('driver'));
+
+        // With `page` the list is paged: {orders, meta: {total, page, limit, last_page}}, the total
+        // counted on the same query as the rows. Without it, the original response: up to 60 newest.
+        $paged = $request->has('page');
+        $page  = max(1, (int) $request->input('page', 1));
+        $limit = $paged ? min(max((int) $request->input('limit', static::LIVE_ORDERS_PAGE_SIZE), 1), static::LIVE_ORDERS_MAX_PAGE_SIZE) : 60;
 
         // Cache key includes all parameters that affect the query
         $cacheParams = [
             'exclude'      => $exclude,
             'active'       => $active,
             'unassigned'   => $unassigned,
+            'driver'       => $driver,
+            'paged'        => $paged,
+            'page'         => $page,
+            'limit'        => $limit,
         ];
 
-        return LiveCacheService::remember('orders', $cacheParams, function () use ($exclude, $active, $unassigned) {
+        return LiveCacheService::remember('orders', $cacheParams, function () use ($exclude, $active, $unassigned, $driver, $paged, $page, $limit) {
             $query = LiveOrderQuery::make(session('company'), [
                 'exclude'        => $exclude,
                 'active'         => $active,
                 'unassigned'     => $unassigned,
+                'driver'         => $driver,
                 'with_relations' => true,
             ]);
 
-            $query->limit(60); // max 60 latest
-            $query->latest();
+            $total = $paged ? (clone $query)->count() : null;
+
+            // Newest first; the id breaks ties so pages never overlap or skip rows
+            $query->latest()->orderByDesc('id')->forPage($page, $limit);
 
             $orders = $query->get();
 
@@ -159,8 +178,65 @@ class LiveController extends Controller
             // (was ~8 queries per order: 524 queries for the 60 active orders)
             OrderController::preloadIndexRows($orders);
 
-            return OrderIndexResource::collection($orders);
+            if (!$paged) {
+                return OrderIndexResource::collection($orders);
+            }
+
+            return response()->json([
+                'orders' => OrderIndexResource::collection($orders),
+                'meta'   => [
+                    'total'     => $total,
+                    'page'      => $page,
+                    'limit'     => $limit,
+                    'last_page' => max(1, (int) ceil($total / $limit)),
+                ],
+            ]);
         });
+    }
+
+    /**
+     * Totals for the live map's order panel and badge, from the same query as live/orders: active and
+     * unassigned orders, and each driver's unfinished jobs (the panel's driver rows show the count and
+     * load the list when opened).
+     */
+    public function orderCounts()
+    {
+        return LiveCacheService::remember('orders', ['counts' => true], function () {
+            $company = session('company');
+
+            $drivers = LiveOrderQuery::make($company)
+                ->whereNotNull('driver_assigned_uuid')
+                ->toBase()
+                ->select('driver_assigned_uuid')
+                ->selectRaw('count(*) as aggregate')
+                ->groupBy('driver_assigned_uuid')
+                ->pluck('aggregate', 'driver_assigned_uuid')
+                ->map(fn ($count) => (int) $count);
+
+            return response()->json([
+                'active'     => LiveOrderQuery::make($company, ['active' => true])->count(),
+                'unassigned' => LiveOrderQuery::make($company, ['unassigned' => true])->count(),
+                'drivers'    => (object) $drivers->all(),
+            ]);
+        });
+    }
+
+    /**
+     * A driver given by uuid or public id, as a uuid of this company. Null when none was given; a
+     * driver that is not this company's gives a value that matches no order, so it lists nothing
+     * rather than every order.
+     */
+    protected function resolveLiveDriverUuid($driver): ?string
+    {
+        if (empty($driver) || !is_string($driver)) {
+            return null;
+        }
+
+        $uuid = Driver::where('company_uuid', session('company'))
+            ->where(fn ($query) => $query->where('uuid', $driver)->orWhere('public_id', $driver))
+            ->value('uuid');
+
+        return $uuid ?? 'unknown-driver';
     }
 
     /**

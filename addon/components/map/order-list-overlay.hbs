@@ -88,7 +88,7 @@
                     {{#each-in this.overlay.orderGroups as |key orders|}}
                         <ContentPanel
                             @title={{t (concat "order-list-overlay." (dasherize key))}}
-                            @subtitle={{pluralize orders.length (t "resource.order")}}
+                            @subtitle={{pluralize (get this.overlay.groupTotals key) (t "resource.order")}}
                             @open={{orders.length}}
                             @panelTitleInlineClass="fleetops-order-list-title-text"
                             @panelSubtitleInlineClass="resource-count"
@@ -119,6 +119,18 @@
                                     {{/if}}
                                 </Map::OrderListOverlay::Order>
                             {{/each}}
+                            {{#if (get this.overlay.groupHasMore key)}}
+                                <div class="flex justify-center py-2">
+                                    <Button
+                                        @type="default"
+                                        @size="xs"
+                                        @icon="chevron-down"
+                                        @text={{t "order-list-overlay.load-more"}}
+                                        @isLoading={{this.overlay.loadMore.isRunning}}
+                                        @onClick={{fn this.overlay.loadMore.perform key}}
+                                    />
+                                </div>
+                            {{/if}}
                         </ContentPanel>
                     {{/each-in}}
 
@@ -138,7 +150,13 @@
                                     @titleComponentContext={{driver}}
                                     @panelHeaderClass="next-orders-driver-header"
                                     @panelBodyClass="order-listings"
+                                    @onToggle={{fn this.overlay.toggleDriverJobs driver}}
                                 >
+                                    {{#if (and (not driver._panelJobsLoaded) (gt driver._panelJobCount 0))}}
+                                        <div class="flex justify-center py-2">
+                                            <Spinner />
+                                        </div>
+                                    {{/if}}
                                     {{#each driver._panelActiveJobs as |order index|}}
                                         <Map::OrderListOverlay::Order
                                             @order={{order}}
