@@ -520,6 +520,13 @@ export default class OperationsOrdersIndexController extends Controller {
     }
 
     @action changeLayout(mode) {
+        if (mode !== 'table') {
+            // `(mut this.table)` keeps the table component on this singleton controller. Left set, the
+            // next table's setupTable reference captures it and each visit chains to the previous
+            // one (old rows, cells and DOM never freed, ~12 MB per map <-> table switch).
+            this.table = null;
+        }
+
         this.layout = mode;
 
         if (mode === 'table') {
