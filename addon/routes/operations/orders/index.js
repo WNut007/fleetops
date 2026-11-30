@@ -34,4 +34,9 @@ export default class OperationsOrdersIndexRoute extends Route {
     model(params) {
         return this.store.query('order', params);
     }
+
+    resetController(controller, isExiting) {
+        super.resetController(...arguments);
+        if (isExiting) controller.resetKeepAlive?.();
+    }
 }

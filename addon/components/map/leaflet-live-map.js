@@ -68,6 +68,9 @@ export default class MapLeafletLiveMapComponent extends Component {
     _registeredLayers = new Set();
     /** model -> layer for every `model.leafletLayer` this map set. */
     _layerModels = new Map();
+    /** Drivers and vehicles whose movement this map tracks (paused while the map is hidden). */
+    _trackedModels = new Set();
+    _hidden = false;
 
     get tileUrl() {
         return this.mapSettings.getLeafletTileUrl(this.theme);
@@ -105,6 +108,11 @@ export default class MapLeafletLiveMapComponent extends Component {
 
     willDestroy() {
         super.willDestroy();
+        if (this._hidden) {
+            this.resumeViewportReload('hidden');
+            this.movementTracker.resume([...this._trackedModels]);
+        }
+        this._trackedModels.clear();
         this.markers?.destroy();
         this.markers = null;
 
@@ -189,6 +197,30 @@ export default class MapLeafletLiveMapComponent extends Component {
         this.load.perform();
     }
 
+    /**
+     * The orders page keeps the live map mounted while the table or board is shown (display:none).
+     * Hidden: no viewport reloads and no marker movement/animation (socket channels stay open).
+     * Shown again: resize to the container, reload resumes, markers jump to their newest positions.
+     */
+    @action syncHidden() {
+        const hidden = this.args.isHidden === true;
+        if (hidden === this._hidden) return;
+        this._hidden = hidden;
+        const models = [...this._trackedModels];
+        if (hidden) {
+            this.suspendViewportReload('hidden');
+            this.movementTracker.pause(models);
+            return;
+        }
+        this.resumeViewportReload('hidden');
+        if (typeof this.map?.invalidateSize === 'function') {
+            this.map.invalidateSize();
+        } else {
+            this.mapManager.invalidateSize?.();
+        }
+        this.movementTracker.resume(models);
+    }
+
     suspendViewportReload(lockId = 'default') {
         this._viewportReloadLocks.add(lockId);
     }
@@ -250,7 +282,9 @@ export default class MapLeafletLiveMapComponent extends Component {
     @action onDriverAdded(driver, { target: layer }) {
         this.#setResourceLayer(driver, layer);
         this.#createDriverContextMenu(driver, layer);
+        this._trackedModels.add(driver);
         this.movementTracker.track(driver);
+        if (this._hidden) this.movementTracker.pause([driver]);
     }
 
     @action onDriverClicked(driver) {
@@ -260,7 +294,9 @@ export default class MapLeafletLiveMapComponent extends Component {
     @action onVehicleAdded(vehicle, { target: layer }) {
         this.#setResourceLayer(vehicle, layer);
         this.#createVehicleContextMenu(vehicle, layer);
+        this._trackedModels.add(vehicle);
         this.movementTracker.track(vehicle);
+        if (this._hidden) this.movementTracker.pause([vehicle]);
     }
 
     @action onVehicleClicked(vehicle) {

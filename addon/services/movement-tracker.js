@@ -47,6 +47,8 @@ export class EventBuffer {
     mapManager = null;
     latestPositionAt = null;
     latestSentAt = null;
+    /** Held while the map showing this marker is hidden: no timer, no animation, newest event kept. */
+    paused = false;
 
     constructor(model, { callback = null, waitTime = 1000 * 3, mapManager = null }) {
         this.model = model;
@@ -112,7 +114,24 @@ export class EventBuffer {
     }
 
     add(event) {
-        this.events = [...this.events, event];
+        // While paused only the newest position matters: on resume the marker jumps straight to it.
+        this.events = this.paused ? [event] : [...this.events, event];
+    }
+
+    pause() {
+        if (this.paused) return;
+        this.paused = true;
+        this.stop();
+    }
+
+    /** Apply the newest held position at once (no slide), then go back to buffered processing. */
+    resume() {
+        if (!this.paused) return;
+        this.paused = false;
+        if (this.events.length > 0 && this.process.isIdle) {
+            this.process.perform({ instant: true });
+        }
+        this.start();
     }
 
     removeByIndex(index) {
@@ -123,8 +142,9 @@ export class EventBuffer {
         this.events = this.events.filter((e) => e !== event);
     }
 
-    @task *process() {
+    @task *process(options = {}) {
         debug('Processing movement tracker event buffer.');
+        const instant = options?.instant === true;
 
         const eventsToProcess = [...this.events];
         this.events = [];
@@ -183,13 +203,13 @@ export class EventBuffer {
                     if (Number.isFinite(data.heading) && data.heading !== -1) {
                         this.mapManager.setMarkerRotation(markerId, data.heading);
                     }
-                    this.mapManager.updateMarkerPosition(markerId, lat, lng, true, durationMs);
+                    this.mapManager.updateMarkerPosition(markerId, lat, lng, !instant, instant ? 0 : durationMs);
                 } else if (leafletMarker) {
                     // ── Leaflet backward-compat path ───────────────────────
                     if (typeof leafletMarker.setRotationAngle === 'function' && Number.isFinite(data.heading) && data.heading !== -1) {
                         leafletMarker.setRotationAngle(data.heading);
                     }
-                    if (typeof leafletMarker.slideTo === 'function') {
+                    if (!instant && typeof leafletMarker.slideTo === 'function') {
                         leafletMarker.slideTo(nextLatLng, { duration: durationMs });
                     } else {
                         leafletMarker.setLatLng(nextLatLng);
@@ -200,7 +220,7 @@ export class EventBuffer {
                     this.callback(output, { nextLatLng, duration: durationMs, mps });
                 }
 
-                yield timeout(durationMs + 50);
+                if (!instant) yield timeout(durationMs + 50);
             } catch (err) {
                 debug('MovementTracker EventBuffer error: ' + err.message);
             }
@@ -220,6 +240,8 @@ export default class MovementTrackerService extends Service {
     reconnectConsumer;
     /** Channel ids already being listened to: each live map visit calls track() again per marker. */
     #trackedChannelIds = new Set();
+    /** Channel ids whose buffers are held (their map is hidden). */
+    #pausedChannelIds = new Set();
 
     constructor() {
         super(...arguments);
@@ -239,9 +261,37 @@ export default class MovementTrackerService extends Service {
         if (!buf) {
             buf = new EventBuffer(model, { ...opts, mapManager: this.mapManager });
             buf.start();
+            if (this.#pausedChannelIds.has(key)) buf.pause();
             this.buffers.set(key, buf);
         }
         return buf;
+    }
+
+    #channelIdFor(model) {
+        return `${getModelName(model)}.${model.id}`;
+    }
+
+    /**
+     * Hold position updates for these models while the map showing them is hidden: no buffer
+     * timers and no marker animation. Socket channels stay open, so nothing is missed.
+     */
+    pause(models = []) {
+        for (const model of models) {
+            if (!model?.id) continue;
+            const channelId = this.#channelIdFor(model);
+            this.#pausedChannelIds.add(channelId);
+            this.buffers.get(channelId)?.pause();
+        }
+    }
+
+    /** Release held updates: each marker jumps to its newest position. */
+    resume(models = []) {
+        for (const model of models) {
+            if (!model?.id) continue;
+            const channelId = this.#channelIdFor(model);
+            this.#pausedChannelIds.delete(channelId);
+            this.buffers.get(channelId)?.resume();
+        }
     }
 
     registerTrackingMarker(_owner = null) {
@@ -270,6 +320,7 @@ export default class MovementTrackerService extends Service {
         });
         this.channels = [];
         this.#trackedChannelIds.clear();
+        this.#pausedChannelIds.clear();
     }
 
     watch(models = []) {

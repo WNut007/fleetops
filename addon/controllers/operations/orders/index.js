@@ -2,6 +2,7 @@ import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action, get } from '@ember/object';
+import { run } from '@ember/runloop';
 import { buildIdentityStub } from '../../../utils/identity-cell-resource';
 import relationValue from '../../../utils/relation-value';
 
@@ -73,6 +74,11 @@ export default class OperationsOrdersIndexController extends Controller {
     @tracked bulkSearchValue = '';
     @tracked bulk_query = '';
     @tracked layout = 'map';
+    /** Layouts already built during this visit; they stay mounted (hidden) until the route is left. */
+    @tracked mountedLayouts = { map: false, table: false, kanban: false };
+    /** Rows handed to the table while it is pre-rendered in the background (null = all of @model). */
+    @tracked prerenderRows = null;
+    #prerender = null;
 
     /** action buttons */
     get actionButtons() {
@@ -520,18 +526,135 @@ export default class OperationsOrdersIndexController extends Controller {
     }
 
     @action changeLayout(mode) {
-        if (mode !== 'table') {
-            // `(mut this.table)` keeps the table component on this singleton controller. Left set, the
-            // next table's setupTable reference captures it and each visit chains to the previous
-            // one (old rows, cells and DOM never freed, ~12 MB per map <-> table switch).
-            this.table = null;
-        }
-
+        const previous = this.layout;
         this.layout = mode;
+
+        // Keep both the layout being left and the one being shown mounted for the rest of the visit.
+        const mounted = { ...this.mountedLayouts };
+        let changed = false;
+        for (const name of [previous, mode]) {
+            if (name in mounted && !mounted[name]) {
+                mounted[name] = true;
+                changed = true;
+            }
+        }
+        if (changed) this.mountedLayouts = mounted;
+
+        // Pre-render: not started yet -> skip it; under way and the table is wanted now -> render the rest.
+        if (this.#prerender && (mode === 'table' || !this.#prerender.started)) {
+            this.#stopPrerender();
+        }
 
         if (mode === 'table') {
             this.isSearchVisible = false;
         }
+    }
+
+    /**
+     * Leaving the orders route. `(mut this.table)` keeps the table component on this singleton
+     * controller: left set, the next visit's table captures it through its setupTable reference and
+     * every visit chains to the previous one (rows, cells and DOM never freed). Layouts are rebuilt
+     * on demand next time.
+     */
+    resetKeepAlive() {
+        this.#stopPrerender();
+        this.table = null;
+        this.mountedLayouts = { map: false, table: false, kanban: false };
+    }
+
+    /** The live map has loaded its data: build the table in the background once things settle. */
+    @action onLiveMapLoaded() {
+        this.#schedulePrerender();
+    }
+
+    /**
+     * Pre-render the (hidden) table so the first switch to it is instant. Starts only after the live
+     * map and the order panel have loaded and no long task has run for a while, and then adds a few
+     * rows per idle callback, sized to the time left in that idle period, yielding to pending input.
+     * Skipped when the table has been shown already or the user switches layout before it starts.
+     */
+    #schedulePrerender() {
+        if (this.#prerender || this.mountedLayouts.table || this.layout !== 'map') return;
+        if (typeof window === 'undefined' || typeof window.requestIdleCallback !== 'function') return;
+        // Off switch (support / measurements): localStorage['fleetops:prerender'] = 'off'.
+        try {
+            if (window.localStorage?.getItem('fleetops:prerender') === 'off') return;
+        } catch {
+            // storage blocked: keep the default
+        }
+
+        const job = { started: false, timer: null, idle: null, observer: null, lastLongTask: performance.now(), since: performance.now() };
+        this.#prerender = job;
+        try {
+            job.observer = new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) job.lastLongTask = Math.max(job.lastLongTask, entry.startTime + entry.duration);
+            });
+            job.observer.observe({ type: 'longtask' });
+        } catch {
+            job.observer = null;
+        }
+
+        const SETTLE_MS = 1500;
+        const GIVE_UP_MS = 30000;
+        const waitForSettle = () => {
+            if (this.#prerender !== job) return;
+            const now = performance.now();
+            if (now - job.since > GIVE_UP_MS) return this.#stopPrerender();
+            const settled = this.orderListOverlay.loaded && now - job.lastLongTask >= SETTLE_MS && now - job.since >= SETTLE_MS;
+            if (!settled) {
+                job.timer = setTimeout(waitForSettle, 500);
+                return;
+            }
+            job.idle = window.requestIdleCallback(renderSlice);
+        };
+
+        let rendered = 0;
+        let msPerRow = 20;
+        const renderSlice = (deadline) => {
+            if (this.#prerender !== job || this.isDestroying || this.isDestroyed) return;
+            if (navigator.scheduling?.isInputPending?.()) {
+                job.idle = window.requestIdleCallback(renderSlice);
+                return;
+            }
+            const rows = typeof this.model?.toArray === 'function' ? this.model.toArray() : Array.from(this.model ?? []);
+            if (rows.length === 0) return this.#stopPrerender();
+
+            // First slice: the table shell and one row. Then as many rows as fit the idle time left.
+            const fit = Math.max(1, Math.floor((deadline.timeRemaining() - 4) / msPerRow));
+            const target = rendered === 0 ? 1 : Math.min(rows.length, rendered + fit);
+            const slice = rows.slice(0, target);
+            slice.meta = this.model?.meta;
+
+            const t0 = performance.now();
+            run(() => {
+                job.started = true;
+                if (!this.mountedLayouts.table) this.mountedLayouts = { ...this.mountedLayouts, table: true };
+                this.prerenderRows = slice;
+            });
+            if (rendered > 0) msPerRow = Math.max(2, (performance.now() - t0) / (target - rendered));
+            rendered = target;
+
+            if (rendered >= rows.length) {
+                // Every row is in: hand the table the model itself (same records, nothing re-renders).
+                this.#prerender = null;
+                job.observer?.disconnect();
+                run(() => (this.prerenderRows = null));
+                return;
+            }
+            job.idle = window.requestIdleCallback(renderSlice);
+        };
+
+        job.timer = setTimeout(waitForSettle, 500);
+    }
+
+    #stopPrerender() {
+        const job = this.#prerender;
+        if (!job) return;
+        this.#prerender = null;
+        clearTimeout(job.timer);
+        if (job.idle) window.cancelIdleCallback?.(job.idle);
+        job.observer?.disconnect();
+        if (this.prerenderRows) this.prerenderRows = null;
     }
 
     @action importOrders() {

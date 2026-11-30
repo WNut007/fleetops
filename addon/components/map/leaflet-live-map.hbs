@@ -17,6 +17,8 @@
     class="live-map-component {{@wrapperClass}}"
     {{did-update this.syncServiceAreaContextMenus this.serviceAreaActions.serviceAreas this.serviceAreaActions.serviceAreas.length}}
     {{did-update this.syncMarkers this.markersReady this.drivers this.vehicles this.places}}
+    {{did-insert this.syncHidden}}
+    {{did-update this.syncHidden @isHidden}}
 >
 
     {{#if this.shouldUseGoogleMaps}}

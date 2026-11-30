@@ -15,19 +15,24 @@
     </MapContainer::ViewSwitch>
 </MapContainer::Topbar>
 
-{{#if (eq this.layout "map")}}
+{{! Each layout is built the first time it is shown and then kept mounted (hidden) for the rest of the
+    visit, so switching back is a display toggle instead of a full rebuild of the map or the table. }}
+{{#if (or (eq this.layout "map") this.mountedLayouts.map)}}
+<div class="fleetops-layout-pane {{unless (eq this.layout 'map') 'is-hidden'}}">
     <Map as |Map|>
         <Map.Container>
             <Map.Toolbar />
             <Map.Search />
-            <Map.LeafletLiveMap />
+            <Map.LeafletLiveMap @isHidden={{not (eq this.layout "map")}} @onLoaded={{this.onLiveMapLoaded}} />
             <Map.OrderList />
             <Map.Drawer />
         </Map.Container>
     </Map>
+</div>
 {{/if}}
 
-{{#if (eq this.layout "table")}}
+{{#if (or (eq this.layout "table") this.mountedLayouts.table)}}
+<div class="fleetops-layout-pane {{unless (eq this.layout 'table') 'is-hidden'}}">
     <Layout::Resource::Tabular
         @registry="fleet-ops:order:table"
         @resource="order"
@@ -38,7 +43,7 @@
         @onClearBulkSearch={{fn (mut this.bulk_query)}}
         @onSubmitBulkSearch={{fn (mut this.bulk_query)}}
         @bulkSearchPlaceholder={{t "order.prompts.order-bulk-search"}}
-        @data={{@model}}
+        @data={{or this.prerenderRows @model}}
         @columns={{this.columns}}
         @page={{this.page}}
         @onPageChange={{fn (mut this.page)}}
@@ -67,11 +72,13 @@
             docsSource="fleet-ops-empty-orders"
         }}
         @tfootVerticalOffset="7"
-        @tfootVerticalOffsetElements="#next-view-section-subheader,.next-table-wrapper > table > thead,.next-map-container-topbar"
+        @tfootVerticalOffsetElements=".fleetops-layout-pane:not(.is-hidden) #next-view-section-subheader,.fleetops-layout-pane:not(.is-hidden) .next-table-wrapper > table > thead,.next-map-container-topbar"
     />
+</div>
 {{/if}}
 
-{{#if (eq this.layout "kanban")}}
+{{#if (or (eq this.layout "kanban") this.mountedLayouts.kanban)}}
+<div class="fleetops-layout-pane {{unless (eq this.layout 'kanban') 'is-hidden'}}">
     <Layout::Section::Header
         @title={{t "menu.order-board"}}
         @subtitle={{@model.length}}
@@ -103,6 +110,7 @@
     <Layout::Section::Body>
         <Order::Kanban @orders={{@model}} @headerOffset={{160}} @orderConfig={{this.type}} />
     </Layout::Section::Body>
+</div>
 {{/if}}
 
 {{outlet}}
