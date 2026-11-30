@@ -164,6 +164,27 @@ export default class MapManagerService extends Service {
     }
 
     /**
+     * Release a map the host already tears down itself (ember-leaflet calls map.remove()):
+     * drop the adapter's registries and references without removing the map again. Does nothing
+     * when another map has been bound since, so a late teardown cannot clear the new map.
+     *
+     * @param {*} mapInstance
+     * @param {*} [livemap] the live map component that owned it
+     */
+    @action releaseMap(mapInstance, livemap = null) {
+        if (livemap && this._livemap === livemap) {
+            this._livemap = null;
+        }
+        if (!mapInstance || this.adapter?._map !== mapInstance) {
+            return;
+        }
+        this.adapter.destroyMap?.({ removeMap: false });
+        this.isReady = false;
+        this.#resetReadyDeferred();
+        debug('[MapManager] Map released');
+    }
+
+    /**
      * Notify the adapter that the container has been resized.
      */
     @action invalidateSize() {

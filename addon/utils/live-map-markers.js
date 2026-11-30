@@ -64,11 +64,18 @@ export default class LiveMapMarkers {
     destroy() {
         for (const markers of Object.values(this.#markers)) {
             for (const entry of markers.values()) {
-                entry.layer.remove();
+                const layer = entry.layer;
+                layer.remove();
+                // The tooltip/popup callbacks and listeners close over the record and the live map.
+                layer.unbindTooltip?.();
+                layer.unbindPopup?.();
+                layer.off();
             }
             markers.clear();
         }
         this.map = null;
+        this.trigger = null;
+        this.onTooltipOpen = null;
     }
 
     #syncType(type, records) {

@@ -99,11 +99,13 @@ export default class LeafletAdapter extends MapAdapterInterface {
         return mapInstance;
     }
 
-    destroyMap() {
-        try {
-            this._map?.remove();
-        } catch (e) {
-            debug('[LeafletAdapter] Error removing map: ' + e.message);
+    destroyMap({ removeMap = true } = {}) {
+        if (removeMap) {
+            try {
+                this._map?.remove();
+            } catch (e) {
+                debug('[LeafletAdapter] Error removing map: ' + e.message);
+            }
         }
         this._map = null;
         this._markers.clear();

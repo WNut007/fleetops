@@ -14,6 +14,29 @@ export default class LeafletLayerVisibilityService extends Service {
         return this.leafletMapManager?.map;
     }
 
+    /**
+     * Forget every registered layer, renderer and pane state. Call when the map they belong to is
+     * destroyed or replaced: the registries are app-wide, so without this each map visit keeps every
+     * earlier layer (and through it the old L.Map and its DOM) alive.
+     */
+    reset() {
+        this.#renderersByPane.clear();
+        this.#byCategory.clear();
+        this.#byId.clear();
+        this.#paneState.clear();
+    }
+
+    /** Number of registered layers, for tests and diagnostics. */
+    get layerCount() {
+        let count = 0;
+        for (const set of this.#byCategory.values()) count += set.size;
+        return count;
+    }
+
+    getLayerById(category, id) {
+        return this.#byId.get(`${category}:${id}`) ?? null;
+    }
+
     /** Try to get the actual DOM element for any Leaflet layer type */
     #getLayerEl(layer) {
         return layer?.getElement?.() || layer?._path || layer?._icon || null;

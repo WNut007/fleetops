@@ -58,15 +58,25 @@ export default class LeafletMapManagerService extends Service {
     }
 
     setMap(map) {
-        this.map = map;
-        this._livemap = map.livemap;
+        if (this.map === map) return map;
+        // Callers awaiting the next map must not get the one being replaced or released.
+        if (this.map) this.#resetMapDeferred();
+        this.map = map ?? null;
+        this._livemap = map?.livemap ?? null;
 
         if (map) {
             this.#resolveMapSet?.(map);
-        } else {
-            this.#resetMapDeferred();
         }
         return map;
+    }
+
+    /** Forget `map` (and its draw control) if it is still the current map. */
+    releaseMap(map) {
+        if (!map || this.map !== map) return;
+        this.setMap(null);
+        this.drawControl = null;
+        this.drawControlFeatureGroup = null;
+        this.routingControl = null;
     }
 
     whenMapLoaded({ timeoutMs } = {}) {

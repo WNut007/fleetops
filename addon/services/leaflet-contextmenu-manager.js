@@ -113,6 +113,33 @@ export default class LeafletContextmenuManagerService extends Service {
     }
 
     /**
+     * Remove every registered context menu whose layer matches `predicate(layer, registry)`, with a
+     * single registry update (removeContextMenu copies the registry each call).
+     *
+     * @param {Function} predicate
+     * @returns {number} how many were removed
+     */
+    removeContextMenusWhere(predicate) {
+        const next = {};
+        let removed = 0;
+        for (const [name, registry] of Object.entries(this.contextMenuRegistry)) {
+            if (registry && predicate(registry.layer, registry)) {
+                try {
+                    registry.contextmenuApi?.removeAllItems?.();
+                    registry.layer?.unbindContextMenu?.();
+                } catch (error) {
+                    // the layer's map may already be removed; the registry entry still goes
+                }
+                removed++;
+            } else {
+                next[name] = registry;
+            }
+        }
+        if (removed) this.contextMenuRegistry = next;
+        return removed;
+    }
+
+    /**
      * Creates an internal registry name by camelizing the provided registry name and appending "ConextmenuRegistry" to it.
      *
      * @method createInternalRegistryName

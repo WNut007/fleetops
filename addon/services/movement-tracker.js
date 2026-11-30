@@ -218,6 +218,8 @@ export default class MovementTrackerService extends Service {
     @tracked channels = [];
     @tracked buffers = new Map();
     reconnectConsumer;
+    /** Channel ids already being listened to: each live map visit calls track() again per marker. */
+    #trackedChannelIds = new Set();
 
     constructor() {
         super(...arguments);
@@ -267,6 +269,7 @@ export default class MovementTrackerService extends Service {
             channel.close();
         });
         this.channels = [];
+        this.#trackedChannelIds.clear();
     }
 
     watch(models = []) {
@@ -318,6 +321,10 @@ export default class MovementTrackerService extends Service {
 
         // Listen on the specific channel
         const channelId = options?.channelId ?? `${type}.${identifier}`;
+        // Already listening: another subscribe would add a second consumer loop on the same channel
+        // (every event buffered again) and another entry in `channels`.
+        if (this.#trackedChannelIds.has(channelId)) return;
+        this.#trackedChannelIds.add(channelId);
         const channel = socket.subscribe(channelId);
 
         // Debug output

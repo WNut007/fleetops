@@ -64,6 +64,10 @@ export default class MapLeafletLiveMapComponent extends Component {
     tooltipElement = document.createElement('div');
     markers = null;
     _viewportReloadLocks = new Set();
+    /** Layers this map registered with the app-wide services, released in willDestroy. */
+    _registeredLayers = new Set();
+    /** model -> layer for every `model.leafletLayer` this map set. */
+    _layerModels = new Map();
 
     get tileUrl() {
         return this.mapSettings.getLeafletTileUrl(this.theme);
@@ -126,6 +130,40 @@ export default class MapLeafletLiveMapComponent extends Component {
             this.map.off('zoomend', this._viewportReloadHandler);
             this._viewportReloadHandler = null;
         }
+        this.#releaseMap();
+    }
+
+    /**
+     * Drop every app-wide reference to this map and component. The services below outlive the
+     * live map, so anything left in them keeps the old L.Map, its layers and DOM alive (each
+     * map <-> table switch used to retain ~20 MB). ember-leaflet calls map.remove() itself.
+     * Each reference is only cleared while it still points at this map/component.
+     */
+    #releaseMap() {
+        const map = this.map;
+        if (map && !this.shouldUseGoogleMaps) {
+            const layers = this._registeredLayers;
+            this.leafletContextmenuManager.removeContextMenusWhere((layer) => layer === map || layers.has(layer));
+            if (this.leafletMapManager.map === map) {
+                this.leafletLayerVisibilityManager.reset();
+            }
+            this.leafletMapManager.releaseMap(map);
+            this.mapManager.releaseMap(map, this);
+            for (const [model, layer] of this._layerModels) {
+                if (model && !model.isDestroyed && model.leafletLayer === layer) set(model, 'leafletLayer', null);
+            }
+            if (map.livemap === this) map.livemap = null;
+        } else if (this.mapManager.livemap === this) {
+            this.mapManager.setLivemap(null);
+        }
+        this._registeredLayers.clear();
+        this._layerModels.clear();
+        if (this.universe.get?.('component:fleet-ops:live-map') === this) {
+            this.universe.set('component:fleet-ops:live-map', null);
+        }
+        this.tooltipRecord = null;
+        this.tooltipElement?.replaceChildren();
+        this.map = null;
     }
 
     @action didLoad({ target: map }) {
@@ -535,6 +573,10 @@ export default class MapLeafletLiveMapComponent extends Component {
     }
 
     #setMap(map) {
+        // A new map from the same component: forget the previous map's layers first.
+        if (this.map && this.map !== map && this.leafletMapManager.map === this.map) {
+            this.leafletLayerVisibilityManager.reset();
+        }
         set(map, 'livemap', this);
         this.map = map;
         this.markers?.destroy();
@@ -597,6 +639,8 @@ export default class MapLeafletLiveMapComponent extends Component {
         const type = getModelName(model);
         // Leaflet backward-compat: keep leafletLayer for existing code
         set(model, 'leafletLayer', layer);
+        this._registeredLayers.add(layer);
+        this._layerModels.set(model, layer);
         set(layer, 'record_id', model.id);
         set(layer, 'record_type', type);
         this.leafletLayerVisibilityManager.registerLayer(pluralize(type), layer, { id: model.id, hidden });
