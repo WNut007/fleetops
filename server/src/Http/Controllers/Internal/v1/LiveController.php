@@ -248,13 +248,16 @@ class LiveController extends Controller
     {
         $bounds      = $this->normalizeLiveBounds($request);
         $limit       = $this->normalizeLiveLimit($request);
-        $cacheParams = ['bounds' => $bounds, 'limit' => $limit];
+        // The map needs only the vehicle's identity, plate, status, position and devices (Index\DriverVehicle);
+        // the console reloads the full driver / vehicle before a panel or form uses them.
+        $request->attributes->set(DriverResource::COMPACT_VEHICLE, true);
+        $cacheParams = ['bounds' => $bounds, 'limit' => $limit, 'shape' => 'compact-vehicle'];
 
         return LiveCacheService::remember('drivers', $cacheParams, function () use ($bounds, $limit) {
             // currentOrder is read by the driver resource for every row; loading it here avoids
             // one query per driver.
             $query = Driver::where(['company_uuid' => session('company')])
-                ->with(['user', 'vehicle.devices', 'vehicle.vendor:uuid,name', 'currentOrder'])
+                ->with(['user', 'vehicle.devices', 'currentOrder'])
                 ->withCount('orders')
                 ->applyDirectivesForPermissions('fleet-ops list driver');
 

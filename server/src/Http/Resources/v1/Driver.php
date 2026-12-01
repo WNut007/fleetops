@@ -21,6 +21,13 @@ class Driver extends FleetbaseResource
     public const COMPACT_JOBS = 'fleetops.compact_driver_jobs';
 
     /**
+     * Request attribute: nest the driver's vehicle as Index\DriverVehicle (what the live map shows)
+     * instead of the full vehicle, and mark the driver as an index resource so the console reloads
+     * the full driver before it is viewed in a panel or edited. Set by the live map's drivers.
+     */
+    public const COMPACT_VEHICLE = 'fleetops.compact_driver_vehicle';
+
+    /**
      * Transform the resource into an array.
      *
      * @param \Illuminate\Http\Request $request
@@ -29,6 +36,8 @@ class Driver extends FleetbaseResource
      */
     public function toArray($request)
     {
+        $compactVehicle = (bool) request()->attributes->get(static::COMPACT_VEHICLE);
+
         return $this->withCustomFields([
             'id'                            => $this->when(Http::isInternalRequest(), $this->id, $this->public_id),
             'uuid'                          => $this->when(Http::isInternalRequest(), $this->uuid),
@@ -58,7 +67,7 @@ class Driver extends FleetbaseResource
             'vendor_name'                   => $this->when(Http::isInternalRequest(), $this->vendor_name),
             'assigned_orders_count'         => $this->when(Http::isInternalRequest(), fn () => $this->assignedOrdersCount()),
             'current_order_reference'       => $this->when(Http::isInternalRequest(), fn () => $this->currentOrderReference()),
-            'vehicle'                       => $this->whenLoaded('vehicle', fn () => new VehicleWithoutDriver($this->vehicle)),
+            'vehicle'                       => $this->whenLoaded('vehicle', fn () => $compactVehicle ? new Index\DriverVehicle($this->vehicle) : new VehicleWithoutDriver($this->vehicle)),
             'current_job'                   => $this->whenLoaded('currentJob', fn () => request()->attributes->get(static::COMPACT_JOBS) ? new Index\Order($this->currentJob) : new Order($this->currentJob)),
             'current_job_id'                => $this->when(Http::isInternalRequest(), data_get($this, 'currentJob.tracking')),
             'jobs'                          => $this->whenLoaded('jobs', fn () => $this->getJobs()),
@@ -88,7 +97,7 @@ class Driver extends FleetbaseResource
             'max_distance'                  => $this->max_distance,
             'time_window_start'             => $this->time_window_start,
             'time_window_end'               => $this->time_window_end,
-            'meta'                          => data_get($this, 'meta', Utils::createObject()),
+            'meta'                          => $compactVehicle ? $this->indexResourceMeta() : data_get($this, 'meta', Utils::createObject()),
             'updated_at'                    => $this->updated_at,
             'created_at'                    => $this->created_at,
         ]);
@@ -225,5 +234,17 @@ class Driver extends FleetbaseResource
     protected function avatarValue()
     {
         return $this->resource->isDirty('avatar_url') ? $this->resource->getOriginal('avatar_url') : $this->resource->avatar_url;
+    }
+
+    /**
+     * The driver's meta with the index-resource marker (see COMPACT_VEHICLE).
+     */
+    protected function indexResourceMeta(): array
+    {
+        $meta = data_get($this, 'meta');
+        $meta = is_array($meta) ? $meta : (array) ($meta ?? []);
+        $meta['_index_resource'] = true;
+
+        return $meta;
     }
 }

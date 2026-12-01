@@ -1,6 +1,7 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import reloadIndexResource from '../../../../utils/reload-index-resource';
 
 export default class ManagementDriversIndexEditRoute extends Route {
     @service store;
@@ -25,6 +26,11 @@ export default class ManagementDriversIndexEditRoute extends Route {
 
     model({ public_id }) {
         return this.store.findRecord('driver', public_id);
+    }
+
+    /** A driver from the live map has a compact vehicle: edit the full driver. */
+    afterModel(model) {
+        return reloadIndexResource(model);
     }
 
     async setupController(controller, model) {
