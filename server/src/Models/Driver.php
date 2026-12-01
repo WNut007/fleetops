@@ -23,6 +23,7 @@ use Fleetbase\Traits\HasPublicId;
 use Fleetbase\Traits\HasUuid;
 use Fleetbase\Traits\SendsWebhooks;
 use Fleetbase\Traits\TracksApiCredential;
+use Fleetbase\FleetOps\Traits\StripsIndexResourceMarker;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,6 +58,7 @@ class Driver extends Model
     use LogsActivity;
     use CausesActivity;
     use HasCustomFields;
+    use StripsIndexResourceMarker;
     /**
      * Schedule item statuses in which a driver is expected on shift. The
      * `schedule_items.status` enum has no `active`; a shift a driver is

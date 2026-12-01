@@ -20,6 +20,7 @@ use Fleetbase\Traits\HasUuid;
 use Fleetbase\Traits\Searchable;
 use Fleetbase\Traits\SendsWebhooks;
 use Fleetbase\Traits\TracksApiCredential;
+use Fleetbase\FleetOps\Traits\StripsIndexResourceMarker;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -35,6 +36,7 @@ class Place extends Model
     use SpatialTrait;
     use HasMetaAttributes;
     use HasCustomFields;
+    use StripsIndexResourceMarker;
 
     /**
      * The database table used by the model.

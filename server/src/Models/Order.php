@@ -33,6 +33,7 @@ use Fleetbase\Traits\HasUuid;
 use Fleetbase\Traits\Searchable;
 use Fleetbase\Traits\SendsWebhooks;
 use Fleetbase\Traits\TracksApiCredential;
+use Fleetbase\FleetOps\Traits\StripsIndexResourceMarker;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,6 +63,7 @@ class Order extends Model
     use LogsActivity;
     use HasTrackingNumber;
     use HasCustomFields;
+    use StripsIndexResourceMarker;
 
     /**
      * The database table used by the model.

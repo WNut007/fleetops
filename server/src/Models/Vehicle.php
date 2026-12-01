@@ -20,6 +20,7 @@ use Fleetbase\Traits\HasPublicId;
 use Fleetbase\Traits\HasUuid;
 use Fleetbase\Traits\Searchable;
 use Fleetbase\Traits\TracksApiCredential;
+use Fleetbase\FleetOps\Traits\StripsIndexResourceMarker;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -45,6 +46,7 @@ class Vehicle extends Model
     use LogsActivity;
     use HasMetaAttributes;
     use HasCustomFields;
+    use StripsIndexResourceMarker;
 
     /**
      * The database table used by the model.
