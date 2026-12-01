@@ -19,7 +19,7 @@
         <Layout::Sidebar::Item
             @icon="circle"
             @iconSize="2xs"
-            @iconClass={{if driver.online "text-green-500" "text-yellow-200"}}
+            @iconClass={{if driver.online "text-status-online" "text-status-offline"}}
             @onClick={{fn this.onDriverClicked driver}}
             class="driver-nav-item"
             @dropdownButton={{true}}

@@ -59,7 +59,7 @@
                                 <div class="mr-2">
                                     <div class="relative">
                                         <img src={{vehicle.photo_url}} alt={{vehicle.display_name}} class="w-5 h-5" />
-                                        <FaIcon @icon="circle" class="absolute right-0 top-0 -mr-1 -mt-1 {{if vehicle.online 'text-green-500' 'text-yellow-200'}}" />
+                                        <FaIcon @icon="circle" class="absolute right-0 top-0 -mr-1 -mt-1 {{if vehicle.online 'text-status-online' 'text-status-offline'}}" />
                                     </div>
                                 </div>
                                 <div>

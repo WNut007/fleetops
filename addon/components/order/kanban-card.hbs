@@ -86,7 +86,7 @@
                             class="w-5 h-5 rounded-lg shadow-sm"
                             alt={{@card.driver_assigned.name}}
                         />
-                        <FaIcon @icon="circle" @size="2xs" class="absolute left-0 top-0 h-2 w-2 -ml-1 -mt-1 {{if @card.driver_assigned.online 'text-green-500' 'text-yellow-200'}}" />
+                        <FaIcon @icon="circle" @size="2xs" class="absolute left-0 top-0 h-2 w-2 -ml-1 -mt-1 {{if @card.driver_assigned.online 'text-status-online' 'text-status-offline'}}" />
                     </div>
                     <div class="resource-assigned-details">
                         <div class="font-semibold text-xs">{{t "fleetops-ui.components.order.kanban-card.driver-assigned"}}</div>

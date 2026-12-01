@@ -21,7 +21,7 @@
         <Layout::Sidebar::Item
             @icon="circle"
             @iconSize="2xs"
-            @iconClass={{if vehicle.online "text-green-500" "text-yellow-200"}}
+            @iconClass={{if vehicle.online "text-status-online" "text-status-offline"}}
             @onClick={{fn this.onVehicleClicked vehicle}}
             @rightSideComponent={{@itemRightSideComponent}}
             @rightSideComponentContext={{@itemRightSideComponentContext}}

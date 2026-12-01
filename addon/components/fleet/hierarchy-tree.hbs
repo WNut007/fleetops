@@ -108,7 +108,7 @@
                         data-test-fleet-hierarchy-row="driver"
                         {{on "click" (fn this.viewDriver row.driver)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.driver.online 'bg-green-500' 'bg-yellow-300'}}" aria-hidden="true"></span>
+                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.driver.online 'bg-status-online' 'bg-status-offline'}}" aria-hidden="true"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate font-medium leading-4" title={{this.displayName row.driver}}>{{this.displayName row.driver}}</span>
                             <span class="block truncate text-xs leading-4 text-gray-400">{{t
@@ -126,7 +126,7 @@
                         data-test-fleet-hierarchy-row="vehicle"
                         {{on "click" (fn this.viewVehicle row.vehicle)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.vehicle.online 'bg-green-500' 'bg-yellow-300'}}" aria-hidden="true"></span>
+                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.vehicle.online 'bg-status-online' 'bg-status-offline'}}" aria-hidden="true"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate font-medium leading-4" title={{this.displayName row.vehicle}}>{{this.displayName row.vehicle}}</span>
                             <span class="block truncate text-xs leading-4 text-gray-400">{{t

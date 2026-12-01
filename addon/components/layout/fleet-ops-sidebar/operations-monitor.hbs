@@ -53,7 +53,7 @@
                     data-test-operations-monitor-row
                 >
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateDriver driver)}}>
-                        <span class="h-2 w-2 shrink-0 rounded-full {{if driver.online 'bg-green-500' 'bg-yellow-300'}}"></span>
+                        <span class="h-2 w-2 shrink-0 rounded-full {{if driver.online 'bg-status-online' 'bg-status-offline'}}"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate leading-5">{{or driver.displayName driver.display_name driver.name driver.public_id}}</span>
                             <span class="block truncate text-xs leading-4 text-gray-400">{{if
@@ -118,7 +118,7 @@
                     data-test-operations-monitor-row
                 >
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateVehicle vehicle)}}>
-                        <span class="h-2 w-2 shrink-0 rounded-full {{if vehicle.online 'bg-green-500' 'bg-yellow-300'}}"></span>
+                        <span class="h-2 w-2 shrink-0 rounded-full {{if vehicle.online 'bg-status-online' 'bg-status-offline'}}"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate leading-5">{{or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id}}</span>
                             <span class="block truncate text-xs leading-4 text-gray-400">{{if
@@ -224,7 +224,7 @@
                         data-test-operations-monitor-row
                         {{on "click" (fn this.locateDriver row.driver)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.driver.online 'bg-green-500' 'bg-yellow-300'}}"></span>
+                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.driver.online 'bg-status-online' 'bg-status-offline'}}"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate leading-4">{{or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id}}</span>
                             <span class="block truncate text-xs leading-4 text-gray-400">{{t
@@ -245,7 +245,7 @@
                         data-test-operations-monitor-row
                         {{on "click" (fn this.locateVehicle row.vehicle)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.vehicle.online 'bg-green-500' 'bg-yellow-300'}}"></span>
+                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.vehicle.online 'bg-status-online' 'bg-status-offline'}}"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate leading-4">{{or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.public_id}}</span>
                             <span class="block truncate text-xs leading-4 text-gray-400">{{t

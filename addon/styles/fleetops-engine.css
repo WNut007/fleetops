@@ -51,14 +51,18 @@ body[data-theme='dark']
 
 .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.online-status,
 .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-green-500,
-.next-fleet-summary-fleet .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-green-500 {
-    color: rgb(34 197 94) !important;
+.next-fleet-summary-fleet .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-green-500,
+.next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-status-online {
+    /* online = theme complete colour */
+    color: var(--complete) !important;
 }
 
 .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.idle-status,
 .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-yellow-200,
-.next-fleet-summary-fleet .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-yellow-200 {
-    color: rgb(254 240 138) !important;
+.next-fleet-summary-fleet .next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-yellow-200,
+.next-content-panel-body > .next-content-panel-body-inner > a.next-nav-item > .next-nav-item-icon-container > svg.text-status-offline {
+    /* offline = theme closed colour (was pale yellow) */
+    color: var(--closed) !important;
 }
 
 .next-fleet-summary {
@@ -1992,7 +1996,7 @@ body[data-theme='dark']
     > .next-content-panel-body-inner
     > .next-content-panel-wrapper
     .next-content-panel-header {
-    border-bottom: 1px #374151 solid;
+    border-bottom: 1px var(--border) solid;
 }
 
 .next-content-overlay-panel-body.fleetops-order-list-overlay
@@ -2007,10 +2011,10 @@ body[data-theme='dark']
     transition-property: all;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-    background-color: #fff;
-    border-bottom: 1px #e5e7eb solid;
+    background-color: var(--surface);
+    border-bottom: 1px var(--border) solid;
     min-height: 196px;
-    color: #111827;
+    color: var(--text);
 }
 
 body[data-theme='dark']
@@ -2019,9 +2023,9 @@ body[data-theme='dark']
     .next-content-panel-body
     > .next-content-panel-body-inner
     .order-listings-row-container {
-    background-color: #1f2937;
-    border-bottom: 1px #374151 solid;
-    color: #fff;
+    background-color: var(--surface);
+    border-bottom: 1px var(--border) solid;
+    color: var(--text);
 }
 
 body[data-theme='dark']
@@ -2030,9 +2034,9 @@ body[data-theme='dark']
     .next-content-panel-body
     > .next-content-panel-body-inner
     .order-listings-row-container.selected {
-    background-color: #1e3a8a;
-    border-bottom: 1px #1d4ed8 solid;
-    color: #fff;
+    background-color: var(--accent-bg);
+    border-bottom: 1px var(--border) solid;
+    color: var(--accent);
 }
 
 .next-content-overlay-panel-body.fleetops-order-list-overlay
@@ -2040,9 +2044,9 @@ body[data-theme='dark']
     .next-content-panel-body
     > .next-content-panel-body-inner
     .order-listings-row-container.selected {
-    background-color: #1e3a8a;
-    border-bottom: 1px #1d4ed8 solid;
-    color: #fff;
+    background-color: var(--accent-bg);
+    border-bottom: 1px var(--border) solid;
+    color: var(--accent);
 }
 
 .next-content-overlay-panel-body.fleetops-order-list-overlay
