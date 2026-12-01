@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import preparePlaceForSave from 'dummy/utils/prepare-place-for-save';
+import preparePlaceForSave from '@fleetbase/fleetops-engine/utils/prepare-place-for-save';
 
 class PlaceRecordStub {
     static eachAttribute(callback) {

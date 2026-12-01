@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import normalizeOrderConfigFlow, { getOrderConfigFlowRootCode } from 'dummy/utils/normalize-order-config-flow';
+import normalizeOrderConfigFlow, { getOrderConfigFlowRootCode } from '@fleetbase/fleetops-engine/utils/normalize-order-config-flow';
 
 module('Unit | Utility | normalize-order-config-flow', function () {
     test('it preserves keyed flow graph configs', function (assert) {

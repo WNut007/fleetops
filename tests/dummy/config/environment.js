@@ -18,6 +18,13 @@ module.exports = function (environment) {
             // Here you can pass flags/options to your application instance
             // when it is created
         },
+
+        // ember-core's fetch service and adapters read API.host when their modules load (the console
+        // host provides this block; the dummy app stands in for it).
+        API: {
+            host: 'http://localhost',
+            namespace: 'int/v1',
+        },
     };
 
     if (environment === 'development') {

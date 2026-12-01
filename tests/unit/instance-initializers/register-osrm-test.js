@@ -1,7 +1,7 @@
 import Application from '@ember/application';
 
 import config from 'dummy/config/environment';
-import { initialize } from 'dummy/instance-initializers/register-osrm';
+import { initialize } from '@fleetbase/fleetops-engine/instance-initializers/register-osrm';
 import { module, test } from 'qunit';
 import Resolver from 'ember-resolver';
 import { run } from '@ember/runloop';
@@ -24,6 +24,9 @@ module('Unit | Instance Initializer | register-osrm', function (hooks) {
         });
 
         this.instance = this.application.buildInstance();
+
+        // The console sets this on boot; route-optimization registers its engine registry on it.
+        this.instance.lookup('service:universe').applicationInstance = this.instance;
     });
     hooks.afterEach(function () {
         run(this.instance, 'destroy');
