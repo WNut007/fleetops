@@ -6,10 +6,10 @@
             <div class="mr-1.5">{{t "common.table"}}</div>
             <Badge
                 class="flex items-center justify-center -mr-4"
-                @spanClass="rounded-full items-center justify-center h-5 w-7"
+                @spanClass="rounded-full items-center justify-center h-5 min-w-[1.75rem] px-1.5 tabular-nums"
                 @hideStatusDot={{true}}
                 @status="info"
-            >{{this.orders.meta.total}}</Badge>
+            >{{format-number this.orders.meta.total}}</Badge>
         </button>
         <button type="button" id="ops-kanban-view-button" class="{{if (eq this.layout 'kanban') 'active'}}" {{on "click" (fn this.changeLayout "kanban")}}>{{t "common.board"}}</button>
     </MapContainer::ViewSwitch>

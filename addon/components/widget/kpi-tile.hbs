@@ -28,7 +28,7 @@
             </div>
         {{else if this.data}}
             <div class="flex items-baseline gap-1.5 kpi-tile-value-row">
-                <span class="text-2xl font-bold leading-none truncate {{this.valueTextClass}}">
+                <span class="text-2xl font-bold leading-none truncate tabular-nums {{this.valueTextClass}}">
                     {{#if (eq this.format "money")}}
                         {{format-currency this.data.value this.currency}}
                     {{else if (eq this.format "meters")}}
@@ -36,7 +36,7 @@
                     {{else if (eq this.format "duration")}}
                         {{format-duration this.data.value}}
                     {{else}}
-                        {{this.data.value}}
+                        {{format-number this.data.value}}
                     {{/if}}
                 </span>
                 {{#if this.hasDelta}}
