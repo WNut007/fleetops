@@ -12,6 +12,7 @@ export default class MapToolbarComponent extends Component {
     @service globalSearch;
     @service fetch;
     @service liveMapPrefetch;
+    @service location;
     @tracked activeOrderCount = 0;
 
     constructor() {
@@ -37,6 +38,11 @@ export default class MapToolbarComponent extends Component {
 
     @action zoomOut() {
         return this.mapManager.zoomOut?.();
+    }
+
+    /** The only place the console asks the browser for the user's position (see utils/location-privacy). */
+    @task({ drop: true }) *locateUser() {
+        return yield this.location.locateUser();
     }
 
     /**

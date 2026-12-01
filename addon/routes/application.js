@@ -37,10 +37,9 @@ export default class ApplicationRoute extends Route {
             return this.hostRouter.transitionTo('console');
         }
 
-        await this.location.getUserLocation();
-        await this.#loadRoutingSettings();
-        await this.#loadTrackingSettings();
-        await this.#loadMapSettings();
+        // Independent of each other: one round trip instead of four in a row before any Fleet-Ops page
+        // renders (getUserLocation loads the map settings first).
+        await Promise.all([this.location.getUserLocation(), this.#loadRoutingSettings(), this.#loadTrackingSettings(), this.#loadMapSettings()]);
     }
 
     async #loadRoutingSettings() {

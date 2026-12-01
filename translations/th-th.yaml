@@ -688,6 +688,8 @@ map:
     create: สร้างออเดอร์
     view-order: ดูออเดอร์
     view-service-area: ดูพื้นที่ให้บริการ
+    my-location: ตำแหน่งของฉัน
+    my-location-unavailable: เบราว์เซอร์ไม่สามารถระบุตำแหน่งของคุณได้
     visibility: การแสดงผลบนแผนที่
     scope: ขอบเขต
 activity:

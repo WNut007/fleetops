@@ -10,6 +10,20 @@
                 <FaIcon @icon="minus" id="map-toolbar-zoom-out-button" @prefix="fas" class="text-gray-100" />
             </button>
         </div>
+        <div id="map-toolbar-my-location-button-wrapper">
+            <button
+                type="button"
+                id="map-toolbar-my-location-button"
+                class="toolbar-button"
+                aria-label={{t "map.toolbar.my-location"}}
+                title={{t "map.toolbar.my-location"}}
+                disabled={{this.locateUser.isRunning}}
+                data-test-my-location
+                {{on "click" (perform this.locateUser)}}
+            >
+                <FaIcon @icon={{if this.locateUser.isRunning "spinner" "location-arrow"}} @spin={{this.locateUser.isRunning}} @prefix="fas" class="text-gray-100" />
+            </button>
+        </div>
     </div>
     <div class="next-map-container-toolbar-panel next-map-container-toolbar-actions">
         {{#let (cannot "fleet-ops create order") as |unauthorized|}}

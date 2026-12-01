@@ -5,6 +5,7 @@ import { isArray } from '@ember/array';
 import { later } from '@ember/runloop';
 import { debug } from '@ember/debug';
 import { isLatitude, isLongitude, isZoom } from '../utils/map-default-view';
+import { ipLookupEnabled, configuredDefaultCenter, BANGKOK } from '../utils/location-privacy';
 
 /**
  * Service for managing and retrieving user location data.
@@ -51,6 +52,18 @@ export default class LocationService extends Service {
      * @type {MapSettingsService}
      */
     @service mapSettings;
+
+    /**
+     * Notifications, for a failed "my location" request.
+     * @type {NotificationsService}
+     */
+    @service notifications;
+
+    /**
+     * Translations for the "my location" messages.
+     * @type {IntlService}
+     */
+    @service intl;
 
     /**
      * Current latitude of the user.
@@ -136,7 +149,9 @@ export default class LocationService extends Service {
             const coordinates = await this.fetch.cachedGet('fleet-ops/live/coordinates', {}, { expirationInterval: 1, expirationIntervalUnit: 'hour' });
 
             if (isBlank(coordinates)) {
-                return await this.getUserLocationFromNavigator();
+                // Without the IP lookup nothing guesses the user's position in the background:
+                // the browser is asked only when the user clicks "my location" (locateUser).
+                return ipLookupEnabled() ? await this.getUserLocationFromNavigator() : this.getDefaultLocation();
             }
 
             if (isArray(coordinates) && coordinates.length > 0) {
@@ -234,6 +249,10 @@ export default class LocationService extends Service {
      * @returns {Object} An object containing latitude and longitude from WHOIS data or default values.
      */
     getUserLocationFromWhois() {
+        if (!ipLookupEnabled()) {
+            return this.getDefaultLocation();
+        }
+
         const whois = this.currentUser.getOption('whois', {}) ?? {};
         const latitude = Number(whois.latitude);
         const longitude = Number(whois.longitude);
@@ -246,6 +265,45 @@ export default class LocationService extends Service {
 
         this.updateLocation(location);
         return { latitude: location.latitude, longitude: location.longitude };
+    }
+
+    /**
+     * Where maps open when the IP lookup is off and neither a company default view nor live data
+     * placed them: the deployment's configured default centre, else the centre of the company's
+     * country, else Bangkok. Replaces the IP lookup and the background browser geolocation.
+     *
+     * @returns {Object} An object containing latitude and longitude.
+     */
+    getDefaultLocation() {
+        const location = configuredDefaultCenter() ?? this.mapSettings.companyCountryCenter ?? BANGKOK;
+        this.updateLocation(location);
+        return { latitude: location.latitude, longitude: location.longitude };
+    }
+
+    /**
+     * "My location": asks the browser for the user's position because the user asked for it, and
+     * moves the maps there. Unlike getUserLocationFromNavigator it never falls back to a guess.
+     *
+     * @returns {Promise<Object|null>} The coordinates, or null when the browser could not tell.
+     */
+    async locateUser() {
+        if (!window.navigator?.geolocation) {
+            this.notifications.warning(this.intl.t('map.toolbar.my-location-unavailable'));
+            return null;
+        }
+
+        try {
+            const position = await new Promise((resolve, reject) =>
+                window.navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
+            );
+            const { latitude, longitude } = position.coords;
+            this.updateLocation({ latitude, longitude, zoom: 15 });
+            return { latitude, longitude };
+        } catch (error) {
+            debug(`LocationService: my location failed: ${error?.message ?? error}`);
+            this.notifications.warning(this.intl.t('map.toolbar.my-location-unavailable'));
+            return null;
+        }
     }
 
     /**

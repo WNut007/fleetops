@@ -701,6 +701,8 @@ map:
         create: Create Order
         view-order: View Orders
         view-service-area: View Service Areas
+        my-location: My Location
+        my-location-unavailable: Your browser could not share your location.
         visibility: Visibility Controls
         scope: Scope
 
