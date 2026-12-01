@@ -66,6 +66,34 @@ module('Unit | Service | movement-tracker | EventBuffer', function () {
 
         assert.strictEqual(model.updated_at.toISOString(), '2026-11-21T04:44:12.000Z', 'not 7 hours off in Bangkok');
     });
+
+    test('while paused (map hidden) only the newest position is kept, and resume jumps to it without a slide', async function (assert) {
+        const model = driver();
+        const moves = [];
+        const marker = {
+            _map: { distance: () => 100 },
+            getLatLng: () => ({ lat: 13.7, lng: 100.5 }),
+            setLatLng: (latLng) => moves.push(['jump', latLng]),
+            slideTo: (latLng) => moves.push(['slide', latLng]),
+        };
+        model.leafletLayer = marker;
+        const buffer = new EventBuffer(model, { mapManager: noMarkers, waitTime: 60000 });
+        buffer.start();
+        buffer.pause();
+
+        buffer.add({ event: 'driver.location_changed', created_at: '2026-11-20T01:00:01Z', data: { location: point(100.51, 13.71) } });
+        buffer.add({ event: 'driver.location_changed', created_at: '2026-11-20T01:00:02Z', data: { location: point(100.52, 13.72) } });
+        assert.strictEqual(buffer.events.length, 1, 'older held positions are dropped');
+        assert.strictEqual(buffer.intervalId !== undefined, true);
+
+        buffer.resume();
+        await buffer.process.last;
+
+        assert.deepEqual(moves, [['jump', [13.72, 100.52]]], 'one jump to the newest position, no animation');
+        assert.deepEqual(model.location, point(100.52, 13.72));
+        assert.false(buffer.paused);
+        buffer.stop();
+    });
 });
 
 module('Unit | Service | movement-tracker | serverTime', function () {
