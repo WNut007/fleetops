@@ -11,6 +11,7 @@ export default class MapToolbarComponent extends Component {
     @service mapDrawer;
     @service globalSearch;
     @service fetch;
+    @service liveMapPrefetch;
     @tracked activeOrderCount = 0;
 
     constructor() {
@@ -61,7 +62,8 @@ export default class MapToolbarComponent extends Component {
 
     @task *getActiveOrderCount() {
         try {
-            const count = yield this.fetch.get('fleet-ops/metrics', { discover: ['active_live_orders'] });
+            const params = { discover: ['active_live_orders'] };
+            const count = yield this.liveMapPrefetch.take('fleet-ops/metrics', params) ?? this.fetch.get('fleet-ops/metrics', params);
             this.activeOrderCount = count.active_live_orders;
             return count;
         } catch (err) {

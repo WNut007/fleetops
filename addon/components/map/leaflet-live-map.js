@@ -34,6 +34,7 @@ export default class MapLeafletLiveMapComponent extends Component {
     @service geofence;
     @service location;
     @service fetch;
+    @service liveMapPrefetch;
     @service abilities;
     @service intl;
     @service universe;
@@ -375,7 +376,8 @@ export default class MapLeafletLiveMapComponent extends Component {
         }
 
         try {
-            const vehicles = yield this.fetch.get('fleet-ops/live/vehicles', { limit: this.liveViewportResourceLimit });
+            const params = { limit: this.liveViewportResourceLimit };
+            const vehicles = yield this.liveMapPrefetch.take('fleet-ops/live/vehicles', params) ?? this.fetch.get('fleet-ops/live/vehicles', params);
             const bounds = positionedBounds(vehicles);
             if (!bounds) {
                 return false;
@@ -467,7 +469,8 @@ export default class MapLeafletLiveMapComponent extends Component {
         const url = `fleet-ops/live/${path}`;
 
         try {
-            const data = yield this.fetch.get(url, params, { normalizeToEmberData: true, normalizeModelType: singularize(dasherize(name)) });
+            const fetchOptions = { normalizeToEmberData: true, normalizeModelType: singularize(dasherize(name)) };
+            const data = yield this.liveMapPrefetch.take(url, params, fetchOptions) ?? this.fetch.get(url, params, fetchOptions);
 
             this.trigger(callback, data);
             this[name] = data;

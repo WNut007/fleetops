@@ -3,6 +3,7 @@ import { inject as service } from '@ember/service';
 
 export default class OperationsOrdersIndexRoute extends Route {
     @service store;
+    @service liveMapPrefetch;
 
     queryParams = {
         page: { refreshModel: true },
@@ -31,8 +32,22 @@ export default class OperationsOrdersIndexRoute extends Route {
         layout: { refreshModel: false },
     };
 
+    /**
+     * The map layout does not wait for the orders table page: the live map's own requests start here
+     * instead (before the page renders), and the controller loads the page when the table or board is
+     * shown, or before the idle table pre-render.
+     */
     model(params) {
+        if ((params.layout ?? 'map') === 'map') {
+            this.liveMapPrefetch.start();
+            return { deferredOrderQuery: { ...params } };
+        }
         return this.store.query('order', params);
+    }
+
+    setupController(controller, model) {
+        super.setupController(...arguments);
+        controller.useOrders?.(model);
     }
 
     resetController(controller, isExiting) {

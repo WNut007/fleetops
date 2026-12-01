@@ -47,4 +47,68 @@ module('Unit | Controller | operations/orders/index | keep-alive', function (hoo
         assert.deepEqual(controller.mountedLayouts, { map: false, table: false, kanban: false });
         assert.strictEqual(controller.prerenderRows, null);
     });
+
+    test('map layout: the orders page is loaded when the table is shown, once, and feeds the table', async function (assert) {
+        const page = Object.assign([{ id: 'o1' }], { meta: { total: 1 } });
+        const queries = [];
+        this.owner.unregister('service:store');
+        this.owner.register(
+            'service:store',
+            class extends Service {
+                query(type, params) {
+                    queries.push([type, params]);
+                    return Promise.resolve(page);
+                }
+            }
+        );
+        const controller = this.owner.lookup('controller:operations/orders/index');
+        controller.model = { deferredOrderQuery: { page: 1, layout: 'map' } };
+        controller.useOrders(controller.model);
+
+        assert.strictEqual(controller.orders, null, 'nothing is loaded on the map layout');
+        assert.strictEqual(queries.length, 0);
+
+        controller.changeLayout('table');
+        controller.changeLayout('map');
+        controller.changeLayout('table');
+        await controller.loadOrders();
+
+        assert.deepEqual(queries, [['order', { page: 1, layout: 'map' }]], 'one request');
+        assert.strictEqual(controller.orders, page);
+    });
+
+    test('a new query on the map layout keeps a mounted table showing its rows until the new page arrives', async function (assert) {
+        let resolveSecond;
+        const first = Object.assign([{ id: 'o1' }], { meta: { total: 1 } });
+        const second = Object.assign([{ id: 'o2' }], { meta: { total: 1 } });
+        const pages = [Promise.resolve(first), new Promise((resolve) => (resolveSecond = () => resolve(second)))];
+        this.owner.unregister('service:store');
+        this.owner.register(
+            'service:store',
+            class extends Service {
+                query() {
+                    return pages.shift();
+                }
+            }
+        );
+        const controller = this.owner.lookup('controller:operations/orders/index');
+        controller.useOrders({ deferredOrderQuery: { page: 1 } });
+        controller.changeLayout('table');
+        await controller.loadOrders();
+        controller.changeLayout('map');
+
+        controller.useOrders({ deferredOrderQuery: { page: 2 } });
+        assert.strictEqual(controller.orders, first, 'old rows stay');
+        resolveSecond();
+        await controller.loadOrders();
+        assert.strictEqual(controller.orders, second);
+    });
+
+    test('the table and board layouts use the route page as before', function (assert) {
+        const controller = this.owner.lookup('controller:operations/orders/index');
+        const page = [{ id: 'o1' }];
+        controller.model = page;
+        controller.useOrders(page);
+        assert.strictEqual(controller.orders, page);
+    });
 });

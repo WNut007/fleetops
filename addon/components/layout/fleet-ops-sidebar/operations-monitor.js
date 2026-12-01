@@ -10,6 +10,7 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
     @service intl;
     @service store;
     @service fetch;
+    @service liveMapPrefetch;
     @service universe;
     @service hostRouter;
     @service mapManager;
@@ -668,7 +669,8 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
 
     @task *loadFallbackResources() {
         try {
-            const response = yield this.fetch.get('fleet-ops/live/operations-monitor', {}, { namespace: 'int/v1' });
+            const options = { namespace: 'int/v1' };
+            const response = yield this.liveMapPrefetch.take('fleet-ops/live/operations-monitor', {}, options) ?? this.fetch.get('fleet-ops/live/operations-monitor', {}, options);
             const drivers = this.resourceArray(response?.drivers).map((driver) => this.normalizeMonitorResource('driver', driver));
             const vehicles = this.resourceArray(response?.vehicles).map((vehicle) => this.normalizeMonitorResource('vehicle', vehicle));
             const fleets = this.resourceArray(response?.fleets).map((fleet) => this.normalizeMonitorFleet(fleet));

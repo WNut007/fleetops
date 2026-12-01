@@ -159,4 +159,21 @@ module('Unit | Service | order-list-overlay', function (hooks) {
         assert.strictEqual(service.totals.unassignedOrders, 0, 'a failed list falls back to the counts');
         assert.true(service.loaded);
     });
+
+    test('a prefetch started before the page renders is what load uses (no second request)', async function (assert) {
+        const api = liveApi({ active: [order('a1')], counts: { active: 1 } });
+        let fleetQueries = 0;
+        const service = overlayWith(this.owner, { query: async () => (fleetQueries++, []) }, api);
+
+        service.prefetch();
+        service.prefetch(); // a second start while the first is fresh is a no-op
+        await service.load.perform();
+
+        assert.strictEqual(api.requests.length, 3, 'counts + two pages, once');
+        assert.strictEqual(fleetQueries, 1, 'fleets once');
+        assert.strictEqual(service.activeOrders.length, 1);
+
+        await service.load.perform();
+        assert.strictEqual(api.requests.length, 6, 'a later load fetches again (the prefetch is used once)');
+    });
 });

@@ -9,7 +9,7 @@
                 @spanClass="rounded-full items-center justify-center h-5 w-7"
                 @hideStatusDot={{true}}
                 @status="info"
-            >{{@model.meta.total}}</Badge>
+            >{{this.orders.meta.total}}</Badge>
         </button>
         <button type="button" id="ops-kanban-view-button" class="{{if (eq this.layout 'kanban') 'active'}}" {{on "click" (fn this.changeLayout "kanban")}}>{{t "common.board"}}</button>
     </MapContainer::ViewSwitch>
@@ -33,6 +33,7 @@
 
 {{#if (or (eq this.layout "table") this.mountedLayouts.table)}}
 <div class="fleetops-layout-pane {{unless (eq this.layout 'table') 'is-hidden'}}">
+    {{#if (or this.prerenderRows this.orders)}}
     <Layout::Resource::Tabular
         @registry="fleet-ops:order:table"
         @resource="order"
@@ -43,7 +44,7 @@
         @onClearBulkSearch={{fn (mut this.bulk_query)}}
         @onSubmitBulkSearch={{fn (mut this.bulk_query)}}
         @bulkSearchPlaceholder={{t "order.prompts.order-bulk-search"}}
-        @data={{or this.prerenderRows @model}}
+        @data={{or this.prerenderRows this.orders}}
         @columns={{this.columns}}
         @page={{this.page}}
         @onPageChange={{fn (mut this.page)}}
@@ -74,6 +75,10 @@
         @tfootVerticalOffset="7"
         @tfootVerticalOffsetElements=".fleetops-layout-pane:not(.is-hidden) #next-view-section-subheader,.fleetops-layout-pane:not(.is-hidden) .next-table-wrapper > table > thead,.next-map-container-topbar"
     />
+    {{else}}
+        {{! The orders page is still loading (deferred on the map layout). }}
+        <div class="flex h-full w-full items-center justify-center py-20" data-test-orders-loading><Spinner /></div>
+    {{/if}}
 </div>
 {{/if}}
 
@@ -81,7 +86,7 @@
 <div class="fleetops-layout-pane {{unless (eq this.layout 'kanban') 'is-hidden'}}">
     <Layout::Section::Header
         @title={{t "menu.order-board"}}
-        @subtitle={{@model.length}}
+        @subtitle={{this.orders.length}}
         @subtitleClass="text-xs text-center font-semibold ml-2 w-6 h-6 rounded-full bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100 flex items-center justify-center"
         @actionsWrapperClass="space-x-1"
     >
@@ -108,7 +113,7 @@
         </div>
     </Layout::Section::Header>
     <Layout::Section::Body>
-        <Order::Kanban @orders={{@model}} @headerOffset={{160}} @orderConfig={{this.type}} />
+        <Order::Kanban @orders={{this.orders}} @headerOffset={{160}} @orderConfig={{this.type}} />
     </Layout::Section::Body>
 </div>
 {{/if}}

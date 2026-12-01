@@ -111,14 +111,30 @@ export default class OrderListOverlayService extends Service {
      * The panel: the first page of each order list with its total, the fleets with each driver's job
      * count (a driver's jobs load when its row is opened), all requested at once.
      */
+    #prefetched = null;
+
+    /**
+     * Start the panel's requests before the live map page renders (orders route); load() picks them
+     * up. Unused requests are dropped after 30 s.
+     */
+    prefetch() {
+        if (this.#prefetched && Date.now() - this.#prefetched.at < 30000) return;
+        this.#prefetched = { at: Date.now(), requests: this.#requests() };
+    }
+
+    #requests() {
+        return [this.fetchFleets(), this.fetchCounts(), this.fetchPage(ORDER_GROUPS.activeOrders, 1), this.fetchPage(ORDER_GROUPS.unassignedOrders, 1)];
+    }
+
+    #takePrefetched() {
+        const prefetched = this.#prefetched;
+        this.#prefetched = null;
+        return prefetched && Date.now() - prefetched.at < 30000 ? prefetched.requests : null;
+    }
+
     @task *load() {
         try {
-            const [fleets, counts, active, unassigned] = yield Promise.all([
-                this.fetchFleets(),
-                this.fetchCounts(),
-                this.fetchPage(ORDER_GROUPS.activeOrders, 1),
-                this.fetchPage(ORDER_GROUPS.unassignedOrders, 1),
-            ]);
+            const [fleets, counts, active, unassigned] = yield Promise.all(this.#takePrefetched() ?? this.#requests());
 
             this.activeOrders = active.orders;
             this.unassignedOrders = unassigned.orders;

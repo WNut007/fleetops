@@ -3,6 +3,7 @@ import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action, get } from '@ember/object';
 import { run } from '@ember/runloop';
+import { debug } from '@ember/debug';
 import { buildIdentityStub } from '../../../utils/identity-cell-resource';
 import relationValue from '../../../utils/relation-value';
 
@@ -78,6 +79,10 @@ export default class OperationsOrdersIndexController extends Controller {
     @tracked mountedLayouts = { map: false, table: false, kanban: false };
     /** Rows handed to the table while it is pre-rendered in the background (null = all of @model). */
     @tracked prerenderRows = null;
+    /** The orders page loaded by the controller when the route deferred it (map layout). */
+    @tracked deferredOrders = null;
+    #ordersQuery = null;
+    #ordersLoad = null;
     #prerender = null;
 
     /** action buttons */
@@ -525,9 +530,51 @@ export default class OperationsOrdersIndexController extends Controller {
         this.orderSocketEvents.startCompany();
     }
 
+    /** The orders the table and board show: the route's page, or the one loaded here for the map layout. */
+    get orders() {
+        return this.#ordersQuery ? this.deferredOrders : this.model;
+    }
+
+    /** Route model -> controller: a deferred page is loaded now only when the table or board is mounted. */
+    useOrders(model) {
+        const query = model?.deferredOrderQuery ?? null;
+        this.#ordersQuery = query;
+        this.#ordersLoad = null;
+        if (!query) {
+            this.deferredOrders = null;
+            return;
+        }
+        if (this.mountedLayouts.table || this.mountedLayouts.kanban) {
+            // Keep the rows on screen until the new page arrives.
+            this.loadOrders();
+        } else {
+            this.deferredOrders = null;
+        }
+    }
+
+    /** Load the deferred orders page once per query; resolves with the orders shown. */
+    loadOrders() {
+        const query = this.#ordersQuery;
+        if (!query) return Promise.resolve(this.orders);
+        if (this.#ordersLoad) return this.#ordersLoad;
+        this.#ordersLoad = this.store.query('order', query).then(
+            (orders) => {
+                if (this.#ordersQuery === query && !this.isDestroying && !this.isDestroyed) this.deferredOrders = orders;
+                return orders;
+            },
+            (error) => {
+                if (this.#ordersQuery === query) this.#ordersLoad = null;
+                debug(`Failed to load orders: ${error?.message ?? error}`);
+                return null;
+            }
+        );
+        return this.#ordersLoad;
+    }
+
     @action changeLayout(mode) {
         const previous = this.layout;
         this.layout = mode;
+        if (mode === 'table' || mode === 'kanban') this.loadOrders();
 
         // Keep both the layout being left and the one being shown mounted for the rest of the visit.
         const mounted = { ...this.mountedLayouts };
@@ -558,6 +605,9 @@ export default class OperationsOrdersIndexController extends Controller {
      */
     resetKeepAlive() {
         this.#stopPrerender();
+        this.#ordersQuery = null;
+        this.#ordersLoad = null;
+        this.deferredOrders = null;
         this.table = null;
         this.mountedLayouts = { map: false, table: false, kanban: false };
     }
@@ -605,7 +655,10 @@ export default class OperationsOrdersIndexController extends Controller {
                 job.timer = setTimeout(waitForSettle, 500);
                 return;
             }
-            job.idle = window.requestIdleCallback(renderSlice);
+            // The orders page is loaded only now (deferred on the map layout), then rendered in idle slices.
+            this.loadOrders().then(() => {
+                if (this.#prerender === job) job.idle = window.requestIdleCallback(renderSlice);
+            });
         };
 
         let rendered = 0;
@@ -616,14 +669,14 @@ export default class OperationsOrdersIndexController extends Controller {
                 job.idle = window.requestIdleCallback(renderSlice);
                 return;
             }
-            const rows = typeof this.model?.toArray === 'function' ? this.model.toArray() : Array.from(this.model ?? []);
+            const rows = typeof this.orders?.toArray === 'function' ? this.orders.toArray() : Array.from(this.orders ?? []);
             if (rows.length === 0) return this.#stopPrerender();
 
             // First slice: the table shell and one row. Then as many rows as fit the idle time left.
             const fit = Math.max(1, Math.floor((deadline.timeRemaining() - 4) / msPerRow));
             const target = rendered === 0 ? 1 : Math.min(rows.length, rendered + fit);
             const slice = rows.slice(0, target);
-            slice.meta = this.model?.meta;
+            slice.meta = this.orders?.meta;
 
             const t0 = performance.now();
             run(() => {
