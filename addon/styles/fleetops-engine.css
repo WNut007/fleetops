@@ -16353,3 +16353,170 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     border-bottom-left-radius: var(--radius);
     border-bottom-right-radius: var(--radius);
 }
+
+/* ---- Live-map sidebar: fleet tree (phase 3, mockup v3 phosphor) ---- */
+.sc-ops-summary {
+    margin-bottom: 0.5rem;
+    padding: 0 0.25rem;
+}
+
+.sc-ops-summary-title {
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-ops-summary-line {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 12px;
+    line-height: 1.125rem;
+    color: var(--text-dim);
+}
+
+.sc-ops-summary-line svg {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.sc-ops-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    margin-bottom: 0.5rem;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.sc-ops-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 0;
+    height: 26px;
+    padding: 0 0.25rem;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dim);
+    white-space: nowrap;
+}
+
+.sc-ops-tab:hover {
+    color: var(--text);
+    background: var(--surface-3);
+}
+
+.sc-ops-tab.is-active {
+    color: var(--accent);
+    background: var(--accent-bg);
+    font-weight: 600;
+}
+
+.sc-ops-filter {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-muted);
+}
+
+.fleet-ops-operations-monitor-list .fleet-ops-operations-monitor-row {
+    align-items: center;
+    border-radius: var(--radius);
+    color: var(--text);
+}
+
+.fleet-ops-operations-monitor-list .fleet-ops-operations-monitor-row:hover,
+.fleet-ops-operations-monitor-list .sc-ops-child:hover {
+    background: var(--surface-3);
+}
+
+.sc-ops-caret {
+    display: inline-flex;
+    flex: 0 0 14px;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+}
+
+.sc-ops-item-icon {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.sc-ops-name {
+    font-size: 13px;
+    line-height: 1.25rem;
+    color: var(--text);
+}
+
+.sc-ops-team .sc-ops-name {
+    font-weight: 600;
+}
+
+.sc-ops-sub {
+    font-size: 11px;
+    line-height: 1rem;
+    color: var(--text-muted);
+}
+
+.sc-ops-badge {
+    flex-shrink: 0;
+    padding: 0 0.375rem;
+    border: 1px solid var(--closed-border);
+    border-radius: var(--radius-sm);
+    background: var(--closed-bg);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.125rem;
+    color: var(--closed);
+    font-variant-numeric: tabular-nums;
+}
+
+.sc-ops-badge.is-online {
+    border-color: var(--complete-border);
+    background: var(--complete-bg);
+    color: var(--complete);
+}
+
+.fleet-ops-operations-monitor-row-actions.sc-ops-team-actions {
+    flex: 0 0 28px;
+    min-width: 28px;
+    padding-top: 0;
+}
+
+.sc-ops-child {
+    border-radius: var(--radius);
+    margin-top: 0;
+}
+
+.sc-ops-status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.sc-ops-status.is-online {
+    color: var(--complete);
+}
+
+.sc-ops-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--closed);
+}
+
+.sc-ops-status.is-online .sc-ops-dot {
+    background: var(--complete);
+}

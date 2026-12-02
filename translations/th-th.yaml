@@ -6888,7 +6888,7 @@ fleetops-ui:
                         onlinevehiclecount-vehicles-online: รถออนไลน์ {onlineVehicleCount} คัน
                         no-resources-match-this-search-2: ไม่มีทรัพยากรที่ตรงกับคำค้นนี้
                         no-activetab-available: ไม่มี{activeTab}
-                        value-drivers-value2-vehicles: คนขับ {value} - รถ {value2}
+                        value-drivers-value2-vehicles: "{value} คนขับ · {value2} รถ"
             maintenance:
                 cost-panel:
                     please-enter-a-description-for-the: ใส่คำอธิบายของรายการ

@@ -171,4 +171,25 @@ module('Integration | Component | layout/fleet-ops-sidebar/operations-monitor', 
         assert.dom('[data-test-operations-monitor-list]').includesText('North Subfleet');
         assert.dom('[data-test-operations-monitor-list]').includesText('Offline Driver');
     });
+
+    test('fleet tree: team header with counts and online badge, items with type icon and status on the right', async function (assert) {
+        await render(hbs`<Layout::FleetOpsSidebar::OperationsMonitor />`);
+        await waitUntil(() => this.element.textContent.includes('Online Truck'));
+
+        const team = this.element.querySelector('[data-test-operations-monitor-team]');
+        assert.ok(team.querySelector('.ph-users'), 'team header has the users icon');
+        assert.ok(team.querySelector('.sc-ops-caret svg'), 'team header has a caret');
+        assert.dom(team).includesText('North Fleet');
+        assert.dom(team).includesText('1 drivers · 1 vehicles');
+        assert.dom(team.querySelector('[data-test-operations-monitor-online-badge]')).hasText(/^\d+\/2$/);
+        assert.dom('.sc-ops-team-actions .sc-header-btn.sc-header-btn--sm').exists('the team ⋯ is a small icon button');
+
+        const children = [...this.element.querySelectorAll('.sc-ops-child')];
+        const driverRow = children.find((row) => row.textContent.includes('Online Driver'));
+        const vehicleRow = children.find((row) => row.textContent.includes('Online Truck'));
+        assert.ok(driverRow.firstElementChild.classList.contains('ph-user'), 'a driver row starts with the user icon, no dot');
+        assert.ok(vehicleRow.firstElementChild.classList.contains('ph-truck'), 'a vehicle row starts with the truck icon, no dot');
+        assert.ok(driverRow.lastElementChild.matches('[data-test-operations-monitor-status]'), 'status sits on the right');
+        assert.ok(driverRow.lastElementChild.querySelector('.sc-ops-dot'), 'status has its dot');
+    });
 });

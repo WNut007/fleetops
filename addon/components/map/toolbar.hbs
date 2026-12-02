@@ -1,13 +1,28 @@
-<div class="next-map-container-toolbar-container {{if @horizontal 'toolbar-container-horizontal'}} {{if (eq @position 'bottom') 'position-bottom'}}" ...attributes>
+<div class="next-map-container-toolbar-container sc-map-controls {{if @horizontal 'toolbar-container-horizontal'}} {{if (eq @position 'bottom') 'position-bottom'}}" ...attributes>
     <div class="next-map-container-toolbar next-map-container-toolbar-zoom-control">
         <div id="map-toolbar-zoom-in-button-wrapper">
-            <button type="button" id="map-toolbar-zoom-in-button" class="toolbar-button" {{on "click" this.zoomIn}}>
-                <FaIcon @icon="plus" @prefix="fas" class="text-gray-100" />
+            <button
+                type="button"
+                id="map-toolbar-zoom-in-button"
+                class="toolbar-button"
+                aria-label={{t "map.toolbar.zoom-in"}}
+                data-sc-tooltip={{t "map.toolbar.zoom-in"}}
+                data-sc-tooltip-placement="right"
+                {{on "click" this.zoomIn}}
+            >
+                <FaIcon @icon="plus" @prefix="fas" />
             </button>
         </div>
         <div id="map-toolbar-zoom-out-button-wrapper">
-            <button type="button" class="toolbar-button" {{on "click" this.zoomOut}}>
-                <FaIcon @icon="minus" id="map-toolbar-zoom-out-button" @prefix="fas" class="text-gray-100" />
+            <button
+                type="button"
+                class="toolbar-button"
+                aria-label={{t "map.toolbar.zoom-out"}}
+                data-sc-tooltip={{t "map.toolbar.zoom-out"}}
+                data-sc-tooltip-placement="right"
+                {{on "click" this.zoomOut}}
+            >
+                <FaIcon @icon="minus" id="map-toolbar-zoom-out-button" @prefix="fas" />
             </button>
         </div>
         <div id="map-toolbar-my-location-button-wrapper">
@@ -16,89 +31,107 @@
                 id="map-toolbar-my-location-button"
                 class="toolbar-button"
                 aria-label={{t "map.toolbar.my-location"}}
-                title={{t "map.toolbar.my-location"}}
+                data-sc-tooltip={{t "map.toolbar.my-location"}}
+                data-sc-tooltip-placement="right"
                 disabled={{this.locateUser.isRunning}}
                 data-test-my-location
                 {{on "click" (perform this.locateUser)}}
             >
-                <FaIcon @icon={{if this.locateUser.isRunning "spinner" "location-arrow"}} @spin={{this.locateUser.isRunning}} @prefix="fas" class="text-gray-100" />
+                <FaIcon @icon={{if this.locateUser.isRunning "spinner" "location-arrow"}} @spin={{this.locateUser.isRunning}} @prefix="fas" />
             </button>
         </div>
     </div>
     <div class="next-map-container-toolbar-panel next-map-container-toolbar-actions">
         {{#let (cannot "fleet-ops create order") as |unauthorized|}}
-            <button
-                type="button"
-                id="map-toolbar-create-order-button"
-                class="toolbar-button is-action {{if unauthorized 'unauthorized'}}"
-                {{on "click" (transition-to "operations.orders.index.new")}}
-                disabled={{unauthorized}}
-            >
-                <FaIcon @icon="paper-plane" />
-                <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                    {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.create-order")) (t "common.create-order")) as |unauthorizedMessage|}}
-                        <InputInfo @text={{unauthorizedMessage}} @iconClass="hidden" class="py-1 px-2 bg-gray-900 -mt-1" />
-                    {{/let}}
-                </Attach::Tooltip>
-            </button>
+            {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.create-order")) (t "common.create-order")) as |label|}}
+                <button
+                    type="button"
+                    id="map-toolbar-create-order-button"
+                    class="toolbar-button is-action {{if unauthorized 'unauthorized'}}"
+                    aria-label={{label}}
+                    data-sc-tooltip={{label}}
+                    data-sc-tooltip-placement="right"
+                    disabled={{unauthorized}}
+                    {{on "click" (transition-to "operations.orders.index.new")}}
+                >
+                    <FaIcon @icon="paper-plane" />
+                </button>
+            {{/let}}
         {{/let}}
         {{#let (cannot "fleet-ops list order") as |unauthorized|}}
-            <button type="button" id="map-toolbar-search-button" class="toolbar-button {{if unauthorized 'unauthorized'}}" {{on "click" this.globalSearch.toggle}} disabled={{unauthorized}}>
-                <FaIcon @icon="search" />
-                <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                    {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.search")) (t "common.search")) as |unauthorizedMessage|}}
-                        <InputInfo @text={{unauthorizedMessage}} @iconClass="hidden" class="py-1 px-2 bg-gray-900 -mt-1" />
-                    {{/let}}
-                </Attach::Tooltip>
-            </button>
+            {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.search")) (t "common.search")) as |label|}}
+                <button
+                    type="button"
+                    id="map-toolbar-search-button"
+                    class="toolbar-button {{if unauthorized 'unauthorized'}}"
+                    aria-label={{label}}
+                    data-sc-tooltip={{label}}
+                    data-sc-tooltip-placement="right"
+                    disabled={{unauthorized}}
+                    {{on "click" this.globalSearch.toggle}}
+                >
+                    <FaIcon @icon="search" />
+                </button>
+            {{/let}}
         {{/let}}
         {{#let (cannot "fleet-ops list order") as |unauthorized|}}
-            <button type="button" id="map-toolbar-view-orders-button" class="toolbar-button relative {{if unauthorized 'unauthorized'}}" {{on "click" this.orderListOverlay.toggle}}>
-                <div class="active-orders-count absolute top-0 right-0 -mr-2.5 -mt-1">
-                    <div class="relative flex h-5 min-w-[1.25rem] rounded-sm" title={{this.displayedActiveOrderCount}}>
-                        <div class="absolute inset-0 rounded-sm text-xs bg-blue-500 opacity-75 {{if this.displayedActiveOrderCount 'animate-ping'}}"></div>
-                        <div class="relative inline-flex items-center justify-center rounded-sm h-5 px-1 text-xs leading-none bg-blue-500 text-white z-10 whitespace-nowrap min-w-[1.25rem]">{{this.activeOrderBadge}}</div>
-                    </div>
-                </div>
-                <FaIcon @icon="layer-group" />
-                <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                    {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "map.toolbar.view-order")) (t "map.toolbar.view-order")) as |unauthorizedMessage|}}
-                        <InputInfo @text={{unauthorizedMessage}} @iconClass="hidden" class="py-1 px-2 bg-gray-900 -mt-1" />
-                    {{/let}}
-                </Attach::Tooltip>
-            </button>
+            {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "map.toolbar.view-order")) (t "map.toolbar.view-order")) as |label|}}
+                <button
+                    type="button"
+                    id="map-toolbar-view-orders-button"
+                    class="toolbar-button relative {{if unauthorized 'unauthorized'}}"
+                    aria-label={{label}}
+                    data-sc-tooltip={{label}}
+                    data-sc-tooltip-placement="right"
+                    {{on "click" this.orderListOverlay.toggle}}
+                >
+                    <FaIcon @icon="layer-group" />
+                    {{#if this.displayedActiveOrderCount}}
+                        <span class="active-orders-count sc-map-count-chip" data-test-active-orders-count>{{this.activeOrderBadge}}</span>
+                    {{/if}}
+                </button>
+            {{/let}}
         {{/let}}
         {{#let (cannot "fleet-ops list service-area") as |unauthorized|}}
-            <BasicDropdown id="map-toolbar-service-areas-button" @horizontalPosition="right" @calculatePosition={{this.calculatePosition}} @renderInPlace={{true}} as |dd|>
-                <dd.Trigger class="toolbar-button {{if unauthorized 'unauthorized'}}">
-                    <FaIcon @icon="map-marked-alt" />
-                    <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                        {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "map.toolbar.view-service-area")) (t "map.toolbar.view-service-area")) as |unauthorizedMessage|}}
-                            <InputInfo @text={{unauthorizedMessage}} @iconClass="hidden" class="{{if dd.isOpen 'hidden'}} py-1 px-2 bg-gray-900 -mt-1" />
-                        {{/let}}
-                    </Attach::Tooltip>
-                </dd.Trigger>
-                <dd.Content>
-                    <Map::Toolbar::ZonesPanel @dd={{dd}} />
-                </dd.Content>
-            </BasicDropdown>
+            {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "map.toolbar.view-service-area")) (t "map.toolbar.view-service-area")) as |label|}}
+                <BasicDropdown id="map-toolbar-service-areas-button" @horizontalPosition="right" @calculatePosition={{this.calculatePosition}} @renderInPlace={{true}} as |dd|>
+                    <dd.Trigger
+                        class="toolbar-button {{if unauthorized 'unauthorized'}}"
+                        aria-label={{label}}
+                        data-sc-tooltip={{unless dd.isOpen label}}
+                        data-sc-tooltip-placement="right"
+                    >
+                        <FaIcon @icon="map-marked-alt" />
+                    </dd.Trigger>
+                    <dd.Content>
+                        <Map::Toolbar::ZonesPanel @dd={{dd}} />
+                    </dd.Content>
+                </BasicDropdown>
+            {{/let}}
         {{/let}}
         <BasicDropdown id="map-toolbar-visibility-controls-button" @horizontalPosition="right" @calculatePosition={{this.calculatePosition}} @renderInPlace={{true}} as |dd|>
-            <dd.Trigger class="toolbar-button">
+            <dd.Trigger
+                class="toolbar-button"
+                aria-label={{t "map.toolbar.visibility"}}
+                data-sc-tooltip={{unless dd.isOpen (t "map.toolbar.visibility")}}
+                data-sc-tooltip-placement="right"
+            >
                 <FaIcon @icon="eye" />
-                <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                    <InputInfo @text={{t "map.toolbar.visibility"}} @iconClass="hidden" class="{{if dd.isOpen 'hidden'}} py-1 px-2 bg-gray-900 -mt-1" />
-                </Attach::Tooltip>
             </dd.Trigger>
             <dd.Content>
                 <Map::Toolbar::VisibilityControlPanel @dd={{dd}} />
             </dd.Content>
         </BasicDropdown>
-        <button type="button" id="map-toolbar-live-map-drawer-button" class="toolbar-button is-action mb-0i" {{on "click" this.mapDrawer.toggle}}>
+        <button
+            type="button"
+            id="map-toolbar-live-map-drawer-button"
+            class="toolbar-button is-action mb-0i"
+            aria-label={{t "map.toolbar.scope"}}
+            data-sc-tooltip={{t "map.toolbar.scope"}}
+            data-sc-tooltip-placement="right"
+            {{on "click" this.mapDrawer.toggle}}
+        >
             <FaIcon @icon="binoculars" />
-            <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                <InputInfo @text={{t "map.toolbar.scope"}} @iconClass="hidden" class="py-1 px-2 bg-gray-900 -mt-1" />
-            </Attach::Tooltip>
         </button>
     </div>
 </div>

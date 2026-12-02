@@ -7016,7 +7016,7 @@ fleetops-ui:
                         onlinevehiclecount-vehicles-online: '{onlineVehicleCount} vehicles online'
                         no-resources-match-this-search-2: No resources match this search.
                         no-activetab-available: No {activeTab} available.
-                        value-drivers-value2-vehicles: '{value} drivers - {value2} vehicles'
+                        value-drivers-value2-vehicles: '{value} drivers · {value2} vehicles'
             maintenance:
                 cost-panel:
                     please-enter-a-description-for-the: Please enter a description for the line item.

@@ -180,9 +180,9 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
 
     get tabs() {
         return [
-            { id: 'fleets', label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.fleets') },
-            { id: 'drivers', label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.drivers') },
-            { id: 'vehicles', label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.vehicles') },
+            { id: 'fleets', icon: 'users', label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.fleets') },
+            { id: 'drivers', icon: 'user', label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.drivers') },
+            { id: 'vehicles', icon: 'truck', label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.vehicles') },
         ];
     }
 
@@ -267,6 +267,17 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
             value: this.fleetDriverCount(fleet),
             value2: this.fleetVehicleCount(fleet),
         });
+    }
+
+    /** Team online badge: online members (drivers + vehicles) out of all members, e.g. "2/2". */
+    @action fleetOnlineBadge(fleet) {
+        const drivers = this.fleetDrivers(fleet);
+        const vehicles = this.fleetVehicles(fleet);
+        const total = this.fleetDriverCount(fleet) + this.fleetVehicleCount(fleet);
+        const online =
+            Number(fleet?.drivers_online_count ?? drivers.filter((driver) => driver.online).length) +
+            Number(fleet?.vehicles_online_count ?? vehicles.filter((vehicle) => vehicle.online).length);
+        return { online, total, label: `${online}/${total}`, anyOnline: online > 0 };
     }
 
     @action isFleetExpanded(fleet) {

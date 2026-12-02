@@ -1,37 +1,34 @@
 <div class="fleet-ops-operations-monitor" {{did-insert this.registerMonitor}}>
     <div class="fleet-ops-operations-monitor-divider"></div>
 
-    <div class="mb-2 flex items-center justify-between px-1">
-        <div class="min-w-0">
-            <div class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{t
-                    "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.live-operations"
-                }}</div>
-            <div class="mt-1 flex flex-col gap-0.5 text-xs text-gray-500 dark:text-gray-400">
-                <span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>{{this.driverOnlineSummary}}</span>
-                <span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>{{this.vehicleOnlineSummary}}</span>
-            </div>
+    <div class="sc-ops-summary" data-test-operations-monitor-summary>
+        <div class="sc-ops-summary-title">{{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.live-operations"}}</div>
+        <div class="sc-ops-summary-line">
+            <PhIcon @name="user" @size="14" />
+            <span>{{this.driverOnlineSummary}}</span>
+        </div>
+        <div class="sc-ops-summary-line">
+            <PhIcon @name="truck" @size="14" />
+            <span>{{this.vehicleOnlineSummary}}</span>
         </div>
     </div>
 
-    <div class="mb-2 grid grid-cols-3 gap-1 rounded-md bg-gray-100 p-1 dark:bg-gray-800">
+    <div class="sc-ops-tabs">
         {{#each this.tabs as |tab|}}
             <button
                 type="button"
-                class="rounded px-1.5 py-1 text-xs font-medium
-                    {{if
-                        (eq this.activeTab tab.id)
-                        'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
-                        'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                    }}"
+                aria-pressed={{if (eq this.activeTab tab.id) "true" "false"}}
+                class="sc-ops-tab {{if (eq this.activeTab tab.id) 'is-active'}}"
                 data-test-operations-monitor-tab={{tab.id}}
                 {{on "click" (fn this.setActiveTab tab.id)}}
             >
+                <PhIcon @name={{tab.icon}} @size="14" />
                 <span>{{tab.label}}</span>
             </button>
         {{/each}}
     </div>
 
-    <div class="mb-2 flex items-center gap-1.5 rounded-md bg-gray-50 px-2 py-1 text-gray-400 dark:bg-gray-800">
+    <div class="sc-ops-filter mb-2 flex items-center gap-1.5 px-2 py-1">
         <FaIcon @icon="magnifying-glass" @size="xs" />
         <input
             type="search"
@@ -53,24 +50,23 @@
                     data-test-operations-monitor-row
                 >
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateDriver driver)}}>
-                        <span class="h-2 w-2 shrink-0 rounded-full {{if driver.online 'bg-status-online' 'bg-status-offline'}}"></span>
+                        <PhIcon @name="user" @size="16" class="sc-ops-item-icon" />
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate leading-5">{{or driver.displayName driver.display_name driver.name driver.public_id}}</span>
-                            <span class="block truncate text-xs leading-4 text-gray-400">{{if
-                                    driver.online
-                                    (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
-                                    (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
-                                }}
-                                -
-                                {{or driver.vehicle_name driver.public_id driver.status}}</span>
+                            <span class="sc-ops-name block truncate">{{or driver.displayName driver.display_name driver.name driver.public_id}}</span>
+                            <span class="sc-ops-sub block truncate">{{or driver.vehicle_name driver.public_id driver.status}}</span>
+                        </span>
+                        <span class="sc-ops-status {{if driver.online 'is-online'}}" data-test-operations-monitor-status>
+                            <span class="sc-ops-dot"></span>{{if
+                                driver.online
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
+                            }}
                         </span>
                     </button>
-                    <div class="fleet-ops-operations-monitor-row-actions">
+                    <div class="fleet-ops-operations-monitor-row-actions sc-ops-team-actions">
                         <DropdownButton
-                            @icon="ellipsis-h"
-                            @iconPrefix="fas"
-                            @size="xs"
-                            @buttonClass="fleetops-btn-xxs"
+                            @buttonComponent={{component "layout/header-icon-button"}}
+                            @buttonComponentArgs={{hash icon="dots-three" size="sm"}}
                             @contentClass="dropdown-menu fleet-ops-operations-monitor-dropdown"
                             @horizontalPosition="right"
                             @calculatePosition={{this.calculateDropdownPosition}}
@@ -118,24 +114,23 @@
                     data-test-operations-monitor-row
                 >
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateVehicle vehicle)}}>
-                        <span class="h-2 w-2 shrink-0 rounded-full {{if vehicle.online 'bg-status-online' 'bg-status-offline'}}"></span>
+                        <PhIcon @name="truck" @size="16" class="sc-ops-item-icon" />
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate leading-5">{{or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id}}</span>
-                            <span class="block truncate text-xs leading-4 text-gray-400">{{if
-                                    vehicle.online
-                                    (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
-                                    (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
-                                }}
-                                -
-                                {{or vehicle.driver_name vehicle.public_id vehicle.status}}</span>
+                            <span class="sc-ops-name block truncate">{{or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id}}</span>
+                            <span class="sc-ops-sub block truncate">{{or vehicle.driver_name vehicle.public_id vehicle.status}}</span>
+                        </span>
+                        <span class="sc-ops-status {{if vehicle.online 'is-online'}}" data-test-operations-monitor-status>
+                            <span class="sc-ops-dot"></span>{{if
+                                vehicle.online
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
+                            }}
                         </span>
                     </button>
-                    <div class="fleet-ops-operations-monitor-row-actions">
+                    <div class="fleet-ops-operations-monitor-row-actions sc-ops-team-actions">
                         <DropdownButton
-                            @icon="ellipsis-h"
-                            @iconPrefix="fas"
-                            @size="xs"
-                            @buttonClass="fleetops-btn-xxs"
+                            @buttonComponent={{component "layout/header-icon-button"}}
+                            @buttonComponentArgs={{hash icon="dots-three" size="sm"}}
                             @contentClass="dropdown-menu fleet-ops-operations-monitor-dropdown"
                             @horizontalPosition="right"
                             @calculatePosition={{this.calculateDropdownPosition}}
@@ -177,25 +172,35 @@
                             group flex items-start gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
                         data-test-operations-monitor-row
                     >
-                        <button type="button" class="flex min-w-0 flex-1 items-start gap-2 text-left" {{on "click" (fn this.toggleFleet row.fleet)}}>
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gray-100 text-gray-400 dark:bg-gray-800">
+                        <button
+                            type="button"
+                            class="sc-ops-team flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                            aria-expanded={{if (this.isFleetExpanded row.fleet) "true" "false"}}
+                            data-test-operations-monitor-team
+                            {{on "click" (fn this.toggleFleet row.fleet)}}
+                        >
+                            <span class="sc-ops-caret {{unless (this.fleetHasChildren row.fleet) 'is-empty'}}">
                                 {{#if (this.fleetHasChildren row.fleet)}}
-                                    <FaIcon @icon={{if (this.isFleetExpanded row.fleet) "chevron-down" "chevron-right"}} @size="xs" />
-                                {{else}}
-                                    <FaIcon @icon="user-group" @size="xs" />
+                                    <PhIcon @name={{if (this.isFleetExpanded row.fleet) "caret-down-bold" "caret-right-bold"}} @size="14" />
                                 {{/if}}
                             </span>
+                            <PhIcon @name="users" @size="16" class="sc-ops-item-icon" />
                             <span class="min-w-0 flex-1">
-                                <span class="block truncate leading-5">{{or row.fleet.displayName row.fleet.display_name row.fleet.name row.fleet.public_id}}</span>
-                                <span class="block truncate text-xs leading-4 text-gray-400">{{this.fleetSubtitle row.fleet}}</span>
+                                <span class="sc-ops-name block truncate">{{or row.fleet.displayName row.fleet.display_name row.fleet.name row.fleet.public_id}}</span>
+                                <span class="sc-ops-sub block truncate">{{this.fleetSubtitle row.fleet}}</span>
                             </span>
+                            {{#let (this.fleetOnlineBadge row.fleet) as |badge|}}
+                                <span
+                                    class="sc-ops-badge {{if badge.anyOnline 'is-online'}}"
+                                    data-sc-tooltip={{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online"}}
+                                    data-test-operations-monitor-online-badge
+                                >{{badge.label}}</span>
+                            {{/let}}
                         </button>
-                        <div class="fleet-ops-operations-monitor-row-actions">
+                        <div class="fleet-ops-operations-monitor-row-actions sc-ops-team-actions">
                             <DropdownButton
-                                @icon="ellipsis-h"
-                                @iconPrefix="fas"
-                                @size="xs"
-                                @buttonClass="fleetops-btn-xxs"
+                                @buttonComponent={{component "layout/header-icon-button"}}
+                                @buttonComponentArgs={{hash icon="dots-three" size="sm"}}
                                 @contentClass="dropdown-menu fleet-ops-operations-monitor-dropdown"
                                 @horizontalPosition="right"
                                 @calculatePosition={{this.calculateDropdownPosition}}
@@ -220,42 +225,36 @@
                     <button
                         type="button"
                         class="fleet-ops-operations-monitor-child-row fleet-ops-operations-monitor-row-depth-{{row.depth}}
-                            flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-1 text-left text-xs text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                            sc-ops-child flex w-full min-w-0 items-center gap-1.5 px-2 py-1 text-left"
                         data-test-operations-monitor-row
                         {{on "click" (fn this.locateDriver row.driver)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.driver.online 'bg-status-online' 'bg-status-offline'}}"></span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate leading-4">{{or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id}}</span>
-                            <span class="block truncate text-xs leading-4 text-gray-400">{{t
-                                    "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.driver"
-                                    value=(if
-                                        row.driver.online
-                                        (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
-                                        (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
-                                    )
-                                }}</span>
+                        <PhIcon @name="user" @size="16" class="sc-ops-item-icon" />
+                        <span class="sc-ops-name min-w-0 flex-1 truncate">{{or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id}}</span>
+                        <span class="sc-ops-status {{if row.driver.online 'is-online'}}" data-test-operations-monitor-status>
+                            <span class="sc-ops-dot"></span>{{if
+                                row.driver.online
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
+                            }}
                         </span>
                     </button>
                 {{else}}
                     <button
                         type="button"
                         class="fleet-ops-operations-monitor-child-row fleet-ops-operations-monitor-row-depth-{{row.depth}}
-                            flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-1 text-left text-xs text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                            sc-ops-child flex w-full min-w-0 items-center gap-1.5 px-2 py-1 text-left"
                         data-test-operations-monitor-row
                         {{on "click" (fn this.locateVehicle row.vehicle)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.vehicle.online 'bg-status-online' 'bg-status-offline'}}"></span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate leading-4">{{or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.public_id}}</span>
-                            <span class="block truncate text-xs leading-4 text-gray-400">{{t
-                                    "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.vehicle"
-                                    value=(if
-                                        row.vehicle.online
-                                        (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
-                                        (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
-                                    )
-                                }}</span>
+                        <PhIcon @name="truck" @size="16" class="sc-ops-item-icon" />
+                        <span class="sc-ops-name min-w-0 flex-1 truncate">{{or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.public_id}}</span>
+                        <span class="sc-ops-status {{if row.vehicle.online 'is-online'}}" data-test-operations-monitor-status>
+                            <span class="sc-ops-dot"></span>{{if
+                                row.vehicle.online
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
+                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
+                            }}
                         </span>
                     </button>
                 {{/if}}
