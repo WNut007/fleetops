@@ -2,6 +2,7 @@ fleet-ops:
     extension-name: Fleet-Ops
 
 common:
+    unauthorized-to: You are not allowed to
     last-modified: Last modified
     "yes": "Yes"
     "no": "No"
@@ -705,6 +706,8 @@ map:
         my-location-unavailable: Your browser could not share your location.
         visibility: Visibility Controls
         scope: Scope
+        zoom-in: Zoom in
+        zoom-out: Zoom out
 
 activity:
     form:

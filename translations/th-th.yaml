@@ -1,6 +1,7 @@
 fleet-ops:
   extension-name: Fleet-Ops
 common:
+  unauthorized-to: ไม่มีสิทธิ์
   last-modified: แก้ไขล่าสุด
   'yes': ใช่
   'no': ไม่
@@ -692,6 +693,8 @@ map:
     my-location-unavailable: เบราว์เซอร์ไม่สามารถระบุตำแหน่งของคุณได้
     visibility: การแสดงผลบนแผนที่
     scope: ขอบเขต
+    zoom-in: ซูมเข้า
+    zoom-out: ซูมออก
 activity:
   form:
     code: รหัส

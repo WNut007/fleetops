@@ -16520,3 +16520,42 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
 .sc-ops-status.is-online .sc-ops-dot {
     background: var(--complete);
 }
+
+/* Row ⋯: a 28px ghost icon button that appears on hover / keyboard focus, over the badge or status, so names keep the width */
+.fleet-ops-operations-monitor-list .fleet-ops-operations-monitor-row {
+    position: relative;
+}
+
+.fleet-ops-operations-monitor-row-actions.sc-ops-team-actions {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.fleet-ops-operations-monitor-row:hover .sc-ops-team-actions,
+.fleet-ops-operations-monitor-row:focus-within .sc-ops-team-actions,
+.sc-ops-team-actions:has(.dd-is-open) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.fleet-ops-operations-monitor-row:hover .sc-ops-badge,
+.fleet-ops-operations-monitor-row:focus-within .sc-ops-badge,
+.fleet-ops-operations-monitor-row:hover > button > .sc-ops-status,
+.fleet-ops-operations-monitor-row:focus-within > button > .sc-ops-status {
+    visibility: hidden;
+}
+
+.sc-ops-team-actions .sc-header-btn {
+    border-color: transparent;
+    background: transparent;
+}
+
+.sc-ops-team-actions .sc-header-btn:hover,
+.sc-ops-team-actions .sc-header-btn.dd-is-open {
+    border-color: var(--border);
+    background: var(--surface);
+}
