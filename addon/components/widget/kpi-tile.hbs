@@ -36,7 +36,7 @@
                     {{else if (eq this.format "duration")}}
                         {{format-duration this.data.value}}
                     {{else}}
-                        {{format-number this.data.value}}
+                        {{format-number this.data.value allowEmpty=true}}
                     {{/if}}
                 </span>
                 {{#if this.hasDelta}}

@@ -88,7 +88,7 @@
                     {{#each-in this.overlay.orderGroups as |key orders|}}
                         <ContentPanel
                             @title={{t (concat "order-list-overlay." (dasherize key))}}
-                            @subtitle={{concat (format-number (get this.overlay.groupTotals key)) " " (pluralize (get this.overlay.groupTotals key) (t "resource.order") without-count=true)}}
+                            @subtitle={{concat (format-number (get this.overlay.groupTotals key) allowEmpty=true) " " (pluralize (get this.overlay.groupTotals key) (t "resource.order") without-count=true)}}
                             @open={{orders.length}}
                             @panelTitleInlineClass="fleetops-order-list-title-text"
                             @panelSubtitleInlineClass="resource-count"
