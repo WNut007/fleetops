@@ -45,3 +45,12 @@ test('other paths resolve to a fixed placeholder and never leave the bundle', fu
         ->and(BundledAssets::isUpstream('https://flb-assets.s3-ap-southeast-1.amazonaws.com/x.png'))->toBeTrue()
         ->and(BundledAssets::isUpstream('https://cdn.example.com/x.png'))->toBeFalse();
 });
+
+test('the base url is the configured api origin, not the proxied request host', function () {
+    config(['app.url' => 'http://localhost:8000/']);
+    $request = Illuminate\Http\Request::create('http://localhost/int/v1/vehicles');
+    expect(BundledAssets::baseUrl($request))->toBe('http://localhost:8000/fleetops-assets');
+
+    config(['app.url' => '']);
+    expect(BundledAssets::baseUrl($request))->toBe('http://localhost/fleetops-assets');
+});

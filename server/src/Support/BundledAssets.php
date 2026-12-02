@@ -27,9 +27,16 @@ class BundledAssets
         return realpath(__DIR__ . '/../../resources/bundled-assets') ?: __DIR__ . '/../../resources/bundled-assets';
     }
 
+    /**
+     * The API's public origin: APP_URL when it is set (the reverse proxy in front of the API forwards Host without the
+     * port, so the request alone gives e.g. http://localhost/ instead of http://localhost:8000/), else the request.
+     */
     public static function baseUrl(Request $request): string
     {
-        return rtrim($request->getSchemeAndHttpHost(), '/') . '/' . static::ROUTE_PREFIX;
+        $configured = rtrim((string) config('app.url'), '/');
+        $origin     = parse_url($configured, PHP_URL_HOST) ? $configured : rtrim($request->getSchemeAndHttpHost(), '/');
+
+        return $origin . '/' . static::ROUTE_PREFIX;
     }
 
     /**
