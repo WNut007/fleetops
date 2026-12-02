@@ -1,0 +1,32 @@
+{
+    "vehicleIcons": {
+        "2_door_truck": "truck",
+        "3_door_hatchback": "car",
+        "4_door_truck": "truck",
+        "5_door_hatchback": "car",
+        "ambulance": "ambulance",
+        "convertible": "car",
+        "coupe": "car",
+        "electric_car": "car",
+        "fastback": "car",
+        "full_size_suv": "car",
+        "hot_hatch": "car",
+        "large_ambulance": "ambulance",
+        "light_commercial_truck": "truck",
+        "light_commercial_van": "van",
+        "limousine": "car",
+        "mid_size_suv": "car",
+        "mini_bus": "van",
+        "mini_van": "van",
+        "muscle_car": "car",
+        "police_1": "police",
+        "police_2": "police",
+        "roadster": "car",
+        "sedan": "car",
+        "small_3_door_hatchback": "car",
+        "small_5_door_hatchback": "car",
+        "sportscar": "car",
+        "station_wagon": "car",
+        "taxi": "taxi"
+    }
+}

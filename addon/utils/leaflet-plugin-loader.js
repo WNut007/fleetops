@@ -1,5 +1,6 @@
 import { debug } from '@ember/debug';
 import ensureLeafletDrawEditNamespace from './leaflet-draw-namespace-guard';
+import installLeafletIconFallback from './leaflet-icon-fallback';
 
 const DEFAULT_BASE_PATH = 'engines-dist/leaflet';
 const DEFAULT_SCRIPTS = ['leaflet.contextmenu.js', 'leaflet.draw-src.js'];
@@ -45,6 +46,7 @@ function normalizeLeafletGlobal() {
     window.L = leaflet;
     window.leaflet = leaflet;
     ensureLeafletDrawEditNamespace(leaflet);
+    installLeafletIconFallback(leaflet);
     return leaflet;
 }
 

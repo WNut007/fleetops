@@ -1,6 +1,7 @@
 import { join } from '@ember/runloop';
 import { debug } from '@ember/debug';
 import { computeBearing, createTrackingMarker } from '../components/leaflet-tracking-marker';
+import installLeafletIconFallback, { VEHICLE_FALLBACK_ICON } from './leaflet-icon-fallback';
 
 const DEFAULT_PLACE_ICON = '/engines-dist/images/building-marker.png';
 
@@ -111,13 +112,14 @@ export default class LiveMapMarkers {
     }
 
     #iconUrl(type, record) {
-        if (type === 'driver') return record.vehicle_avatar;
-        if (type === 'vehicle') return record.avatar_url;
+        if (type === 'driver') return record.vehicle_avatar || VEHICLE_FALLBACK_ICON;
+        if (type === 'vehicle') return record.avatar_url || VEHICLE_FALLBACK_ICON;
         return record.avatar_url || DEFAULT_PLACE_ICON;
     }
 
     #icon(type, iconUrl) {
         const size = type === 'place' ? 16 : 24;
+        installLeafletIconFallback(this.L);
         return this.L.icon({ iconUrl, iconSize: [size, size] });
     }
 

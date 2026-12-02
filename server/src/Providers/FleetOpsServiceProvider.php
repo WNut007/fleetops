@@ -148,6 +148,9 @@ class FleetOpsServiceProvider extends CoreServiceProvider
             foreach (['fleetbase.api', 'fleetbase.protected'] as $group) {
                 $router->prependMiddlewareToGroup($group, \Fleetbase\FleetOps\Http\Middleware\RejectDriverAppTokens::class);
             }
+
+            // Upstream flb-assets URLs (marker icons, default avatar) in any JSON response -> the bundled copies.
+            $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(\Fleetbase\FleetOps\Http\Middleware\RewriteBundledAssetUrls::class);
         });
 
         $this->registerMorphMap();

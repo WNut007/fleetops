@@ -24,6 +24,9 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
         // a one-time code to the customer's own contact details unlocks their stops. Lookups
         // are rate limited inside the controller, so a throttled lookup answers exactly like
         // an unknown number; code sends and checks have limits of their own there too.
+        // Bundled stand-ins for the upstream flb-assets files (marker icons, default avatar, placeholders): public images.
+        $router->get(Fleetbase\FleetOps\Support\BundledAssets::ROUTE_PREFIX . '/{path}', 'Public\BundledAssetController@show')->where('path', '[A-Za-z0-9_./-]+');
+
         $router->prefix('public/track')->namespace('Public')->middleware([Fleetbase\FleetOps\Http\Middleware\ForceJsonResponse::class])->group(function ($router) {
             $router->get('config', 'TrackingController@config');
             $router->get('account/orders', 'TrackingController@accountOrders');
