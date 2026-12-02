@@ -13,7 +13,7 @@
                 {{if @driver.status (dasherize @driver.status) 'default'}}-status-badge status-badge-{{if @driver.status (dasherize @driver.status) 'default'}}
                 shadow-none ml-auto"
         >
-            <span class="rounded-full text-[9px] px-1.5 py-0.5">{{n-a @driver.meta.status_label (smart-humanize @driver.status)}}</span>
+            <span class="rounded-sm text-[9px] px-1.5 py-0.5">{{n-a @driver.meta.status_label (smart-humanize @driver.status)}}</span>
         </div>
     </div>
     <div class="grid grid-cols-2 gap-1">

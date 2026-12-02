@@ -26,8 +26,8 @@
                                 </span>
                                 <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-300">{{this.progress.percent}}%</span>
                             </div>
-                            <div class="h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-                                <div class="h-full rounded-full bg-blue-600 transition-all" style={{html-safe (concat "width:" this.progress.percent "%")}}></div>
+                            <div class="h-1.5 overflow-hidden rounded-sm bg-gray-100 dark:bg-gray-700">
+                                <div class="h-full rounded-sm bg-blue-600 transition-all" style={{html-safe (concat "width:" this.progress.percent "%")}}></div>
                             </div>
 
                             <div class="mt-1 flex min-h-0 flex-1 flex-col gap-1.5">
@@ -61,7 +61,7 @@
                                             </div>
                                             <div class="truncate text-[11px] text-gray-500 dark:text-gray-400">{{step.description}}</div>
                                         </div>
-                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{this.statusClass step}}">{{this.statusText step}}</span>
+                                        <span class="rounded-sm px-2 py-0.5 text-[10px] font-bold {{this.statusClass step}}">{{this.statusText step}}</span>
                                     </button>
                                 {{/each}}
                             </div>

@@ -21,7 +21,7 @@
                             {{if (eq this.editingIndex index) 'bg-blue-50 dark:bg-blue-900/20 border-l-2 border-l-blue-500' ''}}"
                         {{on "click" (fn this.editPhase index)}}
                     >
-                        <div class="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
+                        <div class="w-5 h-5 rounded bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
                             <FaIcon @icon={{this.modeIcon phase.mode}} class="text-blue-600 dark:text-blue-400" @size="xs" />
                         </div>
                         <div class="flex-1 min-w-0">

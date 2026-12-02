@@ -19,7 +19,7 @@ function titleizeStatus(status) {
 function buildStatusBadge(status, label = status) {
     return `
         <div class="${resolveStatusClass(status)} shadow-none ml-auto">
-            <span class="rounded-full text-[9px] px-1.5 py-0.5">${titleizeStatus(label)}</span>
+            <span class="rounded-sm text-[9px] px-1.5 py-0.5">${titleizeStatus(label)}</span>
         </div>`;
 }
 

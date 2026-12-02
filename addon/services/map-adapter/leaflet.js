@@ -1022,7 +1022,7 @@ export default class LeafletAdapter extends MapAdapterInterface {
             z-index: 9999;
             background: white;
             border: 1px solid #e2e8f0;
-            border-radius: 6px;
+            border-radius: var(--radius, 4px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
             padding: 4px 0;
             min-width: 160px;

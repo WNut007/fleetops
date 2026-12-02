@@ -4,14 +4,14 @@
     <ContentPanel @title={{t "fleetops-ui.components.equipment.form.identification"}} @open={{true}} @wrapperClass="bordered-top">
         {{! Photo row — identical structure to vehicle/form UploadButton pattern }}
         <div class="flex flex-row space-x-3 mb-3">
-            <div class="flex items-center justify-start rounded-full">
+            <div class="flex items-center justify-start rounded">
                 <Image
                     src={{@resource.photo_url}}
                     @fallbackSrc={{config "defaultValues.placeholderImage"}}
                     alt={{@resource.name}}
                     height="48"
                     width="48"
-                    class="h-14 w-14 rounded-full shadow-sm"
+                    class="h-14 w-14 rounded shadow-sm"
                 />
                 <Attach::Tooltip @class="clean" @animation="scale" @placement="top">
                     <InputInfo @text={{t "fleetops-ui.components.equipment.form.upload-a-new-photo"}} />

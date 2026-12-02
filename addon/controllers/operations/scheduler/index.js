@@ -247,8 +247,8 @@ export default class OperationsSchedulerIndexController extends Controller {
             html: `<div class="ec-resource-label-inner" style="width:100%;box-sizing:border-box;padding:4px 8px;">
                 <div style="font-size:0.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${escapeHtml(driver.name)}</div>
                 <div style="display:flex;align-items:center;gap:4px;margin-top:3px;width:100%;">
-                    <div style="flex:1;min-width:0;height:4px;background:#374151;border-radius:9999px;overflow:hidden;">
-                        <div style="height:100%;width:${percentage}%;background:${barColour};border-radius:9999px;transition:width 0.3s;"></div>
+                    <div style="flex:1;min-width:0;height:4px;background:#374151;border-radius:var(--radius-sm,3px);overflow:hidden;">
+                        <div style="height:100%;width:${percentage}%;background:${barColour};border-radius:var(--radius-sm,3px);transition:width 0.3s;"></div>
                     </div>
                     <span style="font-size:0.625rem;color:#9ca3af;white-space:nowrap;flex-shrink:0;">${assigned}/${capacity}</span>
                 </div>
