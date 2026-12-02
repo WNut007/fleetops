@@ -183,7 +183,7 @@ export default class OrderActionsService extends ResourceActionService {
         });
     }
 
-    @action bulkCancel(selected = []) {
+    @action bulkCancel(selected = [], options = {}) {
         selected = [...(isArray(selected) ? selected : []), ...this.tableContext.getSelectedRows()];
         if (!selected) return;
 
@@ -203,6 +203,8 @@ export default class OrderActionsService extends ResourceActionService {
                 this.tableContext.untoggleSelectAll();
                 await this.hostRouter.refresh();
             },
+            // the live map order panel reloads only its own list
+            ...options,
         });
     }
 

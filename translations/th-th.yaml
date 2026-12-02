@@ -5039,7 +5039,41 @@ fleetops-ui:
                     low-eta-confidence: ETA ความแม่นยำต่ำ
                     pickup: จุดรับ
                     stale-gps: GPS เก่า
+                    no-driver: ยังไม่มีคนขับ
+                    assign: มอบหมาย
+                    driver-online: ออนไลน์
+                    driver-offline: ออฟไลน์
+                    gps-not-updated: 'GPS ไม่อัปเดต {duration}'
+                    duration-now: เมื่อสักครู่
+                    duration-minutes: '{count} นาที'
+                    duration-hours: '{count} ชม.'
+                    duration-days: '{count} วัน'
+                    no-customer: ไม่ระบุลูกค้า
+                    phone: โทร
+                    show-on-map: ดูบนแผนที่
+                    details: รายละเอียด
+                    expand: ขยาย
+                    collapse: ย่อ
+                    select: 'เลือก {tracking}'
                 drivers-online: ออนไลน์ {online} จาก {total} คน
+                title: ออเดอร์ที่กำลังวิ่ง
+                count: '{count} ออเดอร์'
+                search: ค้นหาออเดอร์...
+                create: สร้าง
+                create-order: สร้างออเดอร์
+                create-fleet: สร้างกลุ่มรถ
+                filter-all: ทั้งหมด
+                filter-assigned: มีคนขับ
+                filter-unassigned: รอมอบหมาย
+                filter-gps_stale: GPS ไม่อัปเดต
+                filters: ตัวกรองออเดอร์
+                selected-count: 'เลือกแล้ว {count} ออเดอร์'
+                cancel-selected: ยกเลิก
+                delete-selected: ลบ
+                clear-selection: ล้าง
+                empty: ไม่มีออเดอร์ในตัวกรองนี้
+                load-more: โหลดเพิ่ม
+                fleets: กลุ่มรถ
         modals:
             bulk-assign-driver:
                 notify-driver: แจ้งคนขับ
@@ -10238,3 +10272,25 @@ registry-text:
     view-and-manage-your-vehicle-fleet-and-telematic: "ดูและจัดการรถและ Telematics ใน Fleet"
     weekly-fuel-cost-and-cost-per-km-trend: "ค่าน้ำมันรายสัปดาห์และแนวโน้มต้นทุนต่อกม."
     what-needs-a-decision-across-the-fleet-right-now: "สิ่งที่ต้องตัดสินใจทั้ง Fleet ตอนนี้: รายการเปิด เลยกำหนด และเลื่อนไว้ ลิงก์ไปที่ Radar"
+order-status-pill:
+  created: สร้างแล้ว
+  pending: รอดำเนินการ
+  awaiting-assignment: รอมอบหมาย
+  scheduled: ตั้งเวลาแล้ว
+  dispatched: จ่ายงานแล้ว
+  assigned: มอบหมายแล้ว
+  started: เริ่มแล้ว
+  enroute: กำลังเดินทาง
+  in-progress: กำลังดำเนินการ
+  picked-up: รับของแล้ว
+  loaded: ขึ้นของแล้ว
+  in-transit: กำลังขนส่ง
+  arrived: ถึงแล้ว
+  arrived-port: ถึงท่าเรือ
+  customs-cleared: ผ่านศุลกากรแล้ว
+  photo-taken: ถ่ายรูปแล้ว
+  delivered: ส่งถึงแล้ว
+  completed: เสร็จสิ้น
+  canceled: ยกเลิกแล้ว
+  expired: หมดอายุ
+  failed: ล้มเหลว

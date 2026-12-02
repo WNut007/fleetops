@@ -1,122 +1,108 @@
-<a
-    href="javascript:;"
-    class="order-listings-row-container {{@wrapperClass}} {{if @isSelected 'selected'}}"
-    {{on "click" (fn this.onClick @order)}}
-    {{on "dblclick" (fn this.onDoubleClick @order)}}
-    {{on "mouseenter" (fn this.onMouseEnter @order)}}
-    {{on "mouseleave" (fn this.onMouseLeave @order)}}
+{{! One order in the live map's order panel (docs/ui-mockups/orders.png). Theme tokens only, Anuphan, Phosphor. }}
+{{! template-lint-disable no-invalid-interactive }}
+<div
+    class="sc-ocard {{if @isSelected 'is-selected'}} {{if @isExpanded 'is-expanded'}}"
+    data-test-order-card={{@order.public_id}}
+    {{on "click" this.onCardClick}}
+    {{on "dblclick" this.onDoubleClick}}
+    {{on "mouseenter" this.onMouseEnter}}
+    {{on "mouseleave" this.onMouseLeave}}
     {{did-insert this.setupIntersectionObserver}}
     ...attributes
 >
-    <div class="order-listing-row">
-        <div class="order-listing-row-header">
-            <div class="order-listing-row-prefix">
-                <div class="order-listing-row-index">
-                    {{@index}}
-                </div>
-                <div class="order-listing-row-icon-container">
-                    <FaIcon @icon="map-marker" />
-                </div>
-            </div>
-            <div class="order-listing-row-subheader">
-                <div class="order-listing-row-header-title truncate">{{@order.tracking}}</div>
-                <Badge @status={{@order.status}} />
-            </div>
+    <div class="sc-ocard-head">
+        <label class="sc-ocard-check">
+            <input
+                type="checkbox"
+                checked={{@isSelected}}
+                aria-label={{t "fleetops-ui.components.map.order-list-overlay.order.select" tracking=@order.tracking}}
+                {{on "click" this.toggleSelect}}
+                data-test-order-card-select
+            />
+        </label>
+        <span class="sc-ocard-index">{{@index}}</span>
+        <span class="sc-ocard-tracking" data-test-order-card-tracking>{{@order.tracking}}</span>
+        <span class="sc-status-pill sc-status-pill--{{this.status.tone}}" data-test-order-card-status={{this.status.code}}>{{this.statusLabel}}</span>
+    </div>
+
+    <div class="sc-ocard-route">
+        <div class="sc-ocard-stop">
+            <div class="sc-ocard-stop-label"><span class="sc-ocard-stop-dot is-pickup" aria-hidden="true"></span>{{t "fleetops-ui.components.map.order-list-overlay.order.pickup"}}</div>
+            <div class="sc-ocard-stop-text" title={{this.pickupText}} data-test-order-card-pickup>{{this.pickupText}}</div>
         </div>
-        <div class="order-listing-row-details">
-            <div class="order-listing-row-progress">
-                <OrderProgressBar
-                    @order={{@order}}
-                    @progress={{@order.tracker_data.progress.percentage}}
-                    @firstWaypointCompleted={{gt @order.tracker_data.progress.completed_stops 0}}
-                    @lastWaypointCompleted={{eq @order.tracker_data.progress.percentage 100}}
-                />
-                {{#if @order.tracker_data.insights.is_location_stale}}
-                    <div class="flex mt-1">
-                        <Badge @status="warning" @hideStatusDot={{true}}>{{t "fleetops-ui.components.map.order-list-overlay.order.stale-gps"}}</Badge>
+        <div class="sc-ocard-progress" aria-hidden="true">
+            {{#if this.hasProgress}}
+                <div class="sc-ocard-track" data-test-order-card-progress={{this.progress}}>
+                    <div class="sc-ocard-track-fill" style={{this.progressStyle}}></div>
+                    <span class="sc-ocard-truck" style={{this.truckStyle}}><PhIcon @name="truck-fill" /></span>
+                </div>
+            {{/if}}
+        </div>
+        <div class="sc-ocard-stop">
+            <div class="sc-ocard-stop-label"><span class="sc-ocard-stop-dot is-dropoff" aria-hidden="true"></span>{{t "fleetops-ui.components.map.order-list-overlay.order.dropoff"}}</div>
+            <div class="sc-ocard-stop-text" title={{this.dropoffText}} data-test-order-card-dropoff>{{this.dropoffText}}</div>
+        </div>
+    </div>
+
+    <div class="sc-ocard-foot">
+        {{#if this.driver}}
+            <span class="sc-ocard-avatar" aria-hidden="true">
+                {{this.driverInitial}}
+                <span class="sc-ocard-avatar-dot {{if this.driver.online 'is-online'}}"></span>
+            </span>
+            <span class="sc-ocard-driver" data-test-order-card-driver>{{this.driver.name}}</span>
+            <span class="sc-ocard-muted">{{this.driverStateLabel}}</span>
+        {{else}}
+            <span class="sc-ocard-avatar is-empty" aria-hidden="true"><PhIcon @name="user" /></span>
+            <span class="sc-ocard-muted" data-test-order-card-no-driver>{{t "fleetops-ui.components.map.order-list-overlay.order.no-driver"}}</span>
+            {{#if @onAssign}}
+                <span class="sc-ocard-muted">·</span>
+                <button type="button" class="sc-ocard-assign" {{on "click" (fn this.call @onAssign)}} data-test-order-card-assign>
+                    {{t "fleetops-ui.components.map.order-list-overlay.order.assign"}}
+                </button>
+            {{/if}}
+        {{/if}}
+        {{#if this.gpsStale}}
+            <span class="sc-ocard-gps" data-test-order-card-gps-stale><PhIcon @name="warning" />{{this.gpsStale}}</span>
+        {{/if}}
+        <button
+            type="button"
+            class="sc-ocard-caret"
+            aria-expanded={{if @isExpanded "true" "false"}}
+            aria-label={{if @isExpanded (t "fleetops-ui.components.map.order-list-overlay.order.collapse") (t "fleetops-ui.components.map.order-list-overlay.order.expand")}}
+            title={{if @isExpanded (t "fleetops-ui.components.map.order-list-overlay.order.collapse") (t "fleetops-ui.components.map.order-list-overlay.order.expand")}}
+            {{on "click" this.toggleExpand}}
+            data-test-order-card-expand
+        ><PhIcon @name={{if @isExpanded "caret-up" "caret-down"}} /></button>
+    </div>
+
+    {{#if @isExpanded}}
+        <div class="sc-ocard-more" data-test-order-card-more>
+            <div class="sc-ocard-facts">
+                <div>
+                    <div class="sc-ocard-fact-label"><PhIcon @name="user" />{{t "fleetops-ui.components.map.order-list-overlay.order.customer"}}</div>
+                    <div class="sc-ocard-fact" data-test-order-card-customer>{{or this.customerName (t "fleetops-ui.components.map.order-list-overlay.order.no-customer")}}</div>
+                </div>
+                {{#if this.customerPhone}}
+                    <div>
+                        <div class="sc-ocard-fact-label"><PhIcon @name="phone" />{{t "fleetops-ui.components.map.order-list-overlay.order.phone"}}</div>
+                        <div class="sc-ocard-fact tabular-nums" data-test-order-card-phone>{{this.customerPhone}}</div>
                     </div>
-                {{else if @order.tracker_data.fallback_provider}}
-                    <div class="flex mt-1">
-                        <Badge @status="warning" @hideStatusDot={{true}}>{{t "fleetops-ui.components.map.order-list-overlay.order.fallback-eta"}}</Badge>
-                    </div>
-                {{else if @order.tracker_data.confidence}}
-                    {{#unless (eq @order.tracker_data.confidence "high")}}
-                        <div class="flex mt-1">
-                            <Badge @status="warning" @hideStatusDot={{true}}>{{t "fleetops-ui.components.map.order-list-overlay.order.low-eta-confidence"}}</Badge>
-                        </div>
-                    {{/unless}}
                 {{/if}}
             </div>
-            <div class="order-listing-row-body">
-                <div class="order-listing-row-body-address start">
-                    <div class="font-semibold">{{t "fleetops-ui.components.map.order-list-overlay.order.pickup"}}</div>
-                    <div class="address-text">
-                        {{#if @order.payload.isMultiDrop}}
-                            {{@order.payload.firstWaypoint.address}}
-                        {{else}}
-                            {{@order.payload.pickup.address}}
-                        {{/if}}
-                    </div>
-                </div>
-                <div class="order-listing-row-body-address end">
-                    <div class="font-semibold">{{t "fleetops-ui.components.map.order-list-overlay.order.dropoff"}}</div>
-                    <div class="address-text">
-                        {{#if @order.payload.isMultiDrop}}
-                            {{@order.payload.lastWaypoint.address}}
-                        {{else}}
-                            {{@order.payload.dropoff.address}}
-                        {{/if}}
-                    </div>
-                </div>
-            </div>
-            <div class="order-listing-row-footer">
-                <div class="flex flex-row">
-                    <div class="flex-1">
-                        <div class="resource-assigned">
-                            <div class="resource-assigned-photo">
-                                <Image
-                                    src={{resource-image @order.customer.photo_url "customer"}}
-                                    @fallbackSrc={{(placeholder-image "customer")}}
-                                    width="32"
-                                    height="32"
-                                    class="w-8 h-8 rounded-lg shadow-sm mr-2"
-                                    alt={{@order.customer.name}}
-                                />
-                            </div>
-                            <div class="resource-assigned-details">
-                                <div class="font-semibold">{{t "fleetops-ui.components.map.order-list-overlay.order.customer"}}</div>
-                                <div>{{n-a @order.customer.name "No Customer"}}</div>
-                                <div>{{n-a @order.customer.phone "No Phone"}}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex-1">
-                        <div class="resource-assigned">
-                            <div class="resource-assigned-photo">
-                                <Image
-                                    src={{resource-image @order.driver_assigned.photo_url "driver"}}
-                                    @fallbackSrc={{(placeholder-image "driver")}}
-                                    width="32"
-                                    height="32"
-                                    class="w-8 h-8 rounded-lg shadow-sm mr-2"
-                                    alt={{@order.driver_assigned.name}}
-                                />
-                                <FaIcon
-                                    @icon="circle"
-                                    @size="2xs"
-                                    class="absolute left-0 top-0 h-2 w-2 -ml-1 -mt-1 {{if @order.driver_assigned.online 'text-status-online' 'text-status-offline'}}"
-                                />
-                            </div>
-                            <div class="resource-assigned-details">
-                                <div class="font-semibold">{{t "fleetops-ui.components.map.order-list-overlay.order.driver-assigned"}}</div>
-                                <div>{{n-a @order.driver_assigned.name "No Driver"}}</div>
-                                <div>{{n-a @order.driver_assigned.phone "No Phone"}}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="sc-ocard-actions">
+                {{#if @onShowOnMap}}
+                    <button type="button" class="sc-btn sc-btn--secondary" {{on "click" (fn this.call @onShowOnMap)}} data-test-order-card-show-on-map>
+                        <PhIcon @name="map-trifold" />{{t "fleetops-ui.components.map.order-list-overlay.order.show-on-map"}}
+                    </button>
+                {{/if}}
+                {{#if @onOpen}}
+                    <button type="button" class="sc-btn sc-btn--primary" {{on "click" (fn this.call @onOpen)}} data-test-order-card-details>
+                        {{t "fleetops-ui.components.map.order-list-overlay.order.details"}}
+                    </button>
+                {{/if}}
             </div>
         </div>
-        {{yield @isSelected}}
-    </div>
-</a>
+    {{/if}}
+    {{yield}}
+</div>

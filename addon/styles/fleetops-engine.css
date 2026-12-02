@@ -15877,3 +15877,461 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     background: var(--accent-hover);
     color: var(--accent-fg);
 }
+
+/* ── Ship Code: live map order panel (docs/ui-mockups/orders.png) ──────────────────────────────────────────
+   Theme tokens only; shared pills/buttons/status pills live in ember-ui sc-ui.css. */
+.next-content-overlay-panel.sc-orders-panel {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.order-list-overlay-panel-header.sc-orders-header {
+    height: auto;
+    max-height: none;
+    padding: 12px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.sc-orders-search {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: text;
+}
+
+.sc-orders-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+}
+
+.sc-orders-search-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.sc-orders-search input,
+.sc-orders-search input.order-list-overlay-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.sc-orders-search input::placeholder {
+    color: var(--text-muted);
+}
+
+.sc-orders-create-trigger {
+    display: inline-flex;
+    outline: 0;
+}
+
+.sc-orders-body {
+    background: var(--surface);
+}
+
+.sc-orders-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.sc-orders-titlebar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sc-orders-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.sc-orders-count {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sc-selection-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--accent-bg);
+    color: var(--accent);
+}
+
+.sc-selection-count {
+    flex: 1 1 auto;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sc-selection-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.sc-selection-btn:hover {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--text);
+}
+
+.sc-selection-btn.is-danger {
+    color: var(--over);
+}
+
+.sc-orders-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.sc-orders-empty,
+.sc-orders-loading,
+.sc-orders-more {
+    display: flex;
+    justify-content: center;
+    padding: 16px 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.sc-orders-fleets {
+    border-top: 1px solid var(--border);
+}
+
+/* order card */
+.sc-ocard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.sc-ocard:hover {
+    background: var(--surface-2);
+}
+
+.sc-ocard.is-selected,
+.sc-ocard.is-selected:hover {
+    background: var(--accent-bg);
+}
+
+.sc-ocard-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sc-ocard-check {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.sc-ocard-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    background-color: var(--surface);
+    color: var(--accent);
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.sc-ocard-check input:checked {
+    border-color: var(--accent);
+    background-color: var(--accent);
+}
+
+.sc-ocard-index {
+    flex-shrink: 0;
+    min-width: 14px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.sc-ocard-tracking {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sc-ocard-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding-left: 24px;
+}
+
+.sc-ocard-stop {
+    min-width: 0;
+}
+
+.sc-ocard-stop-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sc-ocard-stop-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 999px;
+}
+
+.sc-ocard-stop-dot.is-pickup {
+    border: 1.5px solid var(--text-muted);
+    background: transparent;
+}
+
+.sc-ocard-stop-dot.is-dropoff {
+    background: var(--accent);
+}
+
+.sc-ocard-stop-text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    word-break: break-word;
+}
+
+.sc-ocard-progress {
+    align-self: center;
+    padding-top: 10px;
+}
+
+.sc-ocard-track {
+    position: relative;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--surface-3);
+}
+
+.sc-ocard-track-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+.sc-ocard-truck {
+    position: absolute;
+    top: -16px;
+    display: inline-flex;
+    color: var(--accent);
+    font-size: 14px;
+    transform: translateX(-50%);
+}
+
+.sc-ocard-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+    padding-left: 24px;
+}
+
+.sc-ocard-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sc-ocard-avatar.is-empty {
+    color: var(--text-muted);
+}
+
+.sc-ocard-avatar-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--surface);
+    border-radius: 999px;
+    background: var(--closed);
+}
+
+.sc-ocard-avatar-dot.is-online {
+    background: var(--complete);
+}
+
+.sc-ocard-driver {
+    overflow: hidden;
+    max-width: 45%;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sc-ocard-muted {
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.sc-ocard-assign {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--pending);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sc-ocard-assign:hover {
+    text-decoration: underline;
+}
+
+.sc-ocard-gps {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    border: 1px solid var(--pending-border, var(--border));
+    border-radius: 999px;
+    background: var(--pending-bg);
+    color: var(--pending);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.sc-ocard-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.sc-ocard-caret:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.sc-ocard-more {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 24px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-bright);
+    cursor: default;
+}
+
+.sc-ocard-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.sc-ocard-fact-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.sc-ocard-fact {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sc-ocard-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}

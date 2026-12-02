@@ -30,6 +30,8 @@ export default class OperationsOrdersIndexRoute extends Route {
         before: { refreshModel: true },
         type: { refreshModel: true },
         layout: { refreshModel: false },
+        // the live map order panel's filter pill: the panel reloads its own list
+        orderFilter: { refreshModel: false, replace: true },
     };
 
     /**

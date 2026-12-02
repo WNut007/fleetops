@@ -5167,7 +5167,41 @@ fleetops-ui:
                     low-eta-confidence: Low ETA Confidence
                     pickup: Pickup
                     stale-gps: Stale GPS
+                    no-driver: No driver yet
+                    assign: Assign
+                    driver-online: online
+                    driver-offline: offline
+                    gps-not-updated: 'GPS not updated {duration}'
+                    duration-now: just now
+                    duration-minutes: '{count} min'
+                    duration-hours: '{count} hr'
+                    duration-days: '{count, plural, one {# day} other {# days}}'
+                    no-customer: No customer
+                    phone: Phone
+                    show-on-map: Show on map
+                    details: Details
+                    expand: Show more
+                    collapse: Show less
+                    select: 'Select {tracking}'
                 drivers-online: '{online} of {total} Online'
+                title: Live orders
+                count: '{count} orders'
+                search: Search orders...
+                create: Create
+                create-order: Create order
+                create-fleet: Create fleet
+                filter-all: All
+                filter-assigned: With driver
+                filter-unassigned: To assign
+                filter-gps_stale: GPS not updated
+                filters: Order filters
+                selected-count: '{count} selected'
+                cancel-selected: Cancel
+                delete-selected: Delete
+                clear-selection: Clear
+                empty: No orders for this filter
+                load-more: Load more
+                fleets: Fleets
         modals:
             bulk-assign-driver:
                 notify-driver: Notify driver
@@ -10366,3 +10400,25 @@ registry-text:
     view-and-manage-your-vehicle-fleet-and-telematic: "View and manage your vehicle fleet and telematics."
     weekly-fuel-cost-and-cost-per-km-trend: "Weekly fuel cost and cost-per-km trend."
     what-needs-a-decision-across-the-fleet-right-now: "What needs a decision across the fleet right now: open, overdue and snoozed items, linking to Radar."
+order-status-pill:
+    created: Created
+    pending: Pending
+    awaiting-assignment: To assign
+    scheduled: Scheduled
+    dispatched: Dispatched
+    assigned: Assigned
+    started: Started
+    enroute: En route
+    in-progress: In progress
+    picked-up: Picked up
+    loaded: Loaded
+    in-transit: In transit
+    arrived: Arrived
+    arrived-port: Arrived at port
+    customs-cleared: Customs cleared
+    photo-taken: Photo taken
+    delivered: Delivered
+    completed: Completed
+    canceled: Cancelled
+    expired: Expired
+    failed: Failed

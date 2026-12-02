@@ -11,28 +11,39 @@ const uniqueRecords = (records) => [...new Set(records)];
 export const PAGE_SIZE = 30;
 export const DRIVER_JOBS_LIMIT = 50;
 
-/** The panel's order lists and the live/orders filter of each. */
-const ORDER_GROUPS = {
-    activeOrders: { active: 1 },
-    unassignedOrders: { unassigned: 1 },
-};
+/**
+ * The panel's filter pills, in order: every unfinished order, with a driver, waiting for one, and orders whose
+ * driver's location is older than the company's stale threshold. Server-side (live/orders?filter=), remembered
+ * in the URL (?orderFilter=, absent for "all").
+ */
+export const ORDER_FILTERS = ['all', 'assigned', 'unassigned', 'gps_stale'];
+export const DEFAULT_STALE_AFTER_SECONDS = 300;
+const normalizeFilter = (filter) => (ORDER_FILTERS.includes(filter) ? filter : 'all');
+const filterParams = (filter, query = '') => ({ ...(filter === 'all' ? {} : { filter }), ...(query ? { query } : {}) });
 
 export default class OrderListOverlayService extends Service {
     @service store;
     @service fetch;
     @service appCache;
+    @service hostRouter;
     @tracked overlay = null;
     @tracked isOpen = false;
     @tracked width = 400;
     @tracked fleets = [];
     @tracked selectedOrders = [];
-    @tracked activeOrders = [];
-    @tracked unassignedOrders = [];
+    /** The selected filter pill's orders, its server total (same query as the pages) and pages loaded. */
+    @tracked filter = 'all';
+    @tracked orders = [];
+    @tracked total = 0;
+    @tracked page = 0;
+    /** Every pill's count and the map badge's active count, from one aggregate query (live/orders/counts). */
+    @tracked filterCounts = { all: 0, assigned: 0, unassigned: 0, gps_stale: 0 };
+    @tracked activeOrdersCount = 0;
+    @tracked staleAfterSeconds = DEFAULT_STALE_AFTER_SECONDS;
+    /** The one expanded card (public id). */
+    @tracked expandedOrderId = null;
     @tracked searchQuery = '';
     @tracked loaded = false;
-    /** Server totals of the order lists (the same query as their pages) and pages loaded so far. */
-    @tracked totals = { activeOrders: 0, unassignedOrders: 0 };
-    @tracked pages = { activeOrders: 0, unassignedOrders: 0 };
 
     constructor() {
         super(...arguments);
@@ -40,32 +51,18 @@ export default class OrderListOverlayService extends Service {
         this.isOpen = this.appCache.get('fleetops:component:map:order-list:open', false);
     }
 
-    get orderGroups() {
-        return {
-            activeOrders: this.activeOrders,
-            unassignedOrders: this.unassignedOrders,
-        };
-    }
-
     get hasSelection() {
         return this.selectedOrders.length > 0;
     }
 
-    /** Every active order, not just the loaded pages: the map toolbar's badge shows the same number. */
-    get activeOrdersCount() {
-        return this.totals.activeOrders;
+    /** Whether the filtered list has more on the server than it has loaded. */
+    get hasMore() {
+        return this.orders.length < this.total;
     }
 
-    get groupTotals() {
-        return this.totals;
-    }
-
-    /** Whether an order list has more on the server than it has loaded. */
-    get groupHasMore() {
-        return {
-            activeOrders: this.activeOrders.length < this.totals.activeOrders,
-            unassignedOrders: this.unassignedOrders.length < this.totals.unassignedOrders,
-        };
+    isSelected(order) {
+        const id = order?.public_id ?? order?.id;
+        return this.selectedOrders.some((o) => (o.public_id ?? o.id) === id);
     }
 
     @action handleLoad(overlay) {
@@ -103,6 +100,39 @@ export default class OrderListOverlayService extends Service {
         this.selectedOrders = [];
     }
 
+    /** One card expanded at a time: expanding another collapses the first, expanding it again collapses it. */
+    @action toggleExpanded(order) {
+        const id = order?.public_id ?? order?.id ?? null;
+        this.expandedOrderId = this.expandedOrderId === id ? null : id;
+    }
+
+    /** A filter pill: reload the list from the server and remember the filter in the URL. */
+    @action setFilter(filter) {
+        const next = normalizeFilter(filter);
+        if (next === this.filter && this.loaded) return;
+        this.filter = next;
+        this.#writeUrlFilter(next);
+        return this.reloadList.perform();
+    }
+
+    /** The filter of the current URL (?orderFilter=), "all" without one. */
+    readUrlFilter() {
+        let route = this.hostRouter?.currentRoute;
+        while (route) {
+            if (route.queryParams?.orderFilter) return normalizeFilter(route.queryParams.orderFilter);
+            route = route.parent;
+        }
+        return 'all';
+    }
+
+    #writeUrlFilter(filter) {
+        try {
+            this.hostRouter?.transitionTo?.({ queryParams: { orderFilter: filter === 'all' ? null : filter } });
+        } catch (err) {
+            debug(`OrderListOverlayService.setFilter: ${err?.message ?? err}`);
+        }
+    }
+
     @action setSearch(query) {
         this.searchTask.perform(query ?? '');
     }
@@ -122,8 +152,8 @@ export default class OrderListOverlayService extends Service {
         this.#prefetched = { at: Date.now(), requests: this.#requests() };
     }
 
-    #requests() {
-        return [this.fetchFleets(), this.fetchCounts(), this.fetchPage(ORDER_GROUPS.activeOrders, 1), this.fetchPage(ORDER_GROUPS.unassignedOrders, 1)];
+    #requests(filter = this.readUrlFilter()) {
+        return { filter, requests: [this.fetchFleets(), this.fetchCounts(), this.fetchPage(filterParams(filter), 1)] };
     }
 
     #takePrefetched() {
@@ -134,15 +164,13 @@ export default class OrderListOverlayService extends Service {
 
     @task *load() {
         try {
-            const [fleets, counts, active, unassigned] = yield Promise.all(this.#takePrefetched() ?? this.#requests());
+            const prefetched = this.#takePrefetched();
+            const { filter, requests } = prefetched && prefetched.filter === this.readUrlFilter() ? prefetched : this.#requests();
+            const [fleets, counts, first] = yield Promise.all(requests);
 
-            this.activeOrders = active.orders;
-            this.unassignedOrders = unassigned.orders;
-            this.totals = {
-                activeOrders: active.total ?? counts.active ?? active.orders.length,
-                unassignedOrders: unassigned.total ?? counts.unassigned ?? unassigned.orders.length,
-            };
-            this.pages = { activeOrders: 1, unassignedOrders: 1 };
+            this.filter = filter;
+            this.#applyCounts(counts);
+            this.#applyPage(first, 1, true);
             this.fleets = this.#withJobCounts(fleets, counts.drivers ?? {});
             this.loaded = true;
         } catch (err) {
@@ -150,17 +178,42 @@ export default class OrderListOverlayService extends Service {
         }
     }
 
-    /** The next page of an order list (activeOrders or unassignedOrders). */
-    @task({ drop: true }) *loadMore(group) {
-        if (!ORDER_GROUPS[group]) return;
+    /** The first page of the selected filter again, with fresh counts (a pill was pressed, or orders were deleted). */
+    @task({ restartable: true }) *reloadList() {
+        const [counts, first] = yield Promise.all([this.fetchCounts(), this.fetchPage(filterParams(this.filter, this.searchQuery), 1)]);
+        this.#applyCounts(counts);
+        this.#applyPage(first, 1, true);
+        this.expandedOrderId = null;
+    }
 
-        const page = (this.pages[group] ?? 0) + 1;
-        const next = yield this.fetchPage(ORDER_GROUPS[group], page);
+    /** The next page of the filtered list. */
+    @task({ drop: true }) *loadMore() {
+        const page = this.page + 1;
+        const next = yield this.fetchPage(filterParams(this.filter, this.searchQuery), page);
+        this.#applyPage(next, page, false);
+    }
 
-        this[group] = uniqueRecords([...this[group], ...next.orders]);
-        this.pages = { ...this.pages, [group]: page };
-        if (next.total !== null) {
-            this.totals = { ...this.totals, [group]: next.total };
+    #applyCounts(counts = {}) {
+        const filters = counts.filters ?? {};
+        this.filterCounts = {
+            all: filters.all ?? 0,
+            assigned: filters.assigned ?? 0,
+            unassigned: filters.unassigned ?? counts.unassigned ?? 0,
+            gps_stale: filters.gps_stale ?? 0,
+        };
+        this.activeOrdersCount = counts.active ?? 0;
+    }
+
+    #applyPage(result, page, replace) {
+        this.orders = replace ? result.orders : uniqueRecords([...this.orders, ...result.orders]);
+        this.page = page;
+        if (result.total !== null) {
+            this.total = result.total;
+        } else if (replace) {
+            this.total = this.filterCounts[this.filter] ?? result.orders.length;
+        }
+        if (result.staleAfterSeconds) {
+            this.staleAfterSeconds = result.staleAfterSeconds;
         }
     }
 
@@ -180,9 +233,13 @@ export default class OrderListOverlayService extends Service {
         driver.set('_panelJobsLoaded', true);
     }
 
-    @task *searchTask(query) {
+    /** Search (tracking number, public or internal id, from the start): server-side, 300 ms after typing stops. */
+    @task({ restartable: true }) *searchTask(query) {
         yield timeout(300);
-        this.searchQuery = String(query ?? '').trim();
+        const next = String(query ?? '').trim();
+        if (next === this.searchQuery) return;
+        this.searchQuery = next;
+        yield this.reloadList.perform();
     }
 
     // Fleets with their drivers and each driver's current job, but no job lists (driver_jobs=count)
@@ -215,10 +272,10 @@ export default class OrderListOverlayService extends Service {
             const json = await this.fetch.get('fleet-ops/live/orders', { ...params, page, limit });
             const orders = this.fetch.normalizeModel(json?.orders ?? [], 'order');
 
-            return { orders: uniqueRecords(orders), total: json?.meta?.total ?? null };
+            return { orders: uniqueRecords(orders), total: json?.meta?.total ?? null, staleAfterSeconds: json?.meta?.stale_after_seconds ?? null };
         } catch (err) {
             debug(`OrderListOverlayService.fetchPage: ${err?.message ?? err}`);
-            return { orders: [], total: null };
+            return { orders: [], total: null, staleAfterSeconds: null };
         }
     }
 

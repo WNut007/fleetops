@@ -49,8 +49,10 @@ export default class OperationsOrdersIndexController extends Controller {
         'drawerOpen',
         'drawerTab',
         'orderPanelOpen',
+        'orderFilter',
     ]);
     @tracked page = 1;
+    @tracked orderFilter;
     @tracked limit;
     @tracked sort = '-created_at';
     @tracked public_id;

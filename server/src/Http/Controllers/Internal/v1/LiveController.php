@@ -140,6 +140,9 @@ class LiveController extends Controller
         $active      = $request->boolean('active');
         $unassigned  = $request->boolean('unassigned');
         $driver      = $this->resolveLiveDriverUuid($request->input('driver'));
+        // The order panel's filter pill (LiveOrderQuery::FILTERS); unknown values list everything
+        $filter      = in_array($request->input('filter'), LiveOrderQuery::FILTERS, true) ? $request->input('filter') : null;
+        $search      = mb_substr(trim((string) $request->input('query', '')), 0, 64);
 
         // With `page` the list is paged: {orders, meta: {total, page, limit, last_page}}, the total
         // counted on the same query as the rows. Without it, the original response: up to 60 newest.
@@ -153,17 +156,23 @@ class LiveController extends Controller
             'active'       => $active,
             'unassigned'   => $unassigned,
             'driver'       => $driver,
+            'filter'       => $filter,
+            'search'       => $search,
             'paged'        => $paged,
             'page'         => $page,
             'limit'        => $limit,
         ];
 
-        return LiveCacheService::remember('orders', $cacheParams, function () use ($exclude, $active, $unassigned, $driver, $paged, $page, $limit) {
-            $query = LiveOrderQuery::make(session('company'), [
+        return LiveCacheService::remember('orders', $cacheParams, function () use ($exclude, $active, $unassigned, $driver, $filter, $search, $paged, $page, $limit) {
+            $staleAfter = $paged ? LiveOrderQuery::staleAfterSeconds(session('company')) : null;
+            $query      = LiveOrderQuery::make(session('company'), [
                 'exclude'        => $exclude,
                 'active'         => $active,
                 'unassigned'     => $unassigned,
                 'driver'         => $driver,
+                'filter'         => $filter,
+                'search'         => $search,
+                'stale_before'   => $staleAfter ? now()->subSeconds($staleAfter) : null,
                 'with_relations' => true,
             ]);
 
@@ -189,6 +198,9 @@ class LiveController extends Controller
                     'page'      => $page,
                     'limit'     => $limit,
                     'last_page' => max(1, (int) ceil($total / $limit)),
+                    'filter'    => $filter ?? 'all',
+                    // the cards flag "GPS not updated" with the same rule as the gps_stale filter
+                    'stale_after_seconds' => $staleAfter,
                 ],
             ]);
         });
@@ -213,9 +225,18 @@ class LiveController extends Controller
                 ->pluck('aggregate', 'driver_assigned_uuid')
                 ->map(fn ($count) => (int) $count);
 
+            // the badge's active count and every filter pill's count: one aggregate query (was two counts)
+            $counts = LiveOrderQuery::filterCounts($company);
+
             return response()->json([
-                'active'     => LiveOrderQuery::make($company, ['active' => true])->count(),
-                'unassigned' => LiveOrderQuery::make($company, ['unassigned' => true])->count(),
+                'active'     => $counts['active'],
+                'unassigned' => $counts['unassigned'],
+                'filters'    => [
+                    'all'        => $counts['all'],
+                    'assigned'   => $counts['assigned'],
+                    'unassigned' => $counts['unassigned'],
+                    'gps_stale'  => $counts['gps_stale'],
+                ],
                 'drivers'    => (object) $drivers->all(),
             ]);
         });

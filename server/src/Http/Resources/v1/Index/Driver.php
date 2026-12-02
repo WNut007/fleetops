@@ -45,6 +45,8 @@ class Driver extends FleetbaseResource
             'altitude'              => (int) data_get($this, 'altitude', 0),
             'speed'                 => (int) data_get($this, 'speed', 0),
             'online'                => data_get($this, 'online', false),
+            // when the driver's location last changed: the live order panel's "GPS not updated" rule
+            'updated_at'            => $this->when($isInternal, $this->updated_at),
             'meta'                  => [
                 '_index_resource'         => true,
                 'location_coordinates'    => $this->locationCoordinates(),
