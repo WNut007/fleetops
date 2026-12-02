@@ -690,6 +690,7 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                 $router->post('{id}/assign-driver', $controller('assignDriver'));
                                 $router->post('{id}/unassign-driver', $controller('unassignDriver'));
                                 $router->get('{id}/assigned-orders', $controller('assignedOrders'));
+                                $router->get('{id}/card', $controller('card'));
                                 $router->post('{id}/unassign-orders', $controller('unassignOrders'));
                                 $router->post('{id}/attach-device', $controller('attachDevice'));
                                 $router->post('{id}/detach-device', $controller('detachDevice'));

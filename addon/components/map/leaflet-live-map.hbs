@@ -117,8 +117,23 @@
             {{#if (eq this.tooltipType "driver")}}
                 <Map::MarkerCard::Driver @driver={{this.tooltipRecord}} @variant="tooltip" />
             {{else}}
-                <Map::MarkerCard::Vehicle @vehicle={{this.tooltipRecord}} @variant="tooltip" />
+                <Map::MarkerCard::Vehicle @vehicle={{this.tooltipRecord}} @variant="tooltip" @places={{this.places}} />
             {{/if}}
+        {{/in-element}}
+    {{/if}}
+
+    {{#if this.popupVehicle}}
+        {{#in-element this.popupElement}}
+            <Map::MarkerCard::Vehicle
+                @vehicle={{this.popupVehicle}}
+                @places={{this.places}}
+                @onClose={{this.closeVehiclePopup}}
+                @onFollow={{this.toggleFollowVehicle}}
+                @isFollowing={{eq this.followVehicle this.popupVehicle}}
+                @onHistory={{this.openVehicleHistory}}
+                @onOpenDetails={{this.openVehicleDetails}}
+                @onOpenOrder={{this.openVehicleOrder}}
+            />
         {{/in-element}}
     {{/if}}
 

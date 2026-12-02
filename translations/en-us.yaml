@@ -5123,6 +5123,41 @@ fleetops-ui:
                     order: Order
                     speed: Speed
                     vehicle: 'Vehicle #'
+                    state-moving: Moving
+                    state-parked: Parked
+                    state-offline: Offline
+                    updated: 'updated {age}'
+                    age-now: just now
+                    age-minutes: '{count} min ago'
+                    age-hours: '{count} hr ago'
+                    age-days: '{count, plural, one {# day} other {# days}} ago'
+                    driver-role: 'Driver · {state}'
+                    driver-online: online
+                    driver-offline: offline
+                    no-driver: No driver yet
+                    call-driver: 'Call {name}'
+                    speed-unit: km/h
+                    compass-n: N
+                    compass-ne: NE
+                    compass-e: E
+                    compass-se: SE
+                    compass-s: S
+                    compass-sw: SW
+                    compass-w: W
+                    compass-nw: NW
+                    current-order: Current order
+                    no-current-order: No order in progress
+                    deliver-to: 'To {place}'
+                    open-order: Open
+                    near: 'Near {place}'
+                    trailer: 'Trailer {name}'
+                    gps-online: GPS online
+                    gps-offline: GPS offline
+                    follow: Follow
+                    following: Following
+                    history: Route
+                    details: View details
+                    close: Close
             order-list-overlay:
                 order:
                     customer: Customer

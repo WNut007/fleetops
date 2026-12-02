@@ -140,6 +140,78 @@ class VehicleController extends FleetOpsController
         ]);
     }
 
+    /**
+     * What the live-map vehicle card shows, loaded once when the card opens (the live map's vehicle list stays
+     * light): the driver (name, phone, online), the current order (tracking, short destination), the last
+     * position time, and trailers / devices. A fixed handful of queries per call, none per row.
+     */
+    public function card(string $id): JsonResponse
+    {
+        $vehicle = $this->findVehicle($id);
+        $vehicle->loadMissing(['driver.user', 'driver.currentOrder.trackingNumber', 'currentTrailers', 'devices']);
+
+        $position = $vehicle->getLastKnownPosition();
+        $order    = data_get($vehicle, 'driver.currentOrder');
+        if (!$order && $position && $position->order_uuid) {
+            $order = Order::where('uuid', $position->order_uuid)->where('company_uuid', session('company'))->with('trackingNumber')->first();
+        }
+        if (!$order) {
+            $order = Order::where('vehicle_assigned_uuid', $vehicle->uuid)
+                ->where('company_uuid', session('company'))
+                ->whereNotIn('status', ['completed', 'canceled', 'cancelled'])
+                ->with('trackingNumber')
+                ->latest()
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        $destination = null;
+        if ($order) {
+            $order->loadMissing(['payload.dropoff', 'payload.waypoints']);
+            $place = $order->payload?->getDropoffOrLastWaypoint();
+            if ($place) {
+                $destination = [
+                    'name'     => $place->name,
+                    'street1'  => $place->street1,
+                    'district' => $place->district ?: ($place->neighborhood ?: $place->city),
+                ];
+            }
+        }
+
+        $driver = $vehicle->driver;
+
+        return response()->json([
+            'id'           => $vehicle->public_id,
+            'uuid'         => $vehicle->uuid,
+            'last_seen_at' => optional($position?->created_at ?? $vehicle->updated_at)->toIso8601String(),
+            'speed'        => is_numeric($position?->speed) ? (float) $position->speed : (is_numeric($vehicle->speed) ? (float) $vehicle->speed : null),
+            'heading'      => is_numeric($position?->heading) ? (float) $position->heading : (is_numeric($vehicle->heading) ? (float) $vehicle->heading : null),
+            'driver'       => $driver ? [
+                'id'     => $driver->public_id,
+                'uuid'   => $driver->uuid,
+                'name'   => $driver->name,
+                'phone'  => $driver->phone ?: null,
+                'online' => (bool) $driver->online,
+            ] : null,
+            'current_order' => $order ? [
+                'id'          => $order->public_id,
+                'uuid'        => $order->uuid,
+                'tracking'    => $order->tracking ?? $order->public_id,
+                'status'      => $order->status,
+                'destination' => $destination,
+            ] : null,
+            'trailers' => $vehicle->currentTrailers->map(fn ($trailer) => [
+                'name'   => $trailer->display_name ?? $trailer->name ?? $trailer->public_id,
+                'online' => (bool) $trailer->online,
+            ])->values()->all(),
+            'devices' => $vehicle->devices->map(fn ($device) => [
+                'name'           => $device->display_name ?? $device->name ?? $device->device_id,
+                'online'         => (bool) $device->online,
+                'last_online_at' => optional($device->last_online_at)->toIso8601String(),
+            ])->values()->all(),
+        ]);
+    }
+
     public function assignedOrders(string $id): JsonResponse
     {
         $vehicle = $this->findVehicle($id);

@@ -9,7 +9,7 @@ import { camelize, capitalize, dasherize } from '@ember/string';
 import { singularize, pluralize } from 'ember-inflector';
 import { all } from 'rsvp';
 import { task, timeout } from 'ember-concurrency';
-import { next, schedule } from '@ember/runloop';
+import { next, schedule, join } from '@ember/runloop';
 import LiveMapMarkers from '../../utils/live-map-markers';
 import getModelName from '@fleetbase/ember-core/utils/get-model-name';
 import ensureLeafletPluginsReady, { hasLeafletPluginsReady } from '../../utils/leaflet-plugin-loader';
@@ -29,6 +29,7 @@ export default class MapLeafletLiveMapComponent extends Component {
     @service zoneActions;
     @service placeActions;
     @service vehicleActions;
+    @service orderActions;
     @service driverActions;
     @service movementTracker;
     @service geofence;
@@ -63,6 +64,14 @@ export default class MapLeafletLiveMapComponent extends Component {
     @tracked tooltipRecord = null;
     @tracked tooltipType = null;
     tooltipElement = document.createElement('div');
+    /** The vehicle whose card popup is open (click), rendered into popupElement. */
+    @tracked popupVehicle = null;
+    /** The vehicle the map keeps centred on ("Follow" in the card), until the user drags the map. */
+    @tracked followVehicle = null;
+    popupElement = document.createElement('div');
+    _popup = null;
+    _popupLayer = null;
+    _followLayer = null;
     markers = null;
     _viewportReloadLocks = new Set();
     /** Layers this map registered with the app-wide services, released in willDestroy. */
@@ -172,6 +181,9 @@ export default class MapLeafletLiveMapComponent extends Component {
         }
         this.tooltipRecord = null;
         this.tooltipElement?.replaceChildren();
+        this.#stopFollowing();
+        this.#closeVehiclePopup();
+        this.popupElement?.replaceChildren();
         this.map = null;
     }
 
@@ -300,8 +312,98 @@ export default class MapLeafletLiveMapComponent extends Component {
         if (this._hidden) this.movementTracker.pause([vehicle]);
     }
 
-    @action onVehicleClicked(vehicle) {
-        return this.openMapPanel(this.vehicleActions, vehicle);
+    /**
+     * A vehicle marker click opens its card (Map::MarkerCard::Vehicle) in a themed popup at the marker; the card's
+     * "View details" opens the vehicle drawer as the click did before. Without a Leaflet layer (other adapters)
+     * the click still opens the drawer.
+     */
+    @action onVehicleClicked(vehicle, event) {
+        const layer = event?.target ?? this._layerModels.get?.(vehicle) ?? vehicle?.leafletLayer;
+        const L = window.leaflet || window.L;
+        if (!this.map || !L?.popup || typeof layer?.getLatLng !== 'function') {
+            return this.openMapPanel(this.vehicleActions, vehicle);
+        }
+
+        this.#closeVehiclePopup();
+        layer.closeTooltip?.();
+        this.popupVehicle = vehicle;
+        this._popupLayer = layer;
+        this._popup = L.popup({ className: 'sc-map-card-popup', closeButton: false, minWidth: 340, maxWidth: 360, autoPanPadding: [24, 24], offset: [0, -14] })
+            .setLatLng(layer.getLatLng())
+            .setContent(this.popupElement);
+        this._popupMoveHandler = () => this._popup?.setLatLng(layer.getLatLng());
+        layer.on('move', this._popupMoveHandler);
+        this._popup.on('remove', () => join(() => this.#onPopupRemoved(vehicle)));
+        this._popup.openOn(this.map);
+        schedule('afterRender', () => this._popup?.update());
+    }
+
+    @action closeVehiclePopup() {
+        this.#closeVehiclePopup();
+    }
+
+    /** "Follow": keep the map centred on the vehicle as it moves; stops on drag, on close, or when pressed again. */
+    @action toggleFollowVehicle() {
+        const vehicle = this.popupVehicle;
+        const layer = this._popupLayer;
+        if (!vehicle || !layer) return;
+        if (this.followVehicle === vehicle) {
+            return this.#stopFollowing();
+        }
+        this.#stopFollowing();
+        this.followVehicle = vehicle;
+        this._followLayer = layer;
+        this._followHandler = () => this.map?.panTo(layer.getLatLng(), { animate: true });
+        this._followDragHandler = () => join(() => this.#stopFollowing());
+        layer.on('move', this._followHandler);
+        this.map?.once('dragstart', this._followDragHandler);
+        this.map?.panTo(layer.getLatLng(), { animate: true });
+    }
+
+    /** "Route": the vehicle drawer on its position-history tab. */
+    @action openVehicleHistory() {
+        const vehicle = this.popupVehicle;
+        this.#closeVehiclePopup();
+        return vehicle ? this.openMapPanel(this.vehicleActions, vehicle, { initialTab: 'positions' }) : null;
+    }
+
+    @action openVehicleDetails() {
+        const vehicle = this.popupVehicle;
+        this.#closeVehiclePopup();
+        return vehicle ? this.openMapPanel(this.vehicleActions, vehicle) : null;
+    }
+
+    @action openVehicleOrder(order) {
+        const id = order?.id ?? order?.uuid;
+        if (!id) return;
+        this.#closeVehiclePopup();
+        return this.orderActions.transition.view(id);
+    }
+
+    #onPopupRemoved(vehicle) {
+        if (this._popupLayer && this._popupMoveHandler) this._popupLayer.off('move', this._popupMoveHandler);
+        this._popupMoveHandler = null;
+        this._popup = null;
+        this._popupLayer = null;
+        if (this.popupVehicle === vehicle) this.popupVehicle = null;
+        if (this.followVehicle === vehicle) this.#stopFollowing();
+    }
+
+    #closeVehiclePopup() {
+        const popup = this._popup;
+        if (popup) {
+            if (this.map && typeof this.map.closePopup === 'function') this.map.closePopup(popup);
+            else popup.remove?.();
+        }
+    }
+
+    #stopFollowing() {
+        if (this._followLayer && this._followHandler) this._followLayer.off('move', this._followHandler);
+        if (this.map && this._followDragHandler) this.map.off('dragstart', this._followDragHandler);
+        this._followHandler = null;
+        this._followDragHandler = null;
+        this._followLayer = null;
+        this.followVehicle = null;
     }
 
     @action onPlaceAdded(place, { target: layer }) {
@@ -320,7 +422,7 @@ export default class MapLeafletLiveMapComponent extends Component {
      * Each click used to stack another panel, so clicking a few markers left as many panels to
      * close one by one.
      */
-    @action async openMapPanel(actions, resource) {
+    @action async openMapPanel(actions, resource, viewOptions = {}) {
         const previous = this.mapPanelId;
         this.mapPanelId = null;
         if (previous) {
@@ -328,6 +430,7 @@ export default class MapLeafletLiveMapComponent extends Component {
         }
 
         const id = await actions.panel.view(resource, {
+            ...viewOptions,
             size: 'xs',
             onOpen: () => {
                 this.mapManager.once?.('moveend', () => this.mapManager.panBy?.(200, 0)) ?? this.map?.once?.('moveend', () => this.map?.panBy?.([200, 0]));

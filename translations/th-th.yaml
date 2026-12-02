@@ -4995,6 +4995,41 @@ fleetops-ui:
                     order: ออเดอร์
                     speed: ความเร็ว
                     vehicle: 'รถ #'
+                    state-moving: กำลังวิ่ง
+                    state-parked: จอด
+                    state-offline: ออฟไลน์
+                    updated: 'อัปเดต {age}'
+                    age-now: เมื่อสักครู่
+                    age-minutes: '{count} นาทีที่แล้ว'
+                    age-hours: '{count} ชม. ที่แล้ว'
+                    age-days: '{count} วันที่แล้ว'
+                    driver-role: 'คนขับ · {state}'
+                    driver-online: ออนไลน์
+                    driver-offline: ออฟไลน์
+                    no-driver: ยังไม่มีคนขับ
+                    call-driver: 'โทรหา {name}'
+                    speed-unit: กม./ชม.
+                    compass-n: เหนือ
+                    compass-ne: ตอ.เฉียงเหนือ
+                    compass-e: ตะวันออก
+                    compass-se: ตอ.เฉียงใต้
+                    compass-s: ใต้
+                    compass-sw: ตต.เฉียงใต้
+                    compass-w: ตะวันตก
+                    compass-nw: ตต.เฉียงเหนือ
+                    current-order: ออเดอร์ที่กำลังทำ
+                    no-current-order: ไม่มีออเดอร์ที่กำลังทำ
+                    deliver-to: 'ส่งที่ {place}'
+                    open-order: เปิด
+                    near: 'ใกล้ {place}'
+                    trailer: 'หางพ่วง {name}'
+                    gps-online: GPS ออนไลน์
+                    gps-offline: GPS ออฟไลน์
+                    follow: ติดตาม
+                    following: กำลังติดตาม
+                    history: เส้นทาง
+                    details: ดูรายละเอียด
+                    close: ปิด
             order-list-overlay:
                 order:
                     customer: ลูกค้า
