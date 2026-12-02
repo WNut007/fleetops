@@ -15487,7 +15487,7 @@ body[data-theme='light'] .oc-ov-card--end .oc-ov-tag {
 .next-map-container .leaflet-tooltip.sc-map-card-tooltip {
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 4px;
     background: transparent;
     box-shadow: none;
     color: var(--text);
@@ -15516,7 +15516,7 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     max-width: calc(100vw - 2rem);
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 4px; /* 4px corners everywhere (only avatars / dots round) */
     background: var(--surface);
     box-shadow: var(--shadow-lg);
     color: var(--text);
@@ -15552,7 +15552,7 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     flex-shrink: 0;
     width: 40px;
     height: 40px;
-    border-radius: 10px;
+    border-radius: 4px;
     background: var(--surface-3);
     color: var(--text-dim);
     font-size: 22px;
@@ -15737,7 +15737,7 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--accent-bg);
     color: var(--accent);
 }
@@ -15779,7 +15779,7 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     gap: 2px;
     padding: 2px 4px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 4px;
     background: transparent;
     color: var(--accent);
     font-weight: 600;
@@ -15819,7 +15819,7 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     gap: 4px;
     padding: 1px 8px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 4px;
     color: var(--text-dim);
     font-size: 12px;
     line-height: 1.6;
@@ -15845,7 +15845,7 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     height: 34px;
     padding: 0 12px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--surface);
     color: var(--text-dim);
     font-size: 13px;

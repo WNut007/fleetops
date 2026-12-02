@@ -83,7 +83,11 @@ export default class MapOrderListOverlayOrderComponent extends Component {
     }
 
     get driverInitial() {
-        return String(this.driver?.name ?? '').trim().charAt(0) || '?';
+        return (
+            String(this.driver?.name ?? '')
+                .trim()
+                .charAt(0) || '?'
+        );
     }
 
     get driverStateLabel() {

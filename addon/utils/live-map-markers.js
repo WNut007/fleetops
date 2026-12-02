@@ -144,7 +144,8 @@ export default class LiveMapMarkers {
             layer = createTrackingMarker(location, { icon, draggable: false, rotationAngle, publicId: record.public_id, bearingAngle });
             layer.on('movestart', (e) => join(() => this.#movestart(e)));
             // Vehicles show the themed vehicle card (transparent Leaflet wrapper, see fleetops-engine.css)
-            const tooltipOptions = type === 'vehicle' ? { permanent: false, sticky: true, className: 'sc-map-card-tooltip', direction: 'right', offset: [14, 0] } : { permanent: false, sticky: true };
+            const tooltipOptions =
+                type === 'vehicle' ? { permanent: false, sticky: true, className: 'sc-map-card-tooltip', direction: 'right', offset: [14, 0] } : { permanent: false, sticky: true };
             layer.bindTooltip(() => this.onTooltipOpen(type, record, layer), tooltipOptions);
         }
 

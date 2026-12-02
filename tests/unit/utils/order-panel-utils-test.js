@@ -8,7 +8,11 @@ module('Unit | Utility | order panel utils', function () {
         const tone = (status, extra = {}) => orderStatusDisplay({ status, driver_assigned_uuid: 'd1', ...extra });
 
         assert.deepEqual([tone('created').key, tone('created').tone], ['created', 'closed']);
-        assert.deepEqual([tone('created', { driver_assigned_uuid: null }).key, tone('created', { driver_assigned_uuid: null }).tone], ['awaiting-assignment', 'closed'], 'created without a driver = to assign');
+        assert.deepEqual(
+            [tone('created', { driver_assigned_uuid: null }).key, tone('created', { driver_assigned_uuid: null }).tone],
+            ['awaiting-assignment', 'closed'],
+            'created without a driver = to assign'
+        );
         assert.strictEqual(tone('dispatched').tone, 'pending');
         assert.strictEqual(tone('started').tone, 'progress');
         assert.strictEqual(tone('enroute').tone, 'progress');

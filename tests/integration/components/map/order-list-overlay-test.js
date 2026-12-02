@@ -1,13 +1,22 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
-import { render, click, settled } from '@ember/test-helpers';
+import { render, click } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupIntl } from 'ember-intl/test-support';
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 
-const order = (id, extra = {}) => ({ id, public_id: id, tracking: `TRK-${id}`, status: 'started', driver_assigned_uuid: 'd1', driver_assigned: { id: 'd1', name: 'Driver One', online: true }, payload: {}, ...extra });
+const order = (id, extra = {}) => ({
+    id,
+    public_id: id,
+    tracking: `TRK-${id}`,
+    status: 'started',
+    driver_assigned_uuid: 'd1',
+    driver_assigned: { id: 'd1', name: 'Driver One', online: true },
+    payload: {},
+    ...extra,
+});
 
 // The panel's service: what the panel reads, and the calls it makes
 class StubOverlay extends Service {
@@ -74,10 +83,13 @@ module('Integration | Component | map/order-list-overlay', function (hooks) {
     hooks.beforeEach(function () {
         this.owner.register('service:order-list-overlay', StubOverlay);
         this.owner.register('service:order-actions', StubOrderActions);
-        this.owner.register('service:host-router', class extends Service {
-            currentRouteName = 'console.fleet-ops.operations.orders.index';
-            transitionTo() {}
-        });
+        this.owner.register(
+            'service:host-router',
+            class extends Service {
+                currentRouteName = 'console.fleet-ops.operations.orders.index';
+                transitionTo() {}
+            }
+        );
         this.overlay = this.owner.lookup('service:order-list-overlay');
         this.orderActions = this.owner.lookup('service:order-actions');
     });
@@ -125,7 +137,6 @@ module('Integration | Component | map/order-list-overlay', function (hooks) {
 
         await click('[data-test-order-card="o1"] [data-test-order-card-select]');
         await click('[data-test-order-selection-clear]');
-        await settled();
         assert.dom('[data-test-order-selection-bar]').doesNotExist();
     });
 
