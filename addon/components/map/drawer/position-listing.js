@@ -1,3 +1,4 @@
+import themeColor from '../../../utils/theme-color';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
@@ -430,8 +431,8 @@ export default class MapDrawerPositionListingComponent extends Component {
         ensureLeafletDrawEditNamespace();
         const marker = L.circleMarker([lat, lng], {
             radius: 3,
-            color: '#3b82f6',
-            fillColor: '#3b82f6',
+            color: themeColor('--accent', '#3b82f6'),
+            fillColor: themeColor('--accent', '#3b82f6'),
             fillOpacity: 0.6,
         });
 

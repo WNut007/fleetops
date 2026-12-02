@@ -38,8 +38,8 @@ export default function createFullCalendarEventFromScheduleItem(scheduleItem, dr
         start,
         end,
         display: 'background',
-        backgroundColor: 'rgba(99, 102, 241, 0.08)',
-        borderColor: 'rgba(99, 102, 241, 0.25)',
+        backgroundColor: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+        borderColor: 'color-mix(in srgb, var(--accent) 25%, transparent)',
         extendedProps: {
             scheduleItem,
             driver,

@@ -23,7 +23,7 @@
             <button
                 type="button"
                 class="px-2.5 py-1 rounded text-xs font-medium transition-colors
-                    {{if (eq this.activeTab 'routes') 'bg-indigo-600 text-white' 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}}"
+                    {{if (eq this.activeTab 'routes') 'bg-accent-bg text-accent' 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}}"
                 {{on "click" (fn this.setTab "routes")}}
             >
                 <FaIcon @icon="route" @size="xs" class="mr-1" />{{t "orchestrator.tab-routes"}}
@@ -31,7 +31,7 @@
             <button
                 type="button"
                 class="px-2.5 py-1 rounded text-xs font-medium transition-colors
-                    {{if (eq this.activeTab 'timeline') 'bg-indigo-600 text-white' 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}}"
+                    {{if (eq this.activeTab 'timeline') 'bg-accent-bg text-accent' 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}}"
                 {{on "click" (fn this.setTab "timeline")}}
             >
                 <FaIcon @icon="calendar-alt" @size="xs" class="mr-1" />{{t "orchestrator.tab-timeline"}}

@@ -604,8 +604,9 @@ body[data-theme='light'] .fleetops-route-editor-stop-row {
 }
 
 .fleetops-pill-tabs > nav > a.ui-tab.active {
-    background-color: #3b82f6;
-    border: 1px solid #2563eb;
+    background-color: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
 }
 
 .fleetops-pill-tabs > nav > a.ui-tab:hover {
@@ -618,9 +619,9 @@ body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab {
 }
 
 body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab.active {
-    background-color: #3b82f6;
-    border: 1px solid #2563eb;
-    color: #fff;
+    background-color: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
 }
 
 .next-view-section-subheader .next-view-section-subheader-actions button.btn.order-config-select-button,
@@ -645,7 +646,7 @@ body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab.active {
 }
 
 .joint-type-fleetbase-activity:hover .flow-activity {
-    stroke: #3b82f6;
+    stroke: var(--accent);
 }
 
 .flow-activity-status {
@@ -669,8 +670,8 @@ body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab.active {
 }
 
 .flow-activity--start {
-    fill: #172554;
-    stroke: #3b82f6;
+    fill: var(--accent-bg);
+    stroke: var(--accent);
     stroke-width: 1.5;
 }
 
@@ -687,7 +688,7 @@ body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab.active {
 }
 
 .joint-type-fleetbase-activity:hover .flow-activity--start {
-    stroke: #93c5fd;
+    stroke: var(--accent-hover);
 }
 
 .joint-type-fleetbase-activity:hover .flow-activity--complete {
@@ -699,12 +700,12 @@ body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab.active {
 }
 
 .flow-activity-tile--start {
-    fill: #1e3a8a;
+    fill: var(--accent-bg);
 }
 
 .flow-activity-tile-icon--start {
-    fill: #dbeafe;
-    stroke: #dbeafe;
+    fill: var(--accent);
+    stroke: var(--accent);
 }
 
 .flow-activity-tile--complete {
@@ -756,7 +757,7 @@ body[data-theme='light'] .flow-activity {
 }
 
 body[data-theme='light'] .joint-type-fleetbase-activity:hover .flow-activity {
-    stroke: #2563eb;
+    stroke: var(--accent-hover);
 }
 
 body[data-theme='light'] .flow-activity-status {
@@ -776,8 +777,8 @@ body[data-theme='light'] .flow-activity-tile-icon {
 }
 
 body[data-theme='light'] .flow-activity--start {
-    fill: #eff6ff;
-    stroke: #3b82f6;
+    fill: var(--accent-bg);
+    stroke: var(--accent);
 }
 
 body[data-theme='light'] .flow-activity--complete {
@@ -791,7 +792,7 @@ body[data-theme='light'] .flow-activity--end {
 }
 
 body[data-theme='light'] .joint-type-fleetbase-activity:hover .flow-activity--start {
-    stroke: #1d4ed8;
+    stroke: var(--accent-hover);
 }
 
 body[data-theme='light'] .joint-type-fleetbase-activity:hover .flow-activity--complete {
@@ -803,12 +804,12 @@ body[data-theme='light'] .joint-type-fleetbase-activity:hover .flow-activity--en
 }
 
 body[data-theme='light'] .flow-activity-tile--start {
-    fill: #dbeafe;
+    fill: var(--accent-bg);
 }
 
 body[data-theme='light'] .flow-activity-tile-icon--start {
-    fill: #1e3a8a;
-    stroke: #1e3a8a;
+    fill: var(--accent);
+    stroke: var(--accent);
 }
 
 body[data-theme='light'] .flow-activity-tile--complete {
@@ -850,7 +851,7 @@ body[data-theme='light'] .flow-activity-link-label-text {
 }
 
 .flow-activity-add-button:hover {
-    fill: #3b82f6;
+    fill: var(--accent);
 }
 
 .oc-flow-chip {
@@ -992,19 +993,19 @@ body[data-theme='light'] .oc-flow-canvas {
 }
 
 .oc-flow-tool--primary {
-    color: #fff;
-    background: #2563eb;
-    border-color: #2563eb;
+    color: var(--accent-fg);
+    background: var(--accent);
+    border-color: var(--accent);
 }
 
 .oc-flow-tool--primary:hover {
-    background: #1d4ed8;
+    background: var(--accent-hover);
 }
 
 .oc-flow-tool:focus-visible,
 .oc-flow-zoom > button:focus-visible,
 .oc-flow-events:focus-visible {
-    outline: 2px solid var(--oc-focus, #93c5fd);
+    outline: 2px solid var(--oc-focus, var(--accent));
     outline-offset: 2px;
 }
 
@@ -1304,7 +1305,7 @@ body[data-theme='dark'] .order-progress-card {
 }
 
 .order-progress-card.active {
-    outline: 2px solid #60a5fa;
+    outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
 
@@ -1727,9 +1728,9 @@ body[data-theme='dark'] .ui-input-info-block > .ui-input-info-block-inner > .ui-
 .ui-input-info-block > .ui-input-info-block-inner > .ui-input-info-block-yield-container .btn-wrapper > button.btn.btn-default,
 .ui-input-info-block > .ui-input-info-block-inner > .ui-input-info-block-yield-container .btn-wrapper > button.btn {
     outline: none;
-    background-color: #2563eb;
-    border: 1px #1e3a8a solid;
-    color: #dbeafe;
+    background-color: var(--accent);
+    border: 1px var(--accent-hover) solid;
+    color: var(--accent-fg);
     transition: all ease-in-out 125ms;
 }
 
@@ -2089,9 +2090,9 @@ body[data-theme='dark']
     .order-listing-actions
     span.btn-wrapper
     > button.btn {
-    border: 1px #1d4ed8 solid;
+    border: 1px var(--accent) solid;
     box-shadow: none;
-    background-color: #1e40af;
+    background-color: var(--accent);
 }
 
 .next-content-overlay-panel-body.fleetops-order-list-overlay
@@ -2121,9 +2122,9 @@ body[data-theme='dark']
     flex: 1;
     width: 100%;
     padding: 0.25rem 0.35rem;
-    background-color: #1d4ed8;
-    border-bottom: 1px #2563eb solid;
-    color: #fff;
+    background-color: var(--accent-bg);
+    border-bottom: 1px var(--border) solid;
+    color: var(--accent);
 }
 
 body[data-theme='dark']
@@ -2134,8 +2135,8 @@ body[data-theme='dark']
     .order-listings-row-container
     > .order-listing-row
     .order-listing-row-header {
-    background-color: #1e3a8a;
-    border-bottom: 1px #1d4ed8 solid;
+    background-color: var(--accent-bg);
+    border-bottom: 1px var(--border) solid;
 }
 
 .next-content-overlay-panel-body.fleetops-order-list-overlay
@@ -2431,25 +2432,25 @@ button.fleetops-btn-xxs,
     --tw-bg-opacity: 1;
 
     justify-content: flex-start;
-    color: #fff;
-    background-color: rgba(52, 133, 226, var(--tw-bg-opacity, 1));
-    border: 1px solid rgba(52, 133, 226, var(--tw-bg-opacity, 1));
+    color: var(--accent-fg);
+    background-color: var(--accent);
+    border: 1px solid var(--accent);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
 .next-sidebar-navigator-primary-action.fleet-ops-sidebar-primary-action:hover {
-    background-color: rgba(97, 160, 232, var(--tw-bg-opacity, 1));
-    border-color: rgba(97, 160, 232, var(--tw-bg-opacity, 1));
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 
 body[data-theme='dark'] .next-sidebar-navigator-primary-action.fleet-ops-sidebar-primary-action {
-    background-color: rgba(52, 133, 226, var(--tw-bg-opacity, 1));
-    border-color: rgba(52, 133, 226, var(--tw-bg-opacity, 1));
+    background-color: var(--accent);
+    border-color: var(--accent);
 }
 
 body[data-theme='dark'] .next-sidebar-navigator-primary-action.fleet-ops-sidebar-primary-action:hover {
-    background-color: rgba(97, 160, 232, var(--tw-bg-opacity, 1));
-    border-color: rgba(97, 160, 232, var(--tw-bg-opacity, 1));
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 
 .fleet-ops-operations-monitor {
@@ -2644,15 +2645,15 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-divider::before {
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
-    color: #fff;
-    background-color: rgba(52, 133, 226, var(--tw-bg-opacity, 1));
-    border: 1px solid rgba(52, 133, 226, var(--tw-bg-opacity, 1));
+    color: var(--accent-fg);
+    background-color: var(--accent);
+    border: 1px solid var(--accent);
     border-radius: 0.375rem;
 }
 
 .fleet-ops-operations-monitor-empty-action:hover {
-    background-color: rgba(97, 160, 232, var(--tw-bg-opacity, 1));
-    border-color: rgba(97, 160, 232, var(--tw-bg-opacity, 1));
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 
 body[data-theme='dark'] .fleet-ops-operations-monitor-empty {
@@ -2719,18 +2720,18 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
     padding: 0 0.75rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #fff;
+    color: var(--accent-fg);
     white-space: nowrap;
-    background: rgba(52, 133, 226, 1);
-    border: 1px solid rgba(52, 133, 226, 1);
+    background: var(--accent);
+    border: 1px solid var(--accent);
     border-radius: 0.375rem;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
 .fleet-ops-hub-header-action:hover {
-    color: #fff;
-    background: rgba(97, 160, 232, 1);
-    border-color: rgba(97, 160, 232, 1);
+    color: var(--accent-fg);
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 
 .fleet-ops-hub-kpi-grid {
@@ -2757,7 +2758,7 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 }
 
 .fleet-ops-hub-kpi:hover {
-    border-color: #bfdbfe;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     transform: translateY(-1px);
 }
@@ -2776,8 +2777,8 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
     justify-content: center;
     width: 2.5rem;
     height: 2.5rem;
-    color: #2563eb;
-    background: #dbeafe;
+    color: var(--accent);
+    background: var(--accent-bg);
     border-radius: 0.375rem;
 }
 
@@ -2886,7 +2887,7 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 .fleet-ops-hub-card:hover {
     color: inherit;
     background: #f9fafb;
-    border-color: #93c5fd;
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     transform: translateY(-1px);
 }
@@ -2909,8 +2910,8 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    color: #2563eb;
-    background: #eff6ff;
+    color: var(--accent);
+    background: var(--accent-bg);
     border-radius: 0.375rem;
 }
 
@@ -2929,7 +2930,7 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
     padding-top: 1rem;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: #2563eb;
+    color: var(--accent);
 }
 
 .fleet-ops-hub-panel {
@@ -2941,8 +2942,8 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 }
 
 .fleet-ops-hub-panel-prominent {
-    background: linear-gradient(135deg, #fff 0%, #eff6ff 100%);
-    border-color: #bfdbfe;
+    background: linear-gradient(135deg, #fff 0%, var(--accent-bg) 100%);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .fleet-ops-hub-panel-title {
@@ -2973,7 +2974,7 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 .fleet-ops-hub-guidance-list svg {
     flex-shrink: 0;
     margin-top: 0.1875rem;
-    color: #3485e2;
+    color: var(--accent);
 }
 
 .fleet-ops-hub-section-title {
@@ -3190,7 +3191,7 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
     flex-shrink: 0;
     font-size: 0.6875rem;
     font-weight: 700;
-    color: #3485e2;
+    color: var(--accent);
 }
 
 .fleet-ops-resources-doc-links {
@@ -3221,14 +3222,14 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 }
 
 .fleet-ops-resources-doc-link:hover {
-    color: #2563eb;
-    background: #eff6ff;
-    border-color: #bfdbfe;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .fleet-ops-resources-doc-link svg {
     flex-shrink: 0;
-    color: #3485e2;
+    color: var(--accent);
 }
 
 .fleet-ops-resources-doc-link span {
@@ -3262,9 +3263,9 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 }
 
 .fleet-ops-resources-notice-info {
-    color: #1d4ed8;
-    background: #eff6ff;
-    border-color: #bfdbfe;
+    color: var(--progress);
+    background: var(--progress-bg);
+    border-color: var(--progress-border);
 }
 
 .fleet-ops-resources-notice-success {
@@ -3295,9 +3296,9 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
 }
 
 .fleet-ops-resources-checklist-item.is-pending:hover {
-    color: #2563eb;
-    background: #eff6ff;
-    border-color: #bfdbfe;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .fleet-ops-resources-checklist-icon {
@@ -3309,7 +3310,7 @@ body[data-theme='dark'] .fleet-ops-operations-monitor-empty-description {
     height: 1.15rem;
     font-size: 0.625rem;
     border-radius: 999px;
-    background: rgba(52, 133, 226, 0.12);
+    background: var(--accent-bg);
 }
 
 .fleet-ops-resources-checklist-item.is-complete .fleet-ops-resources-checklist-icon {
@@ -3340,9 +3341,9 @@ body[data-theme='dark'] .fleet-ops-resources-checklist-item {
 
 body[data-theme='dark'] .fleet-ops-resources-doc-link:hover,
 body[data-theme='dark'] .fleet-ops-resources-checklist-item.is-pending:hover {
-    color: #93c5fd;
-    background: #1e3a5f;
-    border-color: #2563eb;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-resources-notice-warning {
@@ -3352,9 +3353,9 @@ body[data-theme='dark'] .fleet-ops-resources-notice-warning {
 }
 
 body[data-theme='dark'] .fleet-ops-resources-notice-info {
-    color: #93c5fd;
-    background: rgba(37, 99, 235, 0.18);
-    border-color: rgba(147, 197, 253, 0.3);
+    color: var(--progress);
+    background: var(--progress-bg);
+    border-color: var(--progress-border);
 }
 
 body[data-theme='dark'] .fleet-ops-resources-notice-success,
@@ -3459,7 +3460,7 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     font-size: 0.6875rem;
     font-weight: 800;
     line-height: 1rem;
-    color: #3485e2;
+    color: var(--accent);
     text-transform: uppercase;
 }
 
@@ -3494,18 +3495,18 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     padding: 0 0.7rem;
     font-size: 0.75rem;
     font-weight: 800;
-    color: #fff;
+    color: var(--accent-fg);
     white-space: nowrap;
-    background: #2563eb;
-    border: 1px solid #2563eb;
+    background: var(--accent);
+    border: 1px solid var(--accent);
     border-radius: 0.375rem;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
 .fleet-ops-control-hub-primary-action:hover {
-    color: #fff;
-    background: #1d4ed8;
-    border-color: #1d4ed8;
+    color: var(--accent-fg);
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 
 .fleet-ops-control-hub-body {
@@ -3542,8 +3543,8 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     padding: 0.875rem;
     overflow: hidden;
     text-decoration: none;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.02) 50%, #fff 100%), #fff;
-    border-color: #bfdbfe;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 2%, transparent) 50%, #fff 100%), #fff;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
     transition:
         border-color 0.18s ease,
         box-shadow 0.18s ease,
@@ -3554,7 +3555,7 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
 .fleet-ops-control-hub-link:hover,
 .fleet-ops-control-hub-action:hover {
     color: inherit;
-    border-color: #bfdbfe;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     transform: translateY(-1px);
 }
@@ -3604,7 +3605,7 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     font-size: 0.75rem;
     font-weight: 800;
     line-height: 1rem;
-    color: #2563eb;
+    color: var(--accent);
     white-space: nowrap;
 }
 
@@ -3631,8 +3632,8 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    color: #2563eb;
-    background: #eff6ff;
+    color: var(--accent);
+    background: var(--accent-bg);
     border-radius: 0.375rem;
 }
 
@@ -3785,8 +3786,8 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     padding: 0 0.45rem;
     font-size: 0.75rem;
     font-weight: 900;
-    color: #1d4ed8;
-    background: #eff6ff;
+    color: var(--accent);
+    background: var(--accent-bg);
     border-radius: 999px;
 }
 
@@ -3809,7 +3810,7 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
 .fleet-ops-control-hub-action svg {
     flex-shrink: 0;
     margin-top: 0.1875rem;
-    color: #2563eb;
+    color: var(--accent);
 }
 
 .fleet-ops-control-hub-action strong,
@@ -3909,8 +3910,8 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
 }
 
 .fleet-ops-control-hub-tone-blue {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0.03) 52%, #fff 100%), #fff;
-    border-color: #bfdbfe;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 3%, transparent) 52%, #fff 100%), #fff;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .fleet-ops-control-hub-tone-green,
@@ -4021,7 +4022,7 @@ body[data-theme='dark'] .fleet-ops-control-hub-doc-copy small {
 }
 
 body[data-theme='dark'] .fleet-ops-control-hub-kpi-action {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-control-hub-action svg {
@@ -4047,7 +4048,7 @@ body[data-theme='dark'] .fleet-ops-control-hub-action.fleet-ops-control-hub-tone
 
 body[data-theme='dark'] .fleet-ops-control-hub-action.fleet-ops-control-hub-tone-blue svg,
 body[data-theme='dark'] .fleet-ops-control-hub-action.fleet-ops-control-hub-tone-info svg {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-control-hub-doc-note {
@@ -4074,8 +4075,8 @@ body[data-theme='dark'] .fleet-ops-control-hub-doc-link + .fleet-ops-control-hub
 }
 
 body[data-theme='dark'] .fleet-ops-control-hub-tone-blue {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.06) 52%, #1f2937 100%), #1f2937;
-    border-color: rgba(96, 165, 250, 0.45);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 52%, #1f2937 100%), #1f2937;
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 body[data-theme='dark'] .fleet-ops-control-hub-tone-green,
@@ -4098,8 +4099,8 @@ body[data-theme='dark'] .fleet-ops-control-hub-tone-rose {
 body[data-theme='dark'] .fleet-ops-control-hub-kpi-icon,
 body[data-theme='dark'] .fleet-ops-control-hub-link-icon,
 body[data-theme='dark'] .fleet-ops-control-hub-link-count {
-    color: #93c5fd;
-    background: rgba(37, 99, 235, 0.2);
+    color: var(--accent);
+    background: var(--accent-bg);
 }
 
 body[data-theme='dark'] .fleet-ops-control-hub-primary-action {
@@ -4200,13 +4201,13 @@ body[data-theme='dark'] .fleet-ops-hub-section-title {
 
 body[data-theme='dark'] .fleet-ops-hub-card:hover {
     background: #243244;
-    border-color: #2563eb;
+    border-color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-hub-card-icon,
 body[data-theme='dark'] .fleet-ops-hub-kpi-icon {
-    color: #93c5fd;
-    background: rgba(37, 99, 235, 0.22);
+    color: var(--accent);
+    background: var(--accent-bg);
 }
 
 body[data-theme='dark'] .fleet-ops-hub-panel-prominent,
@@ -4363,7 +4364,7 @@ body[data-theme='dark'] .positions-replay-component .metric-card:hover {
 
 .positions-replay-component .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
     transition: width 0.3s ease-in-out;
 }
 
@@ -4513,15 +4514,15 @@ body[data-theme='dark'] .availability-type-btn.is-selected-unavailable {
     padding: 0.25rem 0.375rem;
     font-size: 0.7rem;
     line-height: 1.3;
-    border: 1px solid #bfdbfe;
-    background-color: #eff6ff;
-    color: #1e40af;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background-color: var(--accent-bg);
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .driver-schedule-shift-chip {
-    background-color: #1e3a5f;
-    border-color: #3b82f6;
-    color: #93c5fd;
+    background-color: var(--accent-bg);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--accent);
 }
 
 .driver-schedule-shift-chip .shift-chip-time {
@@ -4553,11 +4554,11 @@ body[data-theme='dark'] .driver-schedule-shift-chip {
 }
 
 .driver-schedule-shift-chip .shift-chip-action-btn.edit {
-    color: #2563eb;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .driver-schedule-shift-chip .shift-chip-action-btn.edit {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 .driver-schedule-shift-chip .shift-chip-action-btn.delete {
@@ -4628,11 +4629,11 @@ body[data-theme='dark'] #fleet-ops-fleet-schedule-container .fc-timeline-lane {
 }
 
 #fleet-ops-fleet-schedule-container .fc-timeline-slot.fc-day-today {
-    background-color: #eff6ff;
+    background-color: var(--accent-bg);
 }
 
 body[data-theme='dark'] #fleet-ops-fleet-schedule-container .fc-timeline-slot.fc-day-today {
-    background-color: #1e3a5f;
+    background-color: var(--accent-bg);
 }
 
 #fleet-ops-fleet-schedule-container .fc-event {
@@ -4686,13 +4687,13 @@ body[data-theme='dark'] #fleet-ops-fleet-schedule-container .fc-scrollgrid {
     --ec-button-bg-color: #fff;
     --ec-button-border-color: #d1d5db;
     --ec-button-text-color: #374151;
-    --ec-button-active-bg-color: #4f46e5;
-    --ec-button-active-border-color: #4338ca;
-    --ec-button-active-text-color: #fff;
-    --ec-today-bg-color: #eff6ff;
-    --ec-highlight-color: #e0e7ff;
-    --ec-event-bg-color: #4f46e5;
-    --ec-event-text-color: #fff;
+    --ec-button-active-bg-color: var(--accent);
+    --ec-button-active-border-color: var(--accent-hover);
+    --ec-button-active-text-color: var(--accent-fg);
+    --ec-today-bg-color: var(--accent-bg);
+    --ec-highlight-color: var(--accent-bg);
+    --ec-event-bg-color: var(--accent-bg);
+    --ec-event-text-color: var(--accent);
     --ec-bg-event-color: #e5e7eb;
     --ec-bg-event-opacity: 0.4;
     --ec-now-indicator-color: #ef4444;
@@ -4714,13 +4715,13 @@ body[data-theme='dark'] #fleet-ops-scheduler-timeline .ec {
     --ec-button-bg-color: #1f2937;
     --ec-button-border-color: #374151;
     --ec-button-text-color: #d1d5db;
-    --ec-button-active-bg-color: #4f46e5;
-    --ec-button-active-border-color: #6366f1;
-    --ec-button-active-text-color: #fff;
-    --ec-today-bg-color: #1e3a5f;
-    --ec-highlight-color: #312e81;
-    --ec-event-bg-color: #6366f1;
-    --ec-event-text-color: #fff;
+    --ec-button-active-bg-color: var(--accent);
+    --ec-button-active-border-color: var(--accent-hover);
+    --ec-button-active-text-color: var(--accent-fg);
+    --ec-today-bg-color: var(--accent-bg);
+    --ec-highlight-color: var(--accent-bg);
+    --ec-event-bg-color: var(--accent-bg);
+    --ec-event-text-color: var(--accent);
     --ec-bg-event-color: #374151;
     --ec-bg-event-opacity: 0.5;
     --ec-now-indicator-color: #f87171;
@@ -4839,11 +4840,11 @@ body[data-theme='dark'] #fleet-ops-scheduler-timeline .ec-day {
 
 /* Drag-over hover state */
 #fleet-ops-scheduler-timeline[data-dragging-over='true'] .ec-main {
-    background-color: rgba(99, 102, 241, 0.04);
+    background-color: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 
 body[data-theme='dark'] #fleet-ops-scheduler-timeline[data-dragging-over='true'] .ec-main {
-    background-color: rgba(129, 140, 248, 0.06);
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
 /* Per-column drop cursor indicator */
@@ -4852,17 +4853,17 @@ body[data-theme='dark'] #fleet-ops-scheduler-timeline[data-dragging-over='true']
     top: 0;
     bottom: 0;
     width: 2px;
-    background-color: #6366f1;
+    background-color: var(--accent);
     pointer-events: none;
     z-index: 10;
     border-radius: 1px;
-    box-shadow: 0 0 6px rgba(99, 102, 241, 0.7);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent);
     transition: left 0.04s linear;
 }
 
 body[data-theme='dark'] #fleet-ops-scheduler-timeline .ec-drop-cursor {
-    background-color: #818cf8;
-    box-shadow: 0 0 6px rgba(129, 140, 248, 0.7);
+    background-color: var(--accent);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 /* Full-height timeline */
@@ -5048,12 +5049,12 @@ body[data-theme='dark'] .orchestrator-workbench,
 
 .order-pool-card:hover {
     background: #f9fafb;
-    border-color: #93c5fd; /* blue-300 */
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .order-pool-card.selected {
-    background: #eff6ff; /* blue-50 */
-    border-color: #3b82f6;
+    background: var(--accent-bg);
+    border-color: var(--accent);
 }
 
 /* Dark-mode overrides */
@@ -5071,8 +5072,8 @@ body[data-theme='dark'] .order-pool-card:hover,
 
 body[data-theme='dark'] .order-pool-card.selected,
 .dark .order-pool-card.selected {
-    background: #1e3a5f;
-    border-color: #3b82f6;
+    background: var(--accent-bg);
+    border-color: var(--accent);
 }
 
 /* ── Order filter chips ── */
@@ -5098,9 +5099,9 @@ body[data-theme='dark'] .order-pool-card.selected,
 }
 
 .order-filter-chip.active {
-    background: #1d4ed8;
-    border-color: #3b82f6;
-    color: #fff;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* ── Skill tags ── */
@@ -5110,9 +5111,9 @@ body[data-theme='dark'] .order-pool-card.selected,
     border-radius: 4px;
     font-size: 0.6rem;
     font-weight: 500;
-    background: #1e3a5f;
-    color: #93c5fd;
-    border: 1px solid #1d4ed8;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* ── Vehicle route cards ── */
@@ -5121,7 +5122,7 @@ body[data-theme='dark'] .order-pool-card.selected,
 }
 
 .vehicle-route-card:hover {
-    box-shadow: 0 0 0 1px #3b82f6;
+    box-shadow: 0 0 0 1px var(--accent);
 }
 
 /* ── Assigned stop row ── */
@@ -5161,8 +5162,8 @@ body[data-theme='dark'] .driver-card:hover,
 }
 
 .vehicle-drop-zone.drag-over {
-    background: rgba(59, 130, 246, 0.1);
-    outline: 1px dashed #3b82f6;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    outline: 1px dashed var(--accent);
     border-radius: 4px;
 }
 
@@ -5192,15 +5193,15 @@ body[data-theme='dark'] .import-dropzone,
 
 .import-dropzone:hover,
 .import-dropzone.dragging {
-    border-color: #3b82f6;
-    background: #eff6ff; /* blue-50 for light mode */
+    border-color: var(--accent);
+    background: var(--accent-bg);
 }
 
 body[data-theme='dark'] .import-dropzone:hover,
 body[data-theme='dark'] .import-dropzone.dragging,
 .dark .import-dropzone:hover,
 .dark .import-dropzone.dragging {
-    background: #1e3a5f;
+    background: var(--accent-bg);
 }
 
 .import-dropzone p {
@@ -5218,7 +5219,7 @@ body[data-theme='dark'] .import-dropzone.dragging,
 }
 
 .import-step.active {
-    color: #3b82f6;
+    color: var(--accent);
 }
 
 .import-step-num {
@@ -5235,8 +5236,8 @@ body[data-theme='dark'] .import-dropzone.dragging,
 }
 
 .import-step.active .import-step-num {
-    background: #1d4ed8;
-    color: #fff;
+    background: var(--accent);
+    color: var(--accent-fg);
 }
 
 .import-step-divider {
@@ -5260,12 +5261,12 @@ body[data-theme='dark'] .import-dropzone.dragging,
     border: none !important;
 }
 
-/* Order drop-off dot — blue */
+/* Order drop-off dot — progress token */
 .orch-marker-order {
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #3b82f6;
+    background: var(--progress);
     border: 2px solid #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     transition: transform 0.1s;
@@ -5504,13 +5505,13 @@ body[data-theme='dark'] .import-dropzone.dragging,
     --ec-button-bg-color: #fff;
     --ec-button-border-color: #d1d5db;
     --ec-button-text-color: #374151;
-    --ec-button-active-bg-color: #4f46e5;
-    --ec-button-active-border-color: #4338ca;
-    --ec-button-active-text-color: #fff;
-    --ec-today-bg-color: #eff6ff;
-    --ec-highlight-color: #e0e7ff;
-    --ec-event-bg-color: #4f46e5;
-    --ec-event-text-color: #fff;
+    --ec-button-active-bg-color: var(--accent);
+    --ec-button-active-border-color: var(--accent-hover);
+    --ec-button-active-text-color: var(--accent-fg);
+    --ec-today-bg-color: var(--accent-bg);
+    --ec-highlight-color: var(--accent-bg);
+    --ec-event-bg-color: var(--accent-bg);
+    --ec-event-text-color: var(--accent);
     --ec-bg-event-color: #e5e7eb;
     --ec-bg-event-opacity: 0.4;
     --ec-now-indicator-color: #ef4444;
@@ -5531,13 +5532,13 @@ body[data-theme='dark'] #fleet-ops-orchestrator-plan-timeline .ec {
     --ec-button-bg-color: #1f2937;
     --ec-button-border-color: #374151;
     --ec-button-text-color: #d1d5db;
-    --ec-button-active-bg-color: #4f46e5;
-    --ec-button-active-border-color: #6366f1;
-    --ec-button-active-text-color: #fff;
-    --ec-today-bg-color: #1e3a5f;
-    --ec-highlight-color: #312e81;
-    --ec-event-bg-color: #6366f1;
-    --ec-event-text-color: #fff;
+    --ec-button-active-bg-color: var(--accent);
+    --ec-button-active-border-color: var(--accent-hover);
+    --ec-button-active-text-color: var(--accent-fg);
+    --ec-today-bg-color: var(--accent-bg);
+    --ec-highlight-color: var(--accent-bg);
+    --ec-event-bg-color: var(--accent-bg);
+    --ec-event-text-color: var(--accent);
     --ec-bg-event-color: #374151;
     --ec-bg-event-opacity: 0.5;
     --ec-now-indicator-color: #f87171;
@@ -5712,8 +5713,8 @@ body[data-theme='dark'] .import-step-tab {
 }
 
 .import-step-tab--active {
-    color: #3b82f6;
-    border-bottom-color: #3b82f6;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
 }
 
 .import-step-tab-num {
@@ -5741,8 +5742,8 @@ body[data-theme='dark'] .import-step-tab-num,
 }
 
 .import-step-tab-num--active {
-    background: #1d4ed8;
-    color: #fff;
+    background: var(--accent);
+    color: var(--accent-fg);
 }
 
 /* ── Orchestrator Import Modal: column-mapping table layout ── */
@@ -6085,8 +6086,8 @@ body[data-theme='light'] .import-preview-table tbody tr:hover td {
 }
 
 .import-preview-badge--blue {
-    background: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
+    background: var(--progress-bg);
+    color: var(--progress);
 }
 
 .import-preview-badge--gray {
@@ -6422,9 +6423,9 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
     width: 8px;
     height: 8px;
     border-radius: 9999px;
-    background: #3b82f6;
+    background: var(--accent);
     border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .fleetops-google-popover {
@@ -6950,7 +6951,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .tracking-intelligence-distance__bar--secondary span {
-    background: #38bdf8;
+    background: var(--progress);
 }
 
 .tracking-intelligence-distance__foot {
@@ -7288,8 +7289,8 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .fleet-ops-recommended-feature-icon {
-    background: rgba(37, 99, 235, 0.12);
-    color: #2563eb;
+    background: var(--accent-bg);
+    color: var(--accent);
 }
 
 .fleet-ops-recommended-feature.feature-accent-green .fleet-ops-recommended-feature-icon {
@@ -7308,8 +7309,8 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 [data-theme='dark'] .fleet-ops-recommended-feature-icon {
-    background: rgba(96, 165, 250, 0.16);
-    color: #93c5fd;
+    background: var(--accent-bg);
+    color: var(--accent);
 }
 
 [data-theme='dark'] .fleet-ops-recommended-feature.feature-accent-green .fleet-ops-recommended-feature-icon {
@@ -7398,7 +7399,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .issue-panel-header-id:hover {
-    color: #2563eb;
+    color: var(--accent);
 }
 
 .issue-panel-header-meta {
@@ -7508,7 +7509,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 .issue-detail-inline-link {
     max-width: 100%;
     overflow: hidden;
-    color: #2563eb;
+    color: var(--accent);
     font-weight: 600;
     text-align: left;
     text-overflow: ellipsis;
@@ -7531,10 +7532,10 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
     justify-content: center;
     width: 2.5rem;
     height: 2.5rem;
-    color: #1d4ed8;
+    color: var(--accent);
     font-weight: 700;
     font-size: 0.875rem;
-    background: #dbeafe;
+    background: var(--accent-bg);
     border-radius: 9999px;
     box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
 }
@@ -7641,14 +7642,14 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .issue-detail-upload-link {
-    color: #2563eb;
+    color: var(--accent);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
 }
 
 .issue-detail-dropzone-progress {
-    color: #2563eb;
+    color: var(--accent);
     font-weight: 700;
     font-size: 0.75rem;
 }
@@ -7666,10 +7667,10 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
     align-items: center;
     justify-content: space-between;
     padding: 0.5rem 0.75rem;
-    color: #1e3a8a;
+    color: var(--accent);
     font-size: 0.75rem;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+    background: var(--accent-bg);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: 0.375rem;
 }
 
@@ -7807,8 +7808,8 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .order-card.is-interactive:hover {
-    background: #eff6ff;
-    border-color: #93c5fd;
+    background: var(--accent-bg);
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .order-card-compact,
@@ -7888,7 +7889,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .order-card.is-selected {
-    border-color: #3485e2;
+    border-color: var(--accent);
     box-shadow: 0 0 0 2px rgb(52 133 226 / 16%);
 }
 
@@ -7950,7 +7951,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 .order-card-progress span {
     position: absolute;
     inset: 0 auto 0 0;
-    background: #3485e2;
+    background: var(--progress);
     border-radius: inherit;
 }
 
@@ -8000,7 +8001,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .order-card-stop-marker.pickup {
-    background: #3485e2;
+    background: var(--progress);
 }
 
 .order-card-stop-marker.dropoff {
@@ -8008,8 +8009,8 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .order-card-stop-marker.middle {
-    color: #2563eb;
-    background: #dbeafe;
+    color: var(--progress);
+    background: var(--progress-bg);
 }
 
 .order-card-stop-label {
@@ -8198,7 +8199,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
     align-items: center;
     gap: 0.375rem;
     margin-top: 0.5rem;
-    color: #2563eb;
+    color: var(--accent);
     font-weight: 600;
     font-size: 0.75rem;
 }
@@ -8209,8 +8210,8 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
 }
 
 .issue-timeline-event.tone-blue .issue-timeline-marker {
-    color: #2563eb;
-    border-color: #93c5fd;
+    color: var(--progress);
+    border-color: var(--progress-border);
 }
 
 .issue-timeline-event.tone-orange .issue-timeline-marker {
@@ -8323,7 +8324,7 @@ body[data-theme='dark'] .issue-panel-header-id {
 }
 
 body[data-theme='dark'] .issue-panel-header-id:hover {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .issue-detail-documents {
@@ -8336,9 +8337,9 @@ body[data-theme='dark'] .issue-detail-section-title {
 }
 
 body[data-theme='dark'] .issue-detail-upload-row {
-    color: #dbeafe;
-    background: #1e3a8a;
-    border-color: #1e40af;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 body[data-theme='dark'] .issue-detail-resolution-icon {
@@ -8357,12 +8358,12 @@ body[data-theme='dark'] .issue-detail-meta-list > div {
 
 body[data-theme='dark'] .order-card.is-interactive:hover {
     background: #374151;
-    border-color: #2563eb;
+    border-color: var(--accent);
 }
 
 body[data-theme='dark'] .issue-detail-avatar {
-    color: #bfdbfe;
-    background: #1e3a8a;
+    color: var(--accent);
+    background: var(--accent-bg);
 }
 
 body[data-theme='dark'] .order-card-progress {
@@ -8370,7 +8371,7 @@ body[data-theme='dark'] .order-card-progress {
 }
 
 body[data-theme='dark'] .order-card-stop-marker.middle {
-    color: #93c5fd;
+    color: var(--progress);
     background: rgb(37 99 235 / 24%);
 }
 
@@ -8400,7 +8401,7 @@ body[data-theme='dark'] .issue-detail-dropzone-ready svg {
 body[data-theme='dark'] .issue-detail-upload-link,
 body[data-theme='dark'] .issue-detail-dropzone-progress,
 body[data-theme='dark'] .issue-timeline-link {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .issue-timeline-list::before {
@@ -8563,7 +8564,7 @@ body[data-theme='dark'] .issue-timeline-card p {
 
 .fleetbase-ai-create-order-preview__edit-button:hover {
     background: rgb(148 163 184 / 16%);
-    color: #2563eb;
+    color: var(--accent);
 }
 
 .fleetbase-ai-create-order-preview__inline-select,
@@ -8709,7 +8710,7 @@ body[data-theme='dark'] .issue-timeline-card p {
 
 .fleetbase-ai-create-order-preview__inline-pill:hover {
     background: rgb(37 99 235 / 14%);
-    color: #2563eb;
+    color: var(--accent);
 }
 
 .fleetbase-ai-create-order-preview__select-label {
@@ -8748,7 +8749,7 @@ body[data-theme='dark'] .issue-timeline-card p {
 .fleetbase-ai-create-order-preview__applying {
     border: 1px solid rgb(96 165 250 / 20%);
     background: rgb(37 99 235 / 10%);
-    color: #1d4ed8;
+    color: var(--accent);
 }
 
 .fleetbase-ai-create-order-preview__magic-loader {
@@ -8865,13 +8866,13 @@ body[data-theme='dark'] .fleetbase-ai-create-order-preview__inline-pill {
 
 body[data-theme='dark'] .fleetbase-ai-create-order-preview__inline-pill:hover {
     background: rgb(96 165 250 / 14%);
-    color: #bfdbfe;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleetbase-ai-create-order-preview__applying {
     border-color: rgb(96 165 250 / 24%);
     background: rgb(30 64 175 / 24%);
-    color: #bfdbfe;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleetbase-ai-create-order-preview__completed {
@@ -9044,7 +9045,7 @@ body[data-theme='dark'] .inspection-followup__title {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    color: #3b82f6;
+    color: var(--accent);
     cursor: pointer;
     text-align: left;
     background: none;
@@ -9054,7 +9055,7 @@ body[data-theme='dark'] .inspection-followup__title {
 
 .field-info-container > .inspection-record__link:hover,
 .inspection-record__link:hover {
-    color: #2563eb;
+    color: var(--accent-hover);
     text-decoration: underline;
 }
 
@@ -9065,12 +9066,12 @@ body[data-theme='dark'] .inspection-followup__title {
 
 body[data-theme='dark'] .field-info-container > .inspection-record__link,
 body[data-theme='dark'] .inspection-record__link {
-    color: #60a5fa;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .field-info-container > .inspection-record__link:hover,
 body[data-theme='dark'] .inspection-record__link:hover {
-    color: #93c5fd;
+    color: var(--accent-hover);
 }
 
 /* ── A vehicle's inspection history ──
@@ -9401,7 +9402,7 @@ body[data-theme='dark'] .fleetops-card-meta {
 }
 
 .fleetops-card-meta-link {
-    color: #3b82f6;
+    color: var(--accent);
     font-weight: 500;
 }
 
@@ -9410,7 +9411,7 @@ body[data-theme='dark'] .fleetops-card-meta {
 }
 
 body[data-theme='dark'] .fleetops-card-meta-link {
-    color: #60a5fa;
+    color: var(--accent);
 }
 
 /* ==========================================================================
@@ -9778,7 +9779,7 @@ body[data-theme='dark'] .inspection-sheet__body {
 }
 
 .inspection-choice__option:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
 }
 
@@ -10263,7 +10264,7 @@ body[data-theme='dark'] .inspection-link-panel__header {
 }
 
 .inspection-link__state[data-state='used'] {
-    background-color: #2563eb;
+    background-color: var(--progress);
     color: #fff;
 }
 
@@ -10597,7 +10598,7 @@ body[data-theme='dark'] .inspection-link-generated .inspection-link__url {
 }
 
 .inspection-defect-chip:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
@@ -10748,7 +10749,7 @@ body[data-theme='dark'] .inspection-flyout {
 }
 
 .inspection-flyout__close:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--accent);
 }
 
 .inspection-flyout__body {
@@ -10972,7 +10973,7 @@ html body .inspection-flyout textarea.inspection-defect-comment.form-input:focus
 }
 
 .inspection-tray__row:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
 }
 
@@ -11139,8 +11140,8 @@ html body .inspection-flyout textarea.inspection-defect-comment.form-input:focus
 }
 
 .fleet-ops-radar-view-toggle-button.is-active {
-    background: #3485e2;
-    color: #fff;
+    background: var(--accent-bg);
+    color: var(--accent);
 }
 
 .fleet-ops-radar-sources-warning {
@@ -11316,7 +11317,7 @@ html body .inspection-flyout textarea.inspection-defect-comment.form-input:focus
     padding: 0;
     font: inherit;
     font-weight: 600;
-    color: #1c6cc7;
+    color: var(--accent);
     cursor: pointer;
     display: inline;
 }
@@ -11370,7 +11371,7 @@ html body .inspection-flyout textarea.inspection-defect-comment.form-input:focus
 }
 
 .fleet-ops-radar-decision.is-info {
-    border-left-color: #3485e2;
+    border-left-color: var(--progress);
 }
 
 .fleet-ops-radar-decision-head {
@@ -11466,7 +11467,7 @@ body[data-theme='dark'] .fleet-ops-radar-briefing-category-bar {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-briefing-link {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 /* Count pills: the only filter UI. */
@@ -11494,13 +11495,13 @@ body[data-theme='dark'] .fleet-ops-radar-briefing-link {
 }
 
 .fleet-ops-radar-pill:hover {
-    border-color: #bfdbfe;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .fleet-ops-radar-pill.is-active {
-    background: #3485e2;
-    border-color: #3485e2;
-    color: #fff;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .fleet-ops-radar-pill.is-empty:not(.is-active) {
@@ -11555,7 +11556,7 @@ body[data-theme='dark'] .fleet-ops-radar-briefing-link {
 .fleet-ops-radar-tab.is-active {
     color: #111827;
     font-weight: 700;
-    border-bottom-color: #3485e2;
+    border-bottom-color: var(--accent);
 }
 
 .fleet-ops-radar-tab-count {
@@ -11597,9 +11598,9 @@ body[data-theme='dark'] .fleet-ops-radar-briefing-link {
 }
 
 .fleet-ops-radar-saved-view.is-active {
-    border-color: #3485e2;
-    color: #1c6cc7;
-    background: #eff6ff;
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
 }
 
 .fleet-ops-radar-saved-view-apply,
@@ -11635,16 +11636,16 @@ body[data-theme='dark'] .fleet-ops-radar-briefing-link {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem;
-    border: 1px solid #bfdbfe;
-    background: #eff6ff;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--accent-bg);
     border-radius: 0.5rem;
     padding: 0.5rem 0.75rem;
     font-size: 0.78rem;
-    color: #1e3a8a;
+    color: var(--accent);
 }
 
 .fleet-ops-radar-bulk-bar .fleet-ops-radar-row-check {
-    color: #3485e2;
+    color: var(--accent);
 }
 
 .fleet-ops-radar-bulk-copy {
@@ -11662,9 +11663,9 @@ body[data-theme='dark'] .fleet-ops-radar-briefing-link {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
-    background: rgba(28, 108, 199, 0.18);
-    border-color: #1c6cc7;
-    color: #bfdbfe;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* The list card, its group headers and rows. */
@@ -11728,11 +11729,11 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
 }
 
 .fleet-ops-radar-row.is-focused {
-    box-shadow: inset 3px 0 0 #3485e2;
+    box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .fleet-ops-radar-row.is-selected {
-    background: #eff6ff;
+    background: var(--accent-bg);
 }
 
 .fleet-ops-radar-row-check {
@@ -11749,7 +11750,7 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
 }
 
 .fleet-ops-radar-row.is-selected .fleet-ops-radar-row-check {
-    color: #3485e2;
+    color: var(--accent);
 }
 
 .fleet-ops-radar-row-check > div {
@@ -11770,7 +11771,7 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
     width: 8px;
     height: 8px;
     border-radius: 4px;
-    background: #3485e2;
+    background: var(--progress);
 }
 
 .fleet-ops-radar-severity.is-critical {
@@ -11805,7 +11806,7 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
 }
 
 .fleet-ops-radar-row-title:hover {
-    color: #1c6cc7;
+    color: var(--accent);
 }
 
 .fleet-ops-radar-row.is-acknowledged .fleet-ops-radar-row-title {
@@ -11853,8 +11854,8 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
 }
 
 .fleet-ops-radar-avatar.is-user {
-    background: #dbeafe;
-    color: #1d4ed8;
+    background: var(--accent-bg);
+    color: var(--accent);
 }
 
 .fleet-ops-radar-row-meta {
@@ -11968,7 +11969,7 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
 }
 
 .fleet-ops-radar-row-open:hover {
-    color: #1c6cc7;
+    color: var(--accent);
 }
 
 @media (width <= 1023px) {
@@ -12307,7 +12308,7 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
     top: 0;
     bottom: -100vh;
     width: 2px;
-    background: #3485e2;
+    background: var(--accent);
     z-index: 2;
     pointer-events: none;
 }
@@ -12319,14 +12320,14 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
     font-style: normal;
     font-size: 0.6rem;
     font-weight: 800;
-    color: #3485e2;
+    color: var(--accent);
     background: #fff;
     padding: 0 3px;
     border-radius: 3px;
 }
 
 .fleet-ops-radar-agenda-lane.is-drop-target .fleet-ops-radar-agenda-track {
-    outline: 2px dashed #3485e2;
+    outline: 2px dashed var(--accent);
     outline-offset: -2px;
 }
 
@@ -12349,9 +12350,9 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
     align-items: center;
     gap: 0.35rem;
     padding: 0 0.5rem 0 0.25rem;
-    border: 1px solid #c7d2fe;
-    background: #e0e7ff;
-    color: #3730a3;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--accent-bg);
+    color: var(--accent);
     border-radius: 0.375rem;
     font-size: 0.7rem;
     white-space: nowrap;
@@ -12421,7 +12422,7 @@ body[data-theme='dark'] .fleet-ops-radar-bulk-bar {
 }
 
 .fleet-ops-radar-agenda-entry:hover {
-    border-color: #bfdbfe;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .fleet-ops-radar-agenda-entry strong {
@@ -12563,9 +12564,9 @@ body[data-theme='dark'] .fleet-ops-radar-agenda-now em {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-agenda-shift {
-    background: rgba(99, 102, 241, 0.25);
-    border-color: #4f46e5;
-    color: #c7d2fe;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-agenda-shift.is-not_online {
@@ -12630,18 +12631,18 @@ body[data-theme='dark'] .fleet-ops-radar-empty-schedule > div {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-view-toggle-button.is-active {
-    background: #1c6cc7;
-    color: #fff;
+    background: var(--accent-bg);
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-pill:hover {
-    border-color: #1c6cc7;
+    border-color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-pill.is-active {
-    background: #1c6cc7;
-    border-color: #1c6cc7;
-    color: #fff;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-pill.is-empty:not(.is-active) {
@@ -12649,9 +12650,9 @@ body[data-theme='dark'] .fleet-ops-radar-pill.is-empty:not(.is-active) {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-saved-view.is-active {
-    background: rgba(28, 108, 199, 0.2);
-    border-color: #1c6cc7;
-    color: #93c5fd;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-view-bar,
@@ -12670,7 +12671,7 @@ body[data-theme='dark'] .fleet-ops-radar-drawer-title {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-tab.is-active {
-    border-bottom-color: #60a5fa;
+    border-bottom-color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-group-header {
@@ -12696,7 +12697,7 @@ body[data-theme='dark'] .fleet-ops-radar-row.is-focused {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-row.is-selected {
-    background: rgba(28, 108, 199, 0.18);
+    background: var(--accent-bg);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-row.is-acknowledged .fleet-ops-radar-row-title {
@@ -12704,7 +12705,7 @@ body[data-theme='dark'] .fleet-ops-radar-row.is-acknowledged .fleet-ops-radar-ro
 }
 
 body[data-theme='dark'] .fleet-ops-radar-row-title:hover {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar-row-due.is-overdue {
@@ -12722,8 +12723,8 @@ body[data-theme='dark'] .fleet-ops-radar-avatar {
 }
 
 body[data-theme='dark'] .fleet-ops-radar-avatar.is-user {
-    background: rgba(29, 78, 216, 0.35);
-    color: #bfdbfe;
+    background: var(--accent-bg);
+    color: var(--accent);
 }
 
 body[data-theme='dark'] .fleet-ops-radar kbd {
@@ -14202,12 +14203,12 @@ body[data-theme='dark'] .resource-list-pill .fleetbase-pill-body .resource-pill-
     --oc-muted: #9ca3af;
     --oc-input: #374151;
     --oc-input-border: #4b5563;
-    --oc-link: #93c5fd;
-    --oc-accent-bg: #172554;
-    --oc-accent-border: #3b82f6;
-    --oc-accent-soft: #1e40af;
-    --oc-accent-text: #dbeafe;
-    --oc-pill: #1e3a8a;
+    --oc-link: var(--accent);
+    --oc-accent-bg: var(--accent-bg);
+    --oc-accent-border: var(--accent);
+    --oc-accent-soft: color-mix(in srgb, var(--accent) 35%, transparent);
+    --oc-accent-text: var(--accent);
+    --oc-pill: var(--accent-bg);
     --oc-def-border: #8b95a5;
     --oc-unsaved-bg: #1c1a10;
     --oc-unsaved-bar: #f59e0b;
@@ -14245,12 +14246,12 @@ body[data-theme='light'] .oc-menu {
     --oc-muted: #6b7280;
     --oc-input: #fff;
     --oc-input-border: #d1d5db;
-    --oc-link: #1d4ed8;
-    --oc-accent-bg: #eff6ff;
-    --oc-accent-border: #2563eb;
-    --oc-accent-soft: #bfdbfe;
-    --oc-accent-text: #1e3a8a;
-    --oc-pill: #dbeafe;
+    --oc-link: var(--accent);
+    --oc-accent-bg: var(--accent-bg);
+    --oc-accent-border: var(--accent);
+    --oc-accent-soft: color-mix(in srgb, var(--accent) 35%, transparent);
+    --oc-accent-text: var(--accent);
+    --oc-pill: var(--accent-bg);
     --oc-def-border: #6b7280;
     --oc-unsaved-bg: #fffbeb;
     --oc-unsaved-bar: #d97706;
@@ -14889,9 +14890,9 @@ body.fleetbase-console .ember-basic-dropdown-content.oc-menu {
 }
 
 .oc-ov-dot--start {
-    background: #1e3a8a;
-    color: #dbeafe;
-    border-color: #3b82f6;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
 }
 
 .oc-ov-dot--complete {
@@ -14907,8 +14908,8 @@ body.fleetbase-console .ember-basic-dropdown-content.oc-menu {
 }
 
 .oc-ov-card--start {
-    background: #172554;
-    border-color: #3b82f6;
+    background: var(--accent-bg);
+    border-color: var(--accent);
 }
 
 .oc-ov-card--complete {
@@ -14928,7 +14929,7 @@ body.fleetbase-console .ember-basic-dropdown-content.oc-menu {
 }
 
 .oc-ov-card--start .oc-ov-tag {
-    color: #93c5fd;
+    color: var(--accent);
 }
 
 .oc-ov-card--complete .oc-ov-tag {
@@ -14940,9 +14941,9 @@ body.fleetbase-console .ember-basic-dropdown-content.oc-menu {
 }
 
 body[data-theme='light'] .oc-ov-dot--start {
-    background: #dbeafe;
-    color: #1e3a8a;
-    border-color: #3b82f6;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
 }
 
 body[data-theme='light'] .oc-ov-dot--complete {
@@ -14958,8 +14959,8 @@ body[data-theme='light'] .oc-ov-dot--end {
 }
 
 body[data-theme='light'] .oc-ov-card--start {
-    background: #eff6ff;
-    border-color: #3b82f6;
+    background: var(--accent-bg);
+    border-color: var(--accent);
 }
 
 body[data-theme='light'] .oc-ov-card--complete {
@@ -14973,7 +14974,7 @@ body[data-theme='light'] .oc-ov-card--end {
 }
 
 body[data-theme='light'] .oc-ov-card--start .oc-ov-tag {
-    color: #1d4ed8;
+    color: var(--accent);
 }
 
 body[data-theme='light'] .oc-ov-card--complete .oc-ov-tag {
@@ -15207,7 +15208,7 @@ body[data-theme='light'] .oc-ov-card--end .oc-ov-tag {
     height: 1.75rem;
     flex: none;
     border-radius: 0.375rem;
-    background: #2563eb;
+    background: var(--accent);
 }
 
 .oc-preview__title {

@@ -1,3 +1,4 @@
+import themeColor from '../utils/theme-color';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
@@ -17,6 +18,11 @@ export default class PositionsReplayComponent extends Component {
     @service notifications;
     @service location;
     @service mapSettings;
+
+    /** Position dots follow the theme accent (Leaflet needs a resolved colour, not a CSS variable). */
+    get positionColor() {
+        return themeColor('--accent', '#3b82f6');
+    }
 
     /** Component ID */
     id = guidFor(this);

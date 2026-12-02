@@ -19,37 +19,37 @@
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors
-                {{if (eq this.orderFilter 'all') 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
+                {{if (eq this.orderFilter 'all') 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
             {{on "click" (fn this.setFilter "all")}}
         >{{t "orchestrator.filter-all"}}</button>
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors
-                {{if (eq this.orderFilter 'scheduled') 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
+                {{if (eq this.orderFilter 'scheduled') 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
             {{on "click" (fn this.setFilter "scheduled")}}
         >{{t "orchestrator.filter-scheduled"}}</button>
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors
-                {{if (eq this.orderFilter 'today') 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
+                {{if (eq this.orderFilter 'today') 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
             {{on "click" (fn this.setFilter "today")}}
         >{{t "orchestrator.filter-today"}}</button>
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors
-                {{if (eq this.orderFilter 'urgent') 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
+                {{if (eq this.orderFilter 'urgent') 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
             {{on "click" (fn this.setFilter "urgent")}}
         >{{t "orchestrator.filter-urgent"}}</button>
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors
-                {{if (eq this.orderFilter 'unassigned') 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
+                {{if (eq this.orderFilter 'unassigned') 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
             {{on "click" (fn this.setFilter "unassigned")}}
         >{{t "orchestrator.filter-unassigned"}}</button>
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors
-                {{if (eq this.orderFilter 'imported') 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
+                {{if (eq this.orderFilter 'imported') 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}"
             {{on "click" (fn this.setFilter "imported")}}
         >{{t "orchestrator.filter-imported"}}</button>
     </div>
@@ -59,8 +59,8 @@
         <button
             type="button"
             class="px-2 py-0.5 rounded text-xs transition-colors flex items-center gap-1
-                {{if this.showAdvanced 'bg-indigo-500 text-white' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}
-                {{if this.hasAdvancedFilters 'ring-1 ring-indigo-400' ''}}"
+                {{if this.showAdvanced 'bg-accent-bg text-accent' 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}}
+                {{if this.hasAdvancedFilters 'ring-1 ring-blue-400' ''}}"
             {{on "click" this.toggleAdvanced}}
         >
             <FaIcon @icon="sliders" @size="xs" />
@@ -112,7 +112,7 @@
                 </div>
             </div>
             {{#if this.hasAdvancedFilters}}
-                <button type="button" class="text-xs text-indigo-400 hover:text-indigo-300" {{on "click" this.clearAdvancedFilters}}>
+                <button type="button" class="text-xs text-blue-400 hover:text-blue-300" {{on "click" this.clearAdvancedFilters}}>
                     <FaIcon @icon="xmark" @size="xs" class="mr-0.5" />{{t "orchestrator.clear-filters"}}
                 </button>
             {{/if}}
@@ -126,7 +126,7 @@
         {{else if this.filteredOrders.length}}
             {{! Single collapse/expand-all toggle }}
             <div class="px-3 pt-1.5 pb-0.5 flex items-center flex-shrink-0">
-                <button type="button" class="text-xs text-gray-400 hover:text-indigo-400 transition-colors flex items-center gap-1" {{on "click" this.toggleAllWaypoints}}>
+                <button type="button" class="text-xs text-gray-400 hover:text-blue-400 transition-colors flex items-center gap-1" {{on "click" this.toggleAllWaypoints}}>
                     <FaIcon @icon={{if this.allWaypointsCollapsed "chevron-down" "chevron-up"}} @size="xs" />
                     {{if this.allWaypointsCollapsed (t "orchestrator.expand-all") (t "orchestrator.collapse-all")}}
                 </button>
@@ -136,8 +136,8 @@
                     class="order-pool-card mx-2 my-1 rounded border overflow-hidden select-none
                         {{if
                             (includes order.public_id this.selectedOrderIdsArray)
-                            'ring-2 ring-indigo-500 border-indigo-400 dark:border-indigo-500 cursor-grab'
-                            'border-gray-200 dark:border-gray-700 cursor-pointer hover:border-indigo-400 dark:hover:border-indigo-500 hover:ring-1 hover:ring-indigo-400'
+                            'ring-2 ring-blue-500 border-blue-400 dark:border-blue-500 cursor-grab'
+                            'border-gray-200 dark:border-gray-700 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 hover:ring-1 hover:ring-blue-400'
                         }}"
                     draggable="true"
                     data-order-id={{order.public_id}}
@@ -148,7 +148,7 @@
                     <div class="flex items-center gap-1.5 px-2 py-1.5 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                         <input
                             type="checkbox"
-                            class="form-checkbox h-3.5 w-3.5 rounded text-indigo-600 border-gray-300 dark:border-gray-600 cursor-pointer flex-shrink-0"
+                            class="form-checkbox h-3.5 w-3.5 rounded text-blue-600 border-gray-300 dark:border-gray-600 cursor-pointer flex-shrink-0"
                             checked={{includes order.public_id this.selectedOrderIdsArray}}
                             {{on "change" (fn @onToggleSelection order)}}
                             {{on "click" this.stopPropagation}}
@@ -164,7 +164,7 @@
                             {{! Waypoint collapse toggle }}
                             <button
                                 type="button"
-                                class="ml-0.5 w-5 h-5 flex items-center justify-center rounded text-gray-400 hover:text-indigo-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                                class="ml-0.5 w-5 h-5 flex items-center justify-center rounded text-gray-400 hover:text-blue-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
                                 title={{if (this.isWaypointCollapsed order.public_id) (t "orchestrator.expand-route") (t "orchestrator.collapse-route")}}
                                 {{on "click" (fn this.toggleWaypointCollapse order.public_id)}}
                             >
@@ -197,11 +197,11 @@
                                         {{! Route header with toggle }}
                                         <button
                                             type="button"
-                                            class="w-full flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors"
+                                            class="w-full flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
                                             {{on "click" (fn this.toggleRouteCollapse order.public_id)}}
                                         >
                                             <span class="flex items-center gap-1">
-                                                <FaIcon @icon="route" @size="xs" class="text-indigo-400" />
+                                                <FaIcon @icon="route" @size="xs" class="text-blue-400" />
                                                 <span class="font-medium">{{t "orchestrator.route"}} &middot; {{stops.length}} {{t "orchestrator.stops"}}</span>
                                             </span>
                                             <FaIcon @icon={{if (this.isRouteCollapsed order.public_id) "chevron-down" "chevron-up"}} @size="xs" />
@@ -212,7 +212,7 @@
                                                 {{#each stops as |stop|}}
                                                     <li class="flex items-start gap-1.5 text-xs">
                                                         <span
-                                                            class="flex-shrink-0 w-4 h-4 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-[0.6rem] font-bold flex items-center justify-center leading-none"
+                                                            class="flex-shrink-0 w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 text-[0.6rem] font-bold flex items-center justify-center leading-none"
                                                         >
                                                             {{stop.label}}
                                                         </span>

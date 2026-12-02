@@ -8,7 +8,7 @@
             class="flex-1 py-2 pl-2 text-xs font-medium transition-colors
                 {{if
                     (eq this.activeTab 'vehicles')
-                    'text-indigo-500 border-b-2 border-indigo-500 dark:text-indigo-400 dark:border-indigo-400'
+                    'text-blue-500 border-b-2 border-blue-500 dark:text-blue-400 dark:border-blue-400'
                     'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                 }}"
             {{on "click" (fn this.setTab "vehicles")}}
@@ -22,7 +22,7 @@
             class="flex-1 py-2 text-xs font-medium transition-colors
                 {{if
                     (eq this.activeTab 'drivers')
-                    'text-indigo-500 border-b-2 border-indigo-500 dark:text-indigo-400 dark:border-indigo-400'
+                    'text-blue-500 border-b-2 border-blue-500 dark:text-blue-400 dark:border-blue-400'
                     'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                 }}"
             {{on "click" (fn this.setTab "drivers")}}
@@ -64,7 +64,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.vehicleFilter 'all')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setVehicleFilter "all")}}
@@ -74,7 +74,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.vehicleFilter 'available')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setVehicleFilter "available")}}
@@ -84,7 +84,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.vehicleFilter 'no-driver')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setVehicleFilter "no-driver")}}
@@ -97,7 +97,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.driverFilter 'all')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setDriverFilter "all")}}
@@ -107,7 +107,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.driverFilter 'online')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setDriverFilter "online")}}
@@ -117,7 +117,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.driverFilter 'offline')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setDriverFilter "offline")}}
@@ -127,7 +127,7 @@
                     class="px-2 py-0.5 rounded text-xs transition-colors
                         {{if
                             (eq this.driverFilter 'on-shift')
-                            'bg-indigo-500 text-white'
+                            'bg-accent-bg text-accent'
                             'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                         }}"
                     {{on "click" (fn this.setDriverFilter "on-shift")}}
@@ -150,7 +150,7 @@
                         class="w-full text-left flex items-start gap-3 px-3 py-2.5 border-b dark:border-gray-700/60 cursor-pointer select-none transition-colors
                             {{if
                                 (includes vehicle.public_id this.selectedVehicleIdsArray)
-                                'bg-indigo-100 dark:bg-indigo-900/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60'
+                                'bg-blue-100 dark:bg-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60'
                                 'hover:bg-gray-50 dark:hover:bg-gray-800/60'
                             }}"
                         {{on "click" (fn @onToggleVehicle vehicle)}}
@@ -223,7 +223,7 @@
                         class="w-full text-left flex items-start gap-3 px-3 py-2.5 border-b dark:border-gray-700/60 cursor-pointer select-none transition-colors
                             {{if
                                 (includes driver.public_id this.selectedDriverIdsArray)
-                                'bg-indigo-100 dark:bg-indigo-900/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60'
+                                'bg-blue-100 dark:bg-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60'
                                 'hover:bg-gray-50 dark:hover:bg-gray-800/60'
                             }}"
                         {{on "click" (fn @onToggleDriver driver)}}
@@ -284,8 +284,8 @@
 
     {{! Selection info bar }}
     {{#if (or this.selectedDriverIdsArray.length this.selectedVehicleIdsArray.length)}}
-        <div class="px-3 py-2 border-t dark:border-gray-700 bg-indigo-900/20 flex items-center justify-between flex-shrink-0">
-            <span class="text-xs text-indigo-400">
+        <div class="px-3 py-2 border-t dark:border-gray-700 bg-blue-900/20 flex items-center justify-between flex-shrink-0">
+            <span class="text-xs text-blue-400">
                 {{#if this.selectedVehicleIdsArray.length}}
                     {{t "fleetops-ui.components.orchestrator.resource-panel.vehicles-selected" length=this.selectedVehicleIdsArray.length}}
                 {{/if}}

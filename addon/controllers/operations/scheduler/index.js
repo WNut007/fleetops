@@ -147,8 +147,8 @@ export default class OperationsSchedulerIndexController extends Controller {
                 events.push(
                     createFullCalendarEventFromScheduleItem(shift, driver, tz, {
                         display: 'background',
-                        backgroundColor: 'rgba(99, 102, 241, 0.08)',
-                        borderColor: 'rgba(99, 102, 241, 0.25)',
+                        backgroundColor: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+                        borderColor: 'color-mix(in srgb, var(--accent) 25%, transparent)',
                     })
                 );
             }
@@ -242,7 +242,7 @@ export default class OperationsSchedulerIndexController extends Controller {
         const { driver, workload } = resource.extendedProps ?? {};
         if (!driver) return resource.title ?? '';
         const { assigned = 0, capacity = 10, percentage = 0 } = workload ?? {};
-        const barColour = percentage >= 90 ? '#ef4444' : percentage >= 70 ? '#f59e0b' : '#6366f1';
+        const barColour = percentage >= 90 ? '#ef4444' : percentage >= 70 ? '#f59e0b' : 'var(--accent)';
         return {
             html: `<div class="ec-resource-label-inner" style="width:100%;box-sizing:border-box;padding:4px 8px;">
                 <div style="font-size:0.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${escapeHtml(driver.name)}</div>

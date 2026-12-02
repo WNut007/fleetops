@@ -12,7 +12,7 @@
                         <label class="flex items-center gap-2 cursor-pointer">
                             <input
                                 type="checkbox"
-                                class="form-checkbox h-3.5 w-3.5 rounded text-indigo-600"
+                                class="form-checkbox h-3.5 w-3.5 rounded text-blue-600"
                                 checked={{this.isStandardSelected field.key}}
                                 {{on "change" (fn this.toggleStandardField field.key)}}
                             />
@@ -37,7 +37,7 @@
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    class="form-checkbox h-3.5 w-3.5 rounded text-indigo-600"
+                                    class="form-checkbox h-3.5 w-3.5 rounded text-blue-600"
                                     checked={{this.isConfigFieldSelected config.uuid field.key}}
                                     {{on "change" (fn this.toggleConfigField config.uuid field.key)}}
                                 />
@@ -57,7 +57,7 @@
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    class="form-checkbox h-3.5 w-3.5 rounded text-indigo-600"
+                                    class="form-checkbox h-3.5 w-3.5 rounded text-blue-600"
                                     checked={{this.isMetaKeySelected key}}
                                     {{on "change" (fn this.toggleMetaKey key)}}
                                 />

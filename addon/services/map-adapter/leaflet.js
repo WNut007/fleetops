@@ -14,6 +14,7 @@
  *
  * @module services/map-adapter/leaflet
  */
+import themeColor from '../../utils/theme-color';
 import MapAdapterInterface from '../map-adapter-interface';
 import { isArray } from '@ember/array';
 import { debug } from '@ember/debug';
@@ -361,7 +362,7 @@ export default class LeafletAdapter extends MapAdapterInterface {
                       {
                           id: `${handleId}:polyline:0`,
                           options: {
-                              color: options.polylineOptions?.color ?? options.color ?? '#2563eb',
+                              color: options.polylineOptions?.color ?? options.color ?? themeColor('--progress', '#2563eb'),
                               weight: options.polylineOptions?.weight ?? 4,
                               opacity: options.polylineOptions?.opacity ?? 0.85,
                               leafletOptions: options.polylineOptions?.leafletOptions ?? {},
@@ -804,7 +805,7 @@ export default class LeafletAdapter extends MapAdapterInterface {
                         ...customOptions,
                         icon: L.divIcon({
                             className: 'fleetops-waypoint-marker',
-                            html: waypointIconHtml(customOptions.waypointLabel, customOptions.waypointColor ?? '#2563eb'),
+                            html: waypointIconHtml(customOptions.waypointLabel, customOptions.waypointColor ?? themeColor('--progress', '#2563eb')),
                             iconSize: customOptions.iconSize ?? [32, 32],
                             iconAnchor: customOptions.iconAnchor ?? [16, 16],
                             popupAnchor: customOptions.popupAnchor ?? [0, -20],

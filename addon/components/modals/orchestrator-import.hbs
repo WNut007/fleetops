@@ -28,7 +28,7 @@
                     <FileDropzone @queue={{queue}} class="import-dropzone {{if this.isDraggingFile 'dragging' ''}}" as |dropzone|>
                         {{#if dropzone.active}}
                             {{#if dropzone.valid}}
-                                <FaIcon @icon="cloud-upload-alt" @size="2x" class="text-indigo-400 mb-2" />
+                                <FaIcon @icon="cloud-upload-alt" @size="2x" class="text-blue-400 mb-2" />
                                 <p class="text-sm dark:text-gray-300">{{t "fleetops-ui.components.modals.orchestrator-import.drop-to-upload"}}</p>
                             {{else}}
                                 <FaIcon @icon="times-circle" @size="2x" class="text-red-400 mb-2" />
@@ -218,7 +218,7 @@
                                     {{! Order ref / internal ID }}
                                     <td>
                                         {{#if group.order_ref}}
-                                            <span class="font-mono text-indigo-400">{{group.order_ref}}</span>
+                                            <span class="font-mono text-blue-400">{{group.order_ref}}</span>
                                         {{else if group.internal_id}}
                                             <span class="font-mono text-gray-400">{{group.internal_id}}</span>
                                         {{else}}

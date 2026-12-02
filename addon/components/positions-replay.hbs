@@ -71,8 +71,8 @@
                     <layers.circle-marker
                         @location={{array position.latitude position.longitude}}
                         @radius={{3}}
-                        @color="#3b82f6"
-                        @fillColor="#3b82f6"
+                        @color={{this.positionColor}}
+                        @fillColor={{this.positionColor}}
                         @fillOpacity={{0.6}}
                         @onClick={{fn this.onPositionClicked position}}
                         as |marker|
@@ -259,7 +259,7 @@
                 </div>
                 <div class="metric-card">
                     <div class="metric-label truncate text-xs text-gray-500 dark:text-gray-400">{{t "fleetops-ui.components.positions-replay.acceleration-events"}}</div>
-                    <div class="metric-value font-semibold text-indigo-600 dark:text-indigo-400">
+                    <div class="metric-value font-semibold text-blue-600 dark:text-blue-400">
                         {{this.accelerationCount}}
                     </div>
                 </div>

@@ -97,7 +97,7 @@ export default class OperationsSchedulerFleetScheduleController extends Controll
         const colors = {
             scheduled: '#6366f1', // indigo
             confirmed: '#22c55e', // green
-            in_progress: '#3b82f6', // blue
+            in_progress: 'var(--progress)',
             completed: '#9ca3af', // gray
             cancelled: '#ef4444', // red
             no_show: '#f97316', // orange

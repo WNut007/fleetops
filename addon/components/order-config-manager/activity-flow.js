@@ -1,4 +1,5 @@
 /* eslint-disable no-undef */
+import themeColor from '../../utils/theme-color';
 import Component from '@glimmer/component';
 import ObjectProxy from '@ember/object/proxy';
 import { tracked } from '@glimmer/tracking';
@@ -1205,8 +1206,8 @@ export default class OrderConfigManagerActivityFlowComponent extends Component {
                     className: 'flow-activity-add-button',
                     attributes: {
                         r: 12,
-                        fill: '#2563eb',
-                        stroke: '#2563eb',
+                        fill: themeColor('--accent', '#2563eb'),
+                        stroke: themeColor('--accent', '#2563eb'),
                         cursor: 'default',
                     },
                 },

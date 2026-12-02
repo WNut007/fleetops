@@ -22,6 +22,7 @@
  *
  * @module services/map-adapter/google
  */
+import themeColor from '../../utils/theme-color';
 import MapAdapterInterface from '../map-adapter-interface';
 import { getOwner } from '@ember/application';
 import { isArray } from '@ember/array';
@@ -651,7 +652,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
                       {
                           id: `${handleId}:polyline:0`,
                           options: {
-                              color: options.polylineOptions?.color ?? options.color ?? '#2563eb',
+                              color: options.polylineOptions?.color ?? options.color ?? themeColor('--progress', '#2563eb'),
                               weight: options.polylineOptions?.weight ?? 4,
                               opacity: options.polylineOptions?.opacity ?? 0.85,
                           },
@@ -1118,7 +1119,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
                 if (customOptions.waypointLabel) {
                     return {
                         ...customOptions,
-                        content: buildWaypointMarkerContent(customOptions.waypointLabel, customOptions.waypointColor ?? '#2563eb'),
+                        content: buildWaypointMarkerContent(customOptions.waypointLabel, customOptions.waypointColor ?? themeColor('--progress', '#2563eb')),
                         iconSize: customOptions.iconSize ?? [32, 32],
                         iconAnchor: customOptions.iconAnchor ?? [16, 16],
                         zIndexOffset: customOptions.zIndexOffset ?? 100000,
@@ -2155,7 +2156,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
 
         if (options.waypointLabel) {
             markerOptions.icon = {
-                url: buildWaypointMarkerSvg(options.waypointLabel, options.waypointColor ?? '#2563eb'),
+                url: buildWaypointMarkerSvg(options.waypointLabel, options.waypointColor ?? themeColor('--progress', '#2563eb')),
                 scaledSize: new google.maps.Size(34, 34),
                 anchor: new google.maps.Point(17, 17),
             };

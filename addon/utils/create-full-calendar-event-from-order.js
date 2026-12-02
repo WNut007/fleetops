@@ -4,7 +4,7 @@ import toCalendarDate from './to-calendar-date';
 
 const STATUS_COLORS = {
     created: '#6366f1',
-    dispatched: '#3b82f6',
+    dispatched: 'var(--progress)',
     active: '#22c55e',
     completed: '#9ca3af',
     cancelled: '#ef4444',
