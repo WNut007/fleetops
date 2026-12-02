@@ -28,16 +28,13 @@ export default class WidgetRadarComponent extends Component {
         return getOwner(this).mountPoint ? 'management.index' : `${config.mountedEngineRoutePrefix}.management.index`;
     }
 
-    get accentClass() {
+    /** Colour of the small icon tile (the card itself stays plain): overdue/critical = over, open = accent, none = complete. */
+    get iconTone() {
         if (this.stats.critical > 0 || this.stats.overdue > 0) {
-            return 'kpi-accent-bad';
+            return 'over';
         }
 
-        return this.stats.open > 0 ? 'kpi-accent-neutral' : 'kpi-accent-good';
-    }
-
-    get valueClass() {
-        return this.stats.overdue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-gray-900 dark:text-white';
+        return this.stats.open > 0 ? 'accent' : 'complete';
     }
 
     @task({ restartable: true }) *load() {

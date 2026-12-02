@@ -6123,6 +6123,7 @@ fleetops-ui:
             maintenance-overview:
                 maintenance: Maintenance
                 next-7d: Next 7d
+                mtd: MTD
                 no-upcoming-maintenance: No upcoming maintenance.
                 overdue: Overdue
             top-drivers:

@@ -1,11 +1,12 @@
 <div class="fleet-ops-widget fleet-ops-top-drivers flex flex-col h-full {{@class}}" ...attributes>
-    <div class="flex items-center justify-between px-3 py-1.5 border dark:border-gray-700 border-gray-200 dark:bg-gray-800 bg-gray-50 rounded-t-md shadow-sm">
-        <span class="text-xs font-bold text-black dark:text-gray-100">{{t "widget.top-drivers.title"}}</span>
+    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t-md">
+        <span class="sc-widget-label">{{t "widget.top-drivers.title"}}</span>
         <div class="flex gap-0.5">
             {{#each this.sorts as |s|}}
                 <button
                     type="button"
-                    class="text-[10px] px-1.5 py-0.5 rounded {{if (eq this.sortBy s.key) 'bg-sky-600 text-white' 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-200'}}"
+                    class="sc-seg-btn {{if (eq this.sortBy s.key) 'is-selected'}}"
+                    aria-pressed={{if (eq this.sortBy s.key) "true" "false"}}
                     {{on "click" (fn this.setSort s.key)}}
                 >
                     {{s.label}}
@@ -14,7 +15,7 @@
         </div>
     </div>
 
-    <div class="flex-1 border border-t-0 dark:border-gray-700 border-gray-200 rounded-b-md bg-white dark:bg-gray-900 overflow-auto">
+    <div class="flex-1 sc-widget-body rounded-b-md overflow-auto">
         {{#if this.load.isRunning}}
             <div class="flex items-center justify-center h-full"><Spinner /></div>
         {{else if this.error}}
@@ -30,8 +31,8 @@
                             {{first-char row.name}}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <div class="text-[11px] font-medium text-black dark:text-gray-100 truncate leading-tight">{{row.name}}</div>
-                            <div class="text-[10px] text-gray-500 dark:text-gray-400 truncate leading-tight">
+                            <div class="text-[13px] font-medium sc-text truncate leading-tight">{{row.name}}</div>
+                            <div class="sc-widget-sub truncate">
                                 {{t "fleetops-ui.components.widget.top-drivers.orders" orders_completed=row.orders_completed distance_m=(format-meters row.distance_m)}}
                             </div>
                         </div>
@@ -41,14 +42,14 @@
                                 @text={{concat row.on_time_pct "%"}}
                                 @hideIcon={{true}}
                                 @disableHumanize={{true}}
-                                @wrapperClass="text-[9px] px-1 py-0"
+                                @wrapperClass="text-xs px-1 py-0"
                             />
                         {{/if}}
                     </div>
                 {{/each}}
             </div>
         {{else}}
-            <div class="flex items-center justify-center h-full text-[10px] text-gray-500">{{t "fleetops-ui.components.widget.top-drivers.no-driver-activity-in-this-period"}}</div>
+            <div class="flex items-center justify-center h-full sc-widget-sub">{{t "fleetops-ui.components.widget.top-drivers.no-driver-activity-in-this-period"}}</div>
         {{/if}}
     </div>
 </div>

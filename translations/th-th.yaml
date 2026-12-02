@@ -5995,6 +5995,7 @@ fleetops-ui:
             maintenance-overview:
                 maintenance: ซ่อมบำรุง
                 next-7d: 7 วันข้างหน้า
+                mtd: เดือนนี้
                 no-upcoming-maintenance: ไม่มีงานซ่อมบำรุงที่จะถึง
                 overdue: เลยกำหนด
             top-drivers:

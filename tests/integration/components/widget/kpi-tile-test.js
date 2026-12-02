@@ -70,4 +70,18 @@ module('Integration | Component | widget/kpi-tile', function (hooks) {
 
         assert.dom('.fleet-ops-kpi-tile .danger-status-badge, .fleet-ops-kpi-tile [class*="danger"]').exists('positive delta on an inverse metric renders as danger');
     });
+
+    test('plain card with the shared label style; colour only on the icon tile; thousands separators', async function (assert) {
+        this.fetch.response = { slug: 'active_orders', value: 2446, format: 'count', delta_pct: -5 };
+
+        await render(hbs`<Widget::KpiTile @slug="active_orders" @title="Active orders" @icon="bolt" @showSparkline={{false}} />`);
+        await waitFor('[data-test-kpi-tile-icon]');
+
+        assert.dom('[data-test-kpi-tile]').hasClass('sc-kpi-card', 'surface + border card');
+        assert.dom('[data-test-kpi-tile]').doesNotHaveClass('kpi-accent-bad', 'no tinted card');
+        assert.dom('[data-test-kpi-tile] .sc-widget-label').hasText('Active orders');
+        assert.dom('[data-test-kpi-tile] .sc-widget-label').doesNotHaveClass('uppercase');
+        assert.dom('[data-test-kpi-tile-icon]').hasAttribute('data-test-kpi-tile-icon', 'over', 'falling metric colours the icon tile');
+        assert.dom('[data-test-kpi-tile] .sc-kpi-value').hasText('2,446');
+    });
 });

@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { task } from 'ember-concurrency';
+import { themeColor, withAlpha } from '../../utils/theme-color';
 
 /**
  * <Widget::KpiTile @slug="earnings" @title="..." @format="money" @showDelta={{true}}
@@ -64,39 +65,28 @@ export default class WidgetKpiTileComponent extends Component {
         return `${sign}${pct}%`;
     }
 
-    /** Tints the card subtly based on trend direction so the dashboard pops. */
-    get cardAccentClass() {
+    /** Colour of the small icon tile; the card itself stays plain (surface + border). */
+    get iconTone() {
         const pct = this.deltaPct;
         if (typeof pct !== 'number' || pct === 0) {
-            return 'kpi-accent-neutral';
+            return 'accent';
         }
         const positive = pct > 0;
         const isGood = this.deltaInverse ? !positive : positive;
-        return isGood ? 'kpi-accent-good' : 'kpi-accent-bad';
+        return isGood ? 'complete' : 'over';
     }
 
-    get valueTextClass() {
-        const pct = this.deltaPct;
-        if (typeof pct !== 'number' || pct === 0) {
-            return 'text-black dark:text-gray-100';
-        }
-        const positive = pct > 0;
-        const isGood = this.deltaInverse ? !positive : positive;
-        return isGood ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
-    }
-
-    /** Neon palette per delta direction. Drives line + fill + value highlight. */
+    /** Sparkline colours from the theme tokens: good = --complete, bad = --over, flat = --accent. */
     get accentColors() {
-        // Bright neon-ish trio that pops on the dark theme without being garish in light.
-        const good = { line: '#22c55e', fill: 'rgba(34, 197, 94, 0.22)', glow: 'rgba(34, 197, 94, 0.35)' };
-        const bad = { line: '#ef4444', fill: 'rgba(239, 68, 68, 0.22)', glow: 'rgba(239, 68, 68, 0.35)' };
-        const neutral = { line: '#3485e2', fill: 'rgba(52, 133, 226, 0.18)', glow: 'rgba(52, 133, 226, 0.30)' };
-
         const pct = this.deltaPct;
-        if (typeof pct !== 'number' || pct === 0) return neutral;
-        const positive = pct > 0;
-        const isGood = this.deltaInverse ? !positive : positive;
-        return isGood ? good : bad;
+        let token = ['--accent', '#2e4d6b'];
+        if (typeof pct === 'number' && pct !== 0) {
+            const positive = pct > 0;
+            const isGood = this.deltaInverse ? !positive : positive;
+            token = isGood ? ['--complete', '#2d8a5d'] : ['--over', '#c43b3b'];
+        }
+        const line = themeColor(...token);
+        return { line, fill: withAlpha(line, 0.18) };
     }
 
     get sparklineDatasets() {

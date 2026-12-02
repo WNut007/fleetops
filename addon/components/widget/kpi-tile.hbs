@@ -7,28 +7,28 @@
       sparkline (all-zero data, fill:'origin', y.min=0) sits flush along the
       bottom rather than floating in the middle.
 --}}
-<div class="fleet-ops-widget fleet-ops-kpi-tile fleet-ops-kpi-tile-pop {{this.cardAccentClass}} relative flex flex-col h-full rounded-md border shadow-sm overflow-hidden {{@class}}" ...attributes>
-    <div class="flex items-center justify-between px-2.5 pt-2 relative z-10">
-        <span class="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-bold truncate">
+<div class="fleet-ops-widget fleet-ops-kpi-tile sc-kpi-card relative flex flex-col h-full rounded-md overflow-hidden {{@class}}" data-test-kpi-tile ...attributes>
+    <div class="flex items-start justify-between gap-2 px-3 pt-2.5 relative z-10">
+        <span class="sc-widget-label truncate">
             {{@title}}
         </span>
         {{#if @icon}}
-            <FaIcon @icon={{@icon}} @prefix={{or @iconPrefix "fas"}} class="kpi-tile-icon text-gray-400 dark:text-gray-500 text-[11px]" />
+            <span class="sc-icon-tile sc-icon-tile--{{this.iconTone}}" data-test-kpi-tile-icon={{this.iconTone}}><FaIcon @icon={{@icon}} @prefix={{or @iconPrefix "fas"}} /></span>
         {{/if}}
     </div>
 
-    <div class="flex-1 flex flex-col px-2.5 pt-1 min-h-0 relative z-10">
+    <div class="flex-1 flex flex-col px-3 pt-0.5 min-h-0 relative z-10">
         {{#if this.load.isRunning}}
             <div class="flex-1 flex items-center justify-center">
                 <Spinner />
             </div>
         {{else if this.error}}
-            <div class="flex-1 flex items-center justify-center text-[10px] text-red-500 dark:text-red-400">
+            <div class="flex-1 flex items-center justify-center sc-widget-sub" data-test-kpi-tile-error>
                 {{this.error}}
             </div>
         {{else if this.data}}
             <div class="flex items-baseline gap-1.5 kpi-tile-value-row">
-                <span class="text-2xl font-bold leading-none truncate tabular-nums {{this.valueTextClass}}">
+                <span class="text-2xl font-bold leading-none truncate tabular-nums sc-kpi-value">
                     {{#if (eq this.format "money")}}
                         {{format-currency this.data.value this.currency}}
                     {{else if (eq this.format "meters")}}
@@ -40,7 +40,7 @@
                     {{/if}}
                 </span>
                 {{#if this.hasDelta}}
-                    <Badge @status={{this.deltaStatus}} @text={{this.deltaText}} @hideIcon={{true}} @disableHumanize={{true}} @wrapperClass="text-[9px] px-1 py-0 font-bold" />
+                    <Badge @status={{this.deltaStatus}} @text={{this.deltaText}} @hideIcon={{true}} @disableHumanize={{true}} @wrapperClass="text-xs px-1 py-0 font-bold" />
                 {{/if}}
             </div>
         {{/if}}

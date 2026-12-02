@@ -54,7 +54,8 @@ module('Integration | Component | widget/radar', function (hooks) {
         assert.dom('[data-test-radar-widget-open]').hasText('32');
         assert.dom('[data-test-radar-widget-overdue]').includesText('3 overdue');
         assert.dom('[data-test-radar-widget-snoozed]').hasText('6 snoozed');
-        assert.dom('[data-test-radar-widget]').hasClass('kpi-accent-bad');
+        assert.dom('[data-test-radar-widget]').hasClass('sc-kpi-card', 'plain card: surface + border, no tint');
+        assert.dom('[data-test-radar-widget-icon]').hasAttribute('data-test-radar-widget-icon', 'over', 'overdue colours only the icon tile');
         assert.dom('[data-test-radar-widget-link]').hasAttribute('href', '/fleet-ops/manage');
     });
 
@@ -71,12 +72,24 @@ module('Integration | Component | widget/radar', function (hooks) {
         this.fetch.response = { summary: { open: 0, overdue: 0, snoozed: 0, critical: 0 } };
         await render(hbs`<Widget::Radar />`);
         await waitFor('[data-test-radar-widget-open]');
-        assert.dom('[data-test-radar-widget]').hasClass('kpi-accent-good');
+        assert.dom('[data-test-radar-widget-icon]').hasAttribute('data-test-radar-widget-icon', 'complete');
         assert.dom('[data-test-radar-widget-overdue]').doesNotExist();
 
         this.fetch.shouldFail = true;
         await render(hbs`<Widget::Radar />`);
-        await waitFor('.text-red-500, .text-red-400');
+        await waitFor('[data-test-radar-widget-error]');
         assert.dom('[data-test-radar-widget]').includesText('offline');
+    });
+
+    test('labels use the shared widget label style and numbers get thousands separators', async function (assert) {
+        this.fetch.response = { summary: { open: 1234, overdue: 0, snoozed: 2500, critical: 0 } };
+        await render(hbs`<Widget::Radar />`);
+        await waitFor('[data-test-radar-widget-open]');
+
+        assert.dom('[data-test-radar-widget-open]').hasText('1,234');
+        assert.dom('[data-test-radar-widget-snoozed]').hasText('2,500 snoozed');
+        assert.dom('[data-test-radar-widget] .sc-widget-label').hasText('Radar');
+        assert.dom('[data-test-radar-widget] .sc-widget-label').doesNotHaveClass('uppercase');
+        assert.dom('[data-test-radar-widget-icon]').hasAttribute('data-test-radar-widget-icon', 'accent');
     });
 });

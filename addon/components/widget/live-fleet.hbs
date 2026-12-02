@@ -1,10 +1,10 @@
 <div class="fleet-ops-widget fleet-ops-live-fleet flex flex-col h-full {{@class}}" ...attributes>
-    <div class="flex items-center justify-between px-3 py-1.5 border dark:border-gray-700 border-gray-200 dark:bg-gray-800 bg-gray-50 rounded-t-md shadow-sm">
-        <span class="text-xs font-bold text-black dark:text-gray-100">{{t "widget.live-fleet.title"}}</span>
-        <div class="flex items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400">
-            <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.drivers"}}><FaIcon @icon="id-card" class="mr-1" />{{this.drivers.length}}</span>
-            <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.vehicles"}}><FaIcon @icon="truck" class="mr-1" />{{this.vehicles.length}}</span>
-            <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.active-orders"}}><FaIcon @icon="bolt" class="mr-1" />{{this.activeOrderCount}}</span>
+    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t-md">
+        <span class="sc-widget-label">{{t "widget.live-fleet.title"}}</span>
+        <div class="flex items-center gap-3 sc-widget-sub">
+            <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.drivers"}}><FaIcon @icon="id-card" class="mr-1" />{{format-number this.drivers.length allowEmpty=true}}</span>
+            <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.vehicles"}}><FaIcon @icon="truck" class="mr-1" />{{format-number this.vehicles.length allowEmpty=true}}</span>
+            <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.active-orders"}}><FaIcon @icon="bolt" class="mr-1" />{{format-number this.activeOrderCount allowEmpty=true}}</span>
             <button type="button" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" {{on "click" this.refresh}}>
                 <FaIcon @icon="rotate" class={{if this.load.isRunning "animate-spin"}} />
             </button>
@@ -61,10 +61,10 @@
                             @draggable={{false}}
                             as |marker|
                         >
-                            <marker.popup @maxWidth="500" @minWidth="225">
+                            <marker.popup @maxWidth="360" @minWidth="340" @className="sc-map-card-popup" @closeButton={{false}}>
                                 <Map::MarkerCard::Vehicle @vehicle={{or vehicle.card vehicle}} />
                             </marker.popup>
-                            <marker.tooltip @permanent={{false}} @sticky={{true}} @direction="top">
+                            <marker.tooltip @permanent={{false}} @sticky={{true}} @direction="top" @className="sc-map-card-tooltip">
                                 <Map::MarkerCard::Vehicle @vehicle={{or vehicle.card vehicle}} @variant="tooltip" />
                             </marker.tooltip>
                         </layers.tracking-marker>
