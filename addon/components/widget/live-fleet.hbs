@@ -12,7 +12,7 @@
     </div>
 
     <div class="flex-1 relative border border-t-0 dark:border-gray-700 border-gray-200 rounded-b-md overflow-hidden min-h-0 bg-gray-100 dark:bg-gray-900">
-        <div class="fleetbase-leaflet-map-container w-full h-full" {{set-container-dimensions}}>
+        <div class="fleetbase-leaflet-map-container absolute inset-0">
             <LeafletMap
                 class="w-full h-full"
                 @lat={{get this.center 0}}
@@ -21,7 +21,7 @@
                 @zoomControl={{true}}
                 @onLoad={{this.onMapLoad}}
                 @scrollWheelZoom={{false}}
-                {{set-container-dimensions}}
+                {{fill-container}}
                 as |layers|
             >
                 <layers.tile @url={{this.tileUrl}} />

@@ -211,6 +211,15 @@ export default class MapLeafletLiveMapComponent extends Component {
     }
 
     /**
+     * {{fill-container}} resized the map element (sidebar collapse, window resize, layout changes): let Leaflet
+     * re-measure so tiles cover the whole area. Skipped while hidden (0x0); syncHidden re-measures on show.
+     */
+    @action invalidateMapSize({ width, height } = {}) {
+        if (this._hidden || !width || !height) return;
+        this.map?.invalidateSize?.({ pan: false });
+    }
+
+    /**
      * The orders page keeps the live map mounted while the table or board is shown (display:none).
      * Hidden: no viewport reloads and no marker movement/animation (socket channels stay open).
      * Shown again: resize to the container, reload resumes, markers jump to their newest positions.
