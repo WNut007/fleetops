@@ -318,7 +318,7 @@ export default class MapLeafletLiveMapComponent extends Component {
      * the click still opens the drawer.
      */
     @action onVehicleClicked(vehicle, event) {
-        const layer = event?.target ?? this._layerModels.get?.(vehicle) ?? vehicle?.leafletLayer;
+        const layer = event?.target ?? this._layerModels?.get?.(vehicle) ?? vehicle?.leafletLayer;
         const L = window.leaflet || window.L;
         if (!this.map || !L?.popup || typeof layer?.getLatLng !== 'function') {
             return this.openMapPanel(this.vehicleActions, vehicle);
