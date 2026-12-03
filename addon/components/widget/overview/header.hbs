@@ -1,0 +1,25 @@
+<div class="sc-ov sc-ov-header flex items-center justify-between gap-4 h-full px-1 {{@class}}" ...attributes>
+    <div class="min-w-0">
+        <h1 class="sc-ov-title truncate">{{t "widget.overview.title"}}</h1>
+        <p class="sc-widget-sub truncate">{{t "widget.overview.subtitle"}}</p>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+        <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+            <dd.Trigger class="sc-ov-btn" aria-label={{t "widget.overview.range"}}>
+                <FaIcon @icon="calendar" class="sc-text-dim" />
+                <span>{{this.rangeLabel}}</span>
+                <FaIcon @icon="chevron-down" @size="xs" class="sc-text-muted" />
+            </dd.Trigger>
+            <dd.Content class="sc-ov-menu">
+                {{#each this.presets as |preset|}}
+                    <button type="button" class="sc-ov-menu-item {{if (eq this.store.preset preset) 'is-selected'}}" {{on "click" (fn this.selectPreset preset dd)}}>
+                        {{t (concat "widget.overview.preset." preset)}}
+                    </button>
+                {{/each}}
+            </dd.Content>
+        </BasicDropdown>
+        <button type="button" class="sc-ov-btn sc-ov-btn-icon" aria-label={{t "widget.refresh"}} {{on "click" this.refresh}}>
+            <FaIcon @icon="rotate" class={{if this.store.isLoading "animate-spin"}} />
+        </button>
+    </div>
+</div>

@@ -2964,6 +2964,125 @@ radar:
         bulk-done: "{count} items updated."
 widget:
     refresh: Refresh
+    overview:
+        title: Deliveries and exceptions overview
+        subtitle: "Live tracking · early warnings · on-time delivery"
+        range: Date range
+        preset:
+            "7d": Last 7 days
+            "30d": Last 30 days
+            "90d": Last 90 days
+            this-month: This month
+            last-month: Last month
+        no-data: No data yet
+        needs-promised-time: Needs a promised delivery time on orders
+        right-now: Right now
+        vs-previous: vs previous period
+        vs-previous-short: vs previous
+        vs-previous-none: No previous period to compare
+        none-previous: None in the previous period
+        new: New
+        total: Total
+        unit:
+            days: days
+        kpi:
+            orders: Orders
+            on-time: On time
+            exceptions: Exceptions
+            delay-risk: Delay risk
+            transit: Average transit time
+            drivers-online: Drivers online
+        pipeline:
+            title: Delivery status
+            dispatched: Dispatched
+            started: Picked up
+            in-transit: In transit
+            completed: Delivered
+        exceptions:
+            title: Exceptions
+            type: Type
+            count: Count
+        daily:
+            title: Exceptions per day
+            max: Busiest day
+            min: Quietest day
+            avg: Average / day
+            times: "{count} times"
+            times-unit: times
+        delay-risk:
+            title: Delay risk analysis
+        routes:
+            title: Routes at risk of delay
+        trend:
+            title: Performance trend
+            on-time: On time (%)
+            exception-rate: Exceptions (%)
+            orders: Orders
+        recent:
+            title: Latest exceptions
+            order: Order no.
+            route: Route
+            time: Time
+            status: Status
+        issue-type:
+            vehicle: Vehicle
+            driver: Driver
+            route: Route
+            payload-cargo: Cargo
+            software-technical: Software / technical
+            operational: Operational
+            customer: Customer
+            security: Security
+            environmental-sustainability: Environmental
+            inspection: Inspection
+            other: Other
+        issue-status:
+            pending: Open
+            backlogged: Backlogged
+            requires-update: Needs update
+            in-progress: In progress
+            in-review: In review
+            resolved: Resolved
+            closed: Closed
+            canceled: Canceled
+        map:
+            search-placeholder: "Order no. · plate · vehicle code · driver"
+            group:
+                vehicles: Vehicles
+                drivers: Drivers
+                orders: Orders
+            no-results: No matches
+            hint: "↵ select · ↑↓ move · Esc close"
+            filter: Filter vehicles
+            filter-all: All
+            filter-moving: Moving
+            filter-parked: Parked
+            filter-offline: Offline
+            online: Online
+            layers: Layers
+            layer-vehicles: Vehicles
+            layer-drivers: Drivers
+        widget:
+            header: "Overview: header"
+            header-description: "Title, date range and refresh for the overview widgets"
+            kpis: "Overview: KPIs"
+            kpis-description: "Orders, on time, exceptions, delay risk, transit time, drivers online"
+            map: "Overview: map"
+            map-description: Live map with search and vehicle status filters
+            pipeline: "Overview: delivery status"
+            pipeline-description: Orders by delivery step
+            exception-types: "Overview: exceptions by type"
+            exception-types-description: Exceptions by type vs the previous period
+            exceptions-daily: "Overview: exceptions per day"
+            exceptions-daily-description: "Exceptions per day with max, min and average"
+            delay-risk: "Overview: delay risk"
+            delay-risk-description: Orders at risk of being late
+            routes-at-risk: "Overview: routes at risk"
+            routes-at-risk-description: Routes with the highest late share
+            trend: "Overview: performance trend"
+            trend-description: Orders per day with on-time and exception rates
+            recent-exceptions: "Overview: latest exceptions"
+            recent-exceptions-description: The latest exceptions with their order and status
     radar:
         title: Radar
         description: What needs a decision across the fleet right now.

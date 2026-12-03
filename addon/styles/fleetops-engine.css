@@ -16461,6 +16461,17 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     font-weight: 600;
 }
 
+/* Long team / vehicle / driver names: up to two lines, then an ellipsis; the full name is in the tooltip. */
+.sc-ops-name-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
 .sc-ops-sub {
     font-size: 11px;
     line-height: 1rem;

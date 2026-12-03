@@ -1,0 +1,21 @@
+<div class="sc-ov sc-ov-card flex flex-col h-full {{@class}}" ...attributes>
+    <h2 class="sc-ov-card-title">{{t "widget.overview.trend.title"}}</h2>
+    {{#if this.isLoading}}
+        <div class="flex-1 flex items-center justify-center"><Spinner /></div>
+    {{else if this.error}}
+        <div class="flex-1 flex items-center justify-center text-xs sc-text-over">{{this.error}}</div>
+    {{else if (not this.hasData)}}
+        <div class="sc-ov-empty flex-1">{{t "widget.overview.no-data"}}</div>
+    {{else}}
+        <ul class="sc-ov-legend">
+            <li class={{unless this.hasOnTime "is-empty"}}><span class="sc-ov-swatch is-line is-strong"></span>{{t "widget.overview.trend.on-time"}}{{#unless this.hasOnTime}} · {{t "widget.overview.no-data"}}{{/unless}}</li>
+            <li><span class="sc-ov-swatch is-line"></span>{{t "widget.overview.trend.exception-rate"}}</li>
+            <li><span class="sc-ov-swatch is-bar"></span>{{t "widget.overview.trend.orders"}}</li>
+        </ul>
+        <div class="relative flex-1 min-h-0">
+            {{#each (array this.data) key="@identity"}}
+                <Chart @type="bar" @labels={{this.labels}} @datasets={{this.datasets}} @options={{this.chartOptions}} @wrapperClass="absolute inset-0" />
+            {{/each}}
+        </div>
+    {{/if}}
+</div>

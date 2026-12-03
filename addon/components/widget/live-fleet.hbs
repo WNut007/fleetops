@@ -1,4 +1,5 @@
-<div class="fleet-ops-widget fleet-ops-live-fleet flex flex-col h-full {{@class}}" ...attributes>
+<div class="fleet-ops-widget fleet-ops-live-fleet flex flex-col h-full {{if this.isOverview 'sc-ov-map'}} {{@class}}" ...attributes>
+    {{#unless this.isOverview}}
     <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t-md">
         <span class="sc-widget-label">{{t "widget.live-fleet.title"}}</span>
         <div class="flex items-center gap-3 sc-widget-sub">
@@ -10,15 +11,16 @@
             </button>
         </div>
     </div>
+    {{/unless}}
 
-    <div class="flex-1 relative border border-t-0 dark:border-gray-700 border-gray-200 rounded-b-md overflow-hidden min-h-0 bg-gray-100 dark:bg-gray-900">
+    <div class="flex-1 relative border {{unless this.isOverview 'border-t-0 rounded-b-md'}} dark:border-gray-700 border-gray-200 overflow-hidden min-h-0 bg-gray-100 dark:bg-gray-900">
         <div class="fleetbase-leaflet-map-container absolute inset-0">
             <LeafletMap
                 class="w-full h-full"
                 @lat={{get this.center 0}}
                 @lng={{get this.center 1}}
                 @zoom={{this.zoom}}
-                @zoomControl={{true}}
+                @zoomControl={{not this.isOverview}}
                 @onLoad={{this.onMapLoad}}
                 @scrollWheelZoom={{false}}
                 {{fill-container}}
@@ -30,7 +32,7 @@
                     {{! Drivers — fleetops' rotating tracking-marker matches the operational
                          live-map's look and animates on heading changes. The popup and tooltip
                          are the live map's own cards, fed from each marker's index-resource card. }}
-                    {{#each this.drivers as |driver|}}
+                    {{#each this.visibleDrivers as |driver|}}
                         <layers.tracking-marker
                             @id={{driver.uuid}}
                             @publicId={{driver.public_id}}
@@ -51,7 +53,7 @@
 
                     {{! Vehicles — also rendered via tracking-marker so the heading
                          animation applies on telematics-driven position updates. }}
-                    {{#each this.vehicles as |vehicle|}}
+                    {{#each this.visibleVehicles as |vehicle|}}
                         <layers.tracking-marker
                             @id={{vehicle.uuid}}
                             @publicId={{vehicle.public_id}}
@@ -72,6 +74,73 @@
                 {{/if}}
             </LeafletMap>
         </div>
+
+        {{#if this.isOverview}}
+            <div class="sc-ov-map-search" {{on "keydown" this.onSearchKeydown}}>
+                <label class="sc-ov-map-search-box">
+                    <FaIcon @icon="magnifying-glass" class="sc-text-muted" />
+                    <input
+                        type="search"
+                        value={{this.query}}
+                        placeholder={{t "widget.overview.map.search-placeholder"}}
+                        aria-label={{t "widget.overview.map.search-placeholder"}}
+                        autocomplete="off"
+                        {{on "input" this.onSearchInput}}
+                    />
+                    <kbd>/</kbd>
+                </label>
+                {{#if this.showResults}}
+                    <div class="sc-ov-map-results">
+                        {{#each this.resultGroups as |group|}}
+                            <div class="sc-ov-map-results-group">{{t (concat "widget.overview.map.group." group.key)}}</div>
+                            {{#each group.items as |item|}}
+                                <button
+                                    type="button"
+                                    class="sc-ov-map-result {{if (eq item.index this.activeIndex) 'is-active'}}"
+                                    aria-current={{if (eq item.index this.activeIndex) "true"}}
+                                    {{on "click" (fn this.selectResult item)}}
+                                >
+                                    <FaIcon @icon={{item.icon}} class="sc-text-dim" />
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate font-semibold">{{item.title}}</span>
+                                        <span class="block truncate sc-widget-sub">{{item.subtitle}}</span>
+                                    </span>
+                                    {{#if item.statusKey}}
+                                        <span class="sc-ov-map-result-status is-{{item.tone}}">{{t item.statusKey}}</span>
+                                    {{/if}}
+                                </button>
+                            {{/each}}
+                        {{else}}
+                            <div class="sc-ov-map-results-empty">
+                                {{#if this.searchOrders.isRunning}}<Spinner />{{else}}{{t "widget.overview.map.no-results"}}{{/if}}
+                            </div>
+                        {{/each}}
+                        <div class="sc-ov-map-results-hint">{{t "widget.overview.map.hint"}}</div>
+                    </div>
+                {{/if}}
+            </div>
+
+            <div class="sc-ov-map-chips" role="group" aria-label={{t "widget.overview.map.filter"}}>
+                {{#each this.filterChips as |chip|}}
+                    <button type="button" class="sc-ov-chip {{if (eq this.filter chip.key) 'is-selected'}}" aria-pressed={{if (eq this.filter chip.key) "true" "false"}} {{on "click" (fn this.setFilter chip.key)}}>
+                        {{t (concat "widget.overview.map.filter-" chip.key)}}
+                        <span class="sc-ov-chip-count">{{chip.count}}</span>
+                    </button>
+                {{/each}}
+                <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+                    <dd.Trigger class="sc-ov-chip"><FaIcon @icon="layer-group" />{{t "widget.overview.map.layers"}}</dd.Trigger>
+                    <dd.Content class="sc-ov-menu">
+                        <label class="sc-ov-menu-item"><input type="checkbox" checked={{this.showVehicles}} {{on "change" (fn this.toggleLayer "showVehicles")}} />{{t "widget.overview.map.layer-vehicles"}}</label>
+                        <label class="sc-ov-menu-item"><input type="checkbox" checked={{this.showDrivers}} {{on "change" (fn this.toggleLayer "showDrivers")}} />{{t "widget.overview.map.layer-drivers"}}</label>
+                    </dd.Content>
+                </BasicDropdown>
+            </div>
+
+            <div class="sc-ov-map-zoom">
+                <button type="button" aria-label={{t "map.toolbar.zoom-in"}} {{on "click" this.zoomIn}}><FaIcon @icon="plus" /></button>
+                <button type="button" aria-label={{t "map.toolbar.zoom-out"}} {{on "click" this.zoomOut}}><FaIcon @icon="minus" /></button>
+            </div>
+        {{/if}}
 
         {{#if this.load.isRunning}}
             <div class="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-gray-900/70 z-[400]">

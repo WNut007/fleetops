@@ -155,6 +155,25 @@ export default class WidgetLiveFleetComponent extends Component {
         return this.drivers.length + this.vehicles.length;
     }
 
+    /** The overview dashboard's map (widget/overview/map) adds search, filter chips and layers. */
+    get isOverview() {
+        return false;
+    }
+
+    /** Markers actually drawn; the overview map filters these. */
+    get visibleDrivers() {
+        return this.drivers;
+    }
+
+    get visibleVehicles() {
+        return this.vehicles;
+    }
+
+    /** The Leaflet map instance once loaded (null before). */
+    get leafletMap() {
+        return this.#map;
+    }
+
     /**
      * Bounds around the positioned vehicles when the company chose "Fit to my
      * vehicles" (Settings > Map), else null.

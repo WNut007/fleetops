@@ -102,6 +102,7 @@ class LiveFleet extends AbstractAnalytics
             'online'       => (bool) ($v->online ?? false),
             'driver_name'  => $v->driver_name,
             'heading'      => (float) ($v->heading ?? 0),
+            'speed'        => (float) ($v->speed ?? 0),
             'lat'          => $lat,
             'lng'          => $lng,
             'card'         => $this->card(new VehicleIndexResource($v)),

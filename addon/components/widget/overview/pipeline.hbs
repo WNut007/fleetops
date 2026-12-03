@@ -1,0 +1,21 @@
+<div class="sc-ov sc-ov-card flex flex-col h-full {{@class}}" ...attributes>
+    <h2 class="sc-ov-card-title">{{t "widget.overview.pipeline.title"}}</h2>
+    {{#if this.isLoading}}
+        <div class="flex-1 flex items-center justify-center"><Spinner /></div>
+    {{else if this.error}}
+        <div class="flex-1 flex items-center justify-center text-xs sc-text-over">{{this.error}}</div>
+    {{else if this.isEmpty}}
+        <div class="sc-ov-empty flex-1">{{t "widget.overview.no-data"}}</div>
+    {{else}}
+        <ol class="sc-ov-pipeline flex-1">
+            {{#each this.steps as |step|}}
+                <li class="sc-ov-pipeline-step" data-step={{step.key}}>
+                    <span class="sc-ov-pipeline-label">{{t step.labelKey}}</span>
+                    <span class="sc-ov-pipeline-dot {{if (eq step.key 'completed') 'is-done'}}"><FaIcon @icon={{step.icon}} /></span>
+                    <span class="sc-ov-pipeline-count">{{step.countText}}</span>
+                    <span class="sc-widget-sub">({{step.shareText}})</span>
+                </li>
+            {{/each}}
+        </ol>
+    {{/if}}
+</div>

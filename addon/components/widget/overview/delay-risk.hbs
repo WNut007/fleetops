@@ -1,0 +1,12 @@
+<div class="sc-ov sc-ov-card flex flex-col h-full {{@class}}" ...attributes>
+    <h2 class="sc-ov-card-title">{{t "widget.overview.delay-risk.title"}}</h2>
+    {{#if this.isLoading}}
+        <div class="flex-1 flex items-center justify-center"><Spinner /></div>
+    {{else}}
+        <div class="sc-ov-empty flex-1">
+            <FaIcon @icon="clock" class="sc-ov-empty-icon" />
+            <span>{{t "widget.overview.no-data"}}</span>
+            <span class="sc-widget-sub">{{t "widget.overview.needs-promised-time"}}</span>
+        </div>
+    {{/if}}
+</div>

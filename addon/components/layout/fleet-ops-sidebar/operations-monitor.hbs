@@ -52,7 +52,7 @@
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateDriver driver)}}>
                         <PhIcon @name="user" @size="16" class="sc-ops-item-icon" />
                         <span class="min-w-0 flex-1">
-                            <span class="sc-ops-name block truncate">{{or driver.displayName driver.display_name driver.name driver.public_id}}</span>
+                            {{#let (or driver.displayName driver.display_name driver.name driver.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
                             <span class="sc-ops-sub block truncate">{{or driver.vehicle_name driver.public_id driver.status}}</span>
                         </span>
                         <span class="sc-ops-status {{if driver.online 'is-online'}}" data-test-operations-monitor-status>
@@ -116,7 +116,7 @@
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateVehicle vehicle)}}>
                         <PhIcon @name="truck" @size="16" class="sc-ops-item-icon" />
                         <span class="min-w-0 flex-1">
-                            <span class="sc-ops-name block truncate">{{or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id}}</span>
+                            {{#let (or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
                             <span class="sc-ops-sub block truncate">{{or vehicle.driver_name vehicle.public_id vehicle.status}}</span>
                         </span>
                         <span class="sc-ops-status {{if vehicle.online 'is-online'}}" data-test-operations-monitor-status>
@@ -186,7 +186,7 @@
                             </span>
                             <PhIcon @name="users" @size="16" class="sc-ops-item-icon" />
                             <span class="min-w-0 flex-1">
-                                <span class="sc-ops-name block truncate">{{or row.fleet.displayName row.fleet.display_name row.fleet.name row.fleet.public_id}}</span>
+                                {{#let (or row.fleet.displayName row.fleet.display_name row.fleet.name row.fleet.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
                                 <span class="sc-ops-sub block truncate">{{this.fleetSubtitle row.fleet}}</span>
                             </span>
                             {{#let (this.fleetOnlineBadge row.fleet) as |badge|}}
@@ -230,7 +230,7 @@
                         {{on "click" (fn this.locateDriver row.driver)}}
                     >
                         <PhIcon @name="user" @size="16" class="sc-ops-item-icon" />
-                        <span class="sc-ops-name min-w-0 flex-1 truncate">{{or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id}}</span>
+                        {{#let (or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp min-w-0 flex-1" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
                         <span class="sc-ops-status {{if row.driver.online 'is-online'}}" data-test-operations-monitor-status>
                             <span class="sc-ops-dot"></span>{{if
                                 row.driver.online
@@ -248,7 +248,7 @@
                         {{on "click" (fn this.locateVehicle row.vehicle)}}
                     >
                         <PhIcon @name="truck" @size="16" class="sc-ops-item-icon" />
-                        <span class="sc-ops-name min-w-0 flex-1 truncate">{{or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.public_id}}</span>
+                        {{#let (or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp min-w-0 flex-1" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
                         <span class="sc-ops-status {{if row.vehicle.online 'is-online'}}" data-test-operations-monitor-status>
                             <span class="sc-ops-dot"></span>{{if
                                 row.vehicle.online

@@ -1,0 +1,38 @@
+<div class="sc-ov sc-ov-card flex flex-col h-full {{@class}}" ...attributes>
+    <h2 class="sc-ov-card-title">{{t "widget.overview.recent.title"}}</h2>
+    {{#if this.isLoading}}
+        <div class="flex-1 flex items-center justify-center"><Spinner /></div>
+    {{else if this.error}}
+        <div class="flex-1 flex items-center justify-center text-xs sc-text-over">{{this.error}}</div>
+    {{else if (not this.rows.length)}}
+        <div class="sc-ov-empty flex-1">{{t "widget.overview.no-data"}}</div>
+    {{else}}
+        <div class="flex-1 min-h-0 overflow-auto">
+            <table class="sc-ov-table">
+                <thead>
+                    <tr>
+                        <th>{{t "widget.overview.recent.order"}}</th>
+                        <th>{{t "widget.overview.exceptions.type"}}</th>
+                        <th>{{t "widget.overview.recent.route"}}</th>
+                        <th>{{t "widget.overview.recent.time"}}</th>
+                        <th>{{t "widget.overview.recent.status"}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.rows as |row|}}
+                        <tr>
+                            <td class="sc-ov-mono" title={{row.title}}>{{or row.order "–"}}</td>
+                            <td>
+                                <div class="truncate">{{row.typeLabel}}</div>
+                                {{#if row.title}}<div class="sc-widget-sub truncate max-w-[16rem]" title={{row.title}}>{{row.title}}</div>{{/if}}
+                            </td>
+                            <td>{{or row.route "–"}}</td>
+                            <td class="whitespace-nowrap">{{row.when}}</td>
+                            <td><span class="sc-status-pill sc-status-pill--{{row.tone}}">{{row.statusLabel}}</span></td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    {{/if}}
+</div>

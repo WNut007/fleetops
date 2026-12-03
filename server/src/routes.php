@@ -944,6 +944,7 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                         $router->get('maintenance-overview', 'AnalyticsController@maintenanceOverview');
                                         $router->get('geofence-violations', 'AnalyticsController@geofenceViolations');
                                         $router->get('live-fleet', 'AnalyticsController@liveFleet');
+                                        $router->get('dashboard-overview', 'AnalyticsController@dashboardOverview');
                                     }
                                 );
                                 $router->group(

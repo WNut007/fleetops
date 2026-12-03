@@ -270,13 +270,126 @@ export default {
     registerWidgets(widgetService, intlService = { t: (key) => key }) {
         // `order` places a default widget on the default dashboard, which mixes widgets from
         // every extension; the grid fills rows first-fit, lowest order first (widgets without
-        // one follow). The default layout is:
-        //   10-40    KPI row: Radar, Revenue (ledger, 20), Active Orders, Drivers Online
-        //   41-44    Ledger KPI row: Expenses, Net Income, Outstanding AR, Overdue AR
-        //   50       Live Fleet Map, full width
-        //   60-80    Revenue Trend, Top Drivers, Maintenance Overview, a third of the width each
-        //   150-170  Ledger Recent Financial Activity + Cash Flow Summary | console Blog + GitHub
+        // one follow). The default layout (phase 3, part 3: the overview dashboard, mockup dash5.png) is:
+        //   1-2      Overview header (title, date range, refresh), then the six KPI tiles, full width
+        //   3-5      Map with search (8/12) | Delivery pipeline above Exceptions by type (4/12)
+        //   6-8      Exceptions per day | Delay risk | Routes at risk, a third each
+        //   9-10     Performance trend (7/12) | Recent exceptions (5/12)
+        //   20-44    Ledger KPI tiles, then 150-170 Ledger / console widgets, below
+        // Every overview widget reads one shared request (utils/dashboard-overview-store). The
+        // earlier Fleet-Ops defaults stay registered and can be added back from the widget panel.
         const widgets = [
+            // Overview dashboard (phase 3, part 3).
+            new Widget({
+                id: 'fleet-ops-overview-header-widget',
+                name: intlService.t('widget.overview.widget.header'),
+                description: intlService.t('widget.overview.widget.header-description'),
+                icon: 'gauge-high',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/header'),
+                grid_options: { w: 12, h: 2, minW: 6, minH: 2 },
+                category: 'Overview',
+                order: 1,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-kpis-widget',
+                name: intlService.t('widget.overview.widget.kpis'),
+                description: intlService.t('widget.overview.widget.kpis-description'),
+                icon: 'chart-line',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/kpis'),
+                grid_options: { w: 12, h: 4, minW: 8, minH: 4 },
+                category: 'Overview',
+                order: 2,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-map-widget',
+                name: intlService.t('widget.overview.widget.map'),
+                description: intlService.t('widget.overview.widget.map-description'),
+                icon: 'map-location-dot',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/map'),
+                grid_options: { w: 8, h: 16, minW: 6, minH: 10 },
+                category: 'Overview',
+                order: 3,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-pipeline-widget',
+                name: intlService.t('widget.overview.widget.pipeline'),
+                description: intlService.t('widget.overview.widget.pipeline-description'),
+                icon: 'truck',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/pipeline'),
+                grid_options: { w: 4, h: 6, minW: 3, minH: 6 },
+                category: 'Overview',
+                order: 4,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-exception-types-widget',
+                name: intlService.t('widget.overview.widget.exception-types'),
+                description: intlService.t('widget.overview.widget.exception-types-description'),
+                icon: 'triangle-exclamation',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/exception-types'),
+                grid_options: { w: 4, h: 10, minW: 3, minH: 6 },
+                category: 'Overview',
+                order: 5,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-exceptions-daily-widget',
+                name: intlService.t('widget.overview.widget.exceptions-daily'),
+                description: intlService.t('widget.overview.widget.exceptions-daily-description'),
+                icon: 'chart-line',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/exceptions-daily'),
+                grid_options: { w: 4, h: 11, minW: 3, minH: 8 },
+                category: 'Overview',
+                order: 6,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-delay-risk-widget',
+                name: intlService.t('widget.overview.widget.delay-risk'),
+                description: intlService.t('widget.overview.widget.delay-risk-description'),
+                icon: 'clock',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/delay-risk'),
+                grid_options: { w: 4, h: 11, minW: 3, minH: 6 },
+                category: 'Overview',
+                order: 7,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-routes-at-risk-widget',
+                name: intlService.t('widget.overview.widget.routes-at-risk'),
+                description: intlService.t('widget.overview.widget.routes-at-risk-description'),
+                icon: 'route',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/routes-at-risk'),
+                grid_options: { w: 4, h: 11, minW: 3, minH: 6 },
+                category: 'Overview',
+                order: 8,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-trend-widget',
+                name: intlService.t('widget.overview.widget.trend'),
+                description: intlService.t('widget.overview.widget.trend-description'),
+                icon: 'chart-line',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/trend'),
+                grid_options: { w: 7, h: 10, minW: 4, minH: 7 },
+                category: 'Overview',
+                order: 9,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-recent-exceptions-widget',
+                name: intlService.t('widget.overview.widget.recent-exceptions'),
+                description: intlService.t('widget.overview.widget.recent-exceptions-description'),
+                icon: 'list',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/recent-exceptions'),
+                grid_options: { w: 5, h: 10, minW: 4, minH: 6 },
+                category: 'Overview',
+                order: 10,
+                default: true,
+            }),
             // Legacy monolithic 13-tile widget — kept registered for one release as
             // users have it pinned to existing dashboards. The new KPI tile widgets
             // below supersede it. Scheduled for removal in the next major.
@@ -332,7 +445,7 @@ export default {
                 grid_options: { w: 3, h: 4, minW: 3, minH: 4 },
                 category: 'KPI Tiles',
                 order: 30,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-kpi-drivers-online-widget',
@@ -343,7 +456,7 @@ export default {
                 grid_options: { w: 3, h: 4, minW: 3, minH: 4 },
                 category: 'KPI Tiles',
                 order: 40,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-radar-widget',
@@ -354,7 +467,7 @@ export default {
                 grid_options: { w: 3, h: 4, minW: 3, minH: 4 },
                 category: 'KPI Tiles',
                 order: 10,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-kpi-open-issues-widget',
@@ -387,7 +500,7 @@ export default {
                 grid_options: { w: 12, h: 12, minW: 8, minH: 8 },
                 category: 'Maps',
                 order: 50,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-revenue-trend-widget',
@@ -398,7 +511,7 @@ export default {
                 grid_options: { w: 4, h: 9, minW: 4, minH: 7 },
                 category: 'Analytics',
                 order: 60,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-orders-by-status-widget',
@@ -429,7 +542,7 @@ export default {
                 grid_options: { w: 4, h: 9, minW: 4, minH: 6 },
                 category: 'Analytics',
                 order: 70,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-fuel-efficiency-widget',
@@ -470,7 +583,7 @@ export default {
                 grid_options: { w: 4, h: 9, minW: 4, minH: 6 },
                 category: 'Analytics',
                 order: 80,
-                default: true,
+                default: false, // the overview widgets replace it on the default dashboard (phase 3, part 3)
             }),
             new Widget({
                 id: 'fleet-ops-proof-of-delivery-widget',

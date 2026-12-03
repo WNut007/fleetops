@@ -1,0 +1,44 @@
+<div class="sc-ov sc-ov-card flex flex-col h-full {{@class}}" ...attributes>
+    <h2 class="sc-ov-card-title">{{t "widget.overview.exceptions.title"}}</h2>
+    {{#if this.isLoading}}
+        <div class="flex-1 flex items-center justify-center"><Spinner /></div>
+    {{else if this.error}}
+        <div class="flex-1 flex items-center justify-center text-xs sc-text-over">{{this.error}}</div>
+    {{else if (not this.rows.length)}}
+        <div class="sc-ov-empty flex-1">{{t "widget.overview.no-data"}}</div>
+    {{else}}
+        <div class="flex-1 min-h-0 overflow-y-auto">
+            <table class="sc-ov-table">
+                <thead>
+                    <tr>
+                        <th>{{t "widget.overview.exceptions.type"}}</th>
+                        <th class="is-num">{{t "widget.overview.exceptions.count"}}</th>
+                        <th class="is-num">{{t "widget.overview.vs-previous-short"}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.rows as |row|}}
+                        <tr>
+                            <td><span class="sc-ov-type"><FaIcon @icon={{row.icon}} class="sc-text-over" />{{row.label}}</span></td>
+                            <td class="is-num">{{row.countText}}</td>
+                            <td class="is-num">
+                                {{#if row.delta}}<span class="sc-ov-delta is-{{row.delta.tone}}">{{row.delta.arrow}} {{row.delta.text}}</span>{{else}}<span class="sc-text-muted">{{t "widget.overview.new"}}</span>{{/if}}
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+                {{#if this.total}}
+                    <tfoot>
+                        <tr>
+                            <td>{{t "widget.overview.total"}}</td>
+                            <td class="is-num">{{this.total.countText}}</td>
+                            <td class="is-num">
+                                {{#if this.total.delta}}<span class="sc-ov-delta is-{{this.total.delta.tone}}">{{this.total.delta.arrow}} {{this.total.delta.text}}</span>{{else}}<span class="sc-text-muted">{{t "widget.overview.new"}}</span>{{/if}}
+                            </td>
+                        </tr>
+                    </tfoot>
+                {{/if}}
+            </table>
+        </div>
+    {{/if}}
+</div>

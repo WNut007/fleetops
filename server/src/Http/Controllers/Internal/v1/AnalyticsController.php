@@ -3,6 +3,7 @@
 namespace Fleetbase\FleetOps\Http\Controllers\Internal\v1;
 
 use Fleetbase\FleetOps\Support\Analytics\AbstractAnalytics;
+use Fleetbase\FleetOps\Support\Analytics\DashboardOverview;
 use Fleetbase\FleetOps\Support\Analytics\FuelEfficiency;
 use Fleetbase\FleetOps\Support\Analytics\FuelProviderSummary;
 use Fleetbase\FleetOps\Support\Analytics\GeofenceViolations;
@@ -94,6 +95,14 @@ class AnalyticsController extends Controller
     public function geofenceViolations(Request $request)
     {
         return $this->run($request, GeofenceViolations::class, defaultDays: 7);
+    }
+
+    /** The overview dashboard: all its widgets from one payload (?start=YYYY-MM-DD&end=YYYY-MM-DD, local days). */
+    public function dashboardOverview(Request $request)
+    {
+        return $this->run($request, DashboardOverview::class, function ($a) use ($request) {
+            $a->fresh($request->boolean('refresh'));
+        }, defaultDays: 29);
     }
 
     public function liveFleet(Request $request)

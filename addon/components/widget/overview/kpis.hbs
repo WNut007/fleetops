@@ -1,0 +1,38 @@
+<div class="sc-ov sc-ov-card sc-ov-kpis h-full {{@class}}" ...attributes>
+    {{#if this.isLoading}}
+        <div class="flex items-center justify-center h-full"><Spinner /></div>
+    {{else if this.error}}
+        <div class="flex items-center justify-center h-full text-xs sc-text-over">{{this.error}}</div>
+    {{else}}
+        {{#each this.tiles as |tile|}}
+            <div class="sc-ov-kpi" data-kpi={{tile.key}}>
+                <span class="sc-ov-kpi-icon"><FaIcon @icon={{tile.icon}} /></span>
+                <div class="min-w-0">
+                    <div class="sc-widget-label truncate">{{t (concat "widget.overview.kpi." tile.key)}}</div>
+                    {{#if tile.empty}}
+                        <div class="sc-ov-kpi-value sc-text-muted">–</div>
+                        <div class="sc-widget-sub truncate">{{t "widget.overview.no-data"}}</div>
+                    {{else}}
+                        <div class="sc-ov-kpi-value">
+                            {{tile.value}}
+                            {{#if tile.unit}}<span class="sc-ov-kpi-unit">{{t "widget.overview.unit.days"}}</span>{{/if}}
+                            {{#if tile.extra}}<span class="sc-ov-kpi-extra">{{tile.extra}}</span>{{/if}}
+                        </div>
+                        <div class="sc-widget-sub truncate">
+                            {{#if tile.live}}
+                                {{t "widget.overview.right-now"}}
+                            {{else if tile.delta}}
+                                <span class="sc-ov-delta is-{{tile.delta.tone}}">{{tile.delta.arrow}} {{tile.delta.text}}</span>
+                                {{t "widget.overview.vs-previous"}}
+                            {{else if tile.isNew}}
+                                {{t "widget.overview.none-previous"}}
+                            {{else}}
+                                {{t "widget.overview.vs-previous-none"}}
+                            {{/if}}
+                        </div>
+                    {{/if}}
+                </div>
+            </div>
+        {{/each}}
+    {{/if}}
+</div>

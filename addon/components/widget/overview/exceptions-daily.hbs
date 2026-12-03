@@ -1,0 +1,23 @@
+<div class="sc-ov sc-ov-card flex flex-col h-full {{@class}}" ...attributes>
+    <h2 class="sc-ov-card-title">{{t "widget.overview.daily.title"}}</h2>
+    {{#if this.isLoading}}
+        <div class="flex-1 flex items-center justify-center"><Spinner /></div>
+    {{else if this.error}}
+        <div class="flex-1 flex items-center justify-center text-xs sc-text-over">{{this.error}}</div>
+    {{else if (not this.hasData)}}
+        <div class="sc-ov-empty flex-1">{{t "widget.overview.no-data"}}</div>
+    {{else}}
+        <div class="relative flex-1 min-h-0">
+            {{#each (array this.data) key="@identity"}}
+                <Chart @type="line" @labels={{this.labels}} @datasets={{this.datasets}} @options={{this.chartOptions}} @wrapperClass="absolute inset-0" />
+            {{/each}}
+        </div>
+        {{#if this.summary}}
+            <dl class="sc-ov-stats">
+                <div><dt>{{t "widget.overview.daily.max"}}</dt><dd>{{this.summary.max.day}}</dd><dd class="sc-widget-sub">{{t "widget.overview.daily.times" count=this.summary.max.count}}</dd></div>
+                <div><dt>{{t "widget.overview.daily.min"}}</dt><dd>{{this.summary.min.day}}</dd><dd class="sc-widget-sub">{{t "widget.overview.daily.times" count=this.summary.min.count}}</dd></div>
+                <div><dt>{{t "widget.overview.daily.avg"}}</dt><dd>{{this.summary.avg}}</dd><dd class="sc-widget-sub">{{t "widget.overview.daily.times-unit"}}</dd></div>
+            </dl>
+        {{/if}}
+    {{/if}}
+</div>
