@@ -89,7 +89,7 @@
                         @onAdd={{fn this.trigger "onServiceAreaLayerAdded" serviceArea}}
                         as |polygon|
                     >
-                        <polygon.tooltip @permanent={{true}} @sticky={{true}}>{{serviceArea.name}} {{t "resource.service-area"}}</polygon.tooltip>
+                        <polygon.tooltip @permanent={{true}} @sticky={{true}} @className="sc-map-tip sc-map-tip--area">{{serviceArea.name}} · {{t "resource.service-area"}}</polygon.tooltip>
                     </layers.polygon>
 
                     {{#each serviceArea.zones as |zone|}}
@@ -102,7 +102,7 @@
                             @onAdd={{fn this.trigger "onZoneLayerAdd" zone}}
                             as |polygon|
                         >
-                            <polygon.tooltip @permanent={{true}} @sticky={{true}}>{{zone.name}} {{t "resource.zone"}}</polygon.tooltip>
+                            <polygon.tooltip @permanent={{true}} @sticky={{true}} @className="sc-map-tip sc-map-tip--area">{{zone.name}} · {{t "resource.zone"}}</polygon.tooltip>
                         </layers.polygon>
                     {{/each}}
                 {{/each}}
@@ -112,28 +112,25 @@
         </LeafletMap>
     {{/if}}
 
-    {{#if this.tooltipRecord}}
-        {{#in-element this.tooltipElement}}
-            {{#if (eq this.tooltipType "driver")}}
-                <Map::MarkerCard::Driver @driver={{this.tooltipRecord}} @variant="tooltip" />
-            {{else}}
-                <Map::MarkerCard::Vehicle @vehicle={{this.tooltipRecord}} @variant="tooltip" @places={{this.places}} />
-            {{/if}}
-        {{/in-element}}
-    {{/if}}
-
-    {{#if this.popupVehicle}}
+    {{! Marker hover = a small chip built by utils/live-map-markers; click = one card popup (phase 3 part 2). }}
+    {{#if this.popupRecord}}
         {{#in-element this.popupElement}}
-            <Map::MarkerCard::Vehicle
-                @vehicle={{this.popupVehicle}}
-                @places={{this.places}}
-                @onClose={{this.closeVehiclePopup}}
-                @onFollow={{this.toggleFollowVehicle}}
-                @isFollowing={{eq this.followVehicle this.popupVehicle}}
-                @onHistory={{this.openVehicleHistory}}
-                @onOpenDetails={{this.openVehicleDetails}}
-                @onOpenOrder={{this.openVehicleOrder}}
-            />
+            {{#if (eq this.popupType "vehicle")}}
+                <Map::MarkerCard::Vehicle
+                    @vehicle={{this.popupRecord}}
+                    @places={{this.places}}
+                    @onClose={{this.closeCardPopup}}
+                    @onFollow={{this.toggleFollowVehicle}}
+                    @isFollowing={{eq this.followVehicle this.popupRecord}}
+                    @onHistory={{this.openVehicleHistory}}
+                    @onOpenDetails={{this.openPopupDetails}}
+                    @onOpenOrder={{this.openVehicleOrder}}
+                />
+            {{else if (eq this.popupType "driver")}}
+                <Map::MarkerCard::Driver @driver={{this.popupRecord}} @onClose={{this.closeCardPopup}} @onOpenDetails={{this.openPopupDetails}} />
+            {{else}}
+                <Map::MarkerCard::Place @place={{this.popupRecord}} @onClose={{this.closeCardPopup}} @onZoom={{this.zoomToPopupPlace}} @onOpenDetails={{this.openPopupDetails}} />
+            {{/if}}
         {{/in-element}}
     {{/if}}
 

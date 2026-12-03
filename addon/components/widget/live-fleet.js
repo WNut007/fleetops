@@ -303,6 +303,11 @@ export default class WidgetLiveFleetComponent extends Component {
         this.#resizeObserver.observe(container);
     }
 
+    /** The card popups' close button (Leaflet's own close button is off: the card has its own). */
+    @action closeMapPopup() {
+        this.#map?.closePopup?.();
+    }
+
     /** Hook fired by <LeafletMap @onLoad>. Stores the instance + resolves the deferred. */
     @action onMapLoad({ target: map }) {
         this.#map = map;

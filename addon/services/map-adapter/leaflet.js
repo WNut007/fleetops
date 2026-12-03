@@ -804,8 +804,11 @@ export default class LeafletAdapter extends MapAdapterInterface {
 
             if (customOptions && typeof customOptions === 'object') {
                 if (customOptions.waypointLabel) {
+                    // no `title` marker option: the browser's own tooltip would show next to the themed one
+                    // eslint-disable-next-line no-unused-vars
+                    const { title, ...markerOptions } = customOptions;
                     return {
-                        ...customOptions,
+                        ...markerOptions,
                         icon: L.divIcon({
                             className: 'fleetops-waypoint-marker',
                             html: waypointIconHtml(customOptions.waypointLabel, customOptions.waypointColor ?? themeColor('--progress', '#2563eb')),

@@ -5306,25 +5306,7 @@ body[data-theme='dark'] .import-dropzone.dragging,
     border: none !important;
 }
 
-/**
- * Tooltip shown on hover over a waypoint marker.
- * Minimal padding, small font, semi-transparent dark background.
- */
-.fleetops-waypoint-tooltip {
-    background: rgba(15, 23, 42, 0.88) !important;
-    border: none !important;
-    border-radius: var(--radius) !important;
-    color: #f8fafc !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    padding: 3px 7px !important;
-    white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
-}
-
-.fleetops-waypoint-tooltip::before {
-    border-top-color: rgba(15, 23, 42, 0.88) !important;
-}
+/* Waypoint (order stop) hover tooltip: themed card, see "Map tooltips and popups" (sc-map-tip--card, sc-stop-tip). */
 
 /* ============================================================
    Route Visualization – Waypoint Popup
@@ -15876,6 +15858,197 @@ body.fleetbase-console .leaflet-popup.sc-map-card-popup .leaflet-popup-content {
     border-color: var(--accent-hover);
     background: var(--accent-hover);
     color: var(--accent-fg);
+}
+
+/* Driver card: person icon tile with the online dot; place card: address clamped to two lines. */
+.sc-vcard-icon--person {
+    position: relative;
+}
+
+.sc-vcard-clamp-2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+a.sc-vcard-chip,
+a.sc-vcard-btn {
+    text-decoration: none;
+}
+
+/* ── Ship Code: map tooltips and popups on every map (phase 3 part 2) ──────────────────────────────────────
+   Hover = a small chip (--surface, 1px --border, 4px, --shadow-sm, 12.5px, max 220px with an ellipsis), shown
+   after 150 ms and placed above the marker. Click = the card popups above (sc-vcard). Any other Leaflet popup is a
+   plain themed card. No dark translucent boxes in any theme. */
+.leaflet-container .leaflet-tooltip.sc-map-tip,
+.next-map-container .leaflet-tooltip.sc-map-tip {
+    max-width: 220px;
+    padding: 3px 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    font-family: var(--sc-font-sans, inherit);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: sc-map-tip-in 1ms linear 150ms both;
+}
+
+@keyframes sc-map-tip-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* The arrow: same surface; Leaflet draws it with borders on ::before. */
+.leaflet-container .leaflet-tooltip-top::before {
+    border-top-color: var(--border);
+}
+
+.leaflet-container .leaflet-tooltip-bottom::before {
+    border-bottom-color: var(--border);
+}
+
+.next-map-container .leaflet-tooltip.sc-map-tip.leaflet-tooltip-left::before,
+.next-map-container .leaflet-tooltip.sc-map-tip.leaflet-tooltip-right::before,
+.leaflet-tooltip.sc-map-tip.leaflet-tooltip-left::before,
+.leaflet-tooltip.sc-map-tip.leaflet-tooltip-right::before,
+.leaflet-tooltip.sc-map-tip--area::before {
+    display: none;
+}
+
+.sc-map-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sc-map-chip .ph-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--text-dim);
+}
+
+.sc-map-chip-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Service area / zone names on the live map: the same chip, a little quieter, never in the way of clicks. */
+.leaflet-container .leaflet-tooltip.sc-map-tip--area {
+    animation: none;
+    color: var(--text-dim);
+    pointer-events: none;
+}
+
+/* Order stop hover card (order detail / order form / AI route preview). */
+.leaflet-container .leaflet-tooltip.sc-map-tip--card {
+    max-width: 280px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow-lg);
+    white-space: normal;
+}
+
+.sc-stop-tip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 180px;
+}
+
+.sc-stop-tip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.sc-stop-tip-role {
+    font-weight: 600;
+}
+
+.sc-stop-tip-role--pickup {
+    color: var(--complete);
+}
+
+.sc-stop-tip-role--dropoff {
+    color: var(--over, #dc2626);
+}
+
+.sc-stop-tip-role--return {
+    color: var(--pending);
+}
+
+.sc-stop-tip-tracking {
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.sc-stop-tip .sc-status-pill {
+    font-size: 11px;
+}
+
+.sc-stop-tip-name {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.sc-stop-tip-address {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--text-dim);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* Every other Leaflet popup (geofence, replay, tracking...) is a themed card too. */
+.leaflet-container .leaflet-popup-content-wrapper,
+.next-map-container .leaflet-popup-content-wrapper {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--text);
+    font-family: var(--sc-font-sans, inherit);
+}
+
+.leaflet-container .leaflet-popup-tip {
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    color: var(--text-dim);
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    color: var(--text);
+}
+
+/* Any remaining plain Leaflet tooltip (no sc-map-tip class yet): themed chip without the delay. */
+.leaflet-container .leaflet-tooltip:not(.sc-map-tip, .sc-map-card-tooltip),
+.next-map-container .leaflet-tooltip:not(.sc-map-tip, .sc-map-card-tooltip) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    font-family: var(--sc-font-sans, inherit);
+    font-size: 12.5px;
 }
 
 /* ── Ship Code: live map order panel (docs/ui-mockups/orders.png) ──────────────────────────────────────────

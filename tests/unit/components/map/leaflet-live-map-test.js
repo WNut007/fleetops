@@ -54,4 +54,50 @@ module('Unit | Component | map/leaflet-live-map', function (hooks) {
             ['d', 'v', 'p']
         );
     });
+
+    test('with a Leaflet layer a marker click opens that marker\'s card popup; "View details" then opens its panel', async function (assert) {
+        const { map, actions } = makeMap();
+        Object.defineProperty(map, 'placeActions', { value: actions });
+        Object.defineProperty(map, 'driverActions', { value: actions });
+        const opened = [];
+        const saved = { L: window.L, leaflet: window.leaflet };
+        const popup = (options) => {
+            const handlers = {};
+            const p = {
+                options,
+                setLatLng: () => p,
+                setContent: () => p,
+                on: (name, fn) => ((handlers[name] = fn), p),
+                openOn: () => (opened.push(p), p),
+                update: () => {},
+                remove: () => handlers.remove?.(),
+            };
+            return p;
+        };
+        window.leaflet = undefined;
+        window.L = { popup };
+        try {
+            map.map = { closePopup: (p) => p.remove() };
+            map.popupElement = document.createElement('div');
+            const layer = { getLatLng: () => [13.91, 100.61], on: () => {}, off: () => {}, closeTooltip: () => {} };
+
+            map.onPlaceClicked('place-1', { target: layer });
+            assert.strictEqual(map.popupType, 'place');
+            assert.strictEqual(map.popupRecord, 'place-1');
+            assert.strictEqual(opened.length, 1, 'one popup');
+            assert.strictEqual(opened[0].options.className, 'sc-map-card-popup');
+            assert.strictEqual(opened[0].options.minWidth, 340);
+
+            map.onDriverClicked('driver-1', { target: layer });
+            assert.strictEqual(map.popupType, 'driver', 'the next click replaces the popup');
+            assert.strictEqual(map.popupVehicle, null, 'no vehicle popup open');
+
+            await map.openPopupDetails();
+            assert.deepEqual(actions.opened, [['driver-1', 'xs']], 'View details opens the driver panel');
+            assert.strictEqual(map.popupRecord, null, 'and closes the popup');
+        } finally {
+            window.L = saved.L;
+            window.leaflet = saved.leaflet;
+        }
+    });
 });

@@ -153,7 +153,7 @@ export default class AiRoutePreviewMapComponent extends Component {
         return this.routePoints
             .map((routePoint, index) => {
                 const location = [Number(routePoint.place.latitude), Number(routePoint.place.longitude)];
-                const presentation = buildRoutePointMarkerPresentation(routePoint, this.routeColor);
+                const presentation = buildRoutePointMarkerPresentation(routePoint, this.routeColor, { intl: this.intl });
 
                 return {
                     ...presentation,

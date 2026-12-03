@@ -42,11 +42,11 @@
                             @draggable={{false}}
                             as |marker|
                         >
-                            <marker.popup @maxWidth="500" @minWidth="225">
-                                <Map::MarkerCard::Driver @driver={{or driver.card driver}} />
+                            <marker.popup @maxWidth="340" @minWidth="340" @className="sc-map-card-popup" @closeButton={{false}} @offset={{array 0 -22}}>
+                                <Map::MarkerCard::Driver @driver={{or driver.card driver}} @onClose={{this.closeMapPopup}} />
                             </marker.popup>
-                            <marker.tooltip @permanent={{false}} @sticky={{true}} @direction="top">
-                                <Map::MarkerCard::Driver @driver={{or driver.card driver}} @variant="tooltip" />
+                            <marker.tooltip @direction="top" @offset={{array 0 -32}} @opacity={{1}} @className="sc-map-tip">
+                                <span class="sc-map-chip"><PhIcon @name="user" @size="14" /><span class="sc-map-chip-text">{{marker-chip-text "driver" (or driver.card driver)}}</span></span>
                             </marker.tooltip>
                         </layers.tracking-marker>
                     {{/each}}
@@ -63,11 +63,11 @@
                             @draggable={{false}}
                             as |marker|
                         >
-                            <marker.popup @maxWidth="360" @minWidth="340" @className="sc-map-card-popup" @closeButton={{false}}>
-                                <Map::MarkerCard::Vehicle @vehicle={{or vehicle.card vehicle}} />
+                            <marker.popup @maxWidth="340" @minWidth="340" @className="sc-map-card-popup" @closeButton={{false}} @offset={{array 0 -22}}>
+                                <Map::MarkerCard::Vehicle @vehicle={{or vehicle.card vehicle}} @onClose={{this.closeMapPopup}} />
                             </marker.popup>
-                            <marker.tooltip @permanent={{false}} @sticky={{true}} @direction="top" @className="sc-map-card-tooltip">
-                                <Map::MarkerCard::Vehicle @vehicle={{or vehicle.card vehicle}} @variant="tooltip" />
+                            <marker.tooltip @direction="top" @offset={{array 0 -32}} @opacity={{1}} @className="sc-map-tip">
+                                <span class="sc-map-chip"><PhIcon @name="truck" @size="14" /><span class="sc-map-chip-text">{{marker-chip-text "vehicle" (or vehicle.card vehicle)}}</span></span>
                             </marker.tooltip>
                         </layers.tracking-marker>
                     {{/each}}
@@ -130,8 +130,16 @@
                 <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
                     <dd.Trigger class="sc-ov-chip"><FaIcon @icon="layer-group" />{{t "widget.overview.map.layers"}}</dd.Trigger>
                     <dd.Content class="sc-ov-menu">
-                        <label class="sc-ov-menu-item"><input type="checkbox" checked={{this.showVehicles}} {{on "change" (fn this.toggleLayer "showVehicles")}} />{{t "widget.overview.map.layer-vehicles"}}</label>
-                        <label class="sc-ov-menu-item"><input type="checkbox" checked={{this.showDrivers}} {{on "change" (fn this.toggleLayer "showDrivers")}} />{{t "widget.overview.map.layer-drivers"}}</label>
+                        <label class="sc-ov-menu-item sc-ov-menu-check {{if this.showVehicles 'is-checked'}}">
+                            <input type="checkbox" checked={{this.showVehicles}} {{on "change" (fn this.toggleLayer "showVehicles")}} />
+                            <PhIcon @name={{if this.showVehicles "check-square-fill" "square"}} @size="18" />
+                            {{t "widget.overview.map.layer-vehicles"}}
+                        </label>
+                        <label class="sc-ov-menu-item sc-ov-menu-check {{if this.showDrivers 'is-checked'}}">
+                            <input type="checkbox" checked={{this.showDrivers}} {{on "change" (fn this.toggleLayer "showDrivers")}} />
+                            <PhIcon @name={{if this.showDrivers "check-square-fill" "square"}} @size="18" />
+                            {{t "widget.overview.map.layer-drivers"}}
+                        </label>
                     </dd.Content>
                 </BasicDropdown>
             </div>

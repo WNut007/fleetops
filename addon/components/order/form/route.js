@@ -13,6 +13,7 @@ const ORDER_ROUTE_PREVIEW_MAX_ZOOM_MULTI_POINTS = 12;
 const ORDER_ROUTE_PREVIEW_SINGLE_POINT_PANBY = [10, 0];
 
 export default class OrderFormRouteComponent extends Component {
+    @service intl;
     @service mapManager;
     @service routeEngine;
     @service routeOptimization;
@@ -277,7 +278,7 @@ export default class OrderFormRouteComponent extends Component {
             },
             createMarker: (_waypoint, index) => {
                 const routePoint = this.routePoints[index];
-                return buildRoutePointMarkerPresentation(routePoint, routeColor);
+                return buildRoutePointMarkerPresentation(routePoint, routeColor, { intl: this.intl });
             },
             onRouteFound: (route) => this.setRoute(route),
             removeOptions: {

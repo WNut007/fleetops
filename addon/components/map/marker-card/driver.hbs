@@ -1,53 +1,102 @@
 {{!
-    The driver card the fleet-ops live map shows in a marker's popup and hover tooltip.
-    Shared with the dashboard's Live Fleet widget so both look the same. @driver is a driver
-    model or its index resource payload (the same attributes, plain JSON).
-    @variant: "popup" (default, a dark panel) or "tooltip" (inherits the tooltip's panel).
+    Driver card: live-map click popup and the dashboard Live Fleet widget popup. Same design as the vehicle card
+    (fleetops-engine.css "Vehicle card"); fields without a value are left out, never shown as "-".
 }}
-<div class="w-[280px] max-w-[calc(100vw-2rem)] {{unless (eq @variant 'tooltip') 'rounded-lg bg-gray-900 shadow-lg p-1.5 text-white'}}" ...attributes>
-    <div class="flex items-center gap-1.5 text-xs font-semibold mb-1.5">
-        <span class="inline-block w-2 h-2 rounded-full {{if @driver.online 'bg-green-400' 'bg-red-500'}}"></span>
-        <span>{{@driver.name}}</span>
-        <div
-            class="status-badge
-                {{if @driver.status (dasherize @driver.status) 'default'}}-status-badge status-badge-{{if @driver.status (dasherize @driver.status) 'default'}}
-                shadow-none ml-auto"
-        >
-            <span class="rounded-sm text-[9px] px-1.5 py-0.5">{{n-a @driver.meta.status_label (smart-humanize @driver.status)}}</span>
+<div class="sc-vcard sc-vcard--popup" data-test-driver-card={{this.state}} ...attributes>
+    <div class="sc-vcard-body">
+        <div class="sc-vcard-head">
+            <span class="sc-vcard-icon sc-vcard-icon--person" aria-hidden="true">
+                <PhIcon @name="user" />
+                <span class="sc-vcard-avatar-dot {{if this.online 'is-online'}}"></span>
+            </span>
+            <div class="sc-vcard-title">
+                <div class="sc-vcard-name" data-test-driver-card-name>{{this.name}}</div>
+                {{#if (or this.code this.statusLabel)}}
+                    <div class="sc-vcard-sub">
+                        {{#if this.code}}<span class="sc-vcard-plate">{{this.code}}</span>{{/if}}
+                        {{#if this.statusLabel}}<span class="sc-vcard-model">{{this.statusLabel}}</span>{{/if}}
+                    </div>
+                {{/if}}
+            </div>
+            {{#if @onClose}}
+                <Layout::HeaderIconButton @icon="x" @onClick={{@onClose}} data-test-driver-card-close />
+            {{/if}}
         </div>
+
+        <div class="sc-vcard-status" data-test-driver-card-status>
+            <span class="sc-vcard-dot sc-vcard-dot--{{this.state}}" aria-hidden="true"></span>
+            <span class="sc-vcard-state sc-vcard-state--{{this.state}}">{{this.stateLabel}}</span>
+            {{#if this.updatedLabel}}
+                <span class="sc-vcard-muted">· {{this.updatedLabel}}</span>
+            {{/if}}
+        </div>
+
+        {{#if (or this.hasSpeed this.hasHeading)}}
+            <div class="sc-vcard-metrics">
+                {{#if this.hasSpeed}}
+                    <div class="sc-vcard-metric">
+                        <div class="sc-vcard-label">{{t "fleetops-ui.components.map.marker-card.vehicle.speed"}}</div>
+                        <div class="sc-vcard-value" data-test-driver-card-speed>
+                            <span class="sc-vcard-number">{{format-number this.speedValue}}</span>
+                            <span class="sc-vcard-unit">{{t "fleetops-ui.components.map.marker-card.vehicle.speed-unit"}}</span>
+                        </div>
+                    </div>
+                {{/if}}
+                {{#if this.hasHeading}}
+                    <div class="sc-vcard-metric">
+                        <div class="sc-vcard-label">{{t "fleetops-ui.components.map.marker-card.vehicle.heading"}}</div>
+                        <div class="sc-vcard-value" data-test-driver-card-heading>
+                            <span class="sc-vcard-arrow" style={{this.arrowStyle}}><PhIcon @name="navigation-arrow-fill" /></span>
+                            <span class="sc-vcard-number">{{this.headingValue}}°</span>
+                            {{#if this.compassLabel}}<span class="sc-vcard-unit">{{this.compassLabel}}</span>{{/if}}
+                        </div>
+                    </div>
+                {{/if}}
+            </div>
+        {{/if}}
+
+        {{#if this.currentOrder}}
+            <div class="sc-vcard-order" data-test-driver-card-order>
+                <span class="sc-vcard-order-icon" aria-hidden="true"><PhIcon @name="package" /></span>
+                <div class="sc-vcard-order-text">
+                    <div class="sc-vcard-label">{{t "fleetops-ui.components.map.marker-card.vehicle.current-order"}}</div>
+                    <div class="sc-vcard-order-ref">{{this.currentOrder}}</div>
+                </div>
+            </div>
+        {{/if}}
+
+        {{#if this.coordinatesLabel}}
+            <div class="sc-vcard-location" data-test-driver-card-location>
+                <span class="sc-vcard-location-icon" aria-hidden="true"><PhIcon @name="map-pin" /></span>
+                <div class="sc-vcard-muted tabular-nums">{{this.coordinatesLabel}}</div>
+            </div>
+        {{/if}}
+
+        {{#if (or this.vehicleName this.assignedOrders)}}
+            <div class="sc-vcard-chips" data-test-driver-card-chips>
+                {{#if this.vehicleName}}
+                    <span class="sc-vcard-chip" data-test-driver-card-vehicle><PhIcon @name="truck" />{{this.vehicleName}}</span>
+                {{/if}}
+                {{#if this.assignedOrders}}
+                    <span class="sc-vcard-chip"><PhIcon @name="package" />{{this.assignedOrders}}</span>
+                {{/if}}
+            </div>
+        {{/if}}
     </div>
-    <div class="grid grid-cols-2 gap-1">
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">ID</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.public_id @driver.id}}</div>
+
+    {{#if (or this.phone @onOpenDetails)}}
+        <div class="sc-vcard-footer">
+            {{#if this.phone}}
+                <a href="tel:{{this.phone}}" class="sc-vcard-btn" data-test-driver-card-call>
+                    <PhIcon @name="phone" />
+                    {{this.phone}}
+                </a>
+            {{/if}}
+            {{#if @onOpenDetails}}
+                <button type="button" class="sc-vcard-btn sc-vcard-btn--primary" {{on "click" @onOpenDetails}} data-test-driver-card-details>
+                    {{t "fleetops-ui.components.map.marker-card.vehicle.details"}}
+                </button>
+            {{/if}}
         </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.phone"}}</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.phone}}</div>
-        </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.vehicle"}}</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.vehicle_name}}</div>
-        </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.email"}}</div>
-            <div class="text-[11px] text-white leading-tight truncate min-w-0 w-full">{{n-a @driver.email}}</div>
-        </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.order"}}</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.meta.current_order_reference}}</div>
-        </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.speed"}}</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.meta.speed_label}}</div>
-        </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.heading"}}</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.meta.heading_label}}</div>
-        </div>
-        <div class="rounded bg-gray-900 shadow-md px-1.5 py-1 min-w-0">
-            <div class="text-[9px] font-semibold uppercase text-gray-400 leading-none">{{t "fleetops-ui.components.map.marker-card.driver.location"}}</div>
-            <div class="text-[11px] text-white leading-tight whitespace-normal break-words">{{n-a @driver.meta.location_coordinates (point-coordinates @driver.location)}}</div>
-        </div>
-    </div>
+    {{/if}}
 </div>

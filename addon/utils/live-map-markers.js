@@ -2,6 +2,7 @@ import { join } from '@ember/runloop';
 import { debug } from '@ember/debug';
 import { computeBearing, createTrackingMarker } from '../components/leaflet-tracking-marker';
 import installLeafletIconFallback, { VEHICLE_FALLBACK_ICON } from './leaflet-icon-fallback';
+import mapChip from './map-chip';
 
 const DEFAULT_PLACE_ICON = '/engines-dist/images/building-marker.png';
 
@@ -14,16 +15,21 @@ export function pointToLatLng(point) {
     return [latitude, longitude];
 }
 
-/** "(lat, lng)" as the format-point helper prints it. */
-function formatPoint(point) {
-    const [latitude, longitude] = pointToLatLng(point);
-    return `(${latitude}, ${longitude})`;
+/** What a marker's hover chip says: icon, name and a short extra (plate / vehicle). */
+export function markerChipContent(type, record) {
+    if (type === 'vehicle') {
+        const name = record.displayName ?? record.display_name ?? record.name ?? record.public_id;
+        return { icon: 'truck', text: name, sub: record.plate_number };
+    }
+    if (type === 'driver') {
+        return { icon: 'user', text: record.name ?? record.public_id, sub: record.vehicle_name };
+    }
+    return { icon: 'buildings', text: record.name || record.address || record.public_id };
 }
 
-function textElement(tag, text) {
-    const el = document.createElement(tag);
-    el.textContent = text ?? '';
-    return el;
+/** Hover chip above the marker, never on it (half the icon + 4px gap); shown after 150 ms by CSS. */
+export function chipTooltipOptions(size) {
+    return { permanent: false, sticky: false, direction: 'top', offset: [0, -(size / 2 + 4)], className: 'sc-map-tip', opacity: 1 };
 }
 
 /**
@@ -36,8 +42,8 @@ function textElement(tag, text) {
  * handlers and universe events still run), tooltips rendered only when opened, and marker
  * updates for location, heading and icon when the record changes.
  *
- * Driver and vehicle tooltips show the Ember marker cards: the live map renders the card for
- * the hovered record into `tooltipElement` (see `onTooltipOpen`).
+ * Hover shows a small chip (utils/map-chip), built only when the tooltip opens; a click is
+ * reported to the live map, which opens the driver / vehicle / place card popup.
  */
 export default class LiveMapMarkers {
     #markers = { driver: new Map(), vehicle: new Map(), place: new Map() };
@@ -46,12 +52,10 @@ export default class LiveMapMarkers {
      * @param {Object} options
      * @param {L.Map} options.map
      * @param {Function} options.trigger           live map trigger(name, record, event)
-     * @param {Function} options.onTooltipOpen     (type, record) -> HTMLElement to show
      */
-    constructor({ map, trigger, onTooltipOpen }) {
+    constructor({ map, trigger }) {
         this.map = map;
         this.trigger = trigger;
-        this.onTooltipOpen = onTooltipOpen;
         this.L = window.leaflet || window.L;
     }
 
@@ -76,7 +80,6 @@ export default class LiveMapMarkers {
         }
         this.map = null;
         this.trigger = null;
-        this.onTooltipOpen = null;
     }
 
     #syncType(type, records) {
@@ -117,8 +120,12 @@ export default class LiveMapMarkers {
         return record.avatar_url || DEFAULT_PLACE_ICON;
     }
 
+    #size(type) {
+        return type === 'place' ? 16 : 24;
+    }
+
     #icon(type, iconUrl) {
-        const size = type === 'place' ? 16 : 24;
+        const size = this.#size(type);
         installLeafletIconFallback(this.L);
         return this.L.icon({ iconUrl, iconSize: [size, size] });
     }
@@ -132,24 +139,15 @@ export default class LiveMapMarkers {
         let layer;
 
         if (type === 'place') {
-            layer = L.marker(location, { icon, riseOnHover: true, title: record.address, alt: record.address, draggable: false });
-            layer.bindPopup(() => {
-                const el = document.createElement('div');
-                el.appendChild(textElement('div', record.address));
-                el.appendChild(textElement('div', formatPoint(record.location)));
-                return el;
-            });
-            layer.bindTooltip(() => textElement('span', record.name || record.address), { permanent: false, sticky: true, direction: 'bottom' });
+            // no title attribute: the browser's own tooltip would show next to the chip
+            layer = L.marker(location, { icon, riseOnHover: true, alt: record.name || record.address || '', draggable: false });
         } else {
             const rotationAngle = record.heading;
             const bearingAngle = rotationAngle ?? computeBearing([0, 0], location);
             layer = createTrackingMarker(location, { icon, draggable: false, rotationAngle, publicId: record.public_id, bearingAngle });
             layer.on('movestart', (e) => join(() => this.#movestart(e)));
-            // Vehicles show the themed vehicle card (transparent Leaflet wrapper, see fleetops-engine.css)
-            const tooltipOptions =
-                type === 'vehicle' ? { permanent: false, sticky: true, className: 'sc-map-card-tooltip', direction: 'right', offset: [14, 0] } : { permanent: false, sticky: true };
-            layer.bindTooltip(() => this.onTooltipOpen(type, record, layer), tooltipOptions);
         }
+        layer.bindTooltip(() => mapChip(markerChipContent(type, record)), chipTooltipOptions(this.#size(type)));
 
         layer.on('add', (e) => join(() => this.trigger(`on${event}Added`, record, e)));
         layer.on('click', (e) => join(() => this.trigger(`on${event}Clicked`, record, e)));

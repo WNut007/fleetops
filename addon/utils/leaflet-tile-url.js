@@ -24,21 +24,18 @@ export function getLeafletTileAttribution(url = '') {
 }
 
 /**
- * Resolve the Leaflet tile URL for a theme from a map settings object.
+ * Resolve the Leaflet tile URL from a map settings object.
  *
- * @param {Object} settings map settings, may contain `leafletTileUrl` and `leafletDarkTileUrl`
- * @param {String} theme 'light' or 'dark'
+ * Map tiles do not follow the console theme (decision 3 Dec): every theme uses the same tiles, so the theme argument
+ * and the `leafletDarkTileUrl` setting are ignored. Only the UI on top of the map is themed.
+ *
+ * @param {Object} settings map settings, may contain `leafletTileUrl`
  * @return {String} the XYZ tile URL template to use
  */
-export function getLeafletTileUrl(settings = {}, theme = 'light') {
-    const customLight = typeof settings.leafletTileUrl === 'string' ? settings.leafletTileUrl.trim() : '';
-    const customDark = typeof settings.leafletDarkTileUrl === 'string' ? settings.leafletDarkTileUrl.trim() : '';
-
-    if (theme === 'dark') {
-        return customDark || customLight || DEFAULT_LEAFLET_DARK_TILE_URL;
-    }
-
-    return customLight || DEFAULT_LEAFLET_TILE_URL;
+// eslint-disable-next-line no-unused-vars
+export function getLeafletTileUrl(settings = {}, _theme = 'light') {
+    const custom = typeof settings?.leafletTileUrl === 'string' ? settings.leafletTileUrl.trim() : '';
+    return custom || DEFAULT_LEAFLET_TILE_URL;
 }
 
 export default getLeafletTileUrl;

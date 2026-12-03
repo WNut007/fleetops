@@ -34,7 +34,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
         const routeColor = colorForId(this.model.public_id ?? this.model.id ?? 'order-route');
 
         return (_waypoint, index) => {
-            return buildRoutePointMarkerPresentation(this.routePoints[index], routeColor);
+            return buildRoutePointMarkerPresentation(this.routePoints[index], routeColor, { intl: this.intl, order: this.model });
         };
     }
 

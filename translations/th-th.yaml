@@ -5115,8 +5115,14 @@ fleetops-ui:
                         vehicles-appear-here-when-they-are: รถจะแสดงที่นี่เมื่ออยู่ในแผนที่สด
                         no-vehicles-match-this-search: ไม่พบรถที่ตรงกับคำค้น
                         adjust-the-search-to-find-another: ปรับคำค้นเพื่อหารถคันอื่น
+            route-stop:
+                pickup: จุดรับ
+                dropoff: จุดส่ง
+                return: จุดคืนสินค้า
+                waypoint: 'จุดแวะ {number}'
             marker-card:
                 driver:
+                    assigned-orders: 'มอบหมาย {count} ออเดอร์'
                     email: อีเมล
                     heading: ทิศทาง
                     location: ตำแหน่ง
@@ -5124,6 +5130,8 @@ fleetops-ui:
                     phone: โทรศัพท์
                     speed: ความเร็ว
                     vehicle: รถ
+                place:
+                    zoom: ซูม
                 vehicle:
                     driver: คนขับ
                     heading: ทิศทาง

@@ -1,0 +1,58 @@
+{{!
+    Place card: live-map click popup on a place marker. Same design as the vehicle card (fleetops-engine.css
+    "Vehicle card"); fields without a value are left out, never shown as "-".
+}}
+<div class="sc-vcard sc-vcard--popup" data-test-place-card ...attributes>
+    <div class="sc-vcard-body">
+        <div class="sc-vcard-head">
+            <span class="sc-vcard-icon" aria-hidden="true"><PhIcon @name="buildings" /></span>
+            <div class="sc-vcard-title">
+                <div class="sc-vcard-name" data-test-place-card-name>{{this.name}}</div>
+                {{#if this.typeLabel}}
+                    <div class="sc-vcard-sub"><span class="sc-vcard-plate" data-test-place-card-type>{{this.typeLabel}}</span></div>
+                {{/if}}
+            </div>
+            {{#if @onClose}}
+                <Layout::HeaderIconButton @icon="x" @onClick={{@onClose}} data-test-place-card-close />
+            {{/if}}
+        </div>
+
+        {{#if (or this.shortAddress this.fullAddress this.coordinatesLabel)}}
+            <div class="sc-vcard-location" data-test-place-card-address>
+                <span class="sc-vcard-location-icon" aria-hidden="true"><PhIcon @name="map-pin" /></span>
+                <div class="min-w-0">
+                    {{#if this.shortAddress}}<div class="sc-vcard-location-name sc-vcard-clamp-2" data-test-place-card-short>{{this.shortAddress}}</div>{{/if}}
+                    {{#if this.fullAddress}}<div class="sc-vcard-muted" data-test-place-card-full>{{this.fullAddress}}</div>{{/if}}
+                    {{#if this.coordinatesLabel}}<div class="sc-vcard-muted tabular-nums" data-test-place-card-coordinates>{{this.coordinatesLabel}}</div>{{/if}}
+                </div>
+            </div>
+        {{/if}}
+
+        {{#if this.hasChips}}
+            <div class="sc-vcard-chips" data-test-place-card-chips>
+                {{#if this.phone}}
+                    <a href="tel:{{this.phone}}" class="sc-vcard-chip" data-test-place-card-phone><PhIcon @name="phone" />{{this.phone}}</a>
+                {{/if}}
+                {{#if this.vendorName}}
+                    <span class="sc-vcard-chip"><PhIcon @name="storefront" />{{this.vendorName}}</span>
+                {{/if}}
+            </div>
+        {{/if}}
+    </div>
+
+    {{#if (or @onZoom @onOpenDetails)}}
+        <div class="sc-vcard-footer">
+            {{#if @onZoom}}
+                <button type="button" class="sc-vcard-btn" {{on "click" @onZoom}} data-test-place-card-zoom>
+                    <PhIcon @name="magnifying-glass-plus" />
+                    {{t "fleetops-ui.components.map.marker-card.place.zoom"}}
+                </button>
+            {{/if}}
+            {{#if @onOpenDetails}}
+                <button type="button" class="sc-vcard-btn sc-vcard-btn--primary" {{on "click" @onOpenDetails}} data-test-place-card-details>
+                    {{t "fleetops-ui.components.map.marker-card.vehicle.details"}}
+                </button>
+            {{/if}}
+        </div>
+    {{/if}}
+</div>

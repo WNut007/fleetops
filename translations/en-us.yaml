@@ -5243,8 +5243,14 @@ fleetops-ui:
                         vehicles-appear-here-when-they-are: Vehicles appear here when they are available in the live map context.
                         no-vehicles-match-this-search: No vehicles match this search
                         adjust-the-search-to-find-another: Adjust the search to find another vehicle.
+            route-stop:
+                pickup: Pickup
+                dropoff: Dropoff
+                return: Return
+                waypoint: 'Stop {number}'
             marker-card:
                 driver:
+                    assigned-orders: '{count} assigned orders'
                     email: Email
                     heading: Heading
                     location: Location
@@ -5252,6 +5258,8 @@ fleetops-ui:
                     phone: Phone
                     speed: Speed
                     vehicle: Vehicle
+                place:
+                    zoom: Zoom
                 vehicle:
                     driver: Driver
                     heading: Heading

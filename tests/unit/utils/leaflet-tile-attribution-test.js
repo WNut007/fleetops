@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { getLeafletTileAttribution, DEFAULT_LEAFLET_TILE_URL } from '@fleetbase/fleetops-engine/utils/leaflet-tile-url';
+import { getLeafletTileAttribution, getLeafletTileUrl, DEFAULT_LEAFLET_TILE_URL } from '@fleetbase/fleetops-engine/utils/leaflet-tile-url';
 
 module('Unit | Utility | leaflet tile attribution', function () {
     test('OpenStreetMap tiles credit OpenStreetMap', function (assert) {
@@ -17,5 +17,12 @@ module('Unit | Utility | leaflet tile attribution', function () {
     test('an unknown or missing URL still credits OpenStreetMap', function (assert) {
         assert.ok(getLeafletTileAttribution('https://tiles.example.com/{z}/{x}/{y}.png').includes('OpenStreetMap'));
         assert.ok(getLeafletTileAttribution(undefined).includes('OpenStreetMap'));
+    });
+
+    test('tiles do not follow the theme', function (assert) {
+        assert.strictEqual(getLeafletTileUrl({}, 'dark'), DEFAULT_LEAFLET_TILE_URL);
+        assert.strictEqual(getLeafletTileUrl({}, 'light'), DEFAULT_LEAFLET_TILE_URL);
+        const settings = { leafletTileUrl: 'https://tiles.example.com/{z}/{x}/{y}.png', leafletDarkTileUrl: 'https://dark.example.com/{z}/{x}/{y}.png' };
+        assert.strictEqual(getLeafletTileUrl(settings, 'dark'), settings.leafletTileUrl);
     });
 });

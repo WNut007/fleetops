@@ -1,4 +1,9 @@
 import hasValidCoordinates from './has-valid-coordinates';
+import escapeHtml from './escape-html';
+import shortAddress from './short-address';
+import orderStatusDisplay, { STATUS_LABEL_PREFIX } from './order-status-display';
+
+const STOP_T = 'fleetops-ui.components.map.route-stop';
 
 export function waypointToPlace(waypoint) {
     if (!waypoint) {
@@ -20,25 +25,57 @@ export function waypointTrackingNumberUuid(waypoint) {
     return waypoint?.tracking_number_uuid ?? waypoint?.tracking_number?.uuid ?? waypoint?.trackingNumber?.uuid ?? null;
 }
 
-export function buildPlaceAddressTooltip(title, place) {
+/**
+ * The hover card of an order stop (phase 3 part 2): role (จุดรับ / จุดส่ง / จุดแวะ n), the order's tracking number
+ * and status pill when known, the place name and a short address. Every value is escaped: names and addresses are
+ * user data. Styles: fleetops-engine.css "Map tooltips and popups" (sc-stop-tip).
+ *
+ * @param {String} title  the stop's role label
+ * @param {Object} place
+ * @param {Object} [extra] { role, tracking, statusLabel, statusTone }
+ */
+export function buildPlaceAddressTooltip(title, place, extra = {}) {
+    const role = extra.role ?? 'waypoint';
+    const head = [
+        `<span class="sc-stop-tip-role sc-stop-tip-role--${escapeHtml(role)}">${escapeHtml(title)}</span>`,
+        extra.tracking ? `<span class="sc-stop-tip-tracking">${escapeHtml(extra.tracking)}</span>` : '',
+        extra.statusLabel ? `<span class="sc-status-pill sc-status-pill--${escapeHtml(extra.statusTone ?? 'progress')}">${escapeHtml(extra.statusLabel)}</span>` : '',
+    ].join('');
+
     if (!place) {
-        return title;
+        return `<div class="sc-stop-tip"><div class="sc-stop-tip-head">${head}</div></div>`;
     }
 
-    const name = place.name && place.name !== place.street1 ? place.name : null;
-    const cityStatePostalCode = [place.city, place.province, place.postal_code].filter(Boolean).join(', ');
+    const name = String(place.name ?? '').trim();
+    const address = shortAddress({ ...place, name: null });
+    const full = String(place.address ?? '').trim();
     const lines = [
-        name ? `<div class="fleetops-google-hover-tooltip__meta">${name}</div>` : '',
-        place.street1 ? `<div class="fleetops-google-hover-tooltip__meta">${place.street1}</div>` : '',
-        place.street2 ? `<div class="fleetops-google-hover-tooltip__meta">${place.street2}</div>` : '',
-        cityStatePostalCode ? `<div class="fleetops-google-hover-tooltip__meta">${cityStatePostalCode}</div>` : '',
-        place.country_name ? `<div class="fleetops-google-hover-tooltip__meta">${place.country_name}</div>` : '',
+        name ? `<div class="sc-stop-tip-name">${escapeHtml(name)}</div>` : '',
+        address && address !== name ? `<div class="sc-stop-tip-address">${escapeHtml(address)}</div>` : '',
+        !name && !address && full ? `<div class="sc-stop-tip-address">${escapeHtml(full)}</div>` : '',
     ].filter(Boolean);
 
-    return `
-        <div class="fleetops-google-hover-tooltip__title">${title}</div>
-        ${lines.join('')}
-    `;
+    return `<div class="sc-stop-tip"><div class="sc-stop-tip-head">${head}</div>${lines.join('')}</div>`;
+}
+
+/** The stop's role label in the user's language (English without intl, as before). */
+export function routePointTitle(routePoint, intl) {
+    const role = routePoint?.role;
+    const stopNumber = routePoint?.stopNumber ?? 1;
+    if (intl?.t) {
+        const key = ['pickup', 'dropoff', 'return'].includes(role) ? role : 'waypoint';
+        return intl.t(`${STOP_T}.${key}`, { number: stopNumber });
+    }
+    return role === 'pickup' ? 'Pickup' : role === 'dropoff' ? 'Dropoff' : role === 'return' ? 'Return' : `Stop ${stopNumber}`;
+}
+
+/** Tracking number + status pill of the order a stop belongs to, when the caller has the order. */
+function orderStopExtra(order, intl) {
+    if (!order) return {};
+    const tracking = order.tracking ?? order.tracking_number?.tracking_number ?? order.trackingNumber?.tracking_number ?? order.public_id ?? null;
+    const status = orderStatusDisplay(order);
+    const statusLabel = status.key && intl?.t ? intl.t(`${STATUS_LABEL_PREFIX}.${status.key}`) : status.fallbackLabel;
+    return { tracking, statusLabel: status.code ? statusLabel : null, statusTone: status.tone };
 }
 
 export function buildRoutePointsFromPayload(payload) {
@@ -117,10 +154,16 @@ export function describeRoutePoint(routePoint, routeColor) {
     };
 }
 
+/**
+ * @param {Object} routePoint
+ * @param {String} routeColor
+ * @param {Object} [options] { intl, order (tracking number + status pill in the tooltip), zIndexOffset, tooltipOptions }
+ */
 export function buildRoutePointMarkerPresentation(routePoint, routeColor, options = {}) {
     const role = routePoint?.role;
     const place = routePoint?.place;
-    const { label, markerColor, title } = describeRoutePoint(routePoint, routeColor);
+    const { label, markerColor } = describeRoutePoint(routePoint, routeColor);
+    const title = routePointTitle(routePoint, options.intl);
     const zIndexOffset = role === 'pickup' ? 2200 : role === 'dropoff' ? 2100 : role === 'return' ? 2000 : 1800;
 
     return {
@@ -128,11 +171,12 @@ export function buildRoutePointMarkerPresentation(routePoint, routeColor, option
         waypointColor: markerColor,
         title,
         zIndexOffset: options.zIndexOffset ?? zIndexOffset,
-        tooltip: buildPlaceAddressTooltip(title, place),
+        tooltip: buildPlaceAddressTooltip(title, place, { role: role ?? 'waypoint', ...orderStopExtra(options.order, options.intl) }),
         tooltipOptions: {
             direction: 'top',
             offset: [0, -20],
-            className: 'fleetops-waypoint-tooltip',
+            opacity: 1,
+            className: 'sc-map-tip sc-map-tip--card fleetops-waypoint-tooltip',
             html: true,
             ...(options.tooltipOptions ?? {}),
         },

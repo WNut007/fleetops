@@ -60,12 +60,9 @@ export default class MapLeafletLiveMapComponent extends Component {
     @tracked leafletPluginsReady = hasLeafletPluginsReady();
     /** Set once the Leaflet map exists; driver/vehicle/place markers are synced from then on. */
     @tracked markersReady = false;
-    /** The record whose marker tooltip is open, rendered into tooltipElement. */
-    @tracked tooltipRecord = null;
-    @tracked tooltipType = null;
-    tooltipElement = document.createElement('div');
-    /** The vehicle whose card popup is open (click), rendered into popupElement. */
-    @tracked popupVehicle = null;
+    /** The marker whose card popup is open (click): 'vehicle' | 'driver' | 'place' and its record, rendered into popupElement. */
+    @tracked popupType = null;
+    @tracked popupRecord = null;
     /** The vehicle the map keeps centred on ("Follow" in the card), until the user drags the map. */
     @tracked followVehicle = null;
     popupElement = document.createElement('div');
@@ -179,10 +176,8 @@ export default class MapLeafletLiveMapComponent extends Component {
         if (this.universe.get?.('component:fleet-ops:live-map') === this) {
             this.universe.set('component:fleet-ops:live-map', null);
         }
-        this.tooltipRecord = null;
-        this.tooltipElement?.replaceChildren();
-        this.#stopFollowing();
-        this.#closeVehiclePopup();
+        this._stopFollowing();
+        this._closeCardPopup();
         this.popupElement?.replaceChildren();
         this.map = null;
     }
@@ -284,23 +279,6 @@ export default class MapLeafletLiveMapComponent extends Component {
         this.markers?.sync({ drivers: this.drivers, vehicles: this.vehicles, places: this.places });
     }
 
-    /**
-     * A driver/vehicle marker tooltip is opening: render its card into the shared element and
-     * let Leaflet re-measure once it is rendered. Only one tooltip is open at a time.
-     */
-    @action openMarkerTooltip(type, record, layer) {
-        if (this.tooltipRecord !== record || this.tooltipType !== type) {
-            this.tooltipType = type;
-            this.tooltipRecord = record;
-            schedule('afterRender', () => {
-                const tooltip = layer.getTooltip?.();
-                if (tooltip && tooltip.isOpen?.()) tooltip.update();
-            });
-        }
-
-        return this.tooltipElement;
-    }
-
     @action onDriverAdded(driver, { target: layer }) {
         this.#setResourceLayer(driver, layer);
         this.#createDriverContextMenu(driver, layer);
@@ -309,8 +287,9 @@ export default class MapLeafletLiveMapComponent extends Component {
         if (this._hidden) this.movementTracker.pause([driver]);
     }
 
-    @action onDriverClicked(driver) {
-        return this.openMapPanel(this.driverActions, driver);
+    /** A driver marker click opens the driver card popup; its "View details" opens the driver panel. */
+    @action onDriverClicked(driver, event) {
+        return this._openCardPopup('driver', driver, event);
     }
 
     @action onVehicleAdded(vehicle, { target: layer }) {
@@ -323,32 +302,60 @@ export default class MapLeafletLiveMapComponent extends Component {
 
     /**
      * A vehicle marker click opens its card (Map::MarkerCard::Vehicle) in a themed popup at the marker; the card's
-     * "View details" opens the vehicle drawer as the click did before. Without a Leaflet layer (other adapters)
-     * the click still opens the drawer.
+     * "View details" opens the vehicle drawer as the click did before.
      */
     @action onVehicleClicked(vehicle, event) {
-        const layer = event?.target ?? this._layerModels?.get?.(vehicle) ?? vehicle?.leafletLayer;
+        return this._openCardPopup('vehicle', vehicle, event);
+    }
+
+    get popupVehicle() {
+        return this.popupType === 'vehicle' ? this.popupRecord : null;
+    }
+
+    /** The details panel of each popup type. */
+    _panelActions(type) {
+        if (type === 'driver') return this.driverActions;
+        if (type === 'place') return this.placeActions;
+        return this.vehicleActions;
+    }
+
+    /**
+     * Open the card popup (phase 3 part 2) of a vehicle, driver or place at its marker; one popup at a time, built
+     * only now (the card renders into popupElement). Without a Leaflet layer (other adapters) the click still opens
+     * the details panel, as before.
+     */
+    _openCardPopup(type, record, event) {
+        const layer = event?.target ?? this._layerModels?.get?.(record) ?? record?.leafletLayer;
         const L = window.leaflet || window.L;
         if (!this.map || !L?.popup || typeof layer?.getLatLng !== 'function') {
-            return this.openMapPanel(this.vehicleActions, vehicle);
+            return this.openMapPanel(this._panelActions(type), record);
         }
 
-        this.#closeVehiclePopup();
+        this._closeCardPopup();
         layer.closeTooltip?.();
-        this.popupVehicle = vehicle;
+        this.popupType = type;
+        this.popupRecord = record;
         this._popupLayer = layer;
-        this._popup = L.popup({ className: 'sc-map-card-popup', closeButton: false, minWidth: 340, maxWidth: 360, autoPanPadding: [24, 24], offset: [0, -14] })
+        const width = 340;
+        this._popup = L.popup({
+            className: 'sc-map-card-popup',
+            closeButton: false,
+            minWidth: width,
+            maxWidth: width,
+            autoPanPadding: [24, 24],
+            offset: [0, type === 'place' ? -10 : -14],
+        })
             .setLatLng(layer.getLatLng())
             .setContent(this.popupElement);
         this._popupMoveHandler = () => this._popup?.setLatLng(layer.getLatLng());
         layer.on('move', this._popupMoveHandler);
-        this._popup.on('remove', () => join(() => this.#onPopupRemoved(vehicle)));
+        this._popup.on('remove', () => join(() => this._onPopupRemoved(record)));
         this._popup.openOn(this.map);
         schedule('afterRender', () => this._popup?.update());
     }
 
-    @action closeVehiclePopup() {
-        this.#closeVehiclePopup();
+    @action closeCardPopup() {
+        this._closeCardPopup();
     }
 
     /** "Follow": keep the map centred on the vehicle as it moves; stops on drag, on close, or when pressed again. */
@@ -357,13 +364,13 @@ export default class MapLeafletLiveMapComponent extends Component {
         const layer = this._popupLayer;
         if (!vehicle || !layer) return;
         if (this.followVehicle === vehicle) {
-            return this.#stopFollowing();
+            return this._stopFollowing();
         }
-        this.#stopFollowing();
+        this._stopFollowing();
         this.followVehicle = vehicle;
         this._followLayer = layer;
         this._followHandler = () => this.map?.panTo(layer.getLatLng(), { animate: true });
-        this._followDragHandler = () => join(() => this.#stopFollowing());
+        this._followDragHandler = () => join(() => this._stopFollowing());
         layer.on('move', this._followHandler);
         this.map?.once('dragstart', this._followDragHandler);
         this.map?.panTo(layer.getLatLng(), { animate: true });
@@ -372,33 +379,44 @@ export default class MapLeafletLiveMapComponent extends Component {
     /** "Route": the vehicle drawer on its position-history tab. */
     @action openVehicleHistory() {
         const vehicle = this.popupVehicle;
-        this.#closeVehiclePopup();
+        this._closeCardPopup();
         return vehicle ? this.openMapPanel(this.vehicleActions, vehicle, { initialTab: 'positions' }) : null;
     }
 
-    @action openVehicleDetails() {
-        const vehicle = this.popupVehicle;
-        this.#closeVehiclePopup();
-        return vehicle ? this.openMapPanel(this.vehicleActions, vehicle) : null;
+    /** "View details" in any card popup: the record's details panel. */
+    @action openPopupDetails() {
+        const { popupType: type, popupRecord: record } = this;
+        this._closeCardPopup();
+        return record ? this.openMapPanel(this._panelActions(type), record) : null;
     }
 
     @action openVehicleOrder(order) {
         const id = order?.id ?? order?.uuid;
         if (!id) return;
-        this.#closeVehiclePopup();
+        this._closeCardPopup();
         return this.orderActions.transition.view(id);
     }
 
-    #onPopupRemoved(vehicle) {
+    /** "Zoom" in the place card: centre on the place, at least street level; the popup stays open. */
+    @action zoomToPopupPlace() {
+        const layer = this._popupLayer;
+        if (!this.map || typeof layer?.getLatLng !== 'function') return;
+        this.map.setView(layer.getLatLng(), Math.max(this.map.getZoom?.() ?? 0, 17), { animate: true });
+    }
+
+    _onPopupRemoved(record) {
         if (this._popupLayer && this._popupMoveHandler) this._popupLayer.off('move', this._popupMoveHandler);
         this._popupMoveHandler = null;
         this._popup = null;
         this._popupLayer = null;
-        if (this.popupVehicle === vehicle) this.popupVehicle = null;
-        if (this.followVehicle === vehicle) this.#stopFollowing();
+        if (this.popupRecord === record) {
+            this.popupRecord = null;
+            this.popupType = null;
+        }
+        if (this.followVehicle === record) this._stopFollowing();
     }
 
-    #closeVehiclePopup() {
+    _closeCardPopup() {
         const popup = this._popup;
         if (popup) {
             if (this.map && typeof this.map.closePopup === 'function') this.map.closePopup(popup);
@@ -406,7 +424,7 @@ export default class MapLeafletLiveMapComponent extends Component {
         }
     }
 
-    #stopFollowing() {
+    _stopFollowing() {
         if (this._followLayer && this._followHandler) this._followLayer.off('move', this._followHandler);
         if (this.map && this._followDragHandler) this.map.off('dragstart', this._followDragHandler);
         this._followHandler = null;
@@ -419,8 +437,9 @@ export default class MapLeafletLiveMapComponent extends Component {
         this.#setResourceLayer(place, layer);
     }
 
-    @action onPlaceClicked(place) {
-        return this.openMapPanel(this.placeActions, place);
+    /** A place marker click opens the place card popup; its "View details" opens the place panel. */
+    @action onPlaceClicked(place, event) {
+        return this._openCardPopup('place', place, event);
     }
 
     /** The details panel the last marker click opened, replaced by the next click. */
@@ -731,7 +750,7 @@ export default class MapLeafletLiveMapComponent extends Component {
         set(map, 'livemap', this);
         this.map = map;
         this.markers?.destroy();
-        this.markers = new LiveMapMarkers({ map, trigger: this.trigger, onTooltipOpen: this.openMarkerTooltip });
+        this.markers = new LiveMapMarkers({ map, trigger: this.trigger });
         this.markersReady = true;
         this.syncMarkers();
         this.leafletMapManager.setMap(map);
