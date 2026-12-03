@@ -63,7 +63,7 @@
                                 ...attributes
                                 as |layers|
                             >
-                                <layers.tile @url={{this.tileSourceUrl}} />
+                                <layers.tile @url={{this.tileSourceUrl}} @attribution={{leaflet-tile-attribution this.tileSourceUrl}} />
                                 {{#if this.selectedOrder}}
                                     {{#let this.selectedOrder.driver_assigned as |driver|}}
                                         {{#if driver}}

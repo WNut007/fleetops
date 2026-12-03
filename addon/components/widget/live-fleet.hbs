@@ -26,7 +26,7 @@
                 {{fill-container}}
                 as |layers|
             >
-                <layers.tile @url={{this.tileUrl}} />
+                <layers.tile @url={{this.tileUrl}} @attribution={{leaflet-tile-attribution this.tileUrl}} />
 
                 {{#if this.load.isIdle}}
                     {{! Drivers — fleetops' rotating tracking-marker matches the operational

@@ -24,6 +24,7 @@ import { createGeoJsonFromLayer } from '../../utils/leaflet-to-geojson';
 import { waypointIconHtml } from '../../utils/route-colors';
 import ensureLeafletDrawEditNamespace from '../../utils/leaflet-draw-namespace-guard';
 import ensureLeafletPluginsReady from '../../utils/leaflet-plugin-loader';
+import { getLeafletTileAttribution } from '../../utils/leaflet-tile-url';
 
 const L = window.leaflet || window.L;
 
@@ -88,7 +89,9 @@ export default class LeafletAdapter extends MapAdapterInterface {
 
         // Add default tile layer if a URL is provided
         if (options.tileUrl) {
-            this._tileLayer = L.tileLayer(options.tileUrl, options.tileOptions ?? {}).addTo(this._map);
+            // The tile credit is a licence requirement: default it from the URL when the caller gives none.
+            const tileOptions = { attribution: getLeafletTileAttribution(options.tileUrl), ...(options.tileOptions ?? {}) };
+            this._tileLayer = L.tileLayer(options.tileUrl, tileOptions).addTo(this._map);
         }
 
         debug('[LeafletAdapter] Map initialized');
@@ -958,7 +961,7 @@ export default class LeafletAdapter extends MapAdapterInterface {
         if (this._tileLayer) {
             this._tileLayer.remove();
         }
-        this._tileLayer = L.tileLayer(url, options).addTo(this._map);
+        this._tileLayer = L.tileLayer(url, { attribution: getLeafletTileAttribution(url), ...options }).addTo(this._map);
     }
 
     // ─── Private ───────────────────────────────────────────────────────────────

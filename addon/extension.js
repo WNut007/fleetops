@@ -287,7 +287,8 @@ export default {
                 description: intlService.t('widget.overview.widget.header-description'),
                 icon: 'gauge-high',
                 component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/header'),
-                grid_options: { w: 12, h: 2, minW: 6, minH: 2 },
+                // 3 rows (70px inside gridstack's 10px insets): the 52px logo and the title + subtitle (51px) fit without clipping.
+                grid_options: { w: 12, h: 3, minW: 6, minH: 3 },
                 category: 'Overview',
                 order: 1,
                 default: true,

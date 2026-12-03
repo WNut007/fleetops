@@ -61,7 +61,7 @@
             ...attributes
             as |layers|
         >
-            <layers.tile @url={{this.tileUrl}} />
+            <layers.tile @url={{this.tileUrl}} @attribution={{leaflet-tile-attribution this.tileUrl}} />
 
             <layers.draw-control
                 @position="topright"
