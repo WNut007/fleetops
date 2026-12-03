@@ -16054,7 +16054,7 @@ a.sc-vcard-btn {
 /* ── Live map search (phase 3 part 4): search box top left, status chips + layers top right ─────────────── */
 .sc-lm-search {
     position: absolute;
-    top: 12px;
+    top: 56px; /* level with the map toolbar, below the Map / Table / Board switch */
     left: 72px;
     width: min(440px, calc(100% - 96px));
     z-index: 1000;
@@ -16347,13 +16347,13 @@ a.sc-vcard-btn {
 /* the chips go under the search box when the map is too narrow for both on one line */
 @media (max-width: 1365px) {
     .sc-lm-chips {
-        top: 62px;
+        top: 106px;
         left: 72px;
         justify-content: flex-start;
     }
 
     .sc-lm-search:has(.sc-lm-route-chip) + .sc-lm-chips {
-        top: 98px;
+        top: 142px;
     }
 }
 
