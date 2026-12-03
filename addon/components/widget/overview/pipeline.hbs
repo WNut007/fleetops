@@ -11,7 +11,7 @@
             {{#each this.steps as |step|}}
                 <li class="sc-ov-pipeline-step" data-step={{step.key}}>
                     <span class="sc-ov-pipeline-label">{{t step.labelKey}}</span>
-                    <span class="sc-ov-pipeline-dot {{if (eq step.key 'completed') 'is-done'}}"><FaIcon @icon={{step.icon}} /></span>
+                    <span class="sc-ov-pipeline-dot"><FaIcon @icon={{step.icon}} /></span>
                     <span class="sc-ov-pipeline-count">{{step.countText}}</span>
                     <span class="sc-widget-sub">({{step.shareText}})</span>
                 </li>

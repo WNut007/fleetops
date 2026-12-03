@@ -87,7 +87,10 @@ class DashboardOverview extends AbstractAnalytics
                     'prev_start' => $prevStart->toDateString(),
                     'prev_end'   => $prevEnd->toDateString(),
                     'timezone'   => $this->timezone,
+                    'utc_offset' => $start->format('P'),
                 ],
+                // When these figures were computed (the payload is cached for 60 s): the footer's "last updated".
+                'generated_at' => now()->toIso8601String(),
                 'fleets'   => $this->fleets(),
                 'fleet'    => $fleet ? ['id' => $fleet->uuid, 'name' => $fleet->name, 'drivers' => $this->members['drivers'], 'vehicles' => $this->members['vehicles']] : null,
                 'kpis'     => [
@@ -151,12 +154,23 @@ class DashboardOverview extends AbstractAnalytics
         return $fleet;
     }
 
-    /** Every fleet of the company, for the dashboard's fleet picker. */
+    /** Every fleet of the company with its vehicle and driver counts (names repeat, the counts tell them apart). */
     protected function fleets(): array
     {
-        return DB::table('fleets')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at')
-            ->orderBy('name')->get(['uuid', 'name'])
-            ->map(fn ($f) => ['id' => $f->uuid, 'name' => $f->name])->all();
+        // Vehicle count and the first plate (shown next to a repeated name).
+        $vehicles = DB::table('fleet_vehicles')
+            ->leftJoin('vehicles', fn ($j) => $j->on('vehicles.uuid', '=', 'fleet_vehicles.vehicle_uuid')->whereNull('vehicles.deleted_at'))
+            ->whereNull('fleet_vehicles.deleted_at')->groupBy('fleet_vehicles.fleet_uuid')
+            ->selectRaw('fleet_vehicles.fleet_uuid, COUNT(DISTINCT fleet_vehicles.vehicle_uuid) as n, MIN(vehicles.plate_number) as plate');
+        $drivers  = DB::table('fleet_drivers')->whereNull('deleted_at')->groupBy('fleet_uuid')->selectRaw('fleet_uuid, COUNT(DISTINCT driver_uuid) as n');
+
+        return DB::table('fleets')
+            ->leftJoinSub($vehicles, 'fv', 'fv.fleet_uuid', '=', 'fleets.uuid')
+            ->leftJoinSub($drivers, 'fd', 'fd.fleet_uuid', '=', 'fleets.uuid')
+            ->where('fleets.company_uuid', $this->company->uuid)->whereNull('fleets.deleted_at')
+            ->orderBy('fleets.name')
+            ->get(['fleets.uuid', 'fleets.name', 'fv.n as vehicles', 'fv.plate', 'fd.n as drivers'])
+            ->map(fn ($f) => ['id' => $f->uuid, 'name' => $f->name, 'vehicles' => (int) $f->vehicles, 'drivers' => (int) $f->drivers, 'plate' => $f->plate])->all();
     }
 
     /** Limit a query to the selected fleet's drivers or vehicles (no fleet selected: unchanged). */

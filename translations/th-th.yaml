@@ -2875,6 +2875,12 @@ widget:
       search: "ค้นหากลุ่มรถ"
       none: "ไม่พบกลุ่มรถ"
       more: "อีก {count} กลุ่ม พิมพ์เพื่อค้นหา"
+      vehicles: "{count} รถ"
+      drivers: "{count} คนขับ"
+    footer:
+      timezone-th: "เวลาทั้งหมดเป็นเวลาประเทศไทย ({offset})"
+      timezone: "เวลาทั้งหมดเป็นเวลา {zone} ({offset})"
+      updated: "อัปเดตล่าสุด {time}"
     preset:
       "7d": "7 วันล่าสุด"
       "30d": "30 วันล่าสุด"
@@ -2990,6 +2996,8 @@ widget:
       trend-description: "ออเดอร์รายวัน พร้อมอัตราส่งตรงเวลาและเหตุผิดปกติ"
       recent-exceptions: "ภาพรวม: เหตุผิดปกติล่าสุด"
       recent-exceptions-description: "เหตุผิดปกติล่าสุด พร้อมออเดอร์และสถานะ"
+      footer: "ภาพรวม: แถบท้าย"
+      footer-description: "เขตเวลาของตัวเลข และเวลาที่อัปเดตล่าสุด"
   radar:
     title: Radar
     description: เรื่องที่ต้องตัดสินใจทั่วทั้ง Fleet ตอนนี้

@@ -1,7 +1,16 @@
 <div class="sc-ov sc-ov-header flex items-center justify-between gap-4 h-full px-1 {{@class}}" ...attributes>
-    <div class="min-w-0">
-        <h1 class="sc-ov-title truncate">{{t "widget.overview.title"}}</h1>
-        <p class="sc-widget-sub truncate">{{t "widget.overview.subtitle"}}</p>
+    <div class="flex items-center gap-4 min-w-0">
+        {{! Brand mark (shipcode-tms-logo-white.svg) on the brand navy tile }}
+        <span class="sc-ov-logo" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" focusable="false">
+                <path d="M14 10 L54 10 L47 19 L23 19 L23 24 L50 35 L50 38.5 L34.5 54 L10 54 L17 45 L41 45 L41 40 L14 29 Z" fill="#FFFFFF" />
+                <path d="M50 42.2 L50 54 L38.2 54 Z" fill="#60A5FA" />
+            </svg>
+        </span>
+        <div class="min-w-0">
+            <h1 class="sc-ov-title truncate">{{t "widget.overview.title"}}</h1>
+            <p class="sc-widget-sub truncate">{{t "widget.overview.subtitle"}}</p>
+        </div>
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
         <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
@@ -22,8 +31,9 @@
                         </button>
                     {{/unless}}
                     {{#each this.visibleFleets as |fleet|}}
-                        <button type="button" class="sc-ov-menu-item {{if (eq this.store.fleet fleet.id) 'is-selected'}}" title={{fleet.name}} {{on "click" (fn this.selectFleet fleet.id dd)}}>
+                        <button type="button" class="sc-ov-menu-item sc-ov-fleet-item {{if (eq this.store.fleet fleet.id) 'is-selected'}}" title={{fleet.label}} {{on "click" (fn this.selectFleet fleet.id dd)}}>
                             <span class="truncate">{{fleet.name}}</span>
+                            <span class="sc-ov-fleet-meta truncate">{{fleet.meta}}</span>
                         </button>
                     {{else}}
                         <p class="sc-ov-menu-note">{{t "widget.overview.fleet.none"}}</p>
@@ -51,5 +61,7 @@
         <button type="button" class="sc-ov-btn sc-ov-btn-icon" aria-label={{t "widget.refresh"}} {{on "click" this.refresh}}>
             <FaIcon @icon="rotate" class={{if this.store.isLoading "animate-spin"}} />
         </button>
+        {{! The dashboard switcher and ⋯ menu; the console's own header bar is hidden while this header is on the page. }}
+        <Dashboard::Actions @extension="core" @compact={{true}} class="sc-ov-dashboard-actions" />
     </div>
 </div>

@@ -271,11 +271,12 @@ export default {
         // `order` places a default widget on the default dashboard, which mixes widgets from
         // every extension; the grid fills rows first-fit, lowest order first (widgets without
         // one follow). The default layout (phase 3, part 3: the overview dashboard, mockup dash5.png) is:
-        //   1-2      Overview header (title, date range, refresh), then the six KPI tiles, full width
+        //   1-2      Overview header (logo, title, fleet, date range, refresh, dashboard menu), then the six KPI tiles
         //   3-5      Map with search (8/12) | Delivery pipeline above Exceptions by type (4/12)
         //   6-8      Exceptions per day | Delay risk | Routes at risk, a third each
         //   9-10     Performance trend (7/12) | Recent exceptions (5/12)
-        //   20-44    Ledger KPI tiles, then 150-170 Ledger / console widgets, below
+        //   11       Footer bar (time zone, last updated), full width
+        // Ledger and console widgets are in the widget panel, not placed by default.
         // Every overview widget reads one shared request (utils/dashboard-overview-store). The
         // earlier Fleet-Ops defaults stay registered and can be added back from the widget panel.
         const widgets = [
@@ -388,6 +389,17 @@ export default {
                 grid_options: { w: 5, h: 10, minW: 4, minH: 6 },
                 category: 'Overview',
                 order: 10,
+                default: true,
+            }),
+            new Widget({
+                id: 'fleet-ops-overview-footer-widget',
+                name: intlService.t('widget.overview.widget.footer'),
+                description: intlService.t('widget.overview.widget.footer-description'),
+                icon: 'clock',
+                component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/overview/footer'),
+                grid_options: { w: 12, h: 2, minW: 6, minH: 2 },
+                category: 'Overview',
+                order: 11,
                 default: true,
             }),
             // Legacy monolithic 13-tile widget — kept registered for one release as

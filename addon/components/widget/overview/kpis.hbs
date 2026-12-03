@@ -6,7 +6,7 @@
     {{else}}
         {{#each this.tiles as |tile|}}
             <div class="sc-ov-kpi" data-kpi={{tile.key}}>
-                <span class="sc-ov-kpi-icon"><FaIcon @icon={{tile.icon}} /></span>
+                <span class="sc-ov-kpi-icon"><PhIcon @name={{tile.icon}} @size="40" /></span>
                 <div class="min-w-0">
                     <div class="sc-widget-label truncate">{{t (concat "widget.overview.kpi." tile.key)}}</div>
                     {{#if tile.empty}}

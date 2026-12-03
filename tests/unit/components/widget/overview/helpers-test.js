@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { intlLocale, percentChange } from '@fleetbase/fleetops-engine/components/widget/overview/base';
 import { vehicleState, matches, MOVING_SPEED } from '@fleetbase/fleetops-engine/components/widget/overview/map';
 import { typeKey } from '@fleetbase/fleetops-engine/components/widget/overview/exception-types';
+import { utcLabel } from '@fleetbase/fleetops-engine/components/widget/overview/footer';
 
 module('Unit | Component | widget/overview helpers', function () {
     test('intlLocale keeps the Gregorian year for Thai', function (assert) {
@@ -38,5 +39,12 @@ module('Unit | Component | widget/overview helpers', function () {
         assert.strictEqual(typeKey('Payload Cargo'), 'payload-cargo');
         assert.strictEqual(typeKey('in_progress'), 'in-progress');
         assert.strictEqual(typeKey(null), 'other');
+    });
+
+    test('utcLabel', function (assert) {
+        assert.strictEqual(utcLabel('+07:00'), 'UTC+7');
+        assert.strictEqual(utcLabel('+05:30'), 'UTC+5:30');
+        assert.strictEqual(utcLabel('-03:00'), 'UTC-3');
+        assert.strictEqual(utcLabel(null), 'UTC');
     });
 });

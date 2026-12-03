@@ -2974,6 +2974,12 @@ widget:
             search: Search fleets
             none: No matching fleet
             more: "{count} more, type to narrow"
+            vehicles: "{count} vehicles"
+            drivers: "{count} drivers"
+        footer:
+            timezone-th: All times are Thailand time ({offset})
+            timezone: All times are {zone} ({offset})
+            updated: Last updated {time}
         preset:
             "7d": Last 7 days
             "30d": Last 30 days
@@ -3089,6 +3095,8 @@ widget:
             trend-description: Orders per day with on-time and exception rates
             recent-exceptions: "Overview: latest exceptions"
             recent-exceptions-description: The latest exceptions with their order and status
+            footer: "Overview: footer"
+            footer-description: Time zone of the figures and when they were last updated
     radar:
         title: Radar
         description: What needs a decision across the fleet right now.

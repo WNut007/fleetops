@@ -8,8 +8,9 @@ import store from '@fleetbase/fleetops-engine/utils/dashboard-overview-store';
 const PAYLOAD = {
     range: { start: '2026-11-04', end: '2026-12-03' },
     fleets: [
-        { id: 'fleet-a', name: 'ทีม คลองหลวง 001' },
-        { id: 'fleet-b', name: 'ทีม บางนา 002' },
+        { id: 'fleet-a', name: 'ทีม คลองหลวง 001', vehicles: 1, drivers: 1, plate: '2ยร 9939' },
+        { id: 'fleet-a2', name: 'ทีม คลองหลวง 001', vehicles: 1, drivers: 1, plate: '1ฟธ 3450' },
+        { id: 'fleet-b', name: 'ทีม บางนา 002', vehicles: 3, drivers: 2, plate: '3ลช 9391' },
     ],
     fleet: null,
     kpis: {
@@ -47,11 +48,19 @@ class StubFetchService extends Service {
     }
 }
 
+/** The header renders <Dashboard::Actions>, which reads the host dashboard service. */
+class StubDashboardService extends Service {
+    currentDashboard = { id: 'dashboard', name: 'Default Dashboard', user_uuid: 'system' };
+    dashboards = [this.currentDashboard];
+    isEditingDashboard = false;
+}
+
 module('Integration | Component | widget/overview', function (hooks) {
     setupRenderingTest(hooks);
 
     hooks.beforeEach(function () {
         this.owner.register('service:fetch', StubFetchService);
+        this.owner.register('service:dashboard', StubDashboardService);
         this.fetch = this.owner.lookup('service:fetch');
         store.data = null;
         store.preset = '30d';
@@ -92,9 +101,16 @@ module('Integration | Component | widget/overview', function (hooks) {
     test('the fleet picker searches the fleets and filters the whole dashboard', async function (assert) {
         await render(hbs`<Widget::Overview::Header />`);
 
+        assert.dom('.sc-ov-logo').exists('brand tile');
+        assert.dom('.sc-ov-dashboard-actions .ember-basic-dropdown-trigger').exists({ count: 2 }, 'dashboard switcher and ⋯ menu in the header');
+
         assert.dom('.sc-ov-fleet').doesNotHaveClass('is-active', 'all fleets by default');
         await click('.sc-ov-fleet');
-        assert.dom('.sc-ov-fleet-menu .sc-ov-menu-item').exists({ count: 3 }, 'all fleets + 2 fleets');
+        assert.dom('.sc-ov-fleet-menu .sc-ov-menu-item').exists({ count: 4 }, 'all fleets + 3 fleets');
+        const metas = [...document.querySelectorAll('.sc-ov-fleet-meta')].map((el) => el.textContent.trim());
+        assert.ok(metas[0].startsWith('2ยร 9939 · '), 'a repeated name shows its plate first');
+        assert.notOk(metas[2].includes('3ลช 9391'), 'a unique name does not');
+        assert.strictEqual(metas[2].split(' · ').length, 2, 'vehicle and driver counts');
 
         await fillIn('.sc-ov-menu-search input', 'บางนา');
         assert.dom('.sc-ov-fleet-menu .sc-ov-menu-item').exists({ count: 1 }, 'search narrows the list');
@@ -104,5 +120,16 @@ module('Integration | Component | widget/overview', function (hooks) {
         assert.strictEqual(this.fetch.lastParams.fleet, 'fleet-b', 'the request carries the fleet');
         assert.dom('.sc-ov-fleet').hasClass('is-active');
         assert.dom('.sc-ov-fleet-name').hasText('ทีม บางนา 002');
+    });
+
+    test('the footer shows the time zone and when the figures were computed', async function (assert) {
+        PAYLOAD.range.timezone = 'Asia/Bangkok';
+        PAYLOAD.range.utc_offset = '+07:00';
+        PAYLOAD.generated_at = '2026-12-03T09:30:06+00:00';
+        await render(hbs`<Widget::Overview::Footer />`);
+
+        assert.dom('.sc-ov-footer-zone').includesText('UTC+7');
+        assert.dom('.sc-ov-footer-updated').includesText('16:30', 'server time shown in the company time zone');
+        assert.dom('.sc-ov-footer-refresh').exists();
     });
 });

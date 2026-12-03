@@ -22,20 +22,31 @@ export default class WidgetOverviewHeaderComponent extends WidgetOverviewBaseCom
         return `${fmt(start, start.getFullYear() !== end.getFullYear())} – ${fmt(end, true)}`;
     }
 
+    /**
+     * The company's fleets for the picker. Each row shows its vehicle and driver counts; a name that occurs more than
+     * once also shows the fleet's first plate, which is what tells such fleets apart.
+     */
     get fleets() {
-        return this.store.data?.fleets ?? [];
+        const list = this.store.data?.fleets ?? [];
+        const seen = new Map();
+        for (const fleet of list) seen.set(fleet.name, (seen.get(fleet.name) ?? 0) + 1);
+        return list.map((fleet) => {
+            const plate = seen.get(fleet.name) > 1 ? fleet.plate : null;
+            const counts = [this.intl.t('widget.overview.fleet.vehicles', { count: fleet.vehicles ?? 0 }), this.intl.t('widget.overview.fleet.drivers', { count: fleet.drivers ?? 0 })];
+            return { ...fleet, label: plate ? `${fleet.name} · ${plate}` : fleet.name, meta: [plate, ...counts].filter(Boolean).join(' · ') };
+        });
     }
 
-    /** Name of the selected fleet, or null for "all fleets". */
+    /** Label of the selected fleet, or null for "all fleets". */
     get fleetName() {
         if (!this.store.fleet) return null;
-        return this.store.data?.fleet?.name ?? this.fleets.find((f) => f.id === this.store.fleet)?.name ?? null;
+        return this.fleets.find((f) => f.id === this.store.fleet)?.label ?? this.store.data?.fleet?.name ?? null;
     }
 
-    /** Fleets whose name contains every word typed in the picker search. */
+    /** Fleets whose name or plate contains every word typed in the picker search. */
     get matchingFleets() {
         if (!this.fleetQuery.trim()) return this.fleets;
-        return this.fleets.filter((f) => matches(this.fleetQuery, f.name));
+        return this.fleets.filter((f) => matches(this.fleetQuery, f.name, f.plate));
     }
 
     get visibleFleets() {

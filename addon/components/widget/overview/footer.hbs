@@ -1,0 +1,12 @@
+<div class="sc-ov sc-ov-footer {{@class}}" ...attributes>
+    <span class="sc-ov-footer-zone">
+        <FaIcon @icon="clock" />
+        <span class="truncate">{{this.zoneText}}</span>
+    </span>
+    <span class="sc-ov-footer-updated">
+        <span class="truncate">{{this.updatedText}}</span>
+        <button type="button" class="sc-ov-footer-refresh" aria-label={{t "widget.refresh"}} data-sc-tooltip={{t "widget.refresh"}} {{on "click" this.refresh}}>
+            <FaIcon @icon="rotate" class={{if this.store.isLoading "animate-spin"}} />
+        </button>
+    </span>
+</div>
