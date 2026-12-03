@@ -75,7 +75,8 @@ export default class WidgetOverviewTrendComponent extends WidgetOverviewBaseComp
             plugins: { legend: { display: false } },
             scales: {
                 x: { grid: { display: false }, ticks: { color: tick, maxTicksLimit: 7, maxRotation: 0 } },
-                pct: { position: 'left', min: 0, max: 100, grid: { color: grid }, ticks: { color: tick, callback: (v) => `${v}%`, stepSize: 25 } },
+                // suggestedMax: a small fleet can have more issues than orders on a day (> 100%); the axis grows instead of clipping.
+                pct: { position: 'left', min: 0, suggestedMax: 100, grid: { color: grid }, ticks: { color: tick, callback: (v) => `${v}%`, maxTicksLimit: 5 } },
                 count: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { color: tick, precision: 0, maxTicksLimit: 5 } },
             },
         };
