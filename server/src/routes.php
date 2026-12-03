@@ -868,6 +868,7 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                         $router->get('drivers', 'LiveController@drivers');
                                         $router->get('vehicles', 'LiveController@vehicles');
                                         $router->get('places', 'LiveController@places');
+                                        $router->get('search', 'LiveController@search');
                                     }
                                 );
                                 $router->group(

@@ -52,4 +52,11 @@ module('Unit | Utility | map chip and stop tooltip', function () {
         assert.notOk(el.querySelector('.sc-status-pill'));
         assert.strictEqual(buildRoutePointMarkerPresentation({ role: 'waypoint', stopNumber: 2 }, '#000').title, 'Stop 2');
     });
+
+    test('a place with only a one-line address shows that address under the name', function (assert) {
+        const el = document.createElement('div');
+        el.innerHTML = buildPlaceAddressTooltip('Dropoff', { name: 'ร้าน 3', address: 'ร้าน 3 - 30 ถนนวิภาวดีรังสิต, ดอนเมือง' }, { role: 'dropoff' });
+        assert.strictEqual(el.querySelector('.sc-stop-tip-name').textContent, 'ร้าน 3');
+        assert.strictEqual(el.querySelector('.sc-stop-tip-address').textContent, 'ร้าน 3 - 30 ถนนวิภาวดีรังสิต, ดอนเมือง');
+    });
 });

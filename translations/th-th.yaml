@@ -5115,6 +5115,29 @@ fleetops-ui:
                         vehicles-appear-here-when-they-are: รถจะแสดงที่นี่เมื่ออยู่ในแผนที่สด
                         no-vehicles-match-this-search: ไม่พบรถที่ตรงกับคำค้น
                         adjust-the-search-to-find-another: ปรับคำค้นเพื่อหารถคันอื่น
+            search:
+                placeholder: 'เลขออเดอร์ · ทะเบียน · รหัสรถ · คนขับ · สถานที่'
+                clear: ล้างคำค้น
+                clear-route: ปิดเส้นทางออเดอร์
+                too-short: พิมพ์อย่างน้อย 2 ตัวอักษร
+                no-results: ไม่พบผลลัพธ์
+                error: ค้นหาไม่สำเร็จ ลองอีกครั้ง
+                hint: '↑↓ เลือก · Enter เปิด · Esc ปิด'
+                group-vehicles: รถ
+                group-drivers: คนขับ
+                group-orders: ออเดอร์
+                group-places: สถานที่
+                state-moving: กำลังวิ่ง
+                state-parked: จอด
+                state-offline: ออฟไลน์
+                driver-online: ออนไลน์
+                driver-offline: ออฟไลน์
+                filter: กรองตามสถานะรถ
+                filter-all: ทั้งหมด
+                filter-moving: กำลังวิ่ง
+                filter-parked: จอด
+                filter-offline: ออฟไลน์
+                layers: ชั้นข้อมูล
             route-stop:
                 pickup: จุดรับ
                 dropoff: จุดส่ง

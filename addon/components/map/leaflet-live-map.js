@@ -11,6 +11,8 @@ import { all } from 'rsvp';
 import { task, timeout } from 'ember-concurrency';
 import { next, schedule, join } from '@ember/runloop';
 import LiveMapMarkers from '../../utils/live-map-markers';
+import vehicleMotionState from '../../utils/vehicle-motion-state';
+import buildSearchRouteLayer from '../../utils/search-route-layer';
 import getModelName from '@fleetbase/ember-core/utils/get-model-name';
 import ensureLeafletPluginsReady, { hasLeafletPluginsReady } from '../../utils/leaflet-plugin-loader';
 import { FIT_VEHICLES_MAX_ZOOM, isZoom, positionedBounds } from '../../utils/map-default-view';
@@ -63,6 +65,9 @@ export default class MapLeafletLiveMapComponent extends Component {
     /** The marker whose card popup is open (click): 'vehicle' | 'driver' | 'place' and its record, rendered into popupElement. */
     @tracked popupType = null;
     @tracked popupRecord = null;
+    /** Live map search (phase 3 part 4): status filter of the vehicle markers, and the order picked in the search. */
+    @tracked vehicleFilter = 'all';
+    @tracked searchRoute = null;
     /** The vehicle the map keeps centred on ("Follow" in the card), until the user drags the map. */
     @tracked followVehicle = null;
     popupElement = document.createElement('div');
@@ -155,6 +160,8 @@ export default class MapLeafletLiveMapComponent extends Component {
      * Each reference is only cleared while it still points at this map/component.
      */
     #releaseMap() {
+        this._searchRouteLayer?.remove?.();
+        this._searchRouteLayer = null;
         const map = this.map;
         if (map && !this.shouldUseGoogleMaps) {
             const layers = this._registeredLayers;
@@ -274,9 +281,101 @@ export default class MapLeafletLiveMapComponent extends Component {
         this.trigger('onDrawFeatureGroupCreated', ...arguments);
     }
 
-    /** Add, update or remove markers to match the loaded drivers, vehicles and places. */
+    /** Add, update or remove markers to match the loaded drivers, vehicles and places (and the status filter). */
     @action syncMarkers() {
-        this.markers?.sync({ drivers: this.drivers, vehicles: this.vehicles, places: this.places });
+        this.markers?.sync({ drivers: this.visibleDrivers, vehicles: this.visibleVehicles, places: this.places });
+    }
+
+    /** Vehicles shown under the status filter (ทั้งหมด / กำลังวิ่ง / จอด / ออฟไลน์). */
+    get visibleVehicles() {
+        const filter = this.vehicleFilter;
+        if (filter === 'all') return this.vehicles;
+        return (this.vehicles ?? []).filter((vehicle) => vehicleMotionState(vehicle) === filter);
+    }
+
+    /** Driver markers belong to "all" only: the status filter is about vehicles. */
+    get visibleDrivers() {
+        return this.vehicleFilter === 'all' ? this.drivers : [];
+    }
+
+    @action setVehicleFilter(filter) {
+        this.vehicleFilter = ['all', 'moving', 'parked', 'offline'].includes(filter) ? filter : 'all';
+        const record = this.popupRecord;
+        if (record && this.popupType === 'vehicle' && !this.visibleVehicles.includes(record)) this._closeCardPopup();
+        if (record && this.popupType === 'driver' && this.vehicleFilter !== 'all') this._closeCardPopup();
+    }
+
+    /**
+     * A result picked in the live map search (Map::Search): fly to a vehicle, driver or place and open its card
+     * popup once its marker is loaded (markers load by viewport); an order draws its stops and selects its vehicle.
+     */
+    focusSearchResult(kind, result) {
+        if (!result) return;
+        if (kind === 'orders') return this.showSearchOrder(result);
+        const type = { vehicles: 'vehicle', drivers: 'driver', places: 'place' }[kind];
+        if (!type) return;
+        this._revealType(type, result);
+        return this._flyToAndOpen(type, result.uuid, result.location);
+    }
+
+    /** Clear a status filter that would hide the picked marker. */
+    _revealType(type, result) {
+        if (type === 'driver' && this.vehicleFilter !== 'all') this.vehicleFilter = 'all';
+        if (type === 'vehicle' && this.vehicleFilter !== 'all' && vehicleMotionState(result) !== this.vehicleFilter) this.vehicleFilter = 'all';
+    }
+
+    _flyToAndOpen(type, uuid, location) {
+        if (!this.map || !Array.isArray(location)) return;
+        const zoom = Math.max(this.map.getZoom?.() ?? 0, 16);
+        this.map.flyTo?.(location, zoom, { duration: 0.8 });
+        return this.openWhenLoaded.perform(type, uuid);
+    }
+
+    /** Wait for the viewport reload after the fly, then open the record's popup (about 3 s at most). */
+    @task({ restartable: true }) *openWhenLoaded(type, uuid) {
+        yield timeout(900);
+        for (let attempt = 0; attempt < 20; attempt++) {
+            if (this.reloadResourcesInViewport.isIdle) {
+                const records = { vehicle: this.vehicles, driver: this.drivers, place: this.places }[type] ?? [];
+                const record = records.find((r) => r?.uuid === uuid || r?.id === uuid);
+                if (record && this._layerModels.get(record)) {
+                    this._openCardPopup(type, record);
+                    return true;
+                }
+            }
+            yield timeout(150);
+        }
+        return false;
+    }
+
+    /** Draw the stops of an order from the search, frame them with its vehicle, and open the vehicle's card. */
+    showSearchOrder(order) {
+        const L = window.leaflet || window.L;
+        this.clearSearchRoute();
+        const built = this.map ? buildSearchRouteLayer(L, order, { intl: this.intl }) : null;
+        if (built) {
+            built.layer.addTo(this.map);
+            this._searchRouteLayer = built.layer;
+        }
+        this.searchRoute = { uuid: order.uuid, label: [order.tracking ?? order.id, order.vehicle?.plate].filter(Boolean).join(' · ') };
+
+        const vehicle = order.vehicle;
+        if (vehicle?.uuid && this.vehicleFilter !== 'all') this.vehicleFilter = 'all';
+
+        const bounds = built?.bounds ?? (Array.isArray(vehicle?.location) ? [vehicle.location] : []);
+        if (!this.map || bounds.length === 0) return;
+        if (bounds.length === 1) {
+            this.map.flyTo?.(bounds[0], Math.max(this.map.getZoom?.() ?? 0, 15), { duration: 0.8 });
+        } else {
+            this.map.flyToBounds?.(bounds, { paddingTopLeft: [480, 90], paddingBottomRight: [80, 60], maxZoom: 15, duration: 0.8 });
+        }
+        if (vehicle?.uuid && Array.isArray(vehicle.location)) this.openWhenLoaded.perform('vehicle', vehicle.uuid);
+    }
+
+    @action clearSearchRoute() {
+        this._searchRouteLayer?.remove?.();
+        this._searchRouteLayer = null;
+        this.searchRoute = null;
     }
 
     @action onDriverAdded(driver, { target: layer }) {

@@ -5243,6 +5243,29 @@ fleetops-ui:
                         vehicles-appear-here-when-they-are: Vehicles appear here when they are available in the live map context.
                         no-vehicles-match-this-search: No vehicles match this search
                         adjust-the-search-to-find-another: Adjust the search to find another vehicle.
+            search:
+                placeholder: 'Order no. · plate · vehicle code · driver · place'
+                clear: Clear search
+                clear-route: Close order route
+                too-short: Type at least 2 characters
+                no-results: No results
+                error: Search failed, try again
+                hint: '↑↓ select · Enter open · Esc close'
+                group-vehicles: Vehicles
+                group-drivers: Drivers
+                group-orders: Orders
+                group-places: Places
+                state-moving: Moving
+                state-parked: Parked
+                state-offline: Offline
+                driver-online: Online
+                driver-offline: Offline
+                filter: Filter by vehicle status
+                filter-all: All
+                filter-moving: Moving
+                filter-parked: Parked
+                filter-offline: Offline
+                layers: Layers
             route-stop:
                 pickup: Pickup
                 dropoff: Dropoff

@@ -1,1 +1,100 @@
-{{yield}}
+{{! The live map's search box (top left) and status filter (top right). Styles: fleetops-engine.css "Live map search". }}
+<div class="sc-lm-search" {{on "focusout" this.onFocusOut}} data-test-live-map-search>
+    <div class="sc-lm-search-box">
+        <PhIcon @name="magnifying-glass" @size="18" class="sc-lm-search-icon" />
+        <input
+            type="search"
+            value={{this.query}}
+            placeholder={{t "fleetops-ui.components.map.search.placeholder"}}
+            aria-label={{t "fleetops-ui.components.map.search.placeholder"}}
+            aria-expanded={{if this.showDropdown "true" "false"}}
+            aria-controls="sc-lm-search-results"
+            autocomplete="off"
+            spellcheck="false"
+            {{did-insert this.registerInput}}
+            {{will-destroy this.unregisterInput}}
+            {{on "input" this.onInput}}
+            {{on "focus" this.onFocus}}
+            {{on "keydown" this.onKeydown}}
+        />
+        {{#if this.query}}
+            <button type="button" class="sc-lm-search-clear" aria-label={{t "fleetops-ui.components.map.search.clear"}} {{on "click" this.clear}}>
+                <PhIcon @name="x" @size="14" />
+            </button>
+        {{else}}
+            <kbd>/</kbd>
+        {{/if}}
+    </div>
+
+    {{#if this.showDropdown}}
+        <div id="sc-lm-search-results" class="sc-lm-results">
+            {{#if this.tooShort}}
+                <div class="sc-lm-results-empty">{{t "fleetops-ui.components.map.search.too-short"}}</div>
+            {{else if this.error}}
+                <div class="sc-lm-results-empty">{{t "fleetops-ui.components.map.search.error"}}</div>
+            {{else if this.hasNoResults}}
+                <div class="sc-lm-results-empty">{{t "fleetops-ui.components.map.search.no-results"}}</div>
+            {{else if (and this.isSearching (not this.results))}}
+                <div class="sc-lm-results-empty"><Spinner /></div>
+            {{else}}
+                {{#each this.groups as |group|}}
+                    <div class="sc-lm-results-group">{{t (concat "fleetops-ui.components.map.search.group-" group.key)}}</div>
+                    {{#each group.items as |item|}}
+                        <button
+                            type="button"
+                            class="sc-lm-result {{if (eq item.index this.activeIndex) 'is-active'}}"
+                            aria-current={{if (eq item.index this.activeIndex) "true"}}
+                            data-test-live-map-search-result={{item.kind}}
+                            {{on "mouseenter" (fn this.hover item.index)}}
+                            {{on "click" (fn this.select item)}}
+                        >
+                            <span class="sc-lm-result-icon"><PhIcon @name={{item.icon}} @size="16" /></span>
+                            <span class="sc-lm-result-text">
+                                <span class="sc-lm-result-title">{{#each item.title as |part|}}{{#if part.hit}}<mark>{{part.text}}</mark>{{else}}{{part.text}}{{/if}}{{/each}}</span>
+                                {{#if item.sub.length}}
+                                    <span class="sc-lm-result-sub">{{#each item.sub as |part|}}{{#if part.hit}}<mark>{{part.text}}</mark>{{else}}{{part.text}}{{/if}}{{/each}}</span>
+                                {{/if}}
+                            </span>
+                            {{#if item.status}}
+                                <span class="sc-lm-result-status is-{{item.tone}}">{{item.status}}</span>
+                            {{/if}}
+                        </button>
+                    {{/each}}
+                {{/each}}
+            {{/if}}
+            <div class="sc-lm-results-hint">{{t "fleetops-ui.components.map.search.hint"}}</div>
+        </div>
+    {{/if}}
+
+    {{#if this.searchRoute}}
+        <div class="sc-lm-route-chip" data-test-live-map-search-route>
+            <PhIcon @name="path" @size="14" />
+            <span class="truncate">{{this.searchRoute.label}}</span>
+            <button type="button" aria-label={{t "fleetops-ui.components.map.search.clear-route"}} {{on "click" this.clearRoute}}><PhIcon @name="x" @size="12" /></button>
+        </div>
+    {{/if}}
+</div>
+
+<div class="sc-lm-chips" style={{this.chipsStyle}} role="group" aria-label={{t "fleetops-ui.components.map.search.filter"}} data-test-live-map-filter>
+    {{#each this.filterChips as |chip|}}
+        <button
+            type="button"
+            class="sc-lm-chip {{if chip.isSelected 'is-selected'}}"
+            aria-pressed={{if chip.isSelected "true" "false"}}
+            data-test-live-map-filter-chip={{chip.key}}
+            {{on "click" (fn this.setFilter chip.key)}}
+        >
+            {{#unless (eq chip.key "all")}}<span class="sc-lm-chip-dot is-{{chip.key}}"></span>{{/unless}}
+            {{t (concat "fleetops-ui.components.map.search.filter-" chip.key)}}
+            <span class="sc-lm-chip-count">{{chip.count}}</span>
+        </button>
+    {{/each}}
+    <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+        <dd.Trigger class="sc-lm-chip" data-test-live-map-layers>
+            <PhIcon @name="stack" @size="16" />{{t "fleetops-ui.components.map.search.layers"}}
+        </dd.Trigger>
+        <dd.Content class="sc-lm-layers">
+            <Map::Toolbar::VisibilityControlPanel @dd={{dd}} />
+        </dd.Content>
+    </BasicDropdown>
+</div>

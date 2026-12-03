@@ -17,6 +17,7 @@ use Fleetbase\FleetOps\Models\Route;
 use Fleetbase\FleetOps\Models\Vehicle;
 use Fleetbase\FleetOps\Support\LiveCacheService;
 use Fleetbase\FleetOps\Support\LiveOrderQuery;
+use Fleetbase\FleetOps\Support\LiveSearch;
 use Fleetbase\FleetOps\Support\Utils;
 use Fleetbase\FleetOps\Traits\AuthorizesMethods;
 use Fleetbase\Http\Controllers\Controller;
@@ -40,6 +41,7 @@ class LiveController extends Controller
             'vehicles'              => 'list vehicle',
             'operationsMonitor'     => 'list order',
             'places'                => 'list place',
+            'search'                => ['list order', 'list vehicle', 'list driver', 'list place'],
         ]);
     }
 
@@ -505,6 +507,19 @@ class LiveController extends Controller
             ->filter(fn ($node) => empty(data_get($node, 'parent_fleet_uuid')) || !isset($nodes[data_get($node, 'parent_fleet_uuid')]))
             ->values()
             ->all();
+    }
+
+    /**
+     * The live map search box: vehicles, drivers, orders and places matching `query` (at least 2 characters), at
+     * most `limit` (default 5, max 10) per group, company- and permission-scoped (Support\LiveSearch).
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function search(Request $request)
+    {
+        $limit = (int) $request->input('limit', LiveSearch::DEFAULT_LIMIT);
+
+        return response()->json(LiveSearch::run((string) session('company'), (string) $request->input('query', ''), $limit ?: LiveSearch::DEFAULT_LIMIT));
     }
 
     /**

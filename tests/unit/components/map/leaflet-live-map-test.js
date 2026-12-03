@@ -100,4 +100,33 @@ module('Unit | Component | map/leaflet-live-map', function (hooks) {
             window.leaflet = saved.leaflet;
         }
     });
+
+    test('the status filter limits vehicle markers, hides drivers, and closes a popup it hides', function (assert) {
+        const { map } = makeMap();
+        const moving = { uuid: 'v-1', online: true, speed: 30 };
+        const parked = { uuid: 'v-2', online: true, speed: 0 };
+        const offline = { uuid: 'v-3', online: false };
+        const driver = { uuid: 'd-1' };
+        map.vehicles = [moving, parked, offline];
+        map.drivers = [driver];
+        let closedPopups = 0;
+        map._closeCardPopup = () => closedPopups++;
+
+        assert.strictEqual(map.vehicleFilter, 'all');
+        assert.deepEqual(map.visibleVehicles, [moving, parked, offline]);
+        assert.deepEqual(map.visibleDrivers, [driver]);
+
+        map.popupType = 'vehicle';
+        map.popupRecord = parked;
+        map.setVehicleFilter('moving');
+        assert.deepEqual(map.visibleVehicles, [moving]);
+        assert.deepEqual(map.visibleDrivers, [], 'drivers belong to "all" only');
+        assert.strictEqual(closedPopups, 1, 'the parked vehicle popup closes');
+
+        map.popupRecord = moving;
+        map.setVehicleFilter('offline');
+        assert.deepEqual(map.visibleVehicles, [offline]);
+        map.setVehicleFilter('bogus');
+        assert.strictEqual(map.vehicleFilter, 'all', 'unknown filters fall back to all');
+    });
 });

@@ -52,7 +52,8 @@ export function buildPlaceAddressTooltip(title, place, extra = {}) {
     const lines = [
         name ? `<div class="sc-stop-tip-name">${escapeHtml(name)}</div>` : '',
         address && address !== name ? `<div class="sc-stop-tip-address">${escapeHtml(address)}</div>` : '',
-        !name && !address && full ? `<div class="sc-stop-tip-address">${escapeHtml(full)}</div>` : '',
+        // places saved with only a one-line address (no street fields): show that, clamped to two lines
+        !address && full && full !== name ? `<div class="sc-stop-tip-address">${escapeHtml(full)}</div>` : '',
     ].filter(Boolean);
 
     return `<div class="sc-stop-tip"><div class="sc-stop-tip-head">${head}</div>${lines.join('')}</div>`;
