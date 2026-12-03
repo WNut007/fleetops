@@ -53,6 +53,14 @@ export default class WidgetOverviewBaseComponent extends Component {
         return this.store.data ? null : this.store.error;
     }
 
+    /**
+     * Key for the {{#each}} around a <Chart>: the chart component draws once on insert and ignores later
+     * argument changes, so a new payload or a language switch must re-create it.
+     */
+    get chartKeys() {
+        return [`${this.intl.primaryLocale}:${this.store.version}`];
+    }
+
     get locale() {
         return intlLocale(this.intl.primaryLocale);
     }
@@ -70,7 +78,7 @@ export default class WidgetOverviewBaseComponent extends Component {
 
     formatDateTime(iso) {
         if (!iso) return '';
-        return new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+        return new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
     }
 
     /**

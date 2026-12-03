@@ -2977,10 +2977,10 @@ widget:
         no-data: No data yet
         needs-promised-time: Needs a promised delivery time on orders
         right-now: Right now
-        vs-previous: vs previous period
+        vs-previous: vs prev. period
         vs-previous-short: vs previous
         vs-previous-none: No previous period to compare
-        none-previous: None in the previous period
+        none-previous: None before
         new: New
         total: Total
         unit:

@@ -45,6 +45,7 @@ module('Unit | Utility | dashboard-overview-store', function () {
         await Promise.all([a, b]);
         assert.deepEqual(store.data, { kpis: {} });
         assert.false(store.isLoading);
+        assert.strictEqual(store.version, 1, 'version bumped once (charts re-key on it)');
 
         store.load(fetch);
         assert.strictEqual(fetch.calls.length, 1, 'loaded data is reused');

@@ -13,7 +13,7 @@
             <li><span class="sc-ov-swatch is-bar"></span>{{t "widget.overview.trend.orders"}}</li>
         </ul>
         <div class="relative flex-1 min-h-0">
-            {{#each (array this.data) key="@identity"}}
+            {{#each this.chartKeys key="@identity"}}
                 <Chart @type="bar" @labels={{this.labels}} @datasets={{this.datasets}} @options={{this.chartOptions}} @wrapperClass="absolute inset-0" />
             {{/each}}
         </div>

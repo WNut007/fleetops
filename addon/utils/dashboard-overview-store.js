@@ -39,6 +39,8 @@ export class DashboardOverviewStore {
     @tracked data = null;
     @tracked error = null;
     @tracked isLoading = false;
+    /** Bumped on every new payload; charts key on it (with the locale) to rebuild. */
+    @tracked version = 0;
 
     #request = null;
     #requestKey = null;
@@ -70,6 +72,7 @@ export class DashboardOverviewStore {
             .then((data) => {
                 if (this.#request === request) {
                     this.data = data;
+                    this.version += 1;
                 }
                 return data;
             })
