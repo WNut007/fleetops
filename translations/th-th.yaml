@@ -5138,6 +5138,7 @@ fleetops-ui:
                 filter-parked: จอด
                 filter-offline: ออฟไลน์
                 layers: ชั้นข้อมูล
+                no-position: ไม่มีพิกัดบนแผนที่
             route-stop:
                 pickup: จุดรับ
                 dropoff: จุดส่ง

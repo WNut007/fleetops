@@ -54,6 +54,9 @@
                                 {{#if item.sub.length}}
                                     <span class="sc-lm-result-sub">{{#each item.sub as |part|}}{{#if part.hit}}<mark>{{part.text}}</mark>{{else}}{{part.text}}{{/if}}{{/each}}</span>
                                 {{/if}}
+                                {{#if item.noPosition}}
+                                    <span class="sc-lm-result-note">{{t "fleetops-ui.components.map.search.no-position"}}</span>
+                                {{/if}}
                             </span>
                             {{#if item.status}}
                                 <span class="sc-lm-result-status is-{{item.tone}}">{{item.status}}</span>

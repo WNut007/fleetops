@@ -123,8 +123,13 @@ export default class MapSearchComponent extends Component {
         return highlightParts(text, this.trimmedQuery);
     }
 
-    /** Title (highlighted), sub-line and status (tone + word) of one result. */
+    /** Title (highlighted), sub-line, status (tone + word) and whether the map can show it, of one result. */
     _describe(kind, r) {
+        const noPosition = kind === 'orders' ? !(r.stops?.length || Array.isArray(r.vehicle?.location)) : !Array.isArray(r.location);
+        return { ...this._describeKind(kind, r), noPosition };
+    }
+
+    _describeKind(kind, r) {
         if (kind === 'vehicles') {
             const state = vehicleMotionState(r);
             return {
@@ -151,7 +156,10 @@ export default class MapSearchComponent extends Component {
                 status: status.key ? this.intl.t(`${STATUS_LABEL_PREFIX}.${status.key}`) : status.fallbackLabel,
             };
         }
-        return { title: this._parts(r.name || r.id), sub: this._parts(r.address ?? ''), tone: null, status: null };
+        const name = r.name || r.id;
+        // places imported with only a one-line address carry it as the name too: do not repeat it
+        const address = r.address && r.address !== name ? r.address : '';
+        return { title: this._parts(name), sub: this._parts(address), tone: null, status: null };
     }
 
     @task({ restartable: true }) *search(query) {

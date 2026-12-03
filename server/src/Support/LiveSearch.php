@@ -215,6 +215,8 @@ class LiveSearch
                     ->orWhere('public_id', 'like', $like);
             })
             ->applyDirectivesForPermissions('fleet-ops list place')
+            // places the map can show first: some imported places sit at 0,0 (no position)
+            ->orderByRaw('(location IS NULL OR (ST_X(location) = 0 AND ST_Y(location) = 0))')
             ->orderBy('name')
             ->limit($limit)
             ->get()

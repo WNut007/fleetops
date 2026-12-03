@@ -102,6 +102,36 @@ module('Integration | Component | map/search', function (hooks) {
         assert.deepEqual(this.calls.focus, [['drivers', 'driver_1']]);
     });
 
+    test('a place without a map position says so and does not repeat its name as the address', async function (assert) {
+        const calls = this.calls;
+        this.owner.register(
+            'service:fetch',
+            class extends Service {
+                get(url, params) {
+                    calls.fetch.push([url, params]);
+                    return Promise.resolve({
+                        vehicles: [],
+                        drivers: [],
+                        orders: [],
+                        places: [
+                            { id: 'place_1', uuid: 'p-1', name: 'QA ร้าน 1', address: 'QA ร้าน 1 - 10 ถนนรังสิต', location: [14.0, 100.6] },
+                            { id: 'place_2', uuid: 'p-2', name: 'QA ร้าน 2 - 20 ถนนพหลโยธิน', address: 'QA ร้าน 2 - 20 ถนนพหลโยธิน', location: null },
+                        ],
+                    });
+                }
+            }
+        );
+        await render(hbs`<Map::Search />`);
+        await fillIn('[data-test-live-map-search] input', 'QA ร้าน');
+        await waitUntil(() => document.querySelector('[data-test-live-map-search-result]'));
+
+        const [first, second] = document.querySelectorAll('[data-test-live-map-search-result="places"]');
+        assert.dom('.sc-lm-result-sub', first).hasText('QA ร้าน 1 - 10 ถนนรังสิต');
+        assert.dom('.sc-lm-result-note', first).doesNotExist();
+        assert.dom('.sc-lm-result-sub', second).doesNotExist('the one-line address is the name already');
+        assert.dom('.sc-lm-result-note', second).hasText('No position on the map');
+    });
+
     test('status chips count the vehicles on the map and set the filter', async function (assert) {
         await render(hbs`<Map::Search />`);
         const chip = (key) => `[data-test-live-map-filter-chip="${key}"]`;

@@ -312,6 +312,7 @@ export default class MapLeafletLiveMapComponent extends Component {
     focusSearchResult(kind, result) {
         if (!result) return;
         if (kind === 'orders') return this.showSearchOrder(result);
+        this.clearSearchRoute();
         const type = { vehicles: 'vehicle', drivers: 'driver', places: 'place' }[kind];
         if (!type) return;
         this._revealType(type, result);

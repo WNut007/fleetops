@@ -5266,6 +5266,7 @@ fleetops-ui:
                 filter-parked: Parked
                 filter-offline: Offline
                 layers: Layers
+                no-position: No position on the map
             route-stop:
                 pickup: Pickup
                 dropoff: Dropoff
