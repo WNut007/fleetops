@@ -37,6 +37,8 @@ export default class WidgetOverviewExceptionsDailyComponent extends WidgetOvervi
         return {
             responsive: true,
             maintainAspectRatio: false,
+            // Drawn once, final: a resize mid-animation left points bunched at the left edge.
+            animation: false,
             plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
             scales: {
                 x: { grid: { display: false }, ticks: { color: tick, maxTicksLimit: 7, maxRotation: 0 } },

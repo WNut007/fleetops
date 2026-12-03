@@ -69,6 +69,8 @@ export default class WidgetOverviewTrendComponent extends WidgetOverviewBaseComp
         return {
             responsive: true,
             maintainAspectRatio: false,
+            // Drawn once, final: a resize mid-animation left points bunched at the left edge.
+            animation: false,
             interaction: { mode: 'index', intersect: false },
             plugins: { legend: { display: false } },
             scales: {

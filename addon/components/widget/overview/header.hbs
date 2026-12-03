@@ -5,7 +5,37 @@
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
         <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
-            <dd.Trigger class="sc-ov-btn" aria-label={{t "widget.overview.range"}}>
+            <dd.Trigger class="sc-ov-btn sc-ov-fleet {{if this.store.fleet 'is-active'}}" aria-label={{t "widget.overview.fleet.label"}}>
+                <FaIcon @icon="layer-group" class="sc-text-dim" />
+                <span class="sc-ov-fleet-name truncate">{{or this.fleetName (t "widget.overview.fleet.all")}}</span>
+                <FaIcon @icon="chevron-down" @size="xs" class="sc-text-muted" />
+            </dd.Trigger>
+            <dd.Content class="sc-ov-menu sc-ov-fleet-menu">
+                <div class="sc-ov-menu-search">
+                    <FaIcon @icon="magnifying-glass" @size="xs" class="sc-text-muted" />
+                    <input type="search" value={{this.fleetQuery}} placeholder={{t "widget.overview.fleet.search"}} aria-label={{t "widget.overview.fleet.search"}} {{on "input" this.onFleetQuery}} />
+                </div>
+                <div class="sc-ov-menu-list">
+                    {{#unless this.fleetQuery}}
+                        <button type="button" class="sc-ov-menu-item {{unless this.store.fleet 'is-selected'}}" {{on "click" (fn this.selectFleet null dd)}}>
+                            {{t "widget.overview.fleet.all"}}
+                        </button>
+                    {{/unless}}
+                    {{#each this.visibleFleets as |fleet|}}
+                        <button type="button" class="sc-ov-menu-item {{if (eq this.store.fleet fleet.id) 'is-selected'}}" title={{fleet.name}} {{on "click" (fn this.selectFleet fleet.id dd)}}>
+                            <span class="truncate">{{fleet.name}}</span>
+                        </button>
+                    {{else}}
+                        <p class="sc-ov-menu-note">{{t "widget.overview.fleet.none"}}</p>
+                    {{/each}}
+                    {{#if this.hiddenFleets}}
+                        <p class="sc-ov-menu-note">{{t "widget.overview.fleet.more" count=this.hiddenFleets}}</p>
+                    {{/if}}
+                </div>
+            </dd.Content>
+        </BasicDropdown>
+        <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+            <dd.Trigger class="sc-ov-btn sc-ov-range" aria-label={{t "widget.overview.range"}}>
                 <FaIcon @icon="calendar" class="sc-text-dim" />
                 <span>{{this.rangeLabel}}</span>
                 <FaIcon @icon="chevron-down" @size="xs" class="sc-text-muted" />

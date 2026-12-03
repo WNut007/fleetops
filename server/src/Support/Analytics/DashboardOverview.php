@@ -33,9 +33,22 @@ class DashboardOverview extends AbstractAnalytics
     /** Skip the 60-second cache (the dashboard's refresh button). */
     protected bool $fresh = false;
 
+    /** Optional fleet (uuid or public id): orders, issues and drivers are limited to its drivers and vehicles. */
+    protected ?string $fleetId = null;
+
+    /** The selected fleet's members, resolved once per request: ['drivers' => [...], 'vehicles' => [...]]. */
+    protected ?array $members = null;
+
     public function fresh(bool $fresh = true): static
     {
         $this->fresh = $fresh;
+
+        return $this;
+    }
+
+    public function fleet(?string $fleet): static
+    {
+        $this->fleetId = $fleet ?: null;
 
         return $this;
     }
@@ -48,13 +61,14 @@ class DashboardOverview extends AbstractAnalytics
         $days            = $start->diffInDays($end) + 1;
         $prevEnd         = $start->copy()->subSecond();
         $prevStart       = $start->copy()->subDays($days);
-        $key             = sprintf('fleetops:dashboard-overview:%s:%s:%s', $this->company->uuid, $start->toDateString(), $end->toDateString());
+        $fleet           = $this->resolveFleet();
+        $key             = sprintf('fleetops:dashboard-overview:%s:%s:%s:%s', $this->company->uuid, $start->toDateString(), $end->toDateString(), $fleet->uuid ?? 'all');
 
         if ($this->fresh) {
             Cache::forget($key);
         }
 
-        return Cache::remember($key, 60, function () use ($start, $end, $prevStart, $prevEnd) {
+        return Cache::remember($key, 60, function () use ($start, $end, $prevStart, $prevEnd, $fleet) {
             $utc     = [$start->copy()->utc(), $end->copy()->utc()];
             $prevUtc = [$prevStart->copy()->utc(), $prevEnd->copy()->utc()];
 
@@ -74,6 +88,8 @@ class DashboardOverview extends AbstractAnalytics
                     'prev_end'   => $prevEnd->toDateString(),
                     'timezone'   => $this->timezone,
                 ],
+                'fleets'   => $this->fleets(),
+                'fleet'    => $fleet ? ['id' => $fleet->uuid, 'name' => $fleet->name, 'drivers' => $this->members['drivers'], 'vehicles' => $this->members['vehicles']] : null,
                 'kpis'     => [
                     'orders'         => ['value' => $orders, 'previous' => $prevOrders],
                     'on_time'        => null,
@@ -114,14 +130,55 @@ class DashboardOverview extends AbstractAnalytics
         return [$start, $end];
     }
 
+    /** The requested fleet when it belongs to the company; anything else is ignored (all fleets). */
+    protected function resolveFleet(): ?object
+    {
+        if (!$this->fleetId) {
+            return null;
+        }
+
+        $fleet = DB::table('fleets')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at')
+            ->where(fn ($q) => $q->where('uuid', $this->fleetId)->orWhere('public_id', $this->fleetId))
+            ->first(['uuid', 'name']);
+
+        if ($fleet) {
+            $this->members = [
+                'drivers'  => DB::table('fleet_drivers')->where('fleet_uuid', $fleet->uuid)->whereNull('deleted_at')->pluck('driver_uuid')->unique()->values()->all(),
+                'vehicles' => DB::table('fleet_vehicles')->where('fleet_uuid', $fleet->uuid)->whereNull('deleted_at')->pluck('vehicle_uuid')->unique()->values()->all(),
+            ];
+        }
+
+        return $fleet;
+    }
+
+    /** Every fleet of the company, for the dashboard's fleet picker. */
+    protected function fleets(): array
+    {
+        return DB::table('fleets')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at')
+            ->orderBy('name')->get(['uuid', 'name'])
+            ->map(fn ($f) => ['id' => $f->uuid, 'name' => $f->name])->all();
+    }
+
+    /** Limit a query to the selected fleet's drivers or vehicles (no fleet selected: unchanged). */
+    protected function forFleet($query, string $driverColumn, string $vehicleColumn)
+    {
+        if ($this->members === null) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($driverColumn, $vehicleColumn) {
+            $q->whereIn($driverColumn, $this->members['drivers'] ?: [''])->orWhereIn($vehicleColumn, $this->members['vehicles'] ?: ['']);
+        });
+    }
+
     protected function orders()
     {
-        return DB::table('orders')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at');
+        return $this->forFleet(DB::table('orders')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at'), 'driver_assigned_uuid', 'vehicle_assigned_uuid');
     }
 
     protected function issues()
     {
-        return DB::table('issues')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at');
+        return $this->forFleet(DB::table('issues')->where('company_uuid', $this->company->uuid)->whereNull('deleted_at'), 'driver_uuid', 'vehicle_uuid');
     }
 
     protected function orderCount(array $range): int
@@ -142,7 +199,7 @@ class DashboardOverview extends AbstractAnalytics
     /** Dispatch to completion, in days, for orders completed in the range. */
     protected function averageTransitDays(array $range): ?float
     {
-        $seconds = DB::table('orders')
+        $seconds = $this->forFleet(DB::table('orders'), 'orders.driver_assigned_uuid', 'orders.vehicle_assigned_uuid')
             ->join('tracking_statuses as ts', function ($join) {
                 $join->on('ts.tracking_number_uuid', '=', 'orders.tracking_number_uuid')->where('ts.code', 'COMPLETED')->whereNull('ts.deleted_at');
             })
@@ -161,6 +218,7 @@ class DashboardOverview extends AbstractAnalytics
         $row = DB::table('drivers')
             ->where('company_uuid', $this->company->uuid)
             ->whereNull('deleted_at')
+            ->when($this->members !== null, fn ($q) => $q->whereIn('uuid', $this->members['drivers'] ?: ['']))
             ->selectRaw('COUNT(*) as total, SUM(online = 1) as online')
             ->first();
 
@@ -226,7 +284,7 @@ class DashboardOverview extends AbstractAnalytics
     /** The five latest issues, with the linked order's number and pickup → drop-off cities when there is one. */
     protected function recentIssues(): array
     {
-        return DB::table('issues')
+        return $this->forFleet(DB::table('issues'), 'issues.driver_uuid', 'issues.vehicle_uuid')
             ->leftJoin('orders', 'orders.uuid', '=', 'issues.order_uuid')
             ->leftJoin('tracking_numbers as tn', 'tn.uuid', '=', 'orders.tracking_number_uuid')
             ->leftJoin('payloads', 'payloads.uuid', '=', 'orders.payload_uuid')

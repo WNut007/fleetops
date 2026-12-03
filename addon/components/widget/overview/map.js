@@ -3,6 +3,7 @@ import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { task, timeout } from 'ember-concurrency';
 import WidgetLiveFleetComponent from '../live-fleet';
+import overviewStore from '../../../utils/dashboard-overview-store';
 
 /** km/h above which an online vehicle counts as moving. */
 export const MOVING_SPEED = 3;
@@ -46,9 +47,26 @@ export default class WidgetOverviewMapComponent extends WidgetLiveFleetComponent
         return true;
     }
 
+    /** The selected fleet's members (uuids), or null when every fleet is shown. */
+    get fleetMembers() {
+        const fleet = overviewStore.data?.fleet;
+        return fleet ? { drivers: new Set(fleet.drivers ?? []), vehicles: new Set(fleet.vehicles ?? []) } : null;
+    }
+
+    /** Vehicles of the selected fleet (all when none is selected): chips, markers and search use these. */
+    get fleetVehicles() {
+        const members = this.fleetMembers;
+        return members ? this.vehicles.filter((v) => members.vehicles.has(v.uuid)) : this.vehicles;
+    }
+
+    get fleetDrivers() {
+        const members = this.fleetMembers;
+        return members ? this.drivers.filter((d) => members.drivers.has(d.uuid)) : this.drivers;
+    }
+
     get vehicleStates() {
-        const counts = { all: this.vehicles.length, moving: 0, parked: 0, offline: 0 };
-        for (const vehicle of this.vehicles) counts[vehicleState(vehicle)]++;
+        const counts = { all: this.fleetVehicles.length, moving: 0, parked: 0, offline: 0 };
+        for (const vehicle of this.fleetVehicles) counts[vehicleState(vehicle)]++;
         return counts;
     }
 
@@ -59,13 +77,13 @@ export default class WidgetOverviewMapComponent extends WidgetLiveFleetComponent
 
     get visibleVehicles() {
         if (!this.showVehicles) return [];
-        if (this.filter === 'all') return this.vehicles;
-        return this.vehicles.filter((vehicle) => vehicleState(vehicle) === this.filter);
+        if (this.filter === 'all') return this.fleetVehicles;
+        return this.fleetVehicles.filter((vehicle) => vehicleState(vehicle) === this.filter);
     }
 
     /** Drivers are shown with "all" only: the chips describe vehicles. */
     get visibleDrivers() {
-        return this.showDrivers && this.filter === 'all' ? this.drivers : [];
+        return this.showDrivers && this.filter === 'all' ? this.fleetDrivers : [];
     }
 
     get showResults() {
@@ -73,7 +91,7 @@ export default class WidgetOverviewMapComponent extends WidgetLiveFleetComponent
     }
 
     get vehicleResults() {
-        return this.vehicles
+        return this.fleetVehicles
             .filter((v) => matches(this.query, v.name, v.plate_number, v.public_id, v.driver_name))
             .slice(0, MAX_LOCAL_RESULTS)
             .map((v) => {
@@ -92,7 +110,7 @@ export default class WidgetOverviewMapComponent extends WidgetLiveFleetComponent
     }
 
     get driverResults() {
-        return this.drivers
+        return this.fleetDrivers
             .filter((d) => matches(this.query, d.name, d.public_id))
             .slice(0, MAX_LOCAL_RESULTS)
             .map((d) => ({

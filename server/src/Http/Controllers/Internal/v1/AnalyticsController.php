@@ -102,6 +102,7 @@ class AnalyticsController extends Controller
     {
         return $this->run($request, DashboardOverview::class, function ($a) use ($request) {
             $a->fresh($request->boolean('refresh'));
+            $a->fleet($request->string('fleet')->toString() ?: null);
         }, defaultDays: 29);
     }
 

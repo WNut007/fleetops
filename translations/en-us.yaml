@@ -2968,6 +2968,12 @@ widget:
         title: Deliveries and exceptions overview
         subtitle: "Live tracking · early warnings · on-time delivery"
         range: Date range
+        fleet:
+            label: Fleet
+            all: All fleets
+            search: Search fleets
+            none: No matching fleet
+            more: "{count} more, type to narrow"
         preset:
             "7d": Last 7 days
             "30d": Last 30 days

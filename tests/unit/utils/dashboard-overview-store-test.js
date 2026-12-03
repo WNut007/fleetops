@@ -87,4 +87,24 @@ module('Unit | Utility | dashboard-overview-store', function () {
 
         assert.deepEqual(store.data, { range: '7d' });
     });
+
+    test('a fleet is sent with the range and is part of the request key', function (assert) {
+        const store = new DashboardOverviewStore();
+        const fetch = new StubFetch();
+
+        store.load(fetch);
+        assert.notOk('fleet' in fetch.calls[0].params, 'no fleet param for all fleets');
+
+        store.setFleet(fetch, 'fleet-uuid-1');
+        assert.strictEqual(fetch.calls.length, 2, 'new fleet, new request');
+        assert.strictEqual(fetch.calls[1].params.fleet, 'fleet-uuid-1');
+
+        store.load(fetch);
+        assert.strictEqual(fetch.calls.length, 2, 'same fleet and range: no new request');
+
+        store.setFleet(fetch, null);
+        assert.strictEqual(store.fleet, null);
+        assert.strictEqual(fetch.calls.length, 3, 'back to all fleets');
+        assert.notOk('fleet' in fetch.calls[2].params);
+    });
 });

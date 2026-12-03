@@ -1,12 +1,17 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
-import { render, settled } from '@ember/test-helpers';
+import { render, click, fillIn } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 import store from '@fleetbase/fleetops-engine/utils/dashboard-overview-store';
 
 const PAYLOAD = {
     range: { start: '2026-11-04', end: '2026-12-03' },
+    fleets: [
+        { id: 'fleet-a', name: 'ทีม คลองหลวง 001' },
+        { id: 'fleet-b', name: 'ทีม บางนา 002' },
+    ],
+    fleet: null,
     kpis: {
         orders: { value: 1260, previous: 1705 },
         on_time: null,
@@ -29,15 +34,15 @@ const PAYLOAD = {
     trend: { labels: ['2026-11-23', '2026-11-24'], orders: [52, 31], exception_rate: [null, 9.7], on_time_rate: null },
     delay_risk: null,
     routes_at_risk: null,
-    recent_exceptions: [
-        { id: 'issue_1', type: 'operational', status: 'pending', title: 'QA brake light', order: null, route: null, created_at: '2026-11-24T06:46:05+00:00' },
-    ],
+    recent_exceptions: [{ id: 'issue_1', type: 'operational', status: 'pending', title: 'QA brake light', order: null, route: null, created_at: '2026-11-24T06:46:05+00:00' }],
 };
 
 class StubFetchService extends Service {
     calls = 0;
-    async get() {
+    lastParams = null;
+    async get(url, params) {
         this.calls += 1;
+        this.lastParams = params;
         return PAYLOAD;
     }
 }
@@ -50,6 +55,7 @@ module('Integration | Component | widget/overview', function (hooks) {
         this.fetch = this.owner.lookup('service:fetch');
         store.data = null;
         store.preset = '30d';
+        store.fleet = null;
         store.refresh(this.fetch);
     });
 
@@ -60,7 +66,6 @@ module('Integration | Component | widget/overview', function (hooks) {
             <Widget::Overview::ExceptionTypes />
             <Widget::Overview::RecentExceptions />
         `);
-        await settled();
 
         assert.strictEqual(this.fetch.calls, 1, 'one request for four widgets');
         assert.dom('[data-kpi="orders"] .sc-ov-kpi-value').includesText('1,260');
@@ -78,10 +83,26 @@ module('Integration | Component | widget/overview', function (hooks) {
             <Widget::Overview::DelayRisk />
             <Widget::Overview::RoutesAtRisk />
         `);
-        await settled();
 
         assert.dom('[data-kpi="on-time"] .sc-ov-kpi-value').hasText('–');
         assert.dom('[data-kpi="delay-risk"] .sc-ov-kpi-value').hasText('–');
         assert.dom('.sc-ov-empty').exists({ count: 2 }, 'delay risk + routes at risk');
+    });
+
+    test('the fleet picker searches the fleets and filters the whole dashboard', async function (assert) {
+        await render(hbs`<Widget::Overview::Header />`);
+
+        assert.dom('.sc-ov-fleet').doesNotHaveClass('is-active', 'all fleets by default');
+        await click('.sc-ov-fleet');
+        assert.dom('.sc-ov-fleet-menu .sc-ov-menu-item').exists({ count: 3 }, 'all fleets + 2 fleets');
+
+        await fillIn('.sc-ov-menu-search input', 'บางนา');
+        assert.dom('.sc-ov-fleet-menu .sc-ov-menu-item').exists({ count: 1 }, 'search narrows the list');
+
+        await click('.sc-ov-fleet-menu .sc-ov-menu-item');
+
+        assert.strictEqual(this.fetch.lastParams.fleet, 'fleet-b', 'the request carries the fleet');
+        assert.dom('.sc-ov-fleet').hasClass('is-active');
+        assert.dom('.sc-ov-fleet-name').hasText('ทีม บางนา 002');
     });
 });

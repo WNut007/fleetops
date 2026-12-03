@@ -36,6 +36,8 @@ export function presetRange(preset, today = new Date()) {
 
 export class DashboardOverviewStore {
     @tracked preset = DEFAULT_PRESET;
+    /** Selected fleet uuid; null = all fleets. Filters every widget, the map included. */
+    @tracked fleet = null;
     @tracked data = null;
     @tracked error = null;
     @tracked isLoading = false;
@@ -51,13 +53,15 @@ export class DashboardOverviewStore {
 
     get query() {
         const [start, end] = this.range;
-        return { start: isoDay(start), end: isoDay(end) };
+        const query = { start: isoDay(start), end: isoDay(end) };
+        if (this.fleet) query.fleet = this.fleet;
+        return query;
     }
 
     /** Load once per range; widgets call this from their constructor, so concurrent calls share one request. */
     load(fetch, { force = false } = {}) {
         const query = this.query;
-        const key = `${query.start}:${query.end}`;
+        const key = `${query.start}:${query.end}:${query.fleet ?? 'all'}`;
 
         if (!force && this.#requestKey === key && (this.#request || this.data)) {
             return this.#request ?? Promise.resolve(this.data);
@@ -94,6 +98,11 @@ export class DashboardOverviewStore {
 
     setPreset(fetch, preset) {
         this.preset = RANGE_PRESETS.includes(preset) ? preset : DEFAULT_PRESET;
+        return this.load(fetch);
+    }
+
+    setFleet(fetch, fleet) {
+        this.fleet = fleet || null;
         return this.load(fetch);
     }
 
