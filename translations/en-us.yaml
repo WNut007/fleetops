@@ -474,6 +474,12 @@ trailer:
         other: Other
 
 resource:
+    fuel-provider-connection: Fuel Provider Connection
+    fuel-provider-connections: Fuel Provider Connections
+    inspection-form: Inspection Form
+    inspection-forms: Inspection Forms
+    inspection-submission: Inspection Submission
+    inspection-submissions: Inspection Submissions
     asset: Asset
     assets: Assets
     trailer: Trailer
@@ -4740,6 +4746,9 @@ fleetops-ui:
                 warranty-status: Warranty & Status
             panel-header:
                 no-last-online: No last online
+                last-seen-label: Last seen
+                provider-label: Provider
+                signal-label: Signal
             panel-tabs:
                 events:
                     recent-device-events-warning-signals-and: Recent device events, warning signals, and processing state.
@@ -10410,6 +10419,8 @@ fleetops-ui:
                 label: Scheduled
     common:
         item-n: Item {n}
+        drivers-count: "{count, plural, one {# driver} other {# drivers}}"
+        vehicles-count: "{count, plural, one {# vehicle} other {# vehicles}}"
         current-odometer-unit: Current Odometer ({unit})
         fuel-reported-on: Fuel reported on {date}
 maintenance-schedule-options:

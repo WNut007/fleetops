@@ -1,6 +1,7 @@
 import { inject as service } from '@ember/service';
 import Component from '@glimmer/component';
 import { getFleetOpsOptionLabel } from '../../helpers/get-fleet-ops-option-label';
+import issueDisplayId from '../../utils/issue-display-id';
 
 export default class IssuePanelHeaderComponent extends Component {
     @service intl;
@@ -10,6 +11,11 @@ export default class IssuePanelHeaderComponent extends Component {
 
     get title() {
         return this.resource?.title || this.intl.t('fleetops-ui.js.components.issue.panel-header.issue-reported-on-value', { value: this.resource?.createdAt || 'unknown date' });
+    }
+
+    /** ISS-0003 when the issue has a number, else the interim ISS-<6 chars>; the raw id is the tooltip / copy value. */
+    get displayId() {
+        return issueDisplayId(this.resource?.public_id, this.resource);
     }
 
     get tags() {

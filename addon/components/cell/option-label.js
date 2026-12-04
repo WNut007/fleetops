@@ -12,7 +12,7 @@ import { getFleetOpsOptionLabel } from '../../helpers/get-fleet-ops-option-label
  */
 export function optionLabel(intl, column, value) {
     if (value === null || value === undefined || value === '') {
-        return '-';
+        return '—';
     }
 
     if (column?.optionsKey) {

@@ -7,4 +7,9 @@ export default class VehiclePanelHeaderComponent extends Component {
 
         return driver?.name || this.args.resource?.driver_name;
     }
+
+    get makeModel() {
+        const r = this.args.resource ?? {};
+        return [r.make, r.model, r.year].filter(Boolean).join(' ') || null;
+    }
 }

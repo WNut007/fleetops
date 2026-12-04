@@ -1,43 +1,28 @@
-<div class="issue-panel-header">
-    <div class="issue-panel-header-main">
-        <div class="issue-panel-header-icon">
-            <FaIcon @icon="triangle-exclamation" />
-        </div>
-        <div class="issue-panel-header-content">
-            <div class="issue-panel-header-title-row">
-                <h1 class="issue-panel-header-title">{{this.title}}</h1>
-            </div>
-            {{#if @resource.public_id}}
-                <ClickToCopy @value={{@resource.public_id}} class="issue-panel-header-id">
-                    <FaIcon @icon="hashtag" />
-                    <span>{{@resource.public_id}}</span>
-                </ClickToCopy>
-            {{/if}}
-            <div class="issue-panel-header-meta">
-                {{#if this.subtitle}}
-                    <span>{{this.subtitle}}</span>
-                {{/if}}
-                {{#if @resource.createdAt}}
-                    <span>{{t "fleetops-ui.components.issue.panel-header.reported" createdAt=@resource.createdAt}}</span>
-                {{/if}}
-            </div>
-        </div>
-    </div>
-
-    <div class="issue-panel-header-actions">
-        <div class="issue-panel-header-badges">
-            <Badge @status={{@resource.status}} />
-            <Badge @status={{@resource.priority}} />
-        </div>
-        <Layout::Resource::Panel::HeaderActions
-            @resource={{@resource}}
-            @saveTask={{@saveTask}}
-            @saveOptions={{@saveOptions}}
-            @saveDisabled={{@saveDisabled}}
-            @pojoResource={{@pojoResource}}
-            @authSchema={{@authSchema}}
-            @actionButtons={{@actionButtons}}
-            @onPressCancel={{@onPressCancel}}
-        />
-    </div>
-</div>
+{{! Shared drawer header (part 9a.4): icon tile, title + status tag + priority signal, readable id + meta chips. }}
+<Layout::Resource::Panel::Identity
+    @resource={{@resource}}
+    @title={{this.title}}
+    @icon="triangle-exclamation"
+    @status={{@resource.status}}
+    @saveTask={{@saveTask}}
+    @saveOptions={{@saveOptions}}
+    @saveDisabled={{@saveDisabled}}
+    @pojoResource={{@pojoResource}}
+    @authSchema={{@authSchema}}
+    @actionButtons={{@actionButtons}}
+    @onPressCancel={{@onPressCancel}}
+>
+    <:badges>
+        {{#if @resource.priority}}<Table::Cell::Priority @value={{@resource.priority}} />{{/if}}
+    </:badges>
+    <:meta>
+        {{#if @resource.public_id}}
+            <ClickToCopy @value={{@resource.public_id}} class="sc-meta-chip" title={{@resource.public_id}}>
+                <FaIcon @icon="hashtag" class="sc-meta-chip-icon" />
+                <span class="sc-meta-chip-text">{{this.displayId}}</span>
+            </ClickToCopy>
+        {{/if}}
+        <MetaChip @faIcon="tag" @text={{this.subtitle}} />
+        <MetaChip @faIcon="clock" @text={{if @resource.created_at (t "fleetops-ui.components.issue.panel-header.reported" createdAt=(format-table-date @resource.created_at))}} />
+    </:meta>
+</Layout::Resource::Panel::Identity>

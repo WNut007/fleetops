@@ -176,7 +176,7 @@
             {{#if this.hasLocation}}
                 <section class="issue-detail-side-card">
                     <div class="issue-detail-section-title">{{t "fleetops-ui.components.issue.details.location"}}</div>
-                    <div class="issue-detail-coordinate">{{point-coordinates @resource.location}}</div>
+                    <div class="issue-detail-coordinate">{{point-coordinates @resource.location empty=true}}</div>
                 </section>
             {{/if}}
 

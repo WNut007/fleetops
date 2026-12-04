@@ -1,36 +1,21 @@
-<div class="px-4 py-2">
-    <div class="flex flex-1 flex-row items-start justify-between">
-        <div class="flex flex-row space-x-3">
-            <div class="flex items-start justify-start rounded">
-                <Image
-                    src={{@resource.photo_url}}
-                    @fallbackSrc={{config "defaultValues.placeholderImage"}}
-                    alt={{@resource.name}}
-                    height="48"
-                    width="48"
-                    class="h-14 w-14 rounded shadow-sm"
-                />
-            </div>
-            <div class="flex flex-col">
-                <div class="flex flex-row items-center space-x-2">
-                    <h1 class="text-gray-900 dark:text-white font-semibold text-lg">{{@resource.name}}</h1>
-                    <Badge @status={{@resource.status}} />
-                </div>
-                <div class="text-xs text-gray-400 dark:text-gray-500">{{enum-label "part-type" @resource.type}}</div>
-                <div class="text-xs text-gray-400 dark:text-gray-500">{{n-a @resource.part_number}}</div>
-            </div>
-        </div>
-        <div class="next-view-header-right">
-            <Layout::Resource::Panel::HeaderActions
-                @resource={{@resource}}
-                @saveTask={{@saveTask}}
-                @saveOptions={{@saveOptions}}
-                @saveDisabled={{@saveDisabled}}
-                @pojoResource={{@pojoResource}}
-                @authSchema={{@authSchema}}
-                @actionButtons={{@actionButtons}}
-                @onPressCancel={{@onPressCancel}}
-            />
-        </div>
-    </div>
-</div>
+{{! Shared drawer header (part 9a.4): photo tile, name + status tag, type · part number chips, buttons. }}
+<Layout::Resource::Panel::Identity
+    @resource={{@resource}}
+    @title={{@resource.name}}
+    @image={{@resource.photo_url}}
+    @icon="gear"
+    @status={{@resource.status}}
+    @saveTask={{@saveTask}}
+    @saveOptions={{@saveOptions}}
+    @saveDisabled={{@saveDisabled}}
+    @pojoResource={{@pojoResource}}
+    @authSchema={{@authSchema}}
+    @actionButtons={{@actionButtons}}
+    @onPressCancel={{@onPressCancel}}
+>
+    <:meta>
+        <MetaChip @faIcon="shapes" @text={{if @resource.type (enum-label "part-type" @resource.type)}} />
+        <MetaChip @faIcon="barcode" @text={{@resource.part_number}} />
+    </:meta>
+    <:default>{{yield}}</:default>
+</Layout::Resource::Panel::Identity>

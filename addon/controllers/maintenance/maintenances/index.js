@@ -130,7 +130,7 @@ export default class MaintenanceMaintenancesIndexController extends Controller {
                 id: 'priority',
                 label: this.intl.t('column.priority'),
                 valuePath: 'priority',
-                cellComponent: 'table/cell/base',
+                cellComponent: 'table/cell/priority',
                 humanize: true,
                 resizable: true,
                 sortable: true,

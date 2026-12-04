@@ -3,6 +3,8 @@
     @resource={{@model}}
     @controller={{this}}
     @headerTitle={{or @model.name @model.street1}}
+    @headerIcon="location-dot"
+    @headerMeta={{this.headerMeta}}
     @actionButtons={{this.actionButtons}}
     @onPressCancel={{transition-to "management.places.index"}}
     @onOverlayReady={{fn (mut this.overlay)}}

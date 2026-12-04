@@ -2,6 +2,9 @@ import Component from '@glimmer/component';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
+import { getFleetOpsOptionLabel } from '../../helpers/get-fleet-ops-option-label';
+import formatTableDate from '@fleetbase/ember-ui/utils/format-table-date';
+import resourceRelation from '../../utils/relation-value';
 
 const warningSeverities = ['warning', 'error', 'critical', 'high'];
 
@@ -124,34 +127,77 @@ export default class DeviceDetailsComponent extends Component {
         return this.sensors.filter((sensor) => sensor.last_value || sensor.last_reading_at).length;
     }
 
+    /** Stat strip cells (part 9a.4): icon colour by meaning, no tinted tiles. */
     get metrics() {
+        const review = this.warningEventsCount + this.unprocessedEventsCount;
         return [
             {
+                key: 'connection',
                 label: this.intl.t('fleetops-ui.js.components.device.details.connection'),
                 value: this.connectionLabel,
                 icon: this.connectionStatus === 'online' ? 'signal' : 'power-off',
-                accentClass: this.connectionStatus === 'online' ? 'fleetops-connectivity-kpi-accent-green' : 'fleetops-connectivity-kpi-accent-rose',
+                tone: this.connectionStatus === 'online' ? 'normal' : this.connectionStatus === 'never_connected' ? 'empty' : 'warning',
             },
             {
+                key: 'sensors',
                 label: this.intl.t('fleetops-ui.js.components.device.details.sensors'),
                 value: this.sensorTotal ?? this.sensors.length,
                 meta: this.intl.t('fleetops-ui.js.components.device.details.active-count', { count: this.activeSensorsCount }),
                 icon: 'gauge-high',
-                accentClass: 'fleetops-connectivity-kpi-accent-blue',
+                tone: (this.sensorTotal ?? this.sensors.length) ? 'normal' : 'empty',
             },
             {
+                key: 'events',
                 label: this.intl.t('fleetops-ui.js.components.device.details.events'),
                 value: this.eventTotal ?? this.events.length,
-                meta: this.intl.t('fleetops-ui.js.components.device.details.review-count', { count: this.warningEventsCount + this.unprocessedEventsCount }),
+                meta: this.intl.t('fleetops-ui.js.components.device.details.review-count', { count: review }),
                 icon: 'bolt',
-                accentClass: this.warningEventsCount || this.unprocessedEventsCount ? 'fleetops-connectivity-kpi-accent-amber' : 'fleetops-connectivity-kpi-accent-green',
+                tone: review ? 'warning' : 'normal',
             },
             {
+                key: 'vehicle',
                 label: this.intl.t('fleetops-ui.js.components.device.details.vehicle'),
                 value: this.attachmentLabel,
                 icon: this.attachedVehicleName ? 'truck' : 'link-slash',
-                accentClass: this.attachedVehicleName ? 'fleetops-connectivity-kpi-accent-green' : 'fleetops-connectivity-kpi-accent-amber',
+                tone: this.attachedVehicleName ? 'normal' : 'warning',
             },
+        ];
+    }
+
+    get locale() {
+        return this.intl.primaryLocale;
+    }
+
+    get warranty() {
+        return resourceRelation(this.resource, 'warranty') ?? null;
+    }
+
+    get snapshotFields() {
+        const r = this.resource ?? {};
+        return [
+            { key: 'location', label: this.intl.t('fleetops-ui.components.device.details.location'), value: r.location ?? this.lastPositionLabel },
+            { key: 'last-seen', label: this.intl.t('fleetops-ui.components.device.panel-header.last-seen-label'), value: formatTableDate(this.lastSeenLabel, this.locale) },
+            { key: 'provider', label: this.intl.t('fleetops-ui.components.device.panel-header.provider-label'), value: this.providerLabel },
+            { key: 'signal', label: this.intl.t('fleetops-ui.components.device.panel-header.signal-label'), value: this.signalLabel },
+            { key: 'data-frequency', label: this.intl.t('device.fields.data-frequency'), value: r.data_frequency },
+            { key: 'firmware', label: this.intl.t('fleetops-ui.components.device.details.firmware'), value: this.firmwareLabel },
+            { key: 'installation-date', label: this.intl.t('device.fields.installation-date'), value: formatTableDate(r.installation_date, this.locale) },
+            { key: 'last-maintenance-date', label: this.intl.t('device.fields.last-maintenance-date'), value: formatTableDate(r.last_maintenance_date, this.locale) },
+        ];
+    }
+
+    get criticalFields() {
+        const r = this.resource ?? {};
+        return [
+            { key: 'type', label: this.intl.t('device.fields.device-type'), value: getFleetOpsOptionLabel('deviceTypes', r.type, this.intl) ?? r.type },
+            { key: 'model', label: this.intl.t('device.fields.device-model'), value: r.model },
+            { key: 'manufacturer', label: this.intl.t('device.fields.manufacturer'), value: r.manufacturer },
+            { key: 'serial', label: this.intl.t('device.fields.serial-number'), value: r.serial_number },
+            { key: 'device-id', label: 'Device ID', value: r.device_id },
+            { key: 'imei', label: 'IMEI', value: r.imei },
+            { key: 'imsi', label: 'IMSI', value: r.imsi },
+            { key: 'internal-id', label: this.intl.t('fleetops-ui.components.device.details.internal-id'), value: r.internal_id },
+            { key: 'notes', label: this.intl.t('device.fields.notes'), value: r.notes },
         ];
     }
 

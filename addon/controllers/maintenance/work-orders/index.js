@@ -105,7 +105,7 @@ export default class MaintenanceWorkOrdersIndexController extends Controller {
                 id: 'priority',
                 label: this.intl.t('column.priority'),
                 valuePath: 'priority',
-                cellComponent: 'cell/option-label',
+                cellComponent: 'table/cell/priority',
                 translationPrefix: 'fleetops-ui.components.work-order.details.',
                 humanize: true,
                 resizable: true,

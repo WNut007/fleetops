@@ -22,12 +22,13 @@ module('Integration | Component | device/panel-header', function (hooks) {
 
         assert.dom().includesText('BX-046');
         assert.dom().includesText('Offline');
-        assert.dom().includesText('18 Jun 2026, 15:28');
+        assert.dom().includesText('18 Jun 2026 15:28');
         assert.dom().includesText('Afaqy');
         assert.dom().includesText('864022084024776');
         assert.dom().includesText('CLD-06');
-        assert.dom('img').hasClass('rounded-md');
-        assert.dom('img').hasClass('shadow-sm');
+        assert.dom('[data-test-drawer-header-tile] img').exists('the shared 56px tile holds the photo (part 9a.4)');
+        // the type chip needs the fleet-ops option labels, which the test app does not load: provider, IMEI, vehicle, last online
+        assert.dom('[data-test-drawer-header-meta] .sc-meta-chip').exists({ count: 4 });
     });
 
     test('it falls back when device values are missing', async function (assert) {
@@ -53,13 +54,13 @@ module('Integration | Component | device/panel-header', function (hooks) {
 
         await render(hbs`<Device::PanelHeader @resource={{this.resource}} />`);
 
-        assert.dom().includesText('Recently Offline');
+        assert.dom('[data-test-drawer-header-status]').hasText('Recently offline');
     });
 
     test('it renders safe fallbacks without a resource', async function (assert) {
         await render(hbs`<Device::PanelHeader />`);
 
-        assert.dom().includesText('-');
+        assert.dom('[data-test-drawer-header-title]').hasText('—');
         assert.dom().includesText('Offline');
         assert.dom().includesText('No last online');
     });

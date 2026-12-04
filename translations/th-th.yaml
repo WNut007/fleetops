@@ -468,6 +468,12 @@ trailer:
     specialty: เฉพาะทาง
     other: อื่นๆ
 resource:
+  fuel-provider-connection: การเชื่อมต่อผู้ให้บริการน้ำมัน
+  fuel-provider-connections: การเชื่อมต่อผู้ให้บริการน้ำมัน
+  inspection-form: แบบฟอร์มตรวจสภาพ
+  inspection-forms: แบบฟอร์มตรวจสภาพ
+  inspection-submission: ผลการตรวจสภาพ
+  inspection-submissions: ผลการตรวจสภาพ
   asset: ทรัพย์สิน
   assets: ทรัพย์สิน
   trailer: หางพ่วง
@@ -4612,6 +4618,9 @@ fleetops-ui:
                 warranty-status: การรับประกันและสถานะ
             panel-header:
                 no-last-online: ไม่มีเวลาออนไลน์ล่าสุด
+                last-seen-label: พบล่าสุด
+                provider-label: ผู้ให้บริการ
+                signal-label: สัญญาณ
             panel-tabs:
                 events:
                     recent-device-events-warning-signals-and: เหตุการณ์อุปกรณ์ล่าสุด สัญญาณเตือน และสถานะการประมวลผล
@@ -10282,6 +10291,8 @@ fleetops-ui:
                 label: กำหนดเวลาแล้ว
     common:
         item-n: รายการที่ {n}
+        drivers-count: คนขับ {count} คน
+        vehicles-count: รถ {count} คัน
         current-odometer-unit: เลขไมล์ปัจจุบัน ({unit})
         fuel-reported-on: รายงานน้ำมันวันที่ {date}
 maintenance-schedule-options:

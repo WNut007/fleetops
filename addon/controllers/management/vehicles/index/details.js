@@ -1,6 +1,7 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { isArray } from '@ember/array';
+import relationCount from '@fleetbase/ember-ui/utils/relation-count';
 
 export default class ManagementVehiclesIndexDetailsController extends Controller {
     @service vehicleActions;
@@ -24,16 +25,19 @@ export default class ManagementVehiclesIndexDetailsController extends Controller
             {
                 id: 'devices',
                 route: 'management.vehicles.index.details.devices',
+                badge: relationCount(this.model, 'devices'),
                 label: this.intl.t('fleetops-ui.js.controllers.management.vehicles.index.details.devices'),
             },
             {
                 id: 'trailers',
                 route: 'management.vehicles.index.details.trailers',
+                badge: relationCount(this.model, 'trailers'),
                 label: this.intl.t('resource.trailers'),
             },
             {
                 id: 'equipment',
                 route: 'management.vehicles.index.details.equipment',
+                badge: relationCount(this.model, 'equipments'),
                 label: this.intl.t('resource.equipment'),
             },
             {

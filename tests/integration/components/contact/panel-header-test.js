@@ -6,21 +6,18 @@ import { hbs } from 'ember-cli-htmlbars';
 module('Integration | Component | contact/panel-header', function (hooks) {
     setupRenderingTest(hooks);
 
-    test('it renders', async function (assert) {
-        // Set any properties with this.set('myProperty', 'value');
-        // Handle any actions with this.set('myAction', function(val) { ... });
+    test('it renders the shared drawer header', async function (assert) {
+        this.set('resource', { name: 'บริษัท ทดสอบ จำกัด', phone: '+66811110000' });
 
+        await render(hbs`<Contact::PanelHeader @resource={{this.resource}} />`);
+
+        assert.dom('[data-test-drawer-header]').exists('part 9a.4: one shared header');
+        assert.dom('[data-test-drawer-header-title]').hasText('บริษัท ทดสอบ จำกัด');
+    });
+
+    test('it renders without a resource', async function (assert) {
         await render(hbs`<Contact::PanelHeader />`);
 
-        assert.dom().hasText('');
-
-        // Template block usage:
-        await render(hbs`
-      <Contact::PanelHeader>
-        template block text
-      </Contact::PanelHeader>
-    `);
-
-        assert.dom().hasText('template block text');
+        assert.dom('[data-test-drawer-header-title]').hasText('—');
     });
 });

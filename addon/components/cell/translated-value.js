@@ -52,6 +52,7 @@ export default class CellTranslatedValueComponent extends Component {
     }
 
     get emptyText() {
-        return this.args.column?.emptyText ?? '-';
+        const text = this.args.column?.emptyText;
+        return text === undefined || text === null || text === '-' ? '—' : text;
     }
 }

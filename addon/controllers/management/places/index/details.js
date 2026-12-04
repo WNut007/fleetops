@@ -7,6 +7,17 @@ export default class ManagementPlacesIndexDetailsController extends Controller {
     @service('universe/menu-service') menuService;
     @service hostRouter;
 
+    /** Drawer header meta chips (part 9a.4). */
+    get headerMeta() {
+        const place = this.model ?? {};
+        const address = [place.street1, place.city].filter(Boolean).join(', ');
+        return [
+            { icon: 'map-pin', text: address && address !== place.name ? address : null },
+            { icon: 'phone', text: place.phone },
+            { icon: 'hashtag', text: place.public_id },
+        ];
+    }
+
     get tabs() {
         const registeredTabs = this.menuService.getMenuItems('fleet-ops:component:place:details');
         return [

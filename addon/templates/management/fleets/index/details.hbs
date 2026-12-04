@@ -3,6 +3,9 @@
     @resource={{@model}}
     @controller={{this}}
     @headerTitle={{or @model.name}}
+    @headerIcon="user-group"
+    @headerStatus={{@model.status}}
+    @headerMeta={{this.headerMeta}}
     @actionButtons={{this.actionButtons}}
     @onPressCancel={{transition-to "management.fleets.index"}}
     @onOverlayReady={{fn (mut this.overlay)}}

@@ -1,6 +1,7 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { isArray } from '@ember/array';
+import relationCount from '@fleetbase/ember-ui/utils/relation-count';
 
 export default class ConnectivityDevicesIndexDetailsController extends Controller {
     @service('universe/menu-service') menuService;
@@ -21,10 +22,12 @@ export default class ConnectivityDevicesIndexDetailsController extends Controlle
             },
             {
                 route: 'connectivity.devices.index.details.sensors',
+                badge: relationCount(this.model, 'sensors'),
                 label: this.intl.t('resource.sensors'),
             },
             {
                 route: 'connectivity.devices.index.details.events',
+                badge: relationCount(this.model, 'events'),
                 label: this.intl.t('resource.device-events'),
             },
             ...(isArray(registeredTabs) ? registeredTabs : []),

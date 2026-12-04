@@ -4,6 +4,7 @@ import relationValue from '../../../utils/relation-value';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import fleetOpsOptions from '../../../utils/fleet-ops-options';
+import issueDisplayId from '../../../utils/issue-display-id';
 
 export default class ManagementIssuesIndexController extends Controller {
     @service issueActions;
@@ -104,6 +105,7 @@ export default class ManagementIssuesIndexController extends Controller {
                 label: this.intl.t('column.id'),
                 valuePath: 'public_id',
                 cellComponent: 'table/cell/anchor',
+                formatValue: issueDisplayId,
                 action: this.issueActions.transition.view,
                 permission: 'fleet-ops view issue',
                 resizable: true,
@@ -113,7 +115,7 @@ export default class ManagementIssuesIndexController extends Controller {
                 id: 'priority',
                 label: this.intl.t('column.priority'),
                 valuePath: 'priority',
-                cellComponent: 'table/cell/status',
+                cellComponent: 'table/cell/priority',
                 resizable: true,
                 sortable: true,
                 filterable: true,
@@ -191,7 +193,6 @@ export default class ManagementIssuesIndexController extends Controller {
                 cellComponent: 'cell/driver-identity',
                 permission: 'fleet-ops view driver',
                 action: this.issueActions.driverActions.panel.view,
-                emptyText: '-',
                 resourcePath: (issue) => relationValue(issue, 'driver') ?? buildIdentityStub(issue, { type: 'driver', load: () => issue.loadDriver?.() }),
                 resizable: true,
                 sortable: true,
@@ -208,7 +209,6 @@ export default class ManagementIssuesIndexController extends Controller {
                 cellComponent: 'cell/vehicle-identity',
                 permission: 'fleet-ops view vehicle',
                 action: this.issueActions.vehicleActions.panel.view,
-                emptyText: '-',
                 resourcePath: (issue) => relationValue(issue, 'vehicle') ?? buildIdentityStub(issue, { type: 'vehicle', load: () => issue.loadVehicle?.() }),
                 resizable: true,
                 sortable: true,

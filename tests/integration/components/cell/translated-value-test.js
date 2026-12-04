@@ -29,7 +29,7 @@ module('Integration | Component | cell/translated-value', function (hooks) {
         this.set('column', { valuePath: 'type', translationPrefix: 'trailer.types' });
         await render(hbs`<Cell::TranslatedValue @row={{this.row}} @column={{this.column}} />`);
 
-        assert.dom().hasText('-');
+        assert.dom().hasText('—');
     });
 
     test('it falls back to the raw value when no translation exists', async function (assert) {

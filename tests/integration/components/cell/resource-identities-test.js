@@ -15,7 +15,7 @@ module('Integration | Component | cell resource identities', function (hooks) {
         initialize(this.owner);
     });
 
-    test('vehicle identity puts the plate and the assigned driver on the one line, with no status text', async function (assert) {
+    test('vehicle identity: name on line 1, plate · driver on line 2 (part 9a.3), no status text', async function (assert) {
         this.set('vehicle', {
             resourceType: 'vehicle',
             displayName: 'Truck 104',
@@ -31,12 +31,12 @@ module('Integration | Component | cell resource identities', function (hooks) {
         assert.dom('[data-test-identity-cell]').exists({ count: 1 });
         assert.dom('[data-test-identity-label]').hasText('Truck 104');
         assert.dom('[data-test-resource-identity-image]').hasClass('h-5');
-        assert.dom('[data-test-resource-identity-status-dot]').hasClass('text-green-500');
+        assert.dom('[data-test-resource-identity-status-dot]').hasClass('text-status-online', 'status tokens (phase 3)');
         assert.dom('[data-test-resource-identity-meta-badge][data-badge-key="plate"]').hasText('ABC-123');
         assert.dom('[data-test-resource-identity-meta-badge][data-badge-key="driver"]').hasText('Ada Driver');
         assert.dom('[data-test-resource-identity-status-badge]').doesNotExist('the status badge is gone');
         assert.dom('[data-test-identity-cell]').doesNotIncludeText('Available');
-        assert.dom('[data-test-resource-identity-meta-row]').doesNotExist('no second line');
+        assert.dom('[data-test-identity-sub]').hasText('ABC-123 · Ada Driver', 'one muted second line, no pill chips');
     });
 
     test('driver identity shows the assigned vehicle badge and tones the dot by status', async function (assert) {
@@ -109,7 +109,7 @@ module('Integration | Component | cell resource identities', function (hooks) {
         this.set('column', { resourcePath: () => null });
 
         await render(hbs`<Cell::DriverIdentity @row={{this.row}} @column={{this.column}} />`);
-        assert.dom('[data-test-identity-empty-text]').hasText('-');
+        assert.dom('[data-test-identity-empty-text]').hasText('—');
 
         this.set('column', { resourcePath: () => null, emptyText: 'Unassigned' });
         await render(hbs`<Cell::DriverIdentity @row={{this.row}} @column={{this.column}} />`);

@@ -6,5 +6,5 @@
         {{/each}}
     </div>
 {{else}}
-    <div class="py-1 text-xs text-gray-500 dark:text-gray-400" data-test-resource-list-empty ...attributes>{{or @column.emptyText "-"}}</div>
+    <div class="sc-cell-empty py-1" data-test-resource-list-empty ...attributes>{{if (or (not @column.emptyText) (eq @column.emptyText "-")) "—" @column.emptyText}}</div>
 {{/if}}

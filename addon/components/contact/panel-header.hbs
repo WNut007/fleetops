@@ -1,30 +1,22 @@
-<div class="px-4 py-2">
-    <div class="flex flex-1 flex-row items-start justify-between">
-        <div class="flex flex-row space-x-3">
-            <div class="flex items-start justify-start rounded-full">
-                <Image src={{resource-image @resource.photo_url "contact"}} @fallbackSrc={{(placeholder-image "contact")}} alt={{@resource.name}} height="48" width="48" class="h-14 w-14 rounded-full shadow-sm" />
-                <Attach::Tooltip @class="clean" @animation="scale" @placement="top">
-                    <InputInfo @text={{@resource.name}} />
-                </Attach::Tooltip>
-            </div>
-            <div class="flex flex-col">
-                <h1 class="text-gray-900 dark:text-white font-semibold text-2xl">{{@resource.name}}</h1>
-                <Badge @status="info">{{titleize (humanize @resource.type)}}</Badge>
-            </div>
-        </div>
-        <div class="next-view-header-right">
-            <Layout::Resource::Panel::HeaderActions
-                @resource={{@resource}}
-                @saveTask={{@saveTask}}
-                @saveOptions={{@saveOptions}}
-                @saveDisabled={{@saveDisabled}}
-                @pojoResource={{@pojoResource}}
-                @authSchema={{@authSchema}}
-                @actionButtons={{@actionButtons}}
-                @onPressCancel={{@onPressCancel}}
-            >
-                {{yield}}
-            </Layout::Resource::Panel::HeaderActions>
-        </div>
-    </div>
-</div>
+{{! Shared drawer header (part 9a.4): photo tile, name, type + contact meta chips, buttons. }}
+<Layout::Resource::Panel::Identity
+    @round={{true}}
+    @resource={{@resource}}
+    @title={{@resource.name}}
+    @image={{resource-image @resource.photo_url "contact"}}
+    @fallbackSrc={{(placeholder-image "contact")}}
+    @saveTask={{@saveTask}}
+    @saveOptions={{@saveOptions}}
+    @saveDisabled={{@saveDisabled}}
+    @pojoResource={{@pojoResource}}
+    @authSchema={{@authSchema}}
+    @actionButtons={{@actionButtons}}
+    @onPressCancel={{@onPressCancel}}
+>
+    <:meta>
+        <MetaChip @faIcon="address-card" @text={{if @resource.type (smart-humanize @resource.type)}} />
+        <MetaChip @faIcon="phone" @text={{@resource.phone}} />
+        <MetaChip @faIcon="envelope" @text={{@resource.email}} />
+    </:meta>
+    <:default>{{yield}}</:default>
+</Layout::Resource::Panel::Identity>

@@ -24,7 +24,7 @@ export default class DevicePanelHeaderComponent extends Component {
             get(this.resource, 'imei') ??
             get(this.resource, 'serial_number') ??
             get(this.resource, 'public_id') ??
-            '-'
+            null
         );
     }
 

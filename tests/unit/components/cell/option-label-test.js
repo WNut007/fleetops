@@ -22,6 +22,6 @@ module('Unit | Component | cell/option-label', function () {
 
     test('falls back to the humanized value, and a dash for nothing', function (assert) {
         assert.strictEqual(optionLabel(intl, {}, 'in_progress'), 'In Progress');
-        assert.strictEqual(optionLabel(intl, {}, null), '-');
+        assert.strictEqual(optionLabel(intl, {}, null), '—');
     });
 });
