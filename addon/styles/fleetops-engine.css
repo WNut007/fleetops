@@ -3827,7 +3827,7 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
 .fleet-ops-control-hub-action small {
     margin-top: 0.125rem;
     font-size: 0.75rem;
-    line-height: 1.15rem;
+    line-height: 1.4rem; /* room for Thai tone marks (the card clips overflow) */
     color: #6b7280;
 }
 
