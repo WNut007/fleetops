@@ -1,4 +1,5 @@
-{{! The live map's search box (top left) and status filter (top right). Styles: fleetops-engine.css "Live map search". }}
+{{! The live map's search box and status filter, in the toolbar row above the map (operations/orders/index). Styles:
+    fleetops-engine.css "Live map toolbar row" + "Live map search". }}
 <div class="sc-lm-search" {{on "focusout" this.onFocusOut}} data-test-live-map-search>
     <div class="sc-lm-search-box">
         <PhIcon @name="magnifying-glass" @size="18" class="sc-lm-search-icon" />
@@ -78,7 +79,7 @@
     {{/if}}
 </div>
 
-<div class="sc-lm-chips" style={{this.chipsStyle}} role="group" aria-label={{t "fleetops-ui.components.map.search.filter"}} data-test-live-map-filter>
+<div class="sc-lm-chips" role="group" aria-label={{t "fleetops-ui.components.map.search.filter"}} data-test-live-map-filter>
     {{#each this.filterChips as |chip|}}
         <button
             type="button"

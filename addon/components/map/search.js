@@ -2,7 +2,6 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { htmlSafe } from '@ember/template';
 import { task, timeout } from 'ember-concurrency';
 import vehicleMotionState from '../../utils/vehicle-motion-state';
 import highlightParts from '../../utils/highlight-parts';
@@ -40,19 +39,18 @@ export function countVehicleStates(vehicles = []) {
 /**
  * The live map's search box and status filter (phase 3 part 4, mockup dash5.png).
  *
- * Top left: one box for order number / plate / vehicle code / driver / place, server-side (live/search, 5 per group,
+ * In the toolbar row above the map (part 9a-2), after the Map / Table / Board switch: one box for order number / plate / vehicle code / driver / place, server-side (live/search, 5 per group,
  * company and permission scoped), debounced 200 ms, "/" focuses it. Results are grouped (รถ / คนขับ / ออเดอร์ /
  * สถานที่) with the match highlighted and a status dot + word; ↑↓ Enter Esc. Picking a vehicle, driver or place
  * flies there and opens its card popup; an order selects its vehicle and draws its stops.
  *
- * Top right: ทั้งหมด / กำลังวิ่ง / จอด / ออฟไลน์ with counts (vehicles on the map) and the ชั้นข้อมูล menu.
+ * Right end of the toolbar row: ทั้งหมด / กำลังวิ่ง / จอด / ออฟไลน์ with counts (vehicles on the map) and the ชั้นข้อมูล menu.
  * The live map itself (mapManager.livemap) filters, flies and opens the popups.
  */
 export default class MapSearchComponent extends Component {
     @service fetch;
     @service intl;
     @service mapManager;
-    @service('order-list-overlay') orderPanel;
 
     @tracked query = '';
     @tracked results = null;
@@ -77,12 +75,6 @@ export default class MapSearchComponent extends Component {
     get filterChips() {
         const counts = countVehicleStates(this.liveMap?.vehicles ?? []);
         return FILTERS.map((key) => ({ key, count: counts[key], isSelected: this.filter === key }));
-    }
-
-    /** The chips sit left of the order panel while it is open. */
-    get chipsStyle() {
-        const right = this.orderPanel?.isOpen ? (Number(this.orderPanel.width) || 400) + 12 : 12;
-        return htmlSafe(`right: ${right}px;`);
     }
 
     get trimmedQuery() {

@@ -1,18 +1,22 @@
-<MapContainer::Topbar class="next-topbar-{{this.layout}}">
-    <MapContainer::ViewSwitch>
-        <FaIcon @icon="layer-group" class="mr-2 text-gray-400 dark:text-gray-600" />
-        <button type="button" id="ops-map-view-button" class="{{if (eq this.layout 'map') 'active'}}" {{on "click" (fn this.changeLayout "map")}}>{{t "common.map"}}</button>
-        <button type="button" id="ops-table-view-button" class="{{if (eq this.layout 'table') 'active'}} flex flex-row items-center relative" {{on "click" (fn this.changeLayout "table")}}>
-            <div class="mr-1.5">{{t "common.table"}}</div>
-            <Badge
-                class="flex items-center justify-center -mr-4"
-                @spanClass="rounded-full items-center justify-center h-5 min-w-[1.75rem] px-1.5 tabular-nums"
-                @hideStatusDot={{true}}
-                @status="info"
-            >{{format-number this.orders.meta.total allowEmpty=true}}</Badge>
+{{! Toolbar row (docs/ui-mockups/maptoolbar.png): a solid 52px band above the map, every control 34px on one line —
+    view switch, then (map layout) the search box, then the status chips + ชั้นข้อมูล on the right. Nothing of it floats
+    over the map. }}
+<MapContainer::Topbar class="next-topbar-{{this.layout}} sc-ops-toolbar">
+    <MapContainer::ViewSwitch class="sc-view-switch" role="group" aria-label={{t "fleetops-ui.templates.operations.orders.index.view-switch"}}>
+        <button type="button" id="ops-map-view-button" class="{{if (eq this.layout 'map') 'active'}}" aria-pressed={{if (eq this.layout "map") "true" "false"}} {{on "click" (fn this.changeLayout "map")}}>
+            <PhIcon @name="map-trifold" @size="16" />{{t "common.map"}}
         </button>
-        <button type="button" id="ops-kanban-view-button" class="{{if (eq this.layout 'kanban') 'active'}}" {{on "click" (fn this.changeLayout "kanban")}}>{{t "common.board"}}</button>
+        <button type="button" id="ops-table-view-button" class="{{if (eq this.layout 'table') 'active'}}" aria-pressed={{if (eq this.layout "table") "true" "false"}} {{on "click" (fn this.changeLayout "table")}}>
+            <PhIcon @name="table" @size="16" />{{t "common.table"}}
+            <CountBadge @count={{format-number this.orders.meta.total allowEmpty=true}} />
+        </button>
+        <button type="button" id="ops-kanban-view-button" class="{{if (eq this.layout 'kanban') 'active'}}" aria-pressed={{if (eq this.layout "kanban") "true" "false"}} {{on "click" (fn this.changeLayout "kanban")}}>
+            <PhIcon @name="columns" @size="16" />{{t "common.board"}}
+        </button>
     </MapContainer::ViewSwitch>
+    {{#if (eq this.layout "map")}}
+        <Map::Search />
+    {{/if}}
 </MapContainer::Topbar>
 
 {{! Each layout is built the first time it is shown and then kept mounted (hidden) for the rest of the
@@ -22,7 +26,6 @@
     <Map as |Map|>
         <Map.Container>
             <Map.Toolbar />
-            <Map.Search />
             <Map.LeafletLiveMap @isHidden={{not (eq this.layout "map")}} @onLoaded={{this.onLiveMapLoaded}} />
             <Map.OrderList />
             <Map.Drawer />

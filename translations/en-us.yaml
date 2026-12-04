@@ -708,6 +708,9 @@ map:
         scope: Scope
         zoom-in: Zoom in
         zoom-out: Zoom out
+        fit-fleet: Fit to fleet
+        view-group: Map view
+        action-group: Map actions
 
 activity:
     form:
@@ -7015,6 +7018,7 @@ fleetops-ui:
         operations:
             orders:
                 index:
+                    view-switch: View
                     hp:
                         create-your-first-order: Create your first order
                         orders-are-the-center-of-fleet: 'Orders are the center of Fleet-Ops: plan routes, assign drivers and vehicles, track progress, and collect proof.'

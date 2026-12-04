@@ -695,6 +695,9 @@ map:
     scope: ขอบเขต
     zoom-in: ซูมเข้า
     zoom-out: ซูมออก
+    fit-fleet: แสดงรถทั้งหมด
+    view-group: มุมมองแผนที่
+    action-group: การทำงานบนแผนที่
 activity:
   form:
     code: รหัส
@@ -6887,6 +6890,7 @@ fleetops-ui:
         operations:
             orders:
                 index:
+                    view-switch: มุมมอง
                     hp:
                         create-your-first-order: สร้างออเดอร์แรก
                         orders-are-the-center-of-fleet: 'ออเดอร์คือหัวใจของ Fleet-Ops: วางเส้นทาง มอบหมายคนขับและรถ ติดตามความคืบหน้า และเก็บหลักฐานการส่งมอบ'

@@ -15,6 +15,7 @@
  * @module services/map-adapter/leaflet
  */
 import themeColor from '../../utils/theme-color';
+import clearOfControls from '../../utils/map-control-clearance';
 import MapAdapterInterface from '../map-adapter-interface';
 import { isArray } from '@ember/array';
 import { debug } from '@ember/debug';
@@ -153,7 +154,7 @@ export default class LeafletAdapter extends MapAdapterInterface {
         if (!this._map) return;
         // Normalize bounds: accept [[swLat, swLng], [neLat, neLng]] or L.LatLngBounds
         const leafletBounds = bounds instanceof L.LatLngBounds ? bounds : L.latLngBounds(bounds);
-        this._map.fitBounds(leafletBounds, options);
+        this._map.fitBounds(leafletBounds, clearOfControls(this._map, options));
     }
 
     panTo(lat, lng, options = {}) {
@@ -710,7 +711,7 @@ export default class LeafletAdapter extends MapAdapterInterface {
 
         if (focusBounds) {
             try {
-                map.fitBounds(focusBounds, { paddingBottomRight: [0, 0], maxZoom: 16, animate: true });
+                map.fitBounds(focusBounds, clearOfControls(map, { paddingBottomRight: [0, 0], maxZoom: 16, animate: true }));
             } catch {
                 // noop
             }

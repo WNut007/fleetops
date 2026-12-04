@@ -8,6 +8,7 @@ import { Control as RoutingControl } from '@fleetbase/leaflet-routing-machine';
 import { getLayerById, findLayer, flyToLayer } from '../utils/leaflet';
 import isUuid from '@fleetbase/ember-core/utils/is-uuid';
 import ensureLeafletPluginsReady from '../utils/leaflet-plugin-loader';
+import clearOfControls from '../utils/map-control-clearance';
 
 export default class LeafletMapManagerService extends Service {
     @service leafletRoutingControl;
@@ -305,11 +306,14 @@ export default class LeafletMapManagerService extends Service {
             this.map.flyTo(waypoints[0], 18);
             this.map.once('moveend', () => this.map.panBy([200, 0]));
         } else {
-            this.map.fitBounds(waypoints, {
-                paddingBottomRight: [300, 0],
-                maxZoom: waypoints.length === 2 ? 15 : 14,
-                animate: true,
-            });
+            this.map.fitBounds(
+                waypoints,
+                clearOfControls(this.map, {
+                    paddingBottomRight: [300, 0],
+                    maxZoom: waypoints.length === 2 ? 15 : 14,
+                    animate: true,
+                })
+            );
             this.map.once('moveend', () => this.map.panBy([150, 0]));
         }
     }

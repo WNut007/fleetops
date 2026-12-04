@@ -9,7 +9,6 @@ export default class MapToolbarComponent extends Component {
     @service mapManager;
     @service orderListOverlay;
     @service mapDrawer;
-    @service globalSearch;
     @service fetch;
     @service liveMapPrefetch;
     @service location;
@@ -38,6 +37,11 @@ export default class MapToolbarComponent extends Component {
 
     @action zoomOut() {
         return this.mapManager.zoomOut?.();
+    }
+
+    /** Frame every positioned vehicle (the live map keeps the result clear of these controls). */
+    @action fitToFleet() {
+        return this.mapManager.livemap?.fitToFleet?.();
     }
 
     /** The only place the console asks the browser for the user's position (see utils/location-privacy). */

@@ -3893,20 +3893,16 @@ body[data-theme='dark'] .fleet-ops-hub-panel-title {
     overflow: hidden;
     font-size: 0.75rem;
     font-weight: 800;
-    line-height: 1rem;
+    line-height: 1.5; /* room for Thai tone marks: the line clips overflow */
     color: #111827;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .fleet-ops-control-hub-doc-copy small {
-    display: -webkit-box;
-    overflow: hidden;
     font-size: 0.6875rem;
-    line-height: 0.95rem;
+    line-height: 1.6; /* Thai vowels and tone marks need the height; the text wraps instead of a 1-line clamp */
     color: #6b7280;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
 }
 
 .fleet-ops-control-hub-tone-blue {
@@ -6536,7 +6532,7 @@ body[data-theme='dark'] .next-google-container-map .fleetops-google-draw-actions
     gap: 0.35rem;
     padding: 0.125rem 0.5rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: 2px; /* status tag */
     font-size: 0.7rem;
     font-weight: 600;
     line-height: 1.35;
@@ -16051,12 +16047,76 @@ a.sc-vcard-btn {
     font-size: 12.5px;
 }
 
-/* ── Live map search (phase 3 part 4): search box top left, status chips + layers top right ─────────────── */
+/* ── Live map toolbar row (part 9a-2, docs/ui-mockups/maptoolbar.png) ──────────────────────────────────────
+   One solid 52px band above the map: view switch · search box · (right) status chips + ชั้นข้อมูล, every control
+   34px high. The map starts below the band, so nothing of the toolbar floats over map content, and the on-map
+   control groups (map/toolbar) sit 12px from the map's own top-left corner. */
+body[data-theme] .next-map-container-topbar.sc-ops-toolbar {
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding: 0 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+}
+
+.sc-ops-toolbar.next-topbar-map ~ .fleetops-layout-pane .next-map-container.next-map-container-layout-map {
+    top: 52px;
+    height: calc(100% - 52px);
+    min-height: 0;
+}
+
+/* view switch: one 34px segmented control */
+body[data-theme] .sc-ops-toolbar .next-map-container-view-switch.sc-view-switch {
+    flex-shrink: 0;
+    gap: 2px;
+    height: 34px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    opacity: 1;
+}
+
+body[data-theme] .sc-ops-toolbar .sc-view-switch > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+body[data-theme] .sc-ops-toolbar .sc-view-switch > button:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+body[data-theme] .sc-ops-toolbar .sc-view-switch > button.active {
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    font-weight: 600;
+}
+
+body[data-theme] .sc-ops-toolbar .sc-view-switch > button .sc-count-badge {
+    margin-left: 2px;
+}
+
+/* ── Live map search (phase 3 part 4; in the toolbar row since 9a-2): forms.png field style ─────────────── */
 .sc-lm-search {
-    position: absolute;
-    top: 60px; /* level with the map toolbar, below the Map / Table / Board switch */
-    left: 72px;
-    width: min(440px, calc(100% - 96px));
+    position: relative;
+    flex: 0 1 440px;
+    min-width: 200px;
     z-index: 1000;
     font-family: var(--sc-font-sans, inherit);
 }
@@ -16064,23 +16124,26 @@ a.sc-vcard-btn {
 .sc-lm-search-box {
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 42px;
+    gap: 8px;
+    height: 34px;
     margin: 0;
-    padding: 0 12px;
+    padding: 0 8px 0 10px;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-bright, var(--border));
     border-radius: var(--radius, 4px);
-    box-shadow: var(--shadow-md);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
     cursor: text;
 }
 
 .sc-lm-search-box:focus-within {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
 }
 
 .sc-lm-search-icon {
     flex-shrink: 0;
+    width: 16px;
+    height: 16px;
     color: var(--text-muted);
 }
 
@@ -16128,7 +16191,10 @@ a.sc-vcard-btn {
 }
 
 .sc-lm-results {
-    margin-top: 4px;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: max(100%, 380px);
     max-height: min(460px, calc(100vh - 220px));
     overflow-y: auto;
     background: var(--surface);
@@ -16267,9 +16333,11 @@ a.sc-vcard-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    position: absolute;
+    top: calc(100% + 8px); /* just below the toolbar band, over the map but clear of the on-map controls */
+    left: 0;
     max-width: 100%;
     height: 30px;
-    margin-top: 6px;
     padding: 0 6px 0 10px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -16291,17 +16359,14 @@ a.sc-vcard-btn {
     color: var(--text);
 }
 
+/* status filter: one joined 34px segment (ทั้งหมด | กำลังวิ่ง | จอด | ออฟไลน์), then ชั้นข้อมูล as its own button */
 .sc-lm-chips {
-    position: absolute;
-    top: 12px;
-    right: 12px;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
+    flex-shrink: 0;
+    align-items: center;
+    margin-left: auto;
     z-index: 999;
     font-family: var(--sc-font-sans, inherit);
-    transition: right 0.2s ease;
 }
 
 .sc-lm-chip {
@@ -16313,25 +16378,42 @@ a.sc-vcard-btn {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius, 4px);
-    box-shadow: var(--shadow-sm);
-    color: var(--text);
+    box-shadow: none;
+    color: var(--text-dim);
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
 }
 
+.sc-lm-chips > .sc-lm-chip {
+    border-radius: 0;
+}
+
+.sc-lm-chips > .sc-lm-chip + .sc-lm-chip {
+    margin-left: -1px;
+}
+
+.sc-lm-chips > .sc-lm-chip:first-child {
+    border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.sc-lm-chips > .sc-lm-chip:nth-last-child(2) {
+    border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.sc-lm-chips > .ember-basic-dropdown {
+    margin-left: 8px;
+}
+
 .sc-lm-chip:hover {
     background: var(--surface-3);
+    color: var(--text);
 }
 
 .sc-lm-chip.is-selected {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-fg);
-}
-
-.sc-lm-chip.is-selected .sc-lm-chip-dot {
-    box-shadow: 0 0 0 1.5px var(--accent-fg);
+    background: var(--accent-bg);
+    color: var(--text);
+    font-weight: 600;
 }
 
 .sc-lm-chip-count {
@@ -16342,19 +16424,6 @@ a.sc-vcard-btn {
 .sc-lm-layers {
     margin-top: 4px;
     z-index: 1001;
-}
-
-/* the chips go under the search box when the map is too narrow for both on one line */
-@media (max-width: 1365px) {
-    .sc-lm-chips {
-        top: 110px;
-        left: 72px;
-        justify-content: flex-start;
-    }
-
-    .sc-lm-search:has(.sc-lm-route-chip) + .sc-lm-chips {
-        top: 146px;
-    }
 }
 
 /* ── Ship Code: live map order panel (docs/ui-mockups/orders.png) ──────────────────────────────────────────

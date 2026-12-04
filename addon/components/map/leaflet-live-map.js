@@ -16,6 +16,7 @@ import buildSearchRouteLayer from '../../utils/search-route-layer';
 import getModelName from '@fleetbase/ember-core/utils/get-model-name';
 import ensureLeafletPluginsReady, { hasLeafletPluginsReady } from '../../utils/leaflet-plugin-loader';
 import { FIT_VEHICLES_MAX_ZOOM, isZoom, positionedBounds } from '../../utils/map-default-view';
+import clearOfControls from '../../utils/map-control-clearance';
 
 export default class MapLeafletLiveMapComponent extends Component {
     liveViewportReloadDebounceMs = 300;
@@ -368,7 +369,7 @@ export default class MapLeafletLiveMapComponent extends Component {
         if (bounds.length === 1) {
             this.map.flyTo?.(bounds[0], Math.max(this.map.getZoom?.() ?? 0, 15), { duration: 0.8 });
         } else {
-            this.map.flyToBounds?.(bounds, { paddingTopLeft: [480, 90], paddingBottomRight: [80, 60], maxZoom: 15, duration: 0.8 });
+            this.map.flyToBounds?.(bounds, clearOfControls(this.map, { paddingTopLeft: [24, 24], paddingBottomRight: [80, 60], maxZoom: 15, duration: 0.8 }));
         }
         if (vehicle?.uuid && Array.isArray(vehicle.location)) this.openWhenLoaded.perform('vehicle', vehicle.uuid);
     }
@@ -594,6 +595,27 @@ export default class MapLeafletLiveMapComponent extends Component {
     }
 
     /**
+     * "Fit to fleet" (map toolbar): frame every vehicle with a position that the map has loaded, clear of the
+     * on-map controls. Falls back to the drivers when no vehicle has a position; does nothing without either.
+     *
+     * @return {Boolean} whether the view was fitted
+     */
+    @action fitToFleet() {
+        if (!this.map) return false;
+        const bounds = positionedBounds(this.vehicles) ?? positionedBounds(this.drivers);
+        if (!bounds) return false;
+
+        const options = { maxZoom: FIT_VEHICLES_MAX_ZOOM, padding: [40, 40], animate: true };
+        if (typeof this.mapManager.fitBounds === 'function' && this.mapManager.adapter) {
+            this.mapManager.fitBounds(bounds, options);
+        } else {
+            this.map.fitBounds?.(bounds, clearOfControls(this.map, options));
+        }
+
+        return true;
+    }
+
+    /**
      * When the company chose "Fit to my vehicles", frame every positioned
      * vehicle before the first viewport-filtered load. With no positioned
      * vehicles the map stays on the default view resolved by the location
@@ -618,7 +640,7 @@ export default class MapLeafletLiveMapComponent extends Component {
             if (typeof this.mapManager.fitBounds === 'function' && this.mapManager.adapter) {
                 this.mapManager.fitBounds(bounds, options);
             } else {
-                this.map?.fitBounds?.(bounds, options);
+                this.map?.fitBounds?.(bounds, clearOfControls(this.map, options));
             }
 
             return true;

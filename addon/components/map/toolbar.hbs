@@ -1,47 +1,62 @@
+{{! On-map controls (docs/ui-mockups/maptoolbar.png, user decision 4 Dec 2026): two vertical groups at the top left
+    of the map, 12px from its edges and 12px apart; nothing else floats beside them. Group 1 moves the view (zoom, fit
+    to fleet, my location), group 2 opens things (create order, active orders, service areas, scope). Search and the
+    layer/visibility menu live in the toolbar row above the map (Map::Search, "ชั้นข้อมูล"). }}
 <div class="next-map-container-toolbar-container sc-map-controls {{if @horizontal 'toolbar-container-horizontal'}} {{if (eq @position 'bottom') 'position-bottom'}}" ...attributes>
-    <div class="next-map-container-toolbar next-map-container-toolbar-zoom-control">
-        <div id="map-toolbar-zoom-in-button-wrapper">
-            <button
-                type="button"
-                id="map-toolbar-zoom-in-button"
-                class="toolbar-button"
-                aria-label={{t "map.toolbar.zoom-in"}}
-                data-sc-tooltip={{t "map.toolbar.zoom-in"}}
-                data-sc-tooltip-placement="right"
-                {{on "click" this.zoomIn}}
-            >
-                <FaIcon @icon="plus" @prefix="fas" />
-            </button>
-        </div>
-        <div id="map-toolbar-zoom-out-button-wrapper">
-            <button
-                type="button"
-                class="toolbar-button"
-                aria-label={{t "map.toolbar.zoom-out"}}
-                data-sc-tooltip={{t "map.toolbar.zoom-out"}}
-                data-sc-tooltip-placement="right"
-                {{on "click" this.zoomOut}}
-            >
-                <FaIcon @icon="minus" id="map-toolbar-zoom-out-button" @prefix="fas" />
-            </button>
-        </div>
-        <div id="map-toolbar-my-location-button-wrapper">
-            <button
-                type="button"
-                id="map-toolbar-my-location-button"
-                class="toolbar-button"
-                aria-label={{t "map.toolbar.my-location"}}
-                data-sc-tooltip={{t "map.toolbar.my-location"}}
-                data-sc-tooltip-placement="right"
-                disabled={{this.locateUser.isRunning}}
-                data-test-my-location
-                {{on "click" (perform this.locateUser)}}
-            >
-                <FaIcon @icon={{if this.locateUser.isRunning "spinner" "location-arrow"}} @spin={{this.locateUser.isRunning}} @prefix="fas" />
-            </button>
-        </div>
+    <div class="next-map-container-toolbar next-map-container-toolbar-zoom-control sc-map-control-group" role="group" aria-label={{t "map.toolbar.view-group"}} data-test-map-view-controls>
+        <button
+            type="button"
+            id="map-toolbar-zoom-in-button"
+            class="toolbar-button"
+            aria-label={{t "map.toolbar.zoom-in"}}
+            data-sc-tooltip={{t "map.toolbar.zoom-in"}}
+            data-sc-tooltip-placement="right"
+            {{on "click" this.zoomIn}}
+        >
+            <PhIcon @name="plus" @size="18" />
+        </button>
+        <button
+            type="button"
+            id="map-toolbar-zoom-out-button"
+            class="toolbar-button"
+            aria-label={{t "map.toolbar.zoom-out"}}
+            data-sc-tooltip={{t "map.toolbar.zoom-out"}}
+            data-sc-tooltip-placement="right"
+            {{on "click" this.zoomOut}}
+        >
+            <PhIcon @name="minus" @size="18" />
+        </button>
+        <button
+            type="button"
+            id="map-toolbar-fit-fleet-button"
+            class="toolbar-button"
+            aria-label={{t "map.toolbar.fit-fleet"}}
+            data-sc-tooltip={{t "map.toolbar.fit-fleet"}}
+            data-sc-tooltip-placement="right"
+            data-test-fit-fleet
+            {{on "click" this.fitToFleet}}
+        >
+            <PhIcon @name="arrows-out" @size="18" />
+        </button>
+        <button
+            type="button"
+            id="map-toolbar-my-location-button"
+            class="toolbar-button"
+            aria-label={{t "map.toolbar.my-location"}}
+            data-sc-tooltip={{t "map.toolbar.my-location"}}
+            data-sc-tooltip-placement="right"
+            disabled={{this.locateUser.isRunning}}
+            data-test-my-location
+            {{on "click" (perform this.locateUser)}}
+        >
+            {{#if this.locateUser.isRunning}}
+                <Spinner />
+            {{else}}
+                <PhIcon @name="navigation-arrow" @size="18" />
+            {{/if}}
+        </button>
     </div>
-    <div class="next-map-container-toolbar-panel next-map-container-toolbar-actions">
+    <div class="next-map-container-toolbar-panel next-map-container-toolbar-actions sc-map-control-group" role="group" aria-label={{t "map.toolbar.action-group"}} data-test-map-action-controls>
         {{#let (cannot "fleet-ops create order") as |unauthorized|}}
             {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.create-order")) (t "common.create-order")) as |label|}}
                 <button
@@ -54,23 +69,7 @@
                     disabled={{unauthorized}}
                     {{on "click" (transition-to "operations.orders.index.new")}}
                 >
-                    <FaIcon @icon="paper-plane" />
-                </button>
-            {{/let}}
-        {{/let}}
-        {{#let (cannot "fleet-ops list order") as |unauthorized|}}
-            {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.search")) (t "common.search")) as |label|}}
-                <button
-                    type="button"
-                    id="map-toolbar-search-button"
-                    class="toolbar-button {{if unauthorized 'unauthorized'}}"
-                    aria-label={{label}}
-                    data-sc-tooltip={{label}}
-                    data-sc-tooltip-placement="right"
-                    disabled={{unauthorized}}
-                    {{on "click" this.globalSearch.toggle}}
-                >
-                    <FaIcon @icon="search" />
+                    <PhIcon @name="paper-plane" @size="18" />
                 </button>
             {{/let}}
         {{/let}}
@@ -85,7 +84,7 @@
                     data-sc-tooltip-placement="right"
                     {{on "click" this.orderListOverlay.toggle}}
                 >
-                    <FaIcon @icon="layer-group" />
+                    <PhIcon @name="list" @size="18" />
                     {{#if this.displayedActiveOrderCount}}
                         <span class="active-orders-count sc-map-count-chip" data-test-active-orders-count>{{this.activeOrderBadge}}</span>
                     {{/if}}
@@ -101,7 +100,7 @@
                         data-sc-tooltip={{unless dd.isOpen label}}
                         data-sc-tooltip-placement="right"
                     >
-                        <FaIcon @icon="map-marked-alt" />
+                        <PhIcon @name="polygon" @size="18" />
                     </dd.Trigger>
                     <dd.Content>
                         <Map::Toolbar::ZonesPanel @dd={{dd}} />
@@ -109,19 +108,6 @@
                 </BasicDropdown>
             {{/let}}
         {{/let}}
-        <BasicDropdown id="map-toolbar-visibility-controls-button" @horizontalPosition="right" @calculatePosition={{this.calculatePosition}} @renderInPlace={{true}} as |dd|>
-            <dd.Trigger
-                class="toolbar-button"
-                aria-label={{t "map.toolbar.visibility"}}
-                data-sc-tooltip={{unless dd.isOpen (t "map.toolbar.visibility")}}
-                data-sc-tooltip-placement="right"
-            >
-                <FaIcon @icon="eye" />
-            </dd.Trigger>
-            <dd.Content>
-                <Map::Toolbar::VisibilityControlPanel @dd={{dd}} />
-            </dd.Content>
-        </BasicDropdown>
         <button
             type="button"
             id="map-toolbar-live-map-drawer-button"
@@ -131,7 +117,7 @@
             data-sc-tooltip-placement="right"
             {{on "click" this.mapDrawer.toggle}}
         >
-            <FaIcon @icon="binoculars" />
+            <PhIcon @name="binoculars" @size="18" />
         </button>
     </div>
 </div>
