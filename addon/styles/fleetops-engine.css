@@ -16048,13 +16048,22 @@ a.sc-vcard-btn {
 }
 
 /* ── Live map toolbar row (part 9a-2, docs/ui-mockups/maptoolbar.png) ──────────────────────────────────────
-   One solid 52px band above the map: view switch · search box · (right) status chips + ชั้นข้อมูล, every control
-   34px high. The map starts below the band, so nothing of the toolbar floats over map content, and the on-map
+   One solid 56px band above the map (9a-2 review: 56px, no strip under it — #map-topbar-container was 40px while
+   the map started 52px down): view switch · search box · (right) status chips + ชั้นข้อมูล, every control 34px high,
+   vertically centred. The map starts below the band, so nothing of the toolbar floats over map content, and the on-map
    control groups (map/toolbar) sit 12px from the map's own top-left corner. */
+#map-topbar-container:has(> .sc-ops-toolbar),
+#map-topbar-container.sc-ops-toolbar {
+    height: 56px;
+}
+
 body[data-theme] .next-map-container-topbar.sc-ops-toolbar {
+    box-sizing: border-box;
     align-items: center;
     gap: 12px;
-    height: 52px;
+    height: 56px;
+    min-height: 56px;
+    margin: 0;
     padding: 0 12px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -16062,8 +16071,8 @@ body[data-theme] .next-map-container-topbar.sc-ops-toolbar {
 }
 
 .sc-ops-toolbar.next-topbar-map ~ .fleetops-layout-pane .next-map-container.next-map-container-layout-map {
-    top: 52px;
-    height: calc(100% - 52px);
+    top: 56px;
+    height: calc(100% - 56px);
     min-height: 0;
 }
 

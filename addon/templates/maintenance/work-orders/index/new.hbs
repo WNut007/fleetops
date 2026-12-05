@@ -1,7 +1,7 @@
 <Layout::Resource::Panel
     @resource={{this.workOrder}}
     @controller={{this}}
-    @headerTitle={{t "common.create-new-resource" resource=(lowercase (t "resource.work-order"))}}
+    @headerTitle={{t "common.create-new-resource" resource=(t "resource.work-order")}}
     @saveTask={{this.save}}
     @onPressCancel={{transition-to "maintenance.work-orders.index"}}
     @onOverlayReady={{fn (mut this.overlay)}}

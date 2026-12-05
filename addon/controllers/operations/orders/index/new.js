@@ -28,6 +28,7 @@ export default class OperationsOrdersIndexNewController extends Controller {
     get actionButtons() {
         return [
             {
+                id: 'import',
                 text: this.intl.t('common.import'),
                 icon: 'upload',
                 type: 'magic',

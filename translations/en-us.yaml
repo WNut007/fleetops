@@ -1013,6 +1013,7 @@ fleet:
         select-status: Select status
         select-status-fleet: Select the status of the fleet.
         select-vendor: Select vendor to assign fleet to
+        vendor: Vendor
         select-zone: Select zone to assign fleet to
         service-title: Assign to Service Area
         task-mission-title: Task/ Mission

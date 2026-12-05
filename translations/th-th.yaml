@@ -985,7 +985,8 @@ fleet:
     select-service: เลือกพื้นที่ให้บริการของ Fleet
     select-status: เลือกสถานะ
     select-status-fleet: เลือกสถานะของ Fleet
-    select-vendor: เลือก Vendor ของ Fleet
+    select-vendor: เลือกผู้ให้บริการของ Fleet
+    vendor: ผู้ให้บริการ (Vendor)
     select-zone: เลือกโซนของ Fleet
     service-title: กำหนดพื้นที่ให้บริการ
     task-mission-title: งาน / ภารกิจ
@@ -1056,7 +1057,7 @@ order:
     no-route-details: ไม่มีรายละเอียดเส้นทาง
     no-order-linked: ปัญหานี้ไม่ได้เชื่อมโยงกับออเดอร์
   fields:
-    ad-hoc: Ad-hoc
+    ad-hoc: งานด่วน (Ad-hoc)
     ad-hoc-help-text: เปิด Ad-hoc เพื่อให้ระบบแจ้งคนขับที่อยู่ใกล้จุดรับ คนขับที่ว่างคนแรกรับงานได้ เป็นทางเลือกแทนการมอบหมายคนขับเองสำหรับออเดอร์เร่งด่วน
     add-entity: เพิ่มรายการสินค้า
     add-item-button: เพิ่มรายการ
@@ -1083,7 +1084,7 @@ order:
     customer: ลูกค้า
     customer-help-text: เลือกลูกค้าของออเดอร์นี้ (ไม่บังคับ) ถ้าเป็นลูกค้าใหม่ ใช้ปุ่ม 'ลูกค้าใหม่' ด้านบน
     customer-placeholder: เลือกลูกค้า
-    dispatch: Dispatch
+    dispatch: ส่งงานทันที
     dispatch-help-text: เปิดเพื่อ Dispatch ออเดอร์นี้ทันทีหลังสร้าง
     documents-panel-title: เอกสารและไฟล์
     dropoff: จุดส่ง

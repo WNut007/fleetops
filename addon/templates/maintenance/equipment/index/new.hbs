@@ -1,7 +1,7 @@
 <Layout::Resource::Panel
     @resource={{this.equipment}}
     @controller={{this}}
-    @headerTitle={{t "common.create-new-resource" resource=(lowercase (t "resource.equipment"))}}
+    @headerTitle={{t "common.create-new-resource" resource=(t "resource.equipment")}}
     @saveTask={{this.save}}
     @onPressCancel={{transition-to "maintenance.equipment.index"}}
     @onOverlayReady={{fn (mut this.overlay)}}

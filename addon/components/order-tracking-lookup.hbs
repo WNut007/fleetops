@@ -5,7 +5,7 @@
                 <Button @icon="rotate" @text={{t "fleetops-ui.components.order-tracking-lookup.lookup-another-order"}} @onClick={{this.lookupAnother}} />
             </div>
         {{/if}}
-        <div class="border border-gray-200 text-black dark:text-white bg-gray-100 dark:border-gray-700 dark:bg-gray-900 rounded-lg shadow-sm {{unless this.order 'p-4'}}">
+        <div class="border border-gray-200 text-black dark:text-white sc-surface-box dark:border-gray-700 rounded-lg shadow-sm {{unless this.order 'p-4'}}">
             {{#if this.order}}
                 {{#let this.order as |order|}}
                     <div class="customer-order-details-container render-in-place">
