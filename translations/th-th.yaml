@@ -3442,6 +3442,12 @@ part:
     edit: แก้ไขอะไหล่
     delete: ลบอะไหล่
 orchestrator:
+  run: "รัน"
+  cancel: "ยกเลิก"
+  run-selected: "รัน {count} ออเดอร์ที่เลือก"
+  run-all-confirm: "รัน Orchestrator กับ {count} ออเดอร์ที่ตรงตัวกรอง?"
+  run-all-body: "ไม่ได้เลือกออเดอร์ไว้ จะรันกับทุกออเดอร์ที่ตรงกับคำค้นและตัวกรองตอนนี้ ไม่ใช่เฉพาะที่โหลดไว้"
+  run-all-capped: "รันได้ครั้งละ {count} ออเดอร์ จาก {total} ที่ตรงตัวกรอง (ใหม่สุดก่อน)"
   searching: "กำลังค้นหา…"
   found-count: "พบ {count} รายการ"
   loaded-of-total: "{loaded} จาก {total}"

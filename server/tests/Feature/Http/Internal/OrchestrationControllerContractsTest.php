@@ -222,6 +222,15 @@ class FleetOpsOrchestrationQueryFake
 
     public int $countResult = 0;
 
+    public array $pluckResult = [];
+
+    public function pluck(...$arguments): Collection
+    {
+        $this->calls[] = ['pluck', $arguments];
+
+        return new Collection($this->pluckResult);
+    }
+
     public function count(): int
     {
         $this->calls[] = ['count', []];
@@ -1158,3 +1167,16 @@ test('orchestration optimize routes falls back to the route sequencer with a war
     'unavailable solver' => ['throwing', 'orchestration unavailable'],
     'unregistered'       => ['missing', 'No orchestration engine is registered as "missing".'],
 ]);
+
+test('orchestration orders endpoint returns every matching id for a run with nothing ticked', function () {
+    $controller                          = fleetopsOrchestrationCommitController();
+    $controller->orderQuery              = new FleetOpsOrchestrationQueryFake();
+    $controller->orderQuery->countResult = 1658;
+    $controller->orderQuery->pluckResult = ['order_new', 'order_old'];
+
+    $request = Request::create('/orchestrator/orders', 'GET', ['unassigned' => '1', 'ids_only' => '1', 'filter' => 'urgent']);
+    app()->instance('request', $request);
+    $response = $controller->orders($request);
+
+    expect($response->getData(true))->toBe(['ids' => ['order_new', 'order_old'], 'total' => 1658, 'capped' => false]);
+});

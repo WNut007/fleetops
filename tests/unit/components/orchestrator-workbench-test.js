@@ -22,13 +22,16 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
             'fleet-ops/settings/orchestrator-card-fields': { settings: null },
         };
         this.posts = [];
+        this.gets = [];
+        this.confirms = [];
         this.runResult = { assignments: [], unassigned: [] };
         this.warnings = [];
 
         this.owner.register(
             'service:fetch',
             class extends Service {
-                get(url) {
+                get(url, params) {
+                    context.gets.push({ url, params });
                     const response = context.responses[url];
                     return response instanceof Error ? Promise.reject(response) : Promise.resolve(response);
                 }
@@ -76,6 +79,14 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
             }
         );
         this.owner.register(
+            'service:modalsManager',
+            class extends Service {
+                confirm(options) {
+                    context.confirms.push(options);
+                }
+            }
+        );
+        this.owner.register(
             'service:intl',
             class extends Service {
                 t(key) {
@@ -93,6 +104,8 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
                 fetch: lookup('fetch'),
                 notifications: lookup('notifications'),
                 intl: lookup('intl'),
+                modalsManager: lookup('modalsManager'),
+                _clearRoutingControls: { value: () => {} },
                 _drawRoutingControls: { value: () => {} },
                 // plain class fields the constructor would set
                 selectedOrderIds: { value: new TrackedIdSet() },
@@ -150,5 +163,49 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
         assert.deepEqual(this.warnings, [this.runResult.warning]);
         assert.strictEqual(workbench.orchestratorRunMessage, this.runResult.warning);
         assert.deepEqual(workbench.routeSummaries, { vehicle_one: { duration: 900, distance: 4200 } });
+    });
+
+    test('with orders ticked, a run uses exactly the selection (no id lookup)', async function (assert) {
+        const workbench = await this.createWorkbench();
+        workbench.selectedOrderIds.add('order_a');
+        workbench.selectedOrderIds.add('order_b');
+
+        workbench.requestRun();
+        await workbench.runOrchestration.last;
+
+        assert.strictEqual(this.confirms.length, 0, 'no confirm for a selection');
+        assert.deepEqual(this.posts[0].payload.order_ids, ['order_a', 'order_b']);
+        assert.false(
+            this.gets.some((g) => g.params?.ids_only),
+            'no server id lookup'
+        );
+    });
+
+    test('with nothing ticked, the run asks first and then runs on every order matching the filters', async function (assert) {
+        this.responses['fleet-ops/orchestrator/orders'] = { ids: ['order_1', 'order_2', 'order_3'], total: 3, capped: false };
+        const workbench = await this.createWorkbench();
+        workbench.ordersTotal = 1658;
+        workbench.orderQuery = { q: 'bkk', filter: 'urgent', country: null, type: null, status: null, date: null };
+
+        workbench.requestRun();
+        assert.strictEqual(this.confirms.length, 1, 'a confirm is shown');
+        assert.strictEqual(this.confirms[0].title, 'orchestrator.run-all-confirm');
+        assert.strictEqual(this.posts.length, 0, 'nothing runs before the confirm');
+
+        this.confirms[0].confirm({ done() {} });
+        await workbench.runOrchestration.last;
+
+        const lookup = this.gets.find((g) => g.params?.ids_only);
+        assert.ok(lookup, 'the ids come from the server');
+        assert.strictEqual(lookup.params.q, 'bkk');
+        assert.strictEqual(lookup.params.filter, 'urgent');
+        assert.deepEqual(this.posts[0].payload.order_ids, ['order_1', 'order_2', 'order_3']);
+    });
+
+    test('the run button names the selection count', async function (assert) {
+        const workbench = await this.createWorkbench();
+        assert.strictEqual(workbench.runButtonText, 'orchestrator.run-orchestration');
+        workbench.selectedOrderIds.add('order_a');
+        assert.strictEqual(workbench.runButtonText, 'orchestrator.run-selected');
     });
 });

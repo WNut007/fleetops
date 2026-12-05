@@ -108,6 +108,16 @@ class OrchestrationController extends Controller
         // Workbench search / chips / advanced filters run here so they cover every order, not only the loaded page.
         $this->applyWorkbenchOrderFilters($query, $request);
 
+        // "Run with nothing ticked": the ids of every order matching the search/filters (no relations loaded),
+        // newest first, capped at 5000, with the full total so the client can say how many it will run.
+        if ($request->boolean('ids_only')) {
+            $max   = 5000;
+            $total = (int) (clone $query)->count();
+            $ids   = (clone $query)->orderBy('orders.created_at', 'desc')->orderBy('orders.uuid', 'desc')->limit($max)->pluck('orders.public_id')->values()->all();
+
+            return response()->json(['ids' => $ids, 'total' => $total, 'capped' => $total > $max]);
+        }
+
         $limit  = min(max((int) $request->input('limit', 500), 1), 1000);
         $offset = max((int) $request->input('offset', 0), 0);
         // The total is counted on the first page only; the client keeps it while it loads more.

@@ -3553,6 +3553,12 @@ part:
         delete: Delete Part
 
 orchestrator:
+  run: "Run"
+  cancel: "Cancel"
+  run-selected: "Run {count} selected orders"
+  run-all-confirm: "Run Orchestrator on {count} orders matching the filters?"
+  run-all-body: "No orders are ticked. This runs on every order matching the current search and filters, not only the loaded ones."
+  run-all-capped: "A run takes up to {count} orders; {total} match the filters (newest first)."
   searching: "Searching…"
   found-count: "{count} found"
   loaded-of-total: "{loaded} of {total}"

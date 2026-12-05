@@ -63,6 +63,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
     @tracked ordersLoadedOnce = false;
     /** Every order seen this session (loaded pages, selected or planned orders fetched by id), by public_id. */
     _orderIndex = new Map();
+    /** Order ids of the run in progress (selection, else every order matching the filters); null between runs. */
+    _runOrderIds = null;
     @tracked availableVehicles = [];
     @tracked availableDrivers = [];
     @tracked availableEngines = [];
@@ -232,11 +234,15 @@ export default class OrchestratorWorkbenchComponent extends Component {
     @task *ensureOrders(ids = []) {
         const missing = [...new Set(ids)].filter((id) => id && !this._orderIndex.has(id));
         if (!missing.length) return;
-        try {
-            const result = yield this.fetch.get('fleet-ops/orchestrator/orders', { ids: missing.join(','), limit: Math.min(missing.length, 1000) });
-            this._remember(result?.orders ?? []);
-        } catch {
-            // the plan still lists the assignment; the card just lacks details
+        // 200 ids per request keeps the URL short (a run on every matching order can plan well over 1000)
+        for (let i = 0; i < missing.length; i += 200) {
+            const chunk = missing.slice(i, i + 200);
+            try {
+                const result = yield this.fetch.get('fleet-ops/orchestrator/orders', { ids: chunk.join(','), limit: chunk.length });
+                this._remember(result?.orders ?? []);
+            } catch {
+                // the plan still lists the assignment; the card just lacks details
+            }
         }
     }
 
@@ -329,6 +335,48 @@ export default class OrchestratorWorkbenchComponent extends Component {
      * Run all configured phases in sequence. If no phases are configured,
      * falls back to a single legacy 'allocate' run.
      */
+    /**
+     * The run button (review round B, user 6 Dec). With ticked orders: run on the selection. With nothing ticked:
+     * confirm "รัน Orchestrator กับ N ออเดอร์ที่ตรงตัวกรอง?" and run on EVERY order matching the search/filters (ids
+     * from the server), not only the loaded page.
+     */
+    @action requestRun() {
+        if (this.selectedOrderIds.size > 0) {
+            this.runOrchestration.perform();
+            return;
+        }
+        const count = this.ordersTotal ?? this.unassignedOrders.length;
+        if (!count) {
+            this.runOrchestration.perform();
+            return;
+        }
+        this.modalsManager.confirm({
+            title: this.intl.t('orchestrator.run-all-confirm', { count: Number(count).toLocaleString('en-US') }),
+            body: this.intl.t('orchestrator.run-all-body'),
+            acceptButtonText: this.intl.t('orchestrator.run'),
+            declineButtonText: this.intl.t('orchestrator.cancel'),
+            confirm: (modal) => {
+                modal.done();
+                this.runOrchestration.perform();
+            },
+        });
+    }
+
+    get runButtonText() {
+        const selected = this.selectedOrderIds.size;
+        if (selected > 0) return this.intl.t('orchestrator.run-selected', { count: selected.toLocaleString('en-US') });
+        return this.phaseCount ? this.intl.t('orchestrator.run-phases', { count: this.phaseCount }) : this.intl.t('orchestrator.run-orchestration');
+    }
+
+    /** Every matching order's id for a run with nothing ticked (server-side, same search/filters as the list). */
+    @task *_matchingOrderIds() {
+        const result = yield this.fetch.get('fleet-ops/orchestrator/orders', { ...this._orderQueryParams(), ids_only: 1 });
+        if (result?.capped) {
+            this.notifications.warning(this.intl.t('orchestrator.run-all-capped', { count: (result.ids ?? []).length, total: result.total }));
+        }
+        return result?.ids ?? [];
+    }
+
     @task *runOrchestration() {
         // Clear any routing controls from a previous run before starting a new one
         this._clearRoutingControls();
@@ -341,7 +389,18 @@ export default class OrchestratorWorkbenchComponent extends Component {
         this.runError = null;
         const phasesToRun = this.phases.length > 0 ? this.phases : [this._legacyPhase()];
 
-        yield this._executePhases.perform(phasesToRun);
+        // fixed for every phase of this run: the selection, else all orders matching the search/filters
+        try {
+            this._runOrderIds = this.selectedOrderIds.size > 0 ? this.selectedOrderIds.toArray() : yield this._matchingOrderIds.perform();
+        } catch (error) {
+            this.runError = error?.message ?? String(error);
+            return;
+        }
+        try {
+            yield this._executePhases.perform(phasesToRun);
+        } finally {
+            this._runOrderIds = null;
+        }
     }
 
     @task *_executePhases(phases) {
@@ -355,8 +414,9 @@ export default class OrchestratorWorkbenchComponent extends Component {
     }
 
     @task *_runSinglePhase(phase) {
-        // The full selection (also orders selected on another search or page); without a selection, the loaded orders.
-        const orderIds = this.selectedOrderIds.size > 0 ? this.selectedOrderIds.toArray() : this.unassignedOrders.map((o) => o.public_id);
+        // Decided once per run in runOrchestration (selection, else every order matching the filters); a phase run
+        // on its own falls back to the selection, else the loaded orders.
+        const orderIds = this._runOrderIds ?? (this.selectedOrderIds.size > 0 ? this.selectedOrderIds.toArray() : this.unassignedOrders.map((o) => o.public_id));
 
         const vehicleIdsFromVehicleTab = [...this.selectedVehicleIds];
         const vehicleIdsFromDriverTab = [...this.selectedDriverIds]
@@ -510,7 +570,7 @@ export default class OrchestratorWorkbenchComponent extends Component {
 
     @action onRunPhases(phases) {
         this.phases = phases;
-        this.runOrchestration.perform();
+        this.requestRun();
     }
 
     _legacyPhase() {

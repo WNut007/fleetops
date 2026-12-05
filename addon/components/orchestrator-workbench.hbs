@@ -43,11 +43,12 @@
             {{else}}
                 <Button
                     @icon="bolt"
-                    @text={{if this.phaseCount (t "orchestrator.run-phases" count=this.phaseCount) (t "orchestrator.run-orchestration")}}
+                    @text={{this.runButtonText}}
                     @type="primary"
                     @size="sm"
                     @isLoading={{this.runOrchestration.isRunning}}
-                    @onClick={{perform this.runOrchestration}}
+                    @onClick={{this.requestRun}}
+                    data-test-orchestrator-run
                 />
             {{/if}}
 
