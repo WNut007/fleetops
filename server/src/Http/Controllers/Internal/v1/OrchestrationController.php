@@ -105,6 +105,14 @@ class OrchestrationController extends Controller
             $query->whereNull('vehicle_assigned_uuid');
         }
 
+        // Workbench search / chips / advanced filters run here so they cover every order, not only the loaded page.
+        $this->applyWorkbenchOrderFilters($query, $request);
+
+        $limit  = min(max((int) $request->input('limit', 500), 1), 1000);
+        $offset = max((int) $request->input('offset', 0), 0);
+        // The total is counted on the first page only; the client keeps it while it loads more.
+        $total = $offset === 0 && $request->boolean('with_total') ? (int) (clone $query)->count() : null;
+
         $query->with([
             'payload.entities',
             'payload.waypoints',
@@ -124,12 +132,105 @@ class OrchestrationController extends Controller
             'customFieldValues.customField',
         ]);
 
-        $limit  = min((int) $request->input('limit', 500), 1000);
+        if ($request->filled('offset') || $request->filled('with_total')) {
+            // paged: newest first with a stable tie-break, so pages never overlap
+            $query->orderBy('orders.created_at', 'desc')->orderBy('orders.uuid', 'desc');
+            if ($offset > 0) {
+                $query->offset($offset);
+            }
+        }
         $orders = $query->limit($limit)->get();
 
-        return response()->json([
-            'orders' => OrchestratorOrderResource::collection($orders)->resolve(),
-        ]);
+        $body = ['orders' => OrchestratorOrderResource::collection($orders)->resolve()];
+        if ($total !== null) {
+            $body['total'] = $total;
+        }
+
+        return response()->json($body);
+    }
+
+    /**
+     * Workbench filters for the orders endpoint (all optional):
+     * q            tracking number, public / internal id, pickup or dropoff name, street, city, postcode
+     * filter       scheduled | urgent (priority >= 75) | unassigned (no vehicle and no driver) | imported
+     * scheduled_on Y-m-d: scheduled on that day (the "today" chip and the advanced date both send it)
+     * country      pickup or dropoff country
+     * type, status exact match
+     * ids          comma-separated or array of public ids (selected orders / plan orders not on the loaded pages)
+     */
+    protected function applyWorkbenchOrderFilters(mixed $query, Request $request): void
+    {
+        $ids = $request->input('ids');
+        if (is_string($ids)) {
+            $ids = array_filter(array_map('trim', explode(',', $ids)));
+        }
+        if (is_array($ids) && !empty($ids)) {
+            $query->whereIn('public_id', array_values(array_slice($ids, 0, 1000)));
+        }
+
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('public_id', 'like', $like)
+                    ->orWhere('internal_id', 'like', $like)
+                    ->orWhereHas('trackingNumber', function ($t) use ($like) {
+                        $t->where('tracking_number', 'like', $like);
+                    })
+                    ->orWhereHas('payload', function ($payload) use ($like) {
+                        $place = function ($p) use ($like) {
+                            $p->where(function ($w) use ($like) {
+                                $w->where('name', 'like', $like)
+                                    ->orWhere('street1', 'like', $like)
+                                    ->orWhere('city', 'like', $like)
+                                    ->orWhere('postal_code', 'like', $like);
+                            });
+                        };
+                        $payload->where(function ($w) use ($place) {
+                            $w->whereHas('pickup', $place)->orWhereHas('dropoff', $place);
+                        });
+                    });
+            });
+        }
+
+        switch ((string) $request->input('filter', 'all')) {
+            case 'scheduled':
+                $query->whereNotNull('scheduled_at');
+                break;
+            case 'urgent':
+                $query->where('orchestrator_priority', '>=', 75);
+                break;
+            case 'unassigned':
+                $query->whereNull('vehicle_assigned_uuid')->whereNull('driver_assigned_uuid');
+                break;
+            case 'imported':
+                $query->where('meta->imported_via_orchestrator', true);
+                break;
+        }
+
+        $day = (string) $request->input('scheduled_on', '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+            $query->whereDate('scheduled_at', $day);
+        }
+
+        $country = trim((string) $request->input('country', ''));
+        if ($country !== '') {
+            $query->whereHas('payload', function ($payload) use ($country) {
+                $match = function ($p) use ($country) {
+                    $p->where('country', $country);
+                };
+                $payload->where(function ($w) use ($match) {
+                    $w->whereHas('pickup', $match)->orWhereHas('dropoff', $match);
+                });
+            });
+        }
+
+        foreach (['type', 'status'] as $column) {
+            $value = trim((string) $request->input($column, ''));
+            if ($value !== '') {
+                $query->where($column, $value);
+            }
+        }
     }
 
     /**

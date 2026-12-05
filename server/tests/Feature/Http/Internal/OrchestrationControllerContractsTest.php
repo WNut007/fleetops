@@ -219,6 +219,15 @@ class FleetOpsOrchestrationQueryFake
 
         return $this->results->first();
     }
+
+    public int $countResult = 0;
+
+    public function count(): int
+    {
+        $this->calls[] = ['count', []];
+
+        return $this->countResult;
+    }
 }
 
 class FleetOpsDriverAssignmentEngineFake extends DriverAssignmentEngine
@@ -408,6 +417,59 @@ test('orchestration orders endpoint applies workbench filters and caps limits', 
             ['without', [['jobs', 'currentJob']]],
             ['without', [['fleets', 'vendor']]],
         ]);
+});
+
+test('orchestration orders endpoint pages, counts and filters across all orders', function () {
+    $controller                          = fleetopsOrchestrationCommitController();
+    $controller->orderQuery              = new FleetOpsOrchestrationQueryFake();
+    $controller->orderQuery->countResult = 512;
+
+    // first page: total counted, newest first, 100 rows, every workbench filter on the server
+    $request = Request::create('/orchestrator/orders', 'GET', [
+        'unassigned'   => '1',
+        'limit'        => 100,
+        'offset'       => 0,
+        'with_total'   => '1',
+        'q'            => '50%_off',
+        'filter'       => 'urgent',
+        'scheduled_on' => '2026-12-05',
+        'country'      => 'TH',
+        'type'         => 'transport',
+        'status'       => 'created',
+        'ids'          => 'order_a, order_b',
+    ]);
+    app()->instance('request', $request);
+    $response = $controller->orders($request);
+    $calls    = $controller->orderQuery->calls;
+    $named    = fn (string $method) => array_values(array_map(fn ($c) => $c[1], array_filter($calls, fn ($c) => $c[0] === $method)));
+
+    expect($response->getData(true))->toBe(['orders' => [], 'total' => 512])
+        ->and($named('limit'))->toBe([[100]])
+        ->and($named('offset'))->toBe([])
+        ->and($named('orderBy'))->toBe([['orders.created_at', 'desc'], ['orders.uuid', 'desc']])
+        ->and($named('whereIn'))->toContain(['public_id', ['order_a', 'order_b']])
+        // LIKE wildcards typed by the user are matched literally
+        ->and($named('where'))->toContain(['public_id', 'like', '%50\%\_off%'])
+        ->and($named('orWhere'))->toContain(['internal_id', 'like', '%50\%\_off%'])
+        ->and($named('where'))->toContain(['orchestrator_priority', '>=', 75])
+        ->and($named('whereDate'))->toBe([['scheduled_at', '2026-12-05']])
+        ->and($named('where'))->toContain(['country', 'TH'])
+        ->and($named('where'))->toContain(['type', 'transport'])
+        ->and($named('where'))->toContain(['status', 'created']);
+
+    // next page: no recount, offset applied
+    $controller->orderQuery = new FleetOpsOrchestrationQueryFake();
+    $request                = Request::create('/orchestrator/orders', 'GET', ['limit' => 100, 'offset' => 200, 'with_total' => '1', 'scheduled_on' => '5/12/2026']);
+    app()->instance('request', $request);
+    $response = $controller->orders($request);
+    $calls    = $controller->orderQuery->calls;
+    $named    = fn (string $method) => array_values(array_map(fn ($c) => $c[1], array_filter($calls, fn ($c) => $c[0] === $method)));
+
+    expect($response->getData(true))->toBe(['orders' => []])
+        ->and($named('offset'))->toBe([[200]])
+        ->and($named('limit'))->toBe([[100]])
+        // a malformed date is ignored, not passed to the database
+        ->and($named('whereDate'))->toBe([]);
 });
 
 test('orchestration run reports empty criteria and preview delegates to run', function () {
