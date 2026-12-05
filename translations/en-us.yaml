@@ -3553,6 +3553,22 @@ part:
         delete: Delete Part
 
 orchestrator:
+  searching: "Searching…"
+  found-count: "{count} found"
+  loaded-of-total: "{loaded} of {total}"
+  load-more: "Load {count} more"
+  load-failed: "Couldn't load"
+  retry: "Try again"
+  no-results: "No results"
+  clear-search: "Clear search"
+  selected-count: "{count} selected"
+  loading: "Loading…"
+  filters: "Filters"
+  resource-filter:
+    all: "All"
+    available: "Available"
+    no-driver: "No driver"
+    no-vehicle: "No vehicle"
     settings-title: Orchestrator Settings
     engine-settings: Allocation Engine
     active-engine: Active Allocation Engine

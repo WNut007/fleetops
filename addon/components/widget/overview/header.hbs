@@ -13,7 +13,7 @@
         </div>
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
-        <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+        <BasicDropdown @horizontalPosition="right" as |dd|>
             <dd.Trigger class="sc-ov-btn sc-ov-fleet {{if this.store.fleet 'is-active'}}" aria-label={{t "widget.overview.fleet.label"}}>
                 <FaIcon @icon="layer-group" class="sc-text-dim" />
                 <span class="sc-ov-fleet-name truncate">{{or this.fleetName (t "widget.overview.fleet.all")}}</span>
@@ -44,7 +44,7 @@
                 </div>
             </dd.Content>
         </BasicDropdown>
-        <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+        <BasicDropdown @horizontalPosition="right" as |dd|>
             <dd.Trigger class="sc-ov-btn sc-ov-range" aria-label={{t "widget.overview.range"}}>
                 <FaIcon @icon="calendar" class="sc-text-dim" />
                 <span>{{this.rangeLabel}}</span>

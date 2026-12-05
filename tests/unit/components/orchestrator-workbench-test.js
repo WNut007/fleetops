@@ -3,6 +3,7 @@ import { setupTest } from 'dummy/tests/helpers';
 import Service from '@ember/service';
 import { setOwner } from '@ember/application';
 import OrchestratorWorkbenchComponent from 'dummy/components/orchestrator-workbench';
+import TrackedIdSet from '@fleetbase/fleetops-engine/utils/tracked-id-set';
 
 module('Unit | Component | orchestrator-workbench', function (hooks) {
     setupTest(hooks);
@@ -93,6 +94,11 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
                 notifications: lookup('notifications'),
                 intl: lookup('intl'),
                 _drawRoutingControls: { value: () => {} },
+                // plain class fields the constructor would set
+                selectedOrderIds: { value: new TrackedIdSet() },
+                selectedVehicleIds: { value: new TrackedIdSet() },
+                selectedDriverIds: { value: new TrackedIdSet() },
+                _orderIndex: { value: new Map() },
             });
             setOwner(workbench, this.owner);
             await workbench.loadEngines.perform();

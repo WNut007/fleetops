@@ -3,6 +3,12 @@ import { tracked } from '@glimmer/tracking';
 import { isArray } from '@ember/array';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
+import { task, timeout } from 'ember-concurrency';
+import DelayedFlag from '@fleetbase/ember-ui/utils/delayed-flag';
+
+/** Quick filter chips (server-side, review fix 7.1). */
+const CHIPS = ['all', 'scheduled', 'today', 'urgent', 'unassigned', 'imported'];
+const SEARCH_DEBOUNCE_MS = 300;
 
 /**
  * Orchestrator::OrderPool
@@ -11,9 +17,15 @@ import { inject as service } from '@ember/service';
  * searchable list of orders available for allocation. Handles order
  * selection (checkbox + click) and drag initiation.
  *
- * @arg orders              - Full array of available orders
- * @arg selectedOrderIds    - Set of selected order public_ids
- * @arg isLoading           - Whether data is loading
+ * @arg orders              - The loaded pages of orders (100 per page) for the current query
+ * @arg total               - How many orders match the query on the server
+ * @arg query               - { q, filter, country, type, status, date } (owned by the workbench)
+ * @arg onQueryChange       - Action(patch) — search / chip / advanced filter changed: reload from the server
+ * @arg hasMore, onLoadMore, isLoadingMore - "โหลดเพิ่มอีก 100"
+ * @arg isRefreshing        - The list is reloading for a new query (old cards stay, faded)
+ * @arg error, onRetry      - The last load failed (inline "โหลดไม่สำเร็จ · ลองใหม่")
+ * @arg selectedOrderIds    - TrackedIdSet of selected order public_ids (kept across loads and filters)
+ * @arg isLoading           - First load (skeleton cards)
  * @arg cardFields          - Configured card fields { standard: [], byConfig: {}, meta: [] }
  * @arg onToggleSelection   - Action(order) — toggle order selection
  * @arg onClearSelection    - Action — clear all selections
@@ -53,9 +65,19 @@ const FIELD_META = {
 export default class OrchestratorOrderPoolComponent extends Component {
     @service intl;
 
-    // ── Quick filter chip ─────────────────────────────────────────────────
-    @tracked orderSearch = '';
-    @tracked orderFilter = 'all';
+    // ── Search / quick filter chip (mirrors @query; the server does the filtering) ──
+    @tracked orderSearch = this.args.query?.q ?? '';
+    /** The chip or control whose request is running: it shows the spinner (only once the wait passes 300 ms). */
+    @tracked pending = null;
+    busy = new DelayedFlag();
+
+    get orderFilter() {
+        return this.args.query?.filter ?? 'all';
+    }
+
+    get chips() {
+        return CHIPS.map((key) => ({ key, label: this.intl.t(`orchestrator.filter-${key}`), active: this.orderFilter === key }));
+    }
 
     // ── Card body collapse state (hides entire card body) ─────────────────
     @tracked collapsedOrderIds = new Set();
@@ -64,19 +86,93 @@ export default class OrchestratorOrderPoolComponent extends Component {
 
     // ── Advanced filter panel ─────────────────────────────────────────────────
     @tracked showAdvanced = false;
-    @tracked advancedCountry = null;
-    @tracked advancedType = null;
-    @tracked advancedStatus = null;
-    @tracked advancedDate = null;
+    get advancedCountry() {
+        return this.args.query?.country ?? null;
+    }
+    get advancedType() {
+        return this.args.query?.type ?? null;
+    }
+    get advancedStatus() {
+        return this.args.query?.status ?? null;
+    }
+    get advancedDate() {
+        return this.args.query?.date ?? null;
+    }
 
     // ── Quick filter ──────────────────────────────────────────────────────────
 
     @action onSearchInput(event) {
         this.orderSearch = event.target.value;
+        this.searchTask.perform(this.orderSearch);
+    }
+
+    /** Debounced 300 ms after typing stops; typing again restarts it (the workbench cancels the older request). */
+    @task({ restartable: true }) *searchTask(value) {
+        yield timeout(value ? SEARCH_DEBOUNCE_MS : 0);
+        this._change('search', { q: value.trim() });
+    }
+
+    @action clearSearch() {
+        this.orderSearch = '';
+        this.searchTask.cancelAll();
+        this._change('search', { q: '' });
     }
 
     @action setFilter(filter) {
-        this.orderFilter = filter;
+        if (filter === this.orderFilter) return;
+        this._change(`chip:${filter}`, { filter });
+    }
+
+    _change(source, patch) {
+        this.pending = source;
+        this.args.onQueryChange?.(patch);
+    }
+
+    /** Follows @isRefreshing / @isLoadingMore so spinners appear only for slow requests and never flash. */
+    @action syncBusy() {
+        const busy = Boolean(this.args.isRefreshing || this.args.isLoadingMore || this.searchTask.isRunning);
+        this.busy.set(busy);
+        if (!busy) this.pending = null;
+    }
+
+    get isSearching() {
+        return this.searchTask.isRunning || (this.busy.visible && this.pending === 'search');
+    }
+
+    @action isPending(source) {
+        return this.busy.visible && this.pending === source;
+    }
+
+    get hasQuery() {
+        const q = this.args.query ?? {};
+        return Boolean(q.q || (q.filter && q.filter !== 'all') || q.country || q.type || q.status || q.date);
+    }
+
+    /** "100 จาก 500"; with search text "พบ 12 รายการ"; while a slow request runs "กำลังค้นหา…". */
+    get countText() {
+        if (this.busy.visible && (this.args.isRefreshing || this.searchTask.isRunning)) return this.intl.t('orchestrator.searching');
+        const loaded = this.args.orders?.length ?? 0;
+        const total = this.args.total ?? loaded;
+        if (this.args.query?.q) return this.intl.t('orchestrator.found-count', { count: total });
+        return this.intl.t('orchestrator.loaded-of-total', { loaded, total });
+    }
+
+    get remainingToLoad() {
+        const loaded = this.args.orders?.length ?? 0;
+        return Math.max(0, Math.min(100, (this.args.total ?? loaded) - loaded));
+    }
+
+    @action isSelected(id) {
+        return this.args.selectedOrderIds?.has?.(id) ?? false;
+    }
+
+    get selectedCount() {
+        return this.args.selectedOrderIds?.size ?? 0;
+    }
+
+    willDestroy() {
+        super.willDestroy(...arguments);
+        this.busy.destroy();
     }
 
     @action stopPropagation(event) {
@@ -184,26 +280,23 @@ export default class OrchestratorOrderPoolComponent extends Component {
     }
 
     @action setAdvancedCountry(value) {
-        this.advancedCountry = value || null;
+        this._change('advanced', { country: value || null });
     }
 
     @action setAdvancedType(event) {
-        this.advancedType = event.target.value || null;
+        this._change('advanced', { type: event.target.value || null });
     }
 
     @action setAdvancedStatus(event) {
-        this.advancedStatus = event.target.value || null;
+        this._change('advanced', { status: event.target.value || null });
     }
 
     @action setAdvancedDate(event) {
-        this.advancedDate = event.target.value || null;
+        this._change('advanced', { date: event.target.value || null });
     }
 
     @action clearAdvancedFilters() {
-        this.advancedCountry = null;
-        this.advancedType = null;
-        this.advancedStatus = null;
-        this.advancedDate = null;
+        this._change('advanced', { country: null, type: null, status: null, date: null });
     }
 
     get hasAdvancedFilters() {
@@ -213,77 +306,26 @@ export default class OrchestratorOrderPoolComponent extends Component {
     /** Unique order types derived from the current order pool. */
     get availableTypes() {
         const orders = this.args.orders ?? [];
-        const types = [...new Set(orders.map((o) => o.type).filter(Boolean))].sort();
+        const types = [...new Set([...orders.map((o) => o.type), this.advancedType].filter(Boolean))].sort();
         return types;
     }
 
     /** Unique order statuses derived from the current order pool. */
     get availableStatuses() {
         const orders = this.args.orders ?? [];
-        const statuses = [...new Set(orders.map((o) => o.status).filter(Boolean))].sort();
+        const statuses = [...new Set([...orders.map((o) => o.status), this.advancedStatus].filter(Boolean))].sort();
         return statuses;
     }
 
     // ── Filtered orders ───────────────────────────────────────────────────────
 
+    /** The server already applied search, chips and advanced filters (review fix 7.1). */
     get filteredOrders() {
-        let orders = this.args.orders ?? [];
-
-        // ── Text search ───────────────────────────────────────────────────────
-        if (this.orderSearch) {
-            const q = this.orderSearch.toLowerCase();
-            orders = orders.filter(
-                (o) =>
-                    o.tracking?.toLowerCase().includes(q) ||
-                    o.public_id?.toLowerCase().includes(q) ||
-                    o.payload?.dropoff?.address?.toLowerCase().includes(q) ||
-                    o.payload?.pickup?.address?.toLowerCase().includes(q)
-            );
-        }
-
-        // ── Quick filter chip ─────────────────────────────────────────────────
-        if (this.orderFilter === 'scheduled') {
-            orders = orders.filter((o) => !!o.scheduled_at);
-        } else if (this.orderFilter === 'urgent') {
-            orders = orders.filter((o) => (o.orchestrator_priority ?? 0) >= 75);
-        } else if (this.orderFilter === 'today') {
-            const today = new Date().toDateString();
-            orders = orders.filter((o) => o.scheduled_at && new Date(o.scheduled_at).toDateString() === today);
-        } else if (this.orderFilter === 'unassigned') {
-            orders = orders.filter((o) => !o.vehicle_assigned_uuid && !o.driver_assigned_uuid);
-        } else if (this.orderFilter === 'imported') {
-            orders = orders.filter((o) => o.meta?.imported_via_orchestrator);
-        }
-
-        // ── Advanced filters ──────────────────────────────────────────────────
-        if (this.advancedCountry) {
-            const country = this.advancedCountry.toLowerCase();
-            orders = orders.filter((o) => {
-                const pickupCountry = (o.payload?.pickup?.country ?? '').toLowerCase();
-                const dropoffCountry = (o.payload?.dropoff?.country ?? '').toLowerCase();
-                const pickupAddr = (o.payload?.pickup?.address ?? '').toLowerCase();
-                return pickupCountry === country || dropoffCountry === country || pickupAddr.includes(country);
-            });
-        }
-
-        if (this.advancedType) {
-            orders = orders.filter((o) => o.type === this.advancedType);
-        }
-
-        if (this.advancedStatus) {
-            orders = orders.filter((o) => o.status === this.advancedStatus);
-        }
-
-        if (this.advancedDate) {
-            const filterDate = new Date(this.advancedDate).toDateString();
-            orders = orders.filter((o) => o.scheduled_at && new Date(o.scheduled_at).toDateString() === filterDate);
-        }
-
-        return orders;
+        return this.args.orders ?? [];
     }
 
     get selectedOrderIdsArray() {
-        return [...(this.args.selectedOrderIds ?? new Set())];
+        return this.args.selectedOrderIds?.toArray?.() ?? [...(this.args.selectedOrderIds ?? [])];
     }
 
     // ── Card field resolution ─────────────────────────────────────────────────
@@ -387,7 +429,12 @@ export default class OrchestratorOrderPoolComponent extends Component {
     _formatDate(date) {
         if (!date) return null;
         try {
-            return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(date));
+            const d = new Date(date);
+            const locale = String(this.intl.primaryLocale ?? '').toLowerCase();
+            const thai = locale.startsWith('th');
+            const day = new Intl.DateTimeFormat(thai ? 'th-TH-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+            const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            return `${day} ${time}`;
         } catch {
             return String(date);
         }

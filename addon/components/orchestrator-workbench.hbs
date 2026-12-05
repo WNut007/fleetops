@@ -52,13 +52,23 @@
             {{/if}}
 
             {{! Refresh }}
-            <Button @icon="sync" @type="default" @size="sm" @isLoading={{this.loadData.isRunning}} @onClick={{perform this.loadData}} />
+            <Button
+                @icon="sync"
+                @type="default"
+                @size="sm"
+                @helpText={{t "common.refresh"}}
+                @isLoading={{this.loadData.isRunning}}
+                @disabled={{this.loadData.isRunning}}
+                @onClick={{perform this.loadData}}
+                data-test-orchestrator-refresh
+            />
         </div>
     </Layout::Section::Header>
 
-    {{! ── Phase builder panel (collapsible, below toolbar) ── }}
-    {{#if this.showPhaseBuilder}}
-        <div class="workbench-phase-panel border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0 h-80">
+    {{! ── Phase builder panel (collapsible, below toolbar) ──
+         Mounted on first open and then only hidden, so reopening is instant (review fix 7.1). }}
+    {{#if this.phaseBuilderMounted}}
+        <div class="workbench-phase-panel border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0 h-80 {{unless this.showPhaseBuilder 'hidden'}}" data-test-orchestrator-phase-panel>
             <Orchestrator::PhaseBuilder
                 @phases={{this.phases}}
                 @availableEngines={{this.availableEngines}}
@@ -69,9 +79,12 @@
         </div>
     {{/if}}
 
-    {{! ── Card fields settings panel (collapsible, below toolbar) ── }}
-    {{#if this.showCardFieldsSettings}}
-        <div class="workbench-card-fields-panel border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0 overflow-y-auto max-h-96">
+    {{! ── Card fields settings panel (collapsible, below toolbar): fetched once, then only hidden ── }}
+    {{#if this.cardFieldsMounted}}
+        <div
+            class="workbench-card-fields-panel border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0 overflow-y-auto max-h-96 {{unless this.showCardFieldsSettings 'hidden'}}"
+            data-test-orchestrator-card-fields-panel
+        >
             <Orchestrator::CardFieldsSettings @onSaved={{this.onCardFieldsSaved}} />
         </div>
     {{/if}}
@@ -86,8 +99,17 @@
         >
             <Orchestrator::OrderPool
                 @orders={{this.unassignedOrders}}
+                @total={{this.ordersTotal}}
+                @query={{this.orderQuery}}
+                @onQueryChange={{this.onOrderQueryChange}}
+                @hasMore={{this.hasMoreOrders}}
+                @onLoadMore={{perform this.loadMoreOrders}}
+                @isLoadingMore={{this.loadMoreOrders.isRunning}}
+                @isRefreshing={{this.ordersRefreshing}}
+                @error={{this.ordersError}}
+                @onRetry={{this.retryOrders}}
                 @selectedOrderIds={{this.selectedOrderIds}}
-                @isLoading={{this.loadData.isRunning}}
+                @isLoading={{and this.loadOrders.isRunning (not this.ordersLoadedOnce)}}
                 @cardFields={{this.cardFields}}
                 @onToggleSelection={{this.toggleOrderSelection}}
                 @onClearSelection={{this.clearOrderSelection}}
@@ -100,14 +122,16 @@
         <div class="flex flex-col flex-shrink-0 relative">
             {{! Drag resize handle }}
             <div
-                class="workbench-resize-handle w-1 cursor-col-resize bg-transparent hover:bg-blue-400 dark:hover:bg-blue-500 transition-colors h-full absolute left-0 top-0 z-10"
+                class="workbench-resize-handle w-1 cursor-col-resize sc-wb-resize h-full absolute left-0 top-0 z-10"
                 {{on "mousedown" this.startLeftResize}}
             ></div>
             {{! Collapse toggle bar }}
             <button
                 type="button"
-                class="workbench-panel-toggle flex items-center justify-center w-4 h-full bg-gray-100 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-                title={{if this.leftPanelCollapsed (t "orchestrator.expand-panel") (t "orchestrator.collapse-panel")}}
+                class="workbench-panel-toggle sc-wb-handle {{if this.leftPanelCollapsed 'is-collapsed'}} flex items-center justify-center h-full border-r"
+                aria-label={{if this.leftPanelCollapsed (t "orchestrator.expand-panel") (t "orchestrator.collapse-panel")}}
+                aria-expanded={{if this.leftPanelCollapsed "false" "true"}}
+                data-test-orchestrator-toggle-left
                 {{on "click" this.toggleLeftPanel}}
             >
                 <FaIcon @icon={{if this.leftPanelCollapsed "chevron-right" "chevron-left"}} @size="xs" class="text-gray-400" />
@@ -115,7 +139,7 @@
         </div>
 
         {{! ── CENTRE: Map ── }}
-        <div class="map-panel flex-1 relative overflow-hidden">
+        <div class="map-panel flex-1 min-w-0 relative overflow-hidden" data-test-orchestrator-map>
             <div class="orchestrator-map-container fleetbase-leaflet-map-container next-map-container w-full h-full">
                 <LeafletMap @lat={{this.mapCenter.lat}} @lng={{this.mapCenter.lng}} @zoom={{this.mapZoom}} @onLoad={{this.onMapLoad}} class="w-full h-full" as |layers|>
                     <layers.tile @url={{this.tileSourceUrl}} @attribution={{leaflet-tile-attribution this.tileSourceUrl}} />
@@ -146,7 +170,7 @@
                                             <div class="font-semibold mb-0.5">{{or order.tracking order.public_id}}</div>
                                             <div class="text-gray-500">{{stop.address}}</div>
                                             {{#if order.scheduled_at}}
-                                                <div class="text-blue-500 mt-0.5">{{format-date order.scheduled_at "MMM d, HH:mm"}}</div>
+                                                <div class="sc-text-accent mt-0.5">{{format-date order.scheduled_at "MMM d, HH:mm"}}</div>
                                             {{/if}}
                                         </div>
                                     </marker.popup>
@@ -231,7 +255,7 @@
                                                 <div class="font-semibold">{{or item.order.tracking item.order.public_id}}</div>
                                                 <div class="text-gray-500">{{stop.address}}</div>
                                                 {{#if item.arrival}}
-                                                    <div class="text-blue-400">{{this.formatUnixTime item.arrival}}</div>
+                                                    <div class="sc-text-accent">{{this.formatUnixTime item.arrival}}</div>
                                                 {{/if}}
                                             </div>
                                         </marker.tooltip>
@@ -243,27 +267,28 @@
                 </LeafletMap>
             </div>
 
-            {{! Map overlay: engine running indicator }}
-            {{#if this.runOrchestration.isRunning}}
-                <div class="absolute inset-0 bg-gray-900/60 flex flex-col items-center justify-center z-10">
-                    <Spinner @size="lg" class="mb-3" />
-                    <span class="text-sm text-white">{{t "orchestrator.running"}}</span>
-                </div>
-            {{/if}}
+            {{! Loading feedback over the map: a small pill top-centre, never a full-screen overlay (review fix 7.5) }}
+            <LoadingIndicator
+                @kind="pill"
+                @active={{or this.loadOrders.isRunning this.loadMoreOrders.isRunning this.runOrchestration.isRunning this.loadData.isRunning}}
+                @text={{if this.runOrchestration.isRunning (t "orchestrator.running") (t "orchestrator.loading")}}
+            />
         </div>
 
         {{! ── Right panel resize handle + collapse toggle ── }}
         <div class="flex flex-col flex-shrink-0 relative">
             {{! Drag resize handle }}
             <div
-                class="workbench-resize-handle w-1 cursor-col-resize bg-transparent hover:bg-blue-400 dark:hover:bg-blue-500 transition-colors h-full absolute right-0 top-0 z-10"
+                class="workbench-resize-handle w-1 cursor-col-resize sc-wb-resize h-full absolute right-0 top-0 z-10"
                 {{on "mousedown" this.startRightResize}}
             ></div>
             {{! Collapse toggle bar }}
             <button
                 type="button"
-                class="workbench-panel-toggle flex items-center justify-center w-4 h-full bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-                title={{if this.rightPanelCollapsed (t "orchestrator.expand-panel") (t "orchestrator.collapse-panel")}}
+                class="workbench-panel-toggle sc-wb-handle {{if this.rightPanelCollapsed 'is-collapsed'}} flex items-center justify-center h-full border-l"
+                aria-label={{if this.rightPanelCollapsed (t "orchestrator.expand-panel") (t "orchestrator.collapse-panel")}}
+                aria-expanded={{if this.rightPanelCollapsed "false" "true"}}
+                data-test-orchestrator-toggle-right
                 {{on "click" this.toggleRightPanel}}
             >
                 <FaIcon @icon={{if this.rightPanelCollapsed "chevron-left" "chevron-right"}} @size="xs" class="text-gray-400" />

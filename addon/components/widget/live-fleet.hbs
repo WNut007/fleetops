@@ -127,8 +127,8 @@
                         <span class="sc-ov-chip-count">{{chip.count}}</span>
                     </button>
                 {{/each}}
-                <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
-                    <dd.Trigger class="sc-ov-chip"><FaIcon @icon="layer-group" />{{t "widget.overview.map.layers"}}</dd.Trigger>
+                <BasicDropdown @horizontalPosition="right" as |dd|>
+                    <dd.Trigger class="sc-ov-chip" data-test-ov-map-layers><FaIcon @icon="layer-group" />{{t "widget.overview.map.layers"}}</dd.Trigger>
                     <dd.Content class="sc-ov-menu">
                         <label class="sc-ov-menu-item sc-ov-menu-check {{if this.showVehicles 'is-checked'}}">
                             <input type="checkbox" checked={{this.showVehicles}} {{on "change" (fn this.toggleLayer "showVehicles")}} />

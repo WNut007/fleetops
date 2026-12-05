@@ -3442,6 +3442,22 @@ part:
     edit: แก้ไขอะไหล่
     delete: ลบอะไหล่
 orchestrator:
+  searching: "กำลังค้นหา…"
+  found-count: "พบ {count} รายการ"
+  loaded-of-total: "{loaded} จาก {total}"
+  load-more: "โหลดเพิ่มอีก {count}"
+  load-failed: "โหลดไม่สำเร็จ"
+  retry: "ลองใหม่"
+  no-results: "ไม่พบรายการ"
+  clear-search: "ล้างคำค้น"
+  selected-count: "เลือกแล้ว {count}"
+  loading: "กำลังโหลด…"
+  filters: "ตัวกรอง"
+  resource-filter:
+    all: "ทั้งหมด"
+    available: "ว่าง"
+    no-driver: "ไม่มีคนขับ"
+    no-vehicle: "ไม่มีรถ"
   settings-title: ตั้งค่า Orchestrator
   engine-settings: Engine การจัดสรร
   active-engine: Engine การจัดสรรที่ใช้

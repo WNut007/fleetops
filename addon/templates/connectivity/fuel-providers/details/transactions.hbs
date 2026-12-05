@@ -6,7 +6,7 @@
         @columns={{this.columns}}
         @page={{this.page}}
         @searchQuery={{this.query}}
-        @onSearch={{fn (mut this.query)}}
+        @onSearch={{pick "target.value" (fn (mut this.query))}}
         @onPageChange={{fn (mut this.page)}}
         @setupTable={{fn (mut this.table)}}
         @onReload={{this.refresh}}

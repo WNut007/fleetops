@@ -17127,3 +17127,187 @@ body[data-theme] .sc-ops-toolbar .sc-view-switch > button .sc-count-badge {
     border-color: var(--border);
     background: var(--surface);
 }
+
+/* ── Orchestrator Workbench (review fixes 7.2 / 7.3 / 7.5) ───────────────────────────────────────────────────────── */
+
+/* Filter chips: 30px like the Radar chips; active = accent text + subtle accent tint + 1px accent border. */
+body .sc-wb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 4px);
+    cursor: pointer;
+    transition:
+        background-color 0.12s ease,
+        border-color 0.12s ease,
+        color 0.12s ease;
+}
+
+body .sc-wb-chip:hover {
+    background: var(--surface-2);
+}
+
+body .sc-wb-chip.is-active,
+body .sc-wb-chip.is-active:hover {
+    color: var(--accent);
+    background: var(--accent-bg-subtle);
+    border-color: var(--accent);
+}
+
+body .sc-wb-chip:disabled {
+    cursor: progress;
+}
+
+body .sc-wb-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+body .sc-wb-chip-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+body .sc-wb-chip.is-active .sc-wb-chip-count {
+    color: var(--accent);
+}
+
+body .sc-wb-chip.has-value:not(.is-active) {
+    border-color: var(--accent);
+}
+
+/* Right panel tabs, selection bar, route toggle, stop labels: tints only through theme tokens. */
+body .sc-wb-tab {
+    color: var(--text-muted);
+    transition: color 0.12s ease;
+}
+
+body .sc-wb-tab:hover {
+    color: var(--text);
+}
+
+body .sc-wb-tab.is-active {
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+body .sc-wb-selection-bar {
+    color: var(--accent);
+    background: var(--accent-bg-subtle);
+    border-top: 1px solid var(--border);
+}
+
+body .sc-wb-route-toggle {
+    color: var(--text-muted);
+    transition: color 0.12s ease;
+}
+
+body .sc-wb-route-toggle:hover {
+    color: var(--accent);
+}
+
+body .sc-wb-stop-label {
+    color: var(--accent);
+    background: var(--accent-bg-subtle);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+body .sc-wb-check {
+    color: var(--accent);
+    border-color: var(--border);
+}
+
+body .sc-wb-icon-btn {
+    color: var(--text-muted);
+    transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+body .sc-wb-icon-btn:hover {
+    color: var(--accent);
+    background: var(--surface-2);
+}
+
+body .sc-wb-resize {
+    background: transparent;
+    transition: background-color 0.12s ease;
+}
+
+body .sc-wb-resize:hover {
+    background: var(--accent);
+}
+
+/* Panel collapse handles: 16px open, 24px when the panel is collapsed (the map takes the rest). */
+body .sc-wb-handle {
+    width: 16px;
+    flex: none;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-color: var(--border);
+    transition: background-color 0.12s ease;
+}
+
+body .sc-wb-handle.is-collapsed {
+    width: 24px;
+}
+
+body .sc-wb-handle:hover {
+    background: var(--surface-3, var(--surface-2));
+    color: var(--text);
+}
+
+body .sc-wb-handle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* Order cards: the header sits on the card's own background, so the selected tint shows through. */
+body .order-pool-card {
+    border-color: var(--border);
+    background: var(--surface);
+}
+
+body .order-pool-card .sc-wb-card-head {
+    border-bottom: 1px solid var(--border);
+}
+
+body .order-pool-card.is-selected {
+    border-color: var(--border);
+}
+
+body .sc-wb-skeleton-card {
+    height: 96px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 4px);
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface) 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: sc-wb-skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes sc-wb-skeleton {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+body .sc-wb-list-note {
+    padding: 24px 12px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .sc-wb-skeleton-card {
+        animation: none;
+    }
+}

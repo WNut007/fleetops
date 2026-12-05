@@ -7,6 +7,12 @@ import { later } from '@ember/runloop';
 import { debug } from '@ember/debug';
 import { task } from 'ember-concurrency';
 import { colorForId, waypointIconHtml } from '../utils/route-colors';
+import TrackedIdSet from '../utils/tracked-id-set';
+
+/** Orders are loaded 100 at a time (review fix 7.1); search and filters run on the server over all orders. */
+export const ORDER_PAGE_SIZE = 100;
+
+const localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /**
  * OrchestratorWorkbenchComponent
@@ -45,7 +51,18 @@ export default class OrchestratorWorkbenchComponent extends Component {
 
     // ── Data ──────────────────────────────────────────────────────────────────
 
+    /** The loaded pages of the current search/filter (100 per page). */
     @tracked unassignedOrders = [];
+    /** How many orders match the current search/filter on the server ("100 จาก 500"). */
+    @tracked ordersTotal = null;
+    /** Server-side order query: search text, quick chip, advanced filters. */
+    @tracked orderQuery = { q: '', filter: 'all', country: null, type: null, status: null, date: null };
+    /** The last order load failed: shown inline in the list ("โหลดไม่สำเร็จ · ลองใหม่"). */
+    @tracked ordersError = null;
+    /** The first order load has finished (skeleton cards only before that). */
+    @tracked ordersLoadedOnce = false;
+    /** Every order seen this session (loaded pages, selected or planned orders fetched by id), by public_id. */
+    _orderIndex = new Map();
     @tracked availableVehicles = [];
     @tracked availableDrivers = [];
     @tracked availableEngines = [];
@@ -100,9 +117,15 @@ export default class OrchestratorWorkbenchComponent extends Component {
     // ── Resize state (not tracked — only used during drag) ────────────────────
     _resizing = null;
 
-    @tracked selectedOrderIds = new Set();
-    @tracked selectedVehicleIds = new Set();
-    @tracked selectedDriverIds = new Set();
+    // Selection survives loading more, searching and filtering; each id is tracked on its own, so ticking one card
+    // re-renders that card only (review fix 7.1).
+    selectedOrderIds = new TrackedIdSet();
+    selectedVehicleIds = new TrackedIdSet();
+    selectedDriverIds = new TrackedIdSet();
+
+    /** Panels mounted once and then only hidden, so reopening them is instant and refetches nothing. */
+    @tracked phaseBuilderMounted = false;
+    @tracked cardFieldsMounted = false;
 
     // ── Map ───────────────────────────────────────────────────────────────────
 
@@ -157,6 +180,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
 
     willDestroy() {
         super.willDestroy(...arguments);
+        this._mapResizeObserver?.disconnect();
+        if (this._onWindowResize) window.removeEventListener('resize', this._onWindowResize);
     }
 
     // ── Data loading ──────────────────────────────────────────────────────────
@@ -165,20 +190,95 @@ export default class OrchestratorWorkbenchComponent extends Component {
         yield Promise.all([this.loadOrders.perform(), this.loadAvailableVehicles.perform(), this.loadAvailableDrivers.perform()]);
     }
 
-    @task *loadOrders() {
+    /**
+     * First page of the current query. Restartable: a new search/filter cancels the request in flight, so only the
+     * latest result is shown. The dedicated orchestrator/orders endpoint returns the OrchestratorOrderResource (with
+     * custom_field_values) and, on the first page, the total that matches.
+     */
+    @task({ restartable: true }) *loadOrders() {
+        this.loadMoreOrders.cancelAll();
         try {
-            // Use the dedicated orchestrator/orders endpoint which returns the
-            // OrchestratorOrderResource — a richer payload that includes
-            // custom_field_values without impacting the tabular orders view.
-            const result = yield this.fetch.get('fleet-ops/orchestrator/orders', {
-                unassigned: true,
-                limit: 500,
-            });
-            this.unassignedOrders = result?.orders ?? [];
-            this._centerMapOnOrders();
+            const result = yield this.fetch.get('fleet-ops/orchestrator/orders', { ...this._orderQueryParams(), offset: 0, with_total: 1 });
+            const page = result?.orders ?? [];
+            this._remember(page);
+            this.unassignedOrders = page;
+            this.ordersTotal = typeof result?.total === 'number' ? result.total : page.length;
+            this.ordersError = null;
+            if (!this._mapCenteredOnOrders) this._centerMapOnOrders();
         } catch (error) {
-            this.notifications.serverError(error);
+            this.ordersError = error;
+        } finally {
+            this.ordersLoadedOnce = true;
         }
+    }
+
+    /** "โหลดเพิ่มอีก 100": the next page of the same query, appended (selection and scroll stay). */
+    @task({ drop: true }) *loadMoreOrders() {
+        try {
+            const result = yield this.fetch.get('fleet-ops/orchestrator/orders', { ...this._orderQueryParams(), offset: this.unassignedOrders.length });
+            const page = result?.orders ?? [];
+            this._remember(page);
+            const seen = new Set(this.unassignedOrders.map((o) => o.public_id));
+            this.unassignedOrders = [...this.unassignedOrders, ...page.filter((o) => !seen.has(o.public_id))];
+            // the server had fewer than it said (orders assigned meanwhile): stop offering more
+            if (page.length < ORDER_PAGE_SIZE) this.ordersTotal = this.unassignedOrders.length;
+            this.ordersError = null;
+        } catch (error) {
+            this.ordersError = error;
+        }
+    }
+
+    /** Fetch orders the client has not loaded (selected on another search, or returned by a run) so the plan can show them. */
+    @task *ensureOrders(ids = []) {
+        const missing = [...new Set(ids)].filter((id) => id && !this._orderIndex.has(id));
+        if (!missing.length) return;
+        try {
+            const result = yield this.fetch.get('fleet-ops/orchestrator/orders', { ids: missing.join(','), limit: Math.min(missing.length, 1000) });
+            this._remember(result?.orders ?? []);
+        } catch {
+            // the plan still lists the assignment; the card just lacks details
+        }
+    }
+
+    _remember(orders) {
+        for (const order of orders) {
+            if (order?.public_id) this._orderIndex.set(order.public_id, order);
+        }
+    }
+
+    orderById(id) {
+        return this._orderIndex.get(id) ?? this.unassignedOrders.find((o) => o.public_id === id);
+    }
+
+    _orderQueryParams() {
+        const { q, filter, country, type, status, date } = this.orderQuery;
+        const params = { unassigned: true, limit: ORDER_PAGE_SIZE };
+        if (q) params.q = q;
+        if (filter === 'today') params.scheduled_on = localDay(new Date());
+        else if (filter && filter !== 'all') params.filter = filter;
+        if (date) params.scheduled_on = date;
+        if (country) params.country = country;
+        if (type) params.type = type;
+        if (status) params.status = status;
+        return params;
+    }
+
+    get hasMoreOrders() {
+        return this.ordersTotal !== null && this.unassignedOrders.length < this.ordersTotal;
+    }
+
+    /** True while the list reloads for a new search/filter: old cards stay, faded (skeletons only on the first load). */
+    get ordersRefreshing() {
+        return this.loadOrders.isRunning && this.ordersLoadedOnce;
+    }
+
+    @action onOrderQueryChange(patch = {}) {
+        this.orderQuery = { ...this.orderQuery, ...patch };
+        this.loadOrders.perform();
+    }
+
+    @action retryOrders() {
+        this.loadOrders.perform();
     }
 
     @task *loadAvailableVehicles() {
@@ -255,7 +355,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
     }
 
     @task *_runSinglePhase(phase) {
-        const orderIds = this.selectedOrderIds.size > 0 ? [...this.selectedOrderIds] : this.unassignedOrders.map((o) => o.public_id);
+        // The full selection (also orders selected on another search or page); without a selection, the loaded orders.
+        const orderIds = this.selectedOrderIds.size > 0 ? this.selectedOrderIds.toArray() : this.unassignedOrders.map((o) => o.public_id);
 
         const vehicleIdsFromVehicleTab = [...this.selectedVehicleIds];
         const vehicleIdsFromDriverTab = [...this.selectedDriverIds]
@@ -310,6 +411,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
                     merged.push(assignment);
                 }
             }
+            // orders that are not on the loaded pages are fetched so the plan can show them
+            yield this.ensureOrders.perform(merged.map((a) => a.order_id));
             this.proposedPlan = merged;
             this.unassignedAfterRun = result.unassigned ?? [];
             // Track which phase modes have been executed so the UI can adapt
@@ -428,6 +531,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
 
     // ── Panel toggles ─────────────────────────────────────────────────────────
 
+    // The map column is flex: 1, so it takes the space a collapsed panel frees; the ResizeObserver set up in
+    // onMapLoad then tells Leaflet the new size (review fix 7.2).
     @action toggleLeftPanel() {
         this.leftPanelCollapsed = !this.leftPanelCollapsed;
     }
@@ -435,12 +540,15 @@ export default class OrchestratorWorkbenchComponent extends Component {
         this.rightPanelCollapsed = !this.rightPanelCollapsed;
     }
 
+    // Opening a menu only flips a flag: the panel renders immediately, nothing is fetched again (review fix 7.1).
     @action togglePhaseBuilder() {
+        this.phaseBuilderMounted = true;
         this.showPhaseBuilder = !this.showPhaseBuilder;
         this.showCardFieldsSettings = false;
     }
 
     @action toggleCardFieldsSettings() {
+        this.cardFieldsMounted = true;
         this.showCardFieldsSettings = !this.showCardFieldsSettings;
         this.showPhaseBuilder = false;
     }
@@ -471,38 +579,32 @@ export default class OrchestratorWorkbenchComponent extends Component {
     // ── Order selection ───────────────────────────────────────────────────────
 
     @action toggleOrderSelection(order) {
-        const ids = new Set(this.selectedOrderIds);
-        ids.has(order.public_id) ? ids.delete(order.public_id) : ids.add(order.public_id);
-        this.selectedOrderIds = ids;
+        this.selectedOrderIds.toggle(order.public_id);
     }
 
     @action clearOrderSelection() {
-        this.selectedOrderIds = new Set();
+        this.selectedOrderIds.clear();
     }
 
     // ── Vehicle selection ─────────────────────────────────────────────────────
 
     @action toggleVehicleSelection(vehicle) {
-        const ids = new Set(this.selectedVehicleIds);
-        ids.has(vehicle.public_id) ? ids.delete(vehicle.public_id) : ids.add(vehicle.public_id);
-        this.selectedVehicleIds = ids;
+        this.selectedVehicleIds.toggle(vehicle.public_id);
     }
 
     @action clearVehicleSelection() {
-        this.selectedVehicleIds = new Set();
+        this.selectedVehicleIds.clear();
     }
 
     // ── Driver selection ──────────────────────────────────────────────────────
 
     @action toggleDriverSelection(driver) {
-        const ids = new Set(this.selectedDriverIds);
-        ids.has(driver.public_id) ? ids.delete(driver.public_id) : ids.add(driver.public_id);
-        this.selectedDriverIds = ids;
+        this.selectedDriverIds.toggle(driver.public_id);
     }
 
     @action clearDriverSelection() {
-        this.selectedDriverIds = new Set();
-        this.selectedVehicleIds = new Set();
+        this.selectedDriverIds.clear();
+        this.selectedVehicleIds.clear();
     }
 
     // ── Drag-and-drop ─────────────────────────────────────────────────────────
@@ -538,7 +640,7 @@ export default class OrchestratorWorkbenchComponent extends Component {
         if (existingAssignment) {
             this.proposedPlan = this.proposedPlan.map((a) => (a.order_id === orderId ? { ...a, vehicle_id: vehicleId, driver_id: driverId, _overridden: true } : a));
         } else {
-            const order = this.unassignedOrders.find((o) => o.public_id === orderId);
+            const order = this.orderById(orderId);
             const vehicle = this.availableVehicles.find((v) => v.public_id === vehicleId);
             if (order && vehicle) {
                 const newAssignment = {
@@ -558,6 +660,7 @@ export default class OrchestratorWorkbenchComponent extends Component {
 
     @action onMapLoad({ target: map }) {
         this.leafletMap = map;
+        this._watchMapSize(map);
         this.mapManager.setActiveProvider('leaflet');
         this.mapManager.setMapInstance(map);
         // If orders have already loaded before the map mounted, re-center now
@@ -633,6 +736,30 @@ export default class OrchestratorWorkbenchComponent extends Component {
             }
         }
         this._routingControls = [];
+    }
+
+    /**
+     * Keep Leaflet's size in step with its container: panels collapsing/expanding (after their transition), dragging
+     * a panel edge, and window resizes. Centre and zoom stay where they are; no grey strip is left behind.
+     */
+    _watchMapSize(map) {
+        const container = map?.getContainer?.();
+        if (!container || this._mapResizeObserver) return;
+        let frame = null;
+        const refresh = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = null;
+                if (this.isDestroying || this.isDestroyed) return;
+                map.invalidateSize({ pan: false, debounceMoveend: true });
+            });
+        };
+        if (typeof ResizeObserver === 'function') {
+            this._mapResizeObserver = new ResizeObserver(refresh);
+            this._mapResizeObserver.observe(container);
+        }
+        this._onWindowResize = refresh;
+        window.addEventListener('resize', refresh);
     }
 
     _centerMapOnOrders() {
@@ -967,7 +1094,7 @@ export default class OrchestratorWorkbenchComponent extends Component {
                 const driver = this.availableDrivers.find((d) => d.public_id === assignment.driver_id) ?? this.availableDrivers.find((d) => d.vehicle_id === vehicle_id);
                 groups[vehicle_id] = { vehicle, driver, orders: [] };
             }
-            const order = this.unassignedOrders.find((o) => o.public_id === assignment.order_id);
+            const order = this.orderById(assignment.order_id);
             if (order) {
                 groups[vehicle_id].orders.push({
                     order,

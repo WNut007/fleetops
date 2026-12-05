@@ -7,7 +7,7 @@
                 @actionButtons={{this.childController.actionButtons}}
                 @bulkActions={{this.childController.bulkActions}}
                 @searchQuery={{this.childController.query}}
-                @onSearch={{perform this.childController.search}}
+                @onSearch={{perform this.childController.contactActions.controllerSearchTask this.childController}}
                 @table={{this.childController.table}}
                 @bulkActionIconOnly={{true}}
                 @controller={{this.childController}}
