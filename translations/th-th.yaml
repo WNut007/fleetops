@@ -3443,7 +3443,6 @@ part:
     delete: ลบอะไหล่
 orchestrator:
   run: "รัน"
-  cancel: "ยกเลิก"
   run-selected: "รัน {count} ออเดอร์ที่เลือก"
   run-all-confirm: "รัน Orchestrator กับ {count} ออเดอร์ที่ตรงตัวกรอง?"
   run-all-body: "ไม่ได้เลือกออเดอร์ไว้ จะรันกับทุกออเดอร์ที่ตรงกับคำค้นและตัวกรองตอนนี้ ไม่ใช่เฉพาะที่โหลดไว้"
