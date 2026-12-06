@@ -144,10 +144,20 @@ test('the next stop is the next unfinished one after the current stop', function
 test('after the last drop the next stop wraps to an earlier unfinished drop', function () {
     $payload = fleetops_multidrop_payload();
     $probe   = new FleetOpsMultiDropProbe();
-    fleetops_multidrop_done($probe, 'pickup', 'b', 'c');
+    fleetops_multidrop_done($probe, 'pickup', 'b', 'c', 'd');
     fleetops_multidrop_current($payload, 'd');
 
     expect($probe->exposedNextIncompleteServiceStop(fleetops_multidrop_order($payload), $payload)['place']->name)->toBe('a');
+});
+
+test('without a recorded finish of the current stop the next stop never goes back', function () {
+    $payload = fleetops_multidrop_payload();
+    $probe   = new FleetOpsMultiDropProbe();
+    fleetops_multidrop_done($probe, 'pickup', 'b', 'c');
+    fleetops_multidrop_current($payload, 'd');
+
+    // d's step could not be recorded: forward-only, so the order can still complete
+    expect($probe->exposedNextIncompleteServiceStop(fleetops_multidrop_order($payload), $payload))->toBeNull();
 });
 
 test('there is no next stop when every other stop is finished, so the order can complete', function () {
@@ -191,9 +201,9 @@ test('a proof only counts for its own order and for its own stop or the whole or
 });
 
 test('a stop shows when it was finished only once its latest status finished it', function () {
-    $status = new TrackingStatus();
+    $status = (new TrackingStatus())->setDateFormat('Y-m-d H:i:s');
     $status->setRawAttributes(['complete' => true, 'created_at' => '2026-12-06 03:05:00'], true);
-    $open = new TrackingStatus();
+    $open = (new TrackingStatus())->setDateFormat('Y-m-d H:i:s');
     $open->setRawAttributes(['complete' => false, 'created_at' => '2026-12-06 03:00:00'], true);
 
     expect(ServiceStopState::completedAt($status))->toBe(Carbon::parse('2026-12-06 03:05:00')->toIso8601String())

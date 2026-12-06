@@ -2,7 +2,6 @@
 
 namespace Fleetbase\FleetOps\Http\Resources\v1;
 
-use Fleetbase\FleetOps\Support\ServiceStopState;
 use Fleetbase\FleetOps\Support\Utils;
 use Fleetbase\Http\Resources\FleetbaseResource;
 use Fleetbase\Models\Model;
@@ -55,18 +54,17 @@ class Payload extends FleetbaseResource
      * status, status_code, complete, completed_at) like the waypoints do, from its own tracking
      * number. That number exists once the stop has had a step (multi-stop orders).
      */
-    private function getPlace(?Model $place, bool $withRouteETA = false, ?string $trackingNumberColumn = null): Place|array
+    private function getPlace(?Model $place, bool $withRouteETA = false, ?string $trackingNumberColumn = null): Place
     {
         if ($place && $withRouteETA) {
             $place->eta = $this->tracker()->getWaypointETA($place);
         }
 
-        $resource = new Place($place);
         if (!$place || !$trackingNumberColumn || Http::isInternalRequest()) {
-            return $resource;
+            return new Place($place);
         }
 
-        return array_merge($resource->resolve(request()), ServiceStopState::fromTrackingNumberUuid($this->{$trackingNumberColumn}));
+        return new ServiceStopPlace($place, $this->{$trackingNumberColumn});
     }
 
     private function getWaypoints(bool $withRouteETA = false): Collection
