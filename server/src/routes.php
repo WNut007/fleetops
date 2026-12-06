@@ -44,7 +44,8 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
         // The ShipCode driver app. A driver signs in with their own login (no company API key) and
         // gets a driver-app token that only reaches these routes, scoped to their own jobs; the
         // company-wide APIs refuse it (RejectDriverAppTokens). See DriverAppController.
-        $router->prefix('driver/v1')->namespace('DriverApp\v1')->middleware([Fleetbase\FleetOps\Http\Middleware\ForceJsonResponse::class])->group(function ($router) {
+        // DriverAppPublicUrls: file/photo links use the address the phone reached (not APP_URL's localhost)
+        $router->prefix('driver/v1')->namespace('DriverApp\v1')->middleware([Fleetbase\FleetOps\Http\Middleware\ForceJsonResponse::class, Fleetbase\FleetOps\Http\Middleware\DriverAppPublicUrls::class])->group(function ($router) {
             $router->post('auth/login', 'DriverAppController@login')->middleware('throttle:5,1,driver-app-login');
 
             $router->middleware([
