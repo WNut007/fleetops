@@ -32,7 +32,9 @@ class Entity extends FleetbaseResource
             'name'              => $this->name,
             'type'              => $this->type,
             'payload'           => $this->when(Http::isPublicRequest(), fn () => data_get($this, 'payload.public_id')),
-            'destination'       => $this->when(Http::isPublicRequest(), fn () => data_get($this, 'destination.public_id')),
+            // every non-console API (v1 and driver/v1): the stop the item goes to, as its place id
+            // (= payload.waypoints[].id); null for an item of the whole order
+            'destination'       => $this->when(!Http::isInternalRequest(), fn () => data_get($this, 'destination.public_id')),
             'customer'          => $this->setCustomerType(Resolve::resourceForMorph($this->customer_type, $this->customer_uuid)),
             'supplier'          => $this->whenLoaded('supplier', fn () => $this->supplier),
             'tracking_number'   => new TrackingNumber($this->trackingNumber),

@@ -199,7 +199,7 @@ class DriverAppController extends Controller
         $query = Order::where('company_uuid', $driver->company_uuid)
             ->where('driver_assigned_uuid', $driver->uuid)
             ->whereNotNull('payload_uuid')
-            ->with(['trackingNumber', 'trackingStatuses', 'driverAssigned', 'vehicleAssigned', 'customer', 'facilitator']);
+            ->with(['trackingNumber', 'trackingStatuses', 'driverAssigned', 'vehicleAssigned', 'customer', 'facilitator', 'payload.entities.destination']);
 
         if ($scope === 'history') {
             $query->whereIn('status', static::FINISHED_STATUSES)->orderByDesc('updated_at')->orderByDesc('id');
