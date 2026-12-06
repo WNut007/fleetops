@@ -29,6 +29,7 @@ export default class OperationsOrdersIndexNewController extends Controller {
         return [
             {
                 id: 'import',
+                permission: 'fleet-ops import order',
                 text: this.intl.t('common.import'),
                 icon: 'upload',
                 type: 'magic',

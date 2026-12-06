@@ -1,13 +1,19 @@
-<LiveMap
-    id="leafletMap"
-    class="next-leaflet-container-map"
-    @lat={{1.3521}}
-    @lng={{103.8198}}
-    @zoom={{12}}
-    @zoomControl={{false}}
-    @drawerTab={{false}}
-    @onLoad={{this.setMapReference}}
-    @darkMode={{eq this.theme.activeTheme "dark"}}
-    {{set-container-dimensions}}
-/>
+{{! Part 10: /fleet-ops/routes used <LiveMap>, a component that no longer exists (dev: "Attempted to resolve
+    live-map"; production: "Cannot destructure property 'manager'"). The multi-order route planner was never finished
+    upstream and nothing in the UI links here, so the page explains that and points to where routes are planned today. }}
+<section class="sc-page-empty" data-test-routes-unavailable>
+    <span class="sc-page-empty-icon" aria-hidden="true"><PhIcon @name="path" @size="28" /></span>
+    <h1 class="sc-page-empty-title">{{t "fleetops-ui.templates.operations.routes.index.title"}}</h1>
+    <p class="sc-page-empty-text">{{t "fleetops-ui.templates.operations.routes.index.unavailable"}}</p>
+    <div class="sc-page-empty-actions">
+        <Button
+            @type="primary"
+            @icon="diagram-project"
+            @text={{t "fleetops-ui.templates.operations.routes.index.open-orchestrator"}}
+            @onClick={{this.openOrchestrator}}
+            data-test-routes-orchestrator
+        />
+        <Button @icon="list" @text={{t "fleetops-ui.templates.operations.routes.index.open-orders"}} @onClick={{this.openOrders}} data-test-routes-orders />
+    </div>
+</section>
 {{outlet}}

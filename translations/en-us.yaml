@@ -7165,6 +7165,12 @@ fleetops-ui:
                         refresh: Refresh
                         reports-guide: Reports guide
         operations:
+            routes:
+                index:
+                    title: "Route planning"
+                    unavailable: "Multi-order route planning is not available yet. Plan and dispatch routes in Orchestrator, or edit a single order's route from its order page."
+                    open-orchestrator: "Open Orchestrator"
+                    open-orders: "Go to orders"
             orders:
                 index:
                     view-switch: View

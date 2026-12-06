@@ -7036,6 +7036,12 @@ fleetops-ui:
                         refresh: รีเฟรช
                         reports-guide: คู่มือรายงาน
         operations:
+            routes:
+                index:
+                    title: "วางแผนเส้นทาง"
+                    unavailable: "หน้าวางแผนเส้นทางหลายออเดอร์ยังไม่เปิดใช้งาน ตอนนี้จัดเส้นทางและจ่ายงานได้ที่ Orchestrator หรือแก้เส้นทางของแต่ละออเดอร์ในหน้าออเดอร์"
+                    open-orchestrator: "เปิด Orchestrator"
+                    open-orders: "ไปที่ออเดอร์"
             orders:
                 index:
                     view-switch: มุมมอง
