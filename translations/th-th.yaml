@@ -3476,6 +3476,17 @@ orchestrator:
   max-travel-time-help: เวลาเดินทางสูงสุดเป็นวินาทีที่มอบหมายให้คนขับได้ ใส่ 0 เพื่อไม่จำกัด
   balance-workload: เกลี่ยงาน
   balance-workload-label: กระจายออเดอร์ให้คนขับและรถที่ว่างอย่างเท่าๆ กัน
+  settings-subtitle: "การจัดสรรงานอัตโนมัติ"
+  engine-settings-desc: "เลือกวิธีคำนวณการจับคู่ออเดอร์กับรถ"
+  active-engine-hint: "Greedy เร็ว เหมาะกับงานไม่ซับซ้อน · VROOM ต้องติดตั้งบนเซิร์ฟเวอร์"
+  auto-allocate-on-create-hint: "ทุกออเดอร์ใหม่จะถูกจับคู่อัตโนมัติ"
+  auto-reallocate-on-complete-hint: "ใช้ความจุที่ว่างลงจัดงานถัดไปทันที"
+  constraint-settings-desc: "กันไม่ให้ระบบจัดงานเกินกำลัง"
+  max-travel-time-label: "เวลาเดินทางสูงสุดต่อรอบ"
+  max-travel-time-hint: "รวมเวลาขับทุกจุดในหนึ่งรอบ · 0 = ไม่จำกัด"
+  balance-workload-hint: "กระจายออเดอร์ให้คนขับและรถที่ว่างเท่าๆ กัน"
+  card-fields-hint: "เลือกข้อมูลที่แสดงบนการ์ดออเดอร์ใน Workbench"
+  unit-minutes: "นาที"
   settings-saved: บันทึกการตั้งค่า Orchestrator แล้ว
   workbench-title: Orchestrator Workbench
   unassigned-orders: ออเดอร์ที่ยังไม่มอบหมาย

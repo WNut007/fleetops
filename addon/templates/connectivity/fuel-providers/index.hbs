@@ -8,6 +8,6 @@
     @bulkActions={{this.bulkActions}}
     @controller={{this}}
     @searchQuery={{this.query}}
-    @onSearch={{pick "target.value" (fn (mut this.query))}}
+    @onSearch={{perform this.searchTask}}
     @onRefresh={{this.refresh}}
 />

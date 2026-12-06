@@ -6,7 +6,7 @@
                 @resource="fuel-provider-transaction"
                 @title={{t "menu.fuel-transactions"}}
                 @searchQuery={{this.query}}
-                @onSearch={{pick "target.value" (fn (mut this.query))}}
+                @onSearch={{perform this.searchTask}}
                 @data={{@model}}
                 @columns={{this.columns}}
                 @page={{this.page}}

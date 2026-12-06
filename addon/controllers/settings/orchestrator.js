@@ -66,6 +66,28 @@ export default class SettingsOrchestratorController extends Controller {
         }
     }
 
+    /** Layout::Settings::Form: save, then the form re-baselines and shows "บันทึกแล้ว"; false keeps the bar. */
+    @action async save() {
+        try {
+            await this.fetch.post('fleet-ops/settings/orchestrator-settings', {
+                allocation_engine: this.allocationEngine,
+                auto_allocate_on_create: this.autoAllocateOnCreate,
+                auto_reallocate_on_complete: this.autoReallocateOnComplete,
+                max_travel_time_seconds: this.maxTravelTimeSeconds,
+                balance_workload: this.balanceWorkload,
+            });
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    /** ยกเลิก in the unsaved bar: back to the stored settings. */
+    @action reset() {
+        return this.loadSettings.perform();
+    }
+
     @action selectEngine(engine) {
         this.allocationEngine = engine.id;
     }

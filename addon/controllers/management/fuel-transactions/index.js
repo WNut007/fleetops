@@ -1,10 +1,11 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { action } from '@ember/object';
+import { action, set } from '@ember/object';
 import { buildIdentityStub } from '../../../utils/identity-cell-resource';
 import relationValue from '../../../utils/relation-value';
 import { openTransactionAction } from '../../../utils/fuel-transaction';
+import { task, timeout } from 'ember-concurrency';
 
 export default class ManagementFuelTransactionsIndexController extends Controller {
     @service intl;
@@ -290,5 +291,13 @@ export default class ManagementFuelTransactionsIndexController extends Controlle
 
     @action confirmAction(mode, transactions) {
         return openTransactionAction(this.modalsManager, mode, transactions, this.refresh, this.intl);
+    }
+
+    /** Search box: one request after typing stops for 300 ms (shared SearchInput shows the spinner / count). */
+    @task({ restartable: true }) *searchTask(event) {
+        const value = event?.target?.value ?? '';
+        yield timeout(300);
+        if (Number(this.page) > 1) set(this, 'page', 1);
+        set(this, 'query', value || null);
     }
 }

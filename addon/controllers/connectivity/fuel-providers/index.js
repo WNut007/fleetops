@@ -1,8 +1,8 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { action } from '@ember/object';
-import { task } from 'ember-concurrency';
+import { action, set } from '@ember/object';
+import { task, timeout } from 'ember-concurrency';
 
 export default class ConnectivityFuelProvidersIndexController extends Controller {
     @service fetch;
@@ -196,5 +196,13 @@ export default class ConnectivityFuelProvidersIndexController extends Controller
         } catch (error) {
             this.notifications.serverError(error);
         }
+    }
+
+    /** Search box: one request after typing stops for 300 ms (shared SearchInput shows the spinner / count). */
+    @task({ restartable: true }) *searchTask(event) {
+        const value = event?.target?.value ?? '';
+        yield timeout(300);
+        if (Number(this.page) > 1) set(this, 'page', 1);
+        set(this, 'query', value || null);
     }
 }

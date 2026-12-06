@@ -3588,6 +3588,17 @@ orchestrator:
     max-travel-time-help: Maximum travel time in seconds a driver may be assigned. Leave 0 for no limit.
     balance-workload: Balance Workload
     balance-workload-label: Distribute orders evenly across available drivers and vehicles.
+    settings-subtitle: "Automatic job allocation"
+    engine-settings-desc: "How orders are matched to vehicles"
+    active-engine-hint: "Greedy is fast for simple jobs · VROOM must be installed on the server"
+    auto-allocate-on-create-hint: "Every new order is matched automatically"
+    auto-reallocate-on-complete-hint: "Freed capacity takes the next job right away"
+    constraint-settings-desc: "Keep allocation within capacity"
+    max-travel-time-label: "Maximum travel time per trip"
+    max-travel-time-hint: "Driving time of every stop in one trip · 0 = no limit"
+    balance-workload-hint: "Spread orders evenly across available drivers and vehicles"
+    card-fields-hint: "Choose what the order cards show in the Workbench"
+    unit-minutes: "min"
     settings-saved: Orchestrator settings saved.
     workbench-title: Orchestrator Workbench
     unassigned-orders: Unassigned Orders
