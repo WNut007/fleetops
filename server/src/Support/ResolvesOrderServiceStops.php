@@ -223,7 +223,15 @@ trait ResolvesOrderServiceStops
             ->filter(fn (array $stop) => (int) data_get($stop, 'sequence', 0) !== $currentSequence)
             ->filter(fn (array $stop) => !$this->serviceStopIsComplete($order, $payload, $stop));
 
-        return $open->first(fn (array $stop) => (int) data_get($stop, 'sequence', 0) > $currentSequence) ?? $open->first();
+        $later = $open->first(fn (array $stop) => (int) data_get($stop, 'sequence', 0) > $currentSequence);
+        if ($later) {
+            return $later;
+        }
+
+        // Back to an earlier open stop only once the current stop is recorded as done. If its step
+        // could not be recorded (no location), going back would send the driver round in circles
+        // and the order could never complete: keep the forward-only rule then.
+        return $current && $this->serviceStopIsComplete($order, $payload, $current) ? $open->first() : null;
     }
 
     /**
