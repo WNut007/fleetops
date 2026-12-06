@@ -70,6 +70,9 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                 $router->post('orders/{id}/proofs/qr/{subjectId?}', 'DriverAppController@qr');
                 $router->post('location', 'DriverAppController@location');
                 $router->post('locations', 'DriverAppController@locations');
+                $router->get('issues', 'DriverAppController@issues');
+                // up to 3 photos of 10 MB each: a tighter limit than the group's
+                $router->post('issues', 'DriverAppController@reportIssue')->middleware('throttle:20,1,driver-app-issues');
             });
         });
 
