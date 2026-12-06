@@ -7901,6 +7901,8 @@ fleetops-ui:
                             view-order-label: ดูฉลากออเดอร์
                             unassign-driver: ยกเลิกการมอบหมายคนขับ
                             assign-driver: มอบหมายคนขับ
+                            disabled-closed: ออเดอร์นี้ปิดแล้ว (เสร็จสิ้นหรือยกเลิก) จึงทำรายการนี้ไม่ได้
+                            disabled-not-active: มอบหมายหรือยกเลิกคนขับได้เฉพาะออเดอร์ที่กำลังดำเนินการ
                 service-rates:
                     index:
                         delete-selected: ลบที่เลือก...

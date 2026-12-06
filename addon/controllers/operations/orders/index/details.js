@@ -105,6 +105,9 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
 
     get actionButtons() {
         const isHidden = (id) => this.orderPresentation.isHidden(this.model, 'actions', id);
+        // Part 10 (7 Dec): actions the user may do but not on this order right now stay disabled, with the reason.
+        const closedReason = this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.disabled-closed');
+        const driverDisabled = this.model.has_driver_assigned ? !this.model.hasActiveStatus || !this.model.driver_assigned : !this.model.hasActiveStatus;
 
         return [
             {
@@ -114,6 +117,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                         text: this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.edit-details'),
                         icon: 'pencil',
                         disabled: this.isClosed,
+                        disabledReason: closedReason,
                         permission: 'fleet-ops update order',
                         fn: () => this.orderActions.editOrderDetails(this.model),
                     },
@@ -122,6 +126,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                         text: this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.update-activity'),
                         icon: 'signal',
                         disabled: this.isClosed,
+                        disabledReason: closedReason,
                         permission: 'fleet-ops update order',
                         fn: () =>
                             this.orderActions.updateActivity(this.model, {
@@ -130,10 +135,13 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                     },
                     {
                         id: this.model.has_driver_assigned ? 'unassign-driver' : 'assign-driver',
-                        text: this.model.has_driver_assigned ? this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.unassign-driver') : this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.assign-driver'),
+                        text: this.model.has_driver_assigned
+                            ? this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.unassign-driver')
+                            : this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.assign-driver'),
                         icon: this.model.has_driver_assigned ? 'user-xmark' : 'edit',
                         permission: 'fleet-ops assign-driver-for order',
-                        disabled: this.model.has_driver_assigned ? !this.model.hasActiveStatus || !this.model.driver_assigned : !this.model.hasActiveStatus,
+                        disabled: driverDisabled,
+                        disabledReason: this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.disabled-not-active'),
                         fn: () => (this.model.has_driver_assigned ? this.orderActions.unassignDriver(this.model) : this.orderActions.assignDriver(this.model)),
                     },
                     {
@@ -167,6 +175,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                         icon: 'ban',
                         class: 'text-danger',
                         disabled: this.isClosed,
+                        disabledReason: closedReason,
                         permission: 'fleet-ops cancel order',
                         fn: () => this.orderActions.cancel(this.model),
                     },

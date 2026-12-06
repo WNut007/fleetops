@@ -61,4 +61,22 @@ module('Unit | Controller | operations/orders/index/details', function (hooks) {
 
         await assert.rejects(controller.refreshDetails(), /boom/);
     });
+
+    test('a closed order keeps its permitted actions disabled with the reason (Part 10)', function (assert) {
+        const controller = this.owner.lookup('controller:operations/orders/index/details');
+        controller.intl.t = (key) => key;
+        controller.orderPresentation.isHidden = () => false;
+        controller.abilities.can = () => true;
+        controller.model = { public_id: 'order_abc123', status: 'canceled', order_config: null, has_driver_assigned: false, hasActiveStatus: false };
+
+        const items = controller.actionButtons.flatMap((button) => button.items ?? [button]);
+        const byId = Object.fromEntries(items.filter((item) => item.id).map((item) => [item.id, item]));
+
+        for (const id of ['edit-order-details', 'update-activity', 'cancel']) {
+            assert.true(byId[id].disabled, `${id} is disabled`);
+            assert.strictEqual(byId[id].disabledReason, 'fleetops-ui.js.controllers.operations.orders.index.details.disabled-closed', `${id} says why`);
+        }
+        assert.true(byId['assign-driver'].disabled);
+        assert.strictEqual(byId['assign-driver'].disabledReason, 'fleetops-ui.js.controllers.operations.orders.index.details.disabled-not-active');
+    });
 });

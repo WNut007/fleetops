@@ -8030,6 +8030,8 @@ fleetops-ui:
                             view-order-label: View order label
                             unassign-driver: Unassign driver
                             assign-driver: Assign driver
+                            disabled-closed: This order is closed (completed or canceled), so this action is not available
+                            disabled-not-active: A driver can be assigned or unassigned only while the order is active
                 service-rates:
                     index:
                         delete-selected: Delete selected...
