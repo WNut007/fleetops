@@ -61,6 +61,7 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                 $router->get('orders/{id}', 'DriverAppController@order');
                 $router->get('orders/{id}/next', 'DriverAppController@next');
                 $router->post('orders/{id}/activity', 'DriverAppController@activity');
+                $router->post('orders/{id}/destination', 'DriverAppController@destination');
                 $router->post('orders/{id}/proofs/signature/{subjectId?}', 'DriverAppController@signature');
                 $router->post('orders/{id}/proofs/photo/{subjectId?}', 'DriverAppController@photo');
                 $router->post('orders/{id}/proofs/qr/{subjectId?}', 'DriverAppController@qr');

@@ -211,14 +211,54 @@ trait ResolvesOrderServiceStops
         });
     }
 
+    /**
+     * The next unfinished stop after the current one, else the first unfinished stop before it
+     * (the driver may finish drops out of order), never the current stop itself.
+     */
     protected function nextIncompleteServiceStop(Order $order, Payload $payload): ?array
     {
         $current         = $this->payloadCurrentServiceStop($payload);
         $currentSequence = (int) data_get($current, 'sequence', 0);
+        $open            = $this->payloadServiceStops($payload)
+            ->filter(fn (array $stop) => (int) data_get($stop, 'sequence', 0) !== $currentSequence)
+            ->filter(fn (array $stop) => !$this->serviceStopIsComplete($order, $payload, $stop));
 
-        return $this->payloadServiceStops($payload)
-            ->filter(fn (array $stop) => (int) data_get($stop, 'sequence', 0) > $currentSequence)
-            ->first(fn (array $stop) => !$this->serviceStopIsComplete($order, $payload, $stop));
+        return $open->first(fn (array $stop) => (int) data_get($stop, 'sequence', 0) > $currentSequence) ?? $open->first();
+    }
+
+    /**
+     * Proof of delivery the stop itself asks for (waypoints.pod_required / pod_method), on top of
+     * what the order config's activity asks for. Pickup/drop-off endpoints have no stop record.
+     *
+     * @return array{0: bool, 1: ?string} [required, method]
+     */
+    protected function serviceStopProofRequirement(?array $stop): array
+    {
+        $waypoint = $stop['waypoint'] ?? null;
+        if ($waypoint instanceof Waypoint && Utils::isTrue($waypoint->pod_required)) {
+            return [true, $waypoint->pod_method ?: null];
+        }
+
+        return [false, null];
+    }
+
+    /**
+     * Why a proof can't be used for this order/stop, or null: it must exist, be this order's, and
+     * (for a stop with its own record) be taken for that stop or for the whole order.
+     */
+    protected function serviceStopProofRefusal(Order $order, $proof, ?array $stop = null): ?string
+    {
+        $proof = $this->resolveProof($proof);
+        if (!$proof || $proof->order_uuid !== $order->uuid) {
+            return 'Proof does not belong to this order.';
+        }
+
+        $waypoint = $stop['waypoint'] ?? null;
+        if ($waypoint instanceof Waypoint && $proof->subject_uuid && !in_array($proof->subject_uuid, [$order->uuid, $waypoint->uuid, $waypoint->place_uuid], true)) {
+            return 'Proof does not belong to this stop.';
+        }
+
+        return null;
     }
 
     protected function serviceStopIsComplete(Order $order, Payload $payload, array $stop): bool

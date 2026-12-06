@@ -53,6 +53,10 @@ class DriverAppController extends Controller
             'manual_photo_required' => 'Take a photo of the label or the goods when entering the code by hand.',
             'step_not_allowed' => 'This step is not a permitted next step for the order.',
             'order_finished'   => 'This order has already finished.',
+            'stop_unknown'     => 'This stop is not part of the order.',
+            'stop_done'        => 'This stop is already done.',
+            'proof_mismatch'   => 'This proof belongs to another order or stop.',
+            'waypoint_required' => 'Choose the stop (waypoint).',
         ],
         'th' => [
             'login_failed'     => 'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง',
@@ -66,6 +70,10 @@ class DriverAppController extends Controller
             'manual_photo_required' => 'เมื่อพิมพ์รหัสเอง ต้องถ่ายรูปป้ายหรือสินค้าแนบด้วย',
             'step_not_allowed' => 'ขั้นตอนนี้ไม่ใช่ขั้นถัดไปที่ทำได้ของออเดอร์',
             'order_finished'   => 'ออเดอร์นี้เสร็จสิ้นไปแล้ว',
+            'stop_unknown'     => 'จุดนี้ไม่ได้อยู่ในออเดอร์นี้',
+            'stop_done'        => 'จุดนี้ทำเสร็จแล้ว',
+            'proof_mismatch'   => 'หลักฐานนี้เป็นของออเดอร์หรือจุดอื่น',
+            'waypoint_required' => 'กรุณาเลือกจุดส่ง',
         ],
     ];
 
@@ -225,6 +233,33 @@ class DriverAppController extends Controller
     }
 
     /**
+     * POST orders/{id}/destination {waypoint} — the driver picks the stop they are heading to
+     * (a multi-drop order). It becomes payload.current_waypoint, so the office sees the choice
+     * before the first step there. A finished stop can't be chosen.
+     */
+    public function destination(Request $request, string $id)
+    {
+        $locale = $this->requestLocale($request);
+        if (!$order = $this->ownOrder($request, $id)) {
+            return $this->notFound($request);
+        }
+
+        $waypoint = trim((string) $request->input('waypoint'));
+        if ($waypoint === '') {
+            return $this->error('waypoint_required', 422, $locale);
+        }
+
+        $response = app(ApiOrderController::class)->setDestination($order->public_id, $waypoint);
+        if ($response instanceof JsonResponse && $response->getStatusCode() >= 400) {
+            $text = json_encode($response->getData(true), JSON_UNESCAPED_UNICODE);
+
+            return $this->error(str_contains((string) $text, 'already done') ? 'stop_done' : 'stop_unknown', $response->getStatusCode(), $locale);
+        }
+
+        return $response;
+    }
+
+    /**
      * POST orders/{id}/activity {code, proof_id?, waypoint?} — moves the order to the next step
      * named by its code. The step's definition comes from the order config (the next-step list),
      * never from the client, so the app cannot invent statuses or skip proof of delivery.
@@ -257,7 +292,7 @@ class DriverAppController extends Controller
         // The order config's refusals are English sentences: answer them in the driver's language
         if ($response instanceof JsonResponse && $response->getStatusCode() >= 400) {
             $text = json_encode($response->getData(true), JSON_UNESCAPED_UNICODE);
-            foreach (['Proof of delivery is required' => 'proof_required', 'not a permitted next step' => 'step_not_allowed', 'already finished' => 'order_finished', 'already completed' => 'order_finished'] as $needle => $key) {
+            foreach (['not a stop of this order' => 'stop_unknown', 'stop is already done' => 'stop_done', 'Proof does not belong' => 'proof_mismatch', 'Proof of delivery is required' => 'proof_required','not a permitted next step' => 'step_not_allowed', 'already finished' => 'order_finished', 'already completed' => 'order_finished'] as $needle => $key) {
                 if (str_contains((string) $text, $needle)) {
                     return $this->error($key, $response->getStatusCode(), $locale);
                 }
