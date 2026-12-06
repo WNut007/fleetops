@@ -19669,3 +19669,54 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     border: 1px solid var(--border);
     color: var(--text-muted);
 }
+
+/* ── cc-review-1 audit: hard-coded colours -> theme tokens (KPI icons, stop dots, issue timeline) ─────────────── */
+body[data-theme] .fleetops-connectivity-kpi-accent-blue .fleetops-connectivity-kpi-icon {
+    color: var(--accent);
+    background-color: var(--accent-bg);
+}
+body[data-theme] .fleetops-connectivity-kpi-accent-green .fleetops-connectivity-kpi-icon {
+    color: var(--complete);
+    background-color: color-mix(in srgb, var(--complete) 12%, transparent);
+}
+body[data-theme] .fleetops-connectivity-kpi-accent-amber .fleetops-connectivity-kpi-icon {
+    color: var(--pending);
+    background-color: color-mix(in srgb, var(--pending) 14%, transparent);
+}
+body[data-theme] .fleetops-connectivity-kpi-accent-rose .fleetops-connectivity-kpi-icon {
+    color: var(--over);
+    background-color: color-mix(in srgb, var(--over) 12%, transparent);
+}
+body[data-theme] .tracking-stop-progress__dot--done {
+    border-color: var(--complete);
+    background: var(--complete);
+    color: var(--accent-fg);
+}
+body[data-theme] .tracking-stop-progress__dot--active {
+    border-color: var(--pending);
+    background: var(--pending);
+    color: var(--accent-fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pending) 14%, transparent);
+}
+body[data-theme] .issue-timeline-marker {
+    color: var(--text-dim);
+    background: var(--surface);
+    border-color: var(--border);
+}
+body[data-theme] .issue-timeline-event.tone-green .issue-timeline-marker {
+    color: var(--complete);
+    border-color: color-mix(in srgb, var(--complete) 45%, transparent);
+}
+body[data-theme] .issue-timeline-event.tone-orange .issue-timeline-marker {
+    color: var(--pending);
+    border-color: color-mix(in srgb, var(--pending) 45%, transparent);
+}
+body[data-theme] .issue-timeline-event.tone-red .issue-timeline-marker {
+    color: var(--over);
+    border-color: color-mix(in srgb, var(--over) 45%, transparent);
+}
+body[data-theme] .issue-timeline-event.tone-purple .issue-timeline-marker,
+body[data-theme] .issue-timeline-event.tone-indigo .issue-timeline-marker {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}

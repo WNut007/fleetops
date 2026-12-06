@@ -148,7 +148,7 @@ export default class ConnectivityEventsIndexController extends Controller {
             sortable: true,
             filterable: true,
             filterComponent: 'filter/model',
-            filterComponentPlaceholder: 'Select device',
+            filterComponentPlaceholder: this.intl.t('filter-placeholders.select-device'),
             filterParam: 'device',
             model: 'device',
             modelNamePath: 'displayName',
@@ -166,7 +166,7 @@ export default class ConnectivityEventsIndexController extends Controller {
             filterable: true,
             filterParam: 'telematic',
             filterComponent: 'filter/model',
-            filterComponentPlaceholder: 'Select telematic',
+            filterComponentPlaceholder: this.intl.t('filter-placeholders.select-telematic'),
             model: 'telematic',
         },
         {

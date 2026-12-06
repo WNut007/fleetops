@@ -194,7 +194,9 @@
                                                     <h1 class="font-bold text-sm">{{t "fleetops-ui.components.customer.orders.delivery-options"}}</h1>
                                                 </div>
                                                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                                                    <InputGroup @name={{t "fleetops-ui.components.customer.orders.scheduled-at"}} @type="datetime-local" @value={{this.scheduledAt}} />
+                                                    <InputGroup @name={{t "fleetops-ui.components.customer.orders.scheduled-at"}}>
+                                                        <DateTimeInput @value={{this.scheduledAt}} @onUpdate={{this.setScheduledAt}} />
+                                                    </InputGroup>
                                                     <div class="flex items-end">
                                                         <Button
                                                             @type="primary"

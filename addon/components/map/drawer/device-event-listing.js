@@ -47,7 +47,7 @@ export default class MapDrawerDeviceEventListingComponent extends Component {
                 sortable: true,
                 filterable: true,
                 filterComponent: 'filter/model',
-                filterComponentPlaceholder: 'Select device',
+                filterComponentPlaceholder: this.intl.t('filter-placeholders.select-device'),
                 filterParam: 'device',
                 model: 'device',
             },

@@ -10787,3 +10787,24 @@ order-status-pill:
     canceled: Cancelled
     expired: Expired
     failed: Failed
+
+filter-placeholders:
+    select-device: Select device
+    select-vehicle: Select vehicle
+    select-telematic: Select telematics provider
+    select-zone: Select zone
+    select-user: Select user
+    select-service-area: Select service area
+    select-reporter: Select reporter
+    select-driver: Select driver
+    select-vendor: Select vendor
+    select-fleet: Select fleet
+    select-order-vehicle: Select vehicle for order
+    select-order-pickup: Select order pickup location
+    select-order-facilitator: Select order facilitator
+    select-order-dropoff: Select order dropoff location
+    select-order-customer: Select order customer
+    select-order-driver: Select driver for order
+    select-assignee: Select assignee
+    filter-order-config: Filter by order config
+

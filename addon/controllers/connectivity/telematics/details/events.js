@@ -175,7 +175,7 @@ export default class ConnectivityTelematicsDetailsEventsController extends Contr
                 sortable: true,
                 filterable: true,
                 filterComponent: 'filter/model',
-                filterComponentPlaceholder: 'Select device',
+                filterComponentPlaceholder: this.intl.t('filter-placeholders.select-device'),
                 filterParam: 'device_uuid',
                 model: 'device',
                 modelNamePath: 'displayName',

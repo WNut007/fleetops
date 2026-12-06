@@ -96,7 +96,7 @@ export default function buildDeviceTableColumns(controller, options = {}) {
         filterable: true,
         filterParam: 'vehicle',
         filterComponent: 'filter/model',
-        filterComponentPlaceholder: 'Select vehicle',
+        filterComponentPlaceholder: controller.intl.t('filter-placeholders.select-vehicle'),
         model: 'vehicle',
         modelNamePath: 'displayName',
     };
@@ -114,7 +114,7 @@ export default function buildDeviceTableColumns(controller, options = {}) {
             filterable: true,
             filterParam: 'telematic',
             filterComponent: 'filter/model',
-            filterComponentPlaceholder: 'Select telematic',
+            filterComponentPlaceholder: controller.intl.t('filter-placeholders.select-telematic'),
             model: 'telematic',
         });
         columns.push(vehicleColumn, providerIdColumn);

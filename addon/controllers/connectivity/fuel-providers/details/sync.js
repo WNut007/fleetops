@@ -17,6 +17,10 @@ export default class FuelIntegrationSyncController extends Controller {
     @action setDate(field, event) {
         this[field] = event.target.value;
     }
+    /** Thai DatePicker (cc-review-1 audit) reports yyyy-MM-dd, the format the sync request uses */
+    @action setDateValue(field, formatted) {
+        this[field] = (Array.isArray(formatted) ? formatted[0] : formatted) || null;
+    }
     @action resetDates() {
         const from = new Date();
         from.setDate(from.getDate() - Number(this.model?.sync_settings?.window_days || 7));

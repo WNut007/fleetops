@@ -1,7 +1,7 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
-import { format } from 'date-fns';
+import formatTableDate from '@fleetbase/ember-ui/utils/format-table-date';
 import { issueStatuses, localizeOptions } from '../utils/fleet-ops-options';
 import { PANEL_DEFAULTS } from '../utils/context-panel';
 
@@ -15,7 +15,7 @@ export default class IssueActionsService extends ResourceActionService {
      * so every issue carried the same stale English time stamp.
      */
     createNewInstance(attributes = {}) {
-        const title = this.intl.t('fleetops-ui.js.services.issue-actions.issue-reported-on-value', { value: format(new Date(), 'dd MMM yy, HH:mm') });
+        const title = this.intl.t('fleetops-ui.js.services.issue-actions.issue-reported-on-value', { value: formatTableDate(new Date(), this.intl.primaryLocale) });
         return super.createNewInstance({ title, ...attributes });
     }
 

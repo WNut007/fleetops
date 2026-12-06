@@ -453,4 +453,9 @@ export default class CustomerOrdersComponent extends Component {
             this.startOrderCreation();
         }
     }
+
+    /** cc-review-1 audit: Thai date-time field; the API still gets the datetime-local shape ("yyyy-MM-ddTHH:mm"). */
+    @action setScheduledAt(value, dateTime) {
+        this.scheduledAt = dateTime ? dateTime.replace(' ', 'T') : null;
+    }
 }

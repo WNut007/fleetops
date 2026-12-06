@@ -4,21 +4,19 @@
         <p class="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">{{t "fleetops-ui.templates.connectivity.fuel-providers.details.sync.choose-the-purchase-dates-to-import"}}</p>
         <div class="mt-4 flex flex-wrap items-end gap-4">
             <InputGroup @name={{t "fleetops-ui.templates.connectivity.fuel-providers.details.sync.start-date"}} @wrapperClass="mb-0">
-                <input
-                    type="date"
+                <DatePicker
+                    @value={{this.from}}
+                    @onDateChanged={{fn this.setDateValue "from"}}
                     aria-label={{t "fleetops-ui.templates.connectivity.fuel-providers.details.sync.start-date"}}
                     class="form-input"
-                    value={{this.from}}
-                    {{on "change" (fn this.setDate "from")}}
                 />
             </InputGroup>
             <InputGroup @name={{t "fleetops-ui.templates.connectivity.fuel-providers.details.sync.end-date"}} @wrapperClass="mb-0">
-                <input
-                    type="date"
+                <DatePicker
+                    @value={{this.to}}
+                    @onDateChanged={{fn this.setDateValue "to"}}
                     aria-label={{t "fleetops-ui.templates.connectivity.fuel-providers.details.sync.end-date"}}
                     class="form-input"
-                    value={{this.to}}
-                    {{on "change" (fn this.setDate "to")}}
                 />
             </InputGroup>
             <Button

@@ -96,7 +96,7 @@
                     {{else}}
                         <strong>
                             {{#if this.draft.scheduled_at}}
-                                {{format-date-fns this.draft.scheduled_at "yyyy-MM-dd HH:mm" fallback=this.scheduledAtLabel}}
+                                {{or (format-table-date this.draft.scheduled_at) this.scheduledAtLabel}}
                             {{else}}
                                 {{this.scheduledAtLabel}}
                             {{/if}}

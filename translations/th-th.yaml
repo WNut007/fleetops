@@ -3588,7 +3588,7 @@ orchestrator:
   card-fields-hint: "เลือกข้อมูลที่แสดงบนการ์ดออเดอร์ใน Workbench"
   unit-minutes: "นาที"
   settings-saved: บันทึกการตั้งค่า Orchestrator แล้ว
-  workbench-title: Orchestrator Workbench
+  workbench-title: พื้นที่ทำงาน Orchestrator
   unassigned-orders: ออเดอร์ที่ยังไม่มอบหมาย
   no-unassigned-orders: ไม่มีออเดอร์ค้างมอบหมาย เรียบร้อยแล้ว!
   run-allocation: รัน Orchestrator
@@ -10659,3 +10659,24 @@ order-status-pill:
   canceled: ยกเลิกแล้ว
   expired: หมดอายุ
   failed: ล้มเหลว
+
+filter-placeholders:
+  select-device: เลือกอุปกรณ์
+  select-vehicle: เลือกรถ
+  select-telematic: เลือก Telematics
+  select-zone: เลือกโซน
+  select-user: เลือกผู้ใช้
+  select-service-area: เลือกพื้นที่ให้บริการ
+  select-reporter: เลือกผู้แจ้ง
+  select-driver: เลือกคนขับ
+  select-vendor: เลือกผู้ให้บริการ
+  select-fleet: เลือก Fleet
+  select-order-vehicle: เลือกรถของออเดอร์
+  select-order-pickup: เลือกจุดรับของออเดอร์
+  select-order-facilitator: เลือกผู้ประสานงานของออเดอร์
+  select-order-dropoff: เลือกจุดส่งของออเดอร์
+  select-order-customer: เลือกลูกค้าของออเดอร์
+  select-order-driver: เลือกคนขับของออเดอร์
+  select-assignee: เลือกผู้รับผิดชอบ
+  filter-order-config: กรองตาม Order Config
+

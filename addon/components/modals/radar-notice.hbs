@@ -13,7 +13,7 @@
                     </select>
                 </InputGroup>
                 <InputGroup @name={{t "radar.notice.due"}}>
-                    <Input @type="datetime-local" @value={{@options.notice.due_at}} class="w-full form-input" data-test-radar-notice-due />
+                    <DateTimeInput @value={{@options.notice.due_at}} @onUpdate={{this.setDue}} data-test-radar-notice-due />
                 </InputGroup>
             </div>
             <InputGroup @name={{t "radar.notice.scope"}}>

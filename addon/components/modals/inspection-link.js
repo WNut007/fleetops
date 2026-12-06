@@ -17,6 +17,10 @@ export default class ModalsInspectionLinkComponent extends Component {
         return toDatetimeLocal(new Date());
     }
 
+    get minExpiryDate() {
+        return this.minExpiry.slice(0, 10);
+    }
+
     /**
      * Who the PIN would be sent to: whoever the link is assigned to, or else
      * the driver's own account. The server makes the same choice.
@@ -59,6 +63,11 @@ export default class ModalsInspectionLinkComponent extends Component {
 
     @action updateExpiry(event) {
         set(this.formState, 'expires_at', event.target.value);
+    }
+
+    /** the Thai date-time field (cc-review-1 audit) reports "yyyy-MM-dd HH:mm"; the form keeps the datetime-local shape */
+    @action setExpiry(value, dateTime) {
+        set(this.formState, 'expires_at', dateTime ? dateTime.replace(' ', 'T') : null);
     }
 
     @action setPinDelivery(event) {
