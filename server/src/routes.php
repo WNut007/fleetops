@@ -60,6 +60,8 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                 $router->get('orders', 'DriverAppController@orders');
                 $router->get('orders/{id}', 'DriverAppController@order');
                 $router->get('orders/{id}/next', 'DriverAppController@next');
+                // a routing-engine call when not cached: a tighter limit than the group's
+                $router->get('orders/{id}/route', 'DriverAppController@route')->middleware('throttle:30,1,driver-app-route');
                 $router->post('orders/{id}/activity', 'DriverAppController@activity');
                 $router->post('orders/{id}/destination', 'DriverAppController@destination');
                 $router->post('orders/{id}/proofs/signature/{subjectId?}', 'DriverAppController@signature');
