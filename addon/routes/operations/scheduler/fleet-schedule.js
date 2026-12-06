@@ -22,7 +22,7 @@ export default class OperationsSchedulerFleetScheduleRoute extends Route {
     setupController(controller, model) {
         super.setupController(controller, model);
         controller.drivers = model.toArray();
-        controller.loadScheduleItems.perform();
-        controller.loadScheduleExceptions.perform();
+        // items load on the calendar's first datesSet (the visible range); teams from the operations monitor
+        controller.loadTeams.perform();
     }
 }

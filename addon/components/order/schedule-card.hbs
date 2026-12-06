@@ -4,7 +4,7 @@
   (9b-2, docs/ui-mockups/sched.png): 14px padding, 1px --border, 4px radius; header = checkbox, order id, fixed-width
   status tag; detail rows 26px with icon + muted label left, value right (ellipsis); empty values muted.
 }}
-<div class="order-schedule-card sc-sched-card {{if @selected 'is-selected'}}" ...attributes>
+<div class="order-schedule-card sc-sched-card {{if @selected 'is-selected'}} {{if @compact 'is-compact'}}" ...attributes>
     {{! ── Header ─────────────────────────────────────────────────────── }}
     <div class="sc-sched-card-head {{@titleClass}}">
         {{#if @selectable}}
@@ -18,74 +18,93 @@
         </div>
     </div>
 
-    {{! ── Detail rows ────────────────────────────────────────────────── }}
-    <dl class="sc-sched-card-rows {{@contentClass}}">
-        {{! Scheduled date }}
-        <div class="sc-sched-card-row">
-            <dt><FaIcon @icon="clock" @size="sm" />{{t "order.schedule-card.date"}}</dt>
-            <dd class={{unless @order.scheduled_at "is-empty"}}>{{n-a (format-table-date @order.scheduled_at) (t "scheduler.not-scheduled")}}</dd>
-        </div>
+    {{#if @compact}}
+        {{! cc-review-1 §3 (ordersched.png): the scheduler list shows a short card — driver / vehicle / destination as one
+            icon + value line each, empty values muted; the full card (dates, labels, inline driver edit) stays in the modal. }}
+        <ul class="sc-sched-card-lines">
+            <li class={{unless @order.driver_assigned "is-empty"}} data-test-sched-card-driver>
+                <PhIcon @name="user" @size="14" />
+                <span>{{or @order.driver_assigned.name (t "order.schedule-card.no-driver")}}</span>
+            </li>
+            <li class={{unless (or @order.vehicle_assigned @order.driver_assigned.vehicle) "is-empty"}} data-test-sched-card-vehicle>
+                <PhIcon @name="truck" @size="14" />
+                <span>{{or @order.vehicle_assigned.display_name @order.driver_assigned.vehicle_name (t "order.schedule-card.no-vehicle")}}</span>
+            </li>
+            <li class={{unless (or @order.dropoffName @order.pickupName) "is-empty"}} data-test-sched-card-destination>
+                <PhIcon @name="map-pin" @size="14" />
+                <span>{{n-a (or @order.dropoffName @order.pickupName)}}</span>
+            </li>
+        </ul>
+    {{else}}
+        {{! ── Detail rows ────────────────────────────────────────────────── }}
+        <dl class="sc-sched-card-rows {{@contentClass}}">
+            {{! Scheduled date }}
+            <div class="sc-sched-card-row">
+                <dt><FaIcon @icon="clock" @size="sm" />{{t "order.schedule-card.date"}}</dt>
+                <dd class={{unless @order.scheduled_at "is-empty"}}>{{n-a (format-table-date @order.scheduled_at) (t "scheduler.not-scheduled")}}</dd>
+            </div>
 
-        {{! Created date }}
-        <div class="sc-sched-card-row">
-            <dt><FaIcon @icon="calendar" @size="sm" />{{t "order.schedule-card.date-created"}}</dt>
-            <dd>{{n-a (format-table-date @order.created_at)}}</dd>
-        </div>
+            {{! Created date }}
+            <div class="sc-sched-card-row">
+                <dt><FaIcon @icon="calendar" @size="sm" />{{t "order.schedule-card.date-created"}}</dt>
+                <dd>{{n-a (format-table-date @order.created_at)}}</dd>
+            </div>
 
-        {{! Driver }}
-        <div class="sc-sched-card-row">
-            <dt>
-                <FaIcon @icon="user" @size="sm" />{{t "order.schedule-card.driver-assigned"}}
-                {{#unless (cannot "fleet-ops assign-driver-for order")}}
-                    <button type="button" class="sc-sched-card-edit" aria-label={{t "order.schedule-card.select-driver"}} {{on "click" this.startAssignDriver}}>
-                        <FaIcon @icon="pen" @size="xs" />
-                    </button>
-                {{/unless}}
-            </dt>
-            <dd class={{unless @order.driver_assigned "is-empty"}}>
-                {{#if this.isAssigningDriver}}
-                    <ModelSelect
-                        @modelName="driver"
-                        @selectedItemComponent={{component "select-option/driver" compact=true}}
-                        @selectedModel={{@order.driver_assigned}}
-                        @placeholder={{t "order.schedule-card.select-driver"}}
-                        @triggerClass="form-select form-input form-input-sm w-full"
-                        @infiniteScroll={{false}}
-                        @renderInPlace={{true}}
-                        @allowClear={{true}}
-                        @disabled={{@model.isLoading}}
-                        @onChange={{this.assignDriver}}
-                        @permission="fleet-ops assign-driver-for order"
-                        as |model|
-                    >
-                        <SelectOption::Driver @option={{model}} />
-                    </ModelSelect>
-                {{else if @order.driver_assigned}}
-                    <a href="javascript:;" {{on "click" (fn this.onClickDriver @order.driver_assigned)}}>{{@order.driver_assigned.name}}</a>
+            {{! Driver }}
+            <div class="sc-sched-card-row">
+                <dt>
+                    <FaIcon @icon="user" @size="sm" />{{t "order.schedule-card.driver-assigned"}}
+                    {{#unless (cannot "fleet-ops assign-driver-for order")}}
+                        <button type="button" class="sc-sched-card-edit" aria-label={{t "order.schedule-card.select-driver"}} {{on "click" this.startAssignDriver}}>
+                            <FaIcon @icon="pen" @size="xs" />
+                        </button>
+                    {{/unless}}
+                </dt>
+                <dd class={{unless @order.driver_assigned "is-empty"}}>
+                    {{#if this.isAssigningDriver}}
+                        <ModelSelect
+                            @modelName="driver"
+                            @selectedItemComponent={{component "select-option/driver" compact=true}}
+                            @selectedModel={{@order.driver_assigned}}
+                            @placeholder={{t "order.schedule-card.select-driver"}}
+                            @triggerClass="form-select form-input form-input-sm w-full"
+                            @infiniteScroll={{false}}
+                            @renderInPlace={{true}}
+                            @allowClear={{true}}
+                            @disabled={{@model.isLoading}}
+                            @onChange={{this.assignDriver}}
+                            @permission="fleet-ops assign-driver-for order"
+                            as |model|
+                        >
+                            <SelectOption::Driver @option={{model}} />
+                        </ModelSelect>
+                    {{else if @order.driver_assigned}}
+                        <a href="javascript:;" {{on "click" (fn this.onClickDriver @order.driver_assigned)}}>{{@order.driver_assigned.name}}</a>
+                    {{else}}
+                        {{t "order.schedule-card.no-driver"}}
+                    {{/if}}
+                </dd>
+            </div>
+
+            {{! Vehicle }}
+            <div class="sc-sched-card-row">
+                <dt><FaIcon @icon="truck" @size="sm" />{{t "order.schedule-card.vehicle-assigned"}}</dt>
+                {{#if @order.vehicle_assigned}}
+                    <dd><a href="javascript:;" {{on "click" (fn this.onClickVehicle @order.vehicle_assigned)}}>{{@order.vehicle_assigned.display_name}}</a></dd>
+                {{else if @order.driver_assigned.vehicle}}
+                    <dd><a href="javascript:;" {{on "click" (fn this.onClickVehicle @order.driver_assigned.vehicle)}}>{{@order.driver_assigned.vehicle_name}}</a></dd>
                 {{else}}
-                    {{t "order.schedule-card.no-driver"}}
+                    <dd class="is-empty">{{t "order.schedule-card.no-vehicle"}}</dd>
                 {{/if}}
-            </dd>
-        </div>
+            </div>
 
-        {{! Vehicle }}
-        <div class="sc-sched-card-row">
-            <dt><FaIcon @icon="truck" @size="sm" />{{t "order.schedule-card.vehicle-assigned"}}</dt>
-            {{#if @order.vehicle_assigned}}
-                <dd><a href="javascript:;" {{on "click" (fn this.onClickVehicle @order.vehicle_assigned)}}>{{@order.vehicle_assigned.display_name}}</a></dd>
-            {{else if @order.driver_assigned.vehicle}}
-                <dd><a href="javascript:;" {{on "click" (fn this.onClickVehicle @order.driver_assigned.vehicle)}}>{{@order.driver_assigned.vehicle_name}}</a></dd>
-            {{else}}
-                <dd class="is-empty">{{t "order.schedule-card.no-vehicle"}}</dd>
-            {{/if}}
-        </div>
-
-        {{! Destination }}
-        <div class="sc-sched-card-row">
-            <dt><FaIcon @icon="map-pin" @size="sm" />{{t "order.schedule-card.destination"}}</dt>
-            <dd class={{unless (or @order.dropoffName @order.pickupName) "is-empty"}}>{{n-a (or @order.dropoffName @order.pickupName)}}</dd>
-        </div>
-    </dl>
+            {{! Destination }}
+            <div class="sc-sched-card-row">
+                <dt><FaIcon @icon="map-pin" @size="sm" />{{t "order.schedule-card.destination"}}</dt>
+                <dd class={{unless (or @order.dropoffName @order.pickupName) "is-empty"}}>{{n-a (or @order.dropoffName @order.pickupName)}}</dd>
+            </div>
+        </dl>
+    {{/if}}
 
     {{yield}}
 </div>

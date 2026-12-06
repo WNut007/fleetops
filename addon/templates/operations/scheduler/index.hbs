@@ -1,38 +1,25 @@
-<Layout::Section::Header @title={{t "scheduler.orders-tab"}}>
-    <div class="flex items-center gap-2">
-        {{! View range toggle (segmented, track style) }}
-        <div class="sc-seg sc-seg--track" role="group" aria-label={{t "scheduler.orders-tab"}}>
-            <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "day") "true" "false"}} {{on "click" (fn this.setViewRange "day")}}>
-                {{t "scheduler.view-day"}}
-            </button>
-            <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "week") "true" "false"}} {{on "click" (fn this.setViewRange "week")}}>
-                {{t "scheduler.view-week"}}
-            </button>
-        </div>
-
-        <span class="sc-toolbar-sep"></span>
-
-        {{! Calendar navigation }}
-        <Button @type="default" @icon="chevron-left" @size="sm" @onClick={{this.goToPrev}} />
-        <Button @type="default" @text={{t "scheduler.today"}} @size="sm" @onClick={{this.goToToday}} />
-        <Button @type="default" @icon="chevron-right" @size="sm" @onClick={{this.goToNext}} />
-
-        <span class="sc-toolbar-sep"></span>
-
-        {{! Undo / Redo }}
-        <Button @type="default" @icon="rotate-left" @size="sm" @disabled={{not this.scheduling.canUndo}} @onClick={{this.undo}} />
-        <Button @type="default" @icon="rotate-right" @size="sm" @disabled={{not this.scheduling.canRedo}} @onClick={{this.redo}} />
-
-        {{! Bulk assign (visible only when orders are selected) }}
-        {{#if this.hasSelection}}
-            <span class="sc-toolbar-sep"></span>
-            <Button @type="primary" @text={{t "scheduler.bulk-assign" count=this.selectedOrderIds.size}} @icon="layer-group" @size="sm" @onClick={{this.openBulkAssignModal}} />
-            <Button @type="default" @icon="xmark" @size="sm" @onClick={{this.clearSelection}} />
-        {{/if}}
+{{! cc-review-1 §2/§3 (ordersched.png): one toolbar card — the tabs are the title; right: วัน/สัปดาห์ | ‹ วันนี้ › range |
+    undo/redo. Assigning moved to the selection bar in the order list. }}
+<Layout::Section::Header @tabToolbar="fleet-ops-scheduler-toolbar">
+    <div class="sc-seg sc-seg--track" role="group" aria-label={{t "scheduler.view-range"}} data-test-sched-range-toggle>
+        <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "day") "true" "false"}} {{on "click" (fn this.setViewRange "day")}}>
+            {{t "scheduler.view-day"}}
+        </button>
+        <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "week") "true" "false"}} {{on "click" (fn this.setViewRange "week")}}>
+            {{t "scheduler.view-week"}}
+        </button>
     </div>
+    <span class="sc-toolbar-sep"></span>
+    <Button @type="default" @icon="chevron-left" @size="sm" @helpText={{t "scheduler.previous"}} @onClick={{this.goToPrev}} />
+    <Button @type="default" @text={{t "scheduler.today"}} @size="sm" @onClick={{this.goToToday}} />
+    <Button @type="default" @icon="chevron-right" @size="sm" @helpText={{t "scheduler.next"}} @onClick={{this.goToNext}} />
+    <span class="sc-toolbar-range" data-test-sched-range>{{this.rangeLabel}}</span>
+    <span class="sc-toolbar-sep"></span>
+    <Button @type="default" @icon="rotate-left" @size="sm" @helpText={{t "scheduler.undo"}} @disabled={{not this.scheduling.canUndo}} @onClick={{this.undo}} />
+    <Button @type="default" @icon="rotate-right" @size="sm" @helpText={{t "scheduler.redo"}} @disabled={{not this.scheduling.canRedo}} @onClick={{this.redo}} />
 </Layout::Section::Header>
 
-<Layout::Section::Body>
+<Layout::Section::Body class="sc-split-cards">
     {{#if (cannot "fleet-ops update order")}}
         <div class="sc-sched-note">
             <FaIcon @icon="triangle-exclamation" @size="sm" />
@@ -40,10 +27,10 @@
         </div>
     {{/if}}
 
-    <div id="fleet-ops-scheduler-container" class="flex h-full overflow-hidden">
+    <div id="fleet-ops-scheduler-container" class="sc-sched-cards flex h-full overflow-hidden">
 
         {{! ── Sidebar ──────────────────────────────────────────────────── }}
-        <div id="fleet-ops-scheduler-sidebar" class="sc-sched-sidebar {{if this.sidebarCollapsed 'is-collapsed'}}">
+        <div id="fleet-ops-scheduler-sidebar" class="sc-card sc-sched-sidebar {{if this.sidebarCollapsed 'is-collapsed'}}">
             {{! Search }}
             <div class="sc-sched-search">
                 <div class="relative">
@@ -58,6 +45,20 @@
                     {{/if}}
                 </div>
             </div>
+
+            {{! Selection bar (cc-review-1 §3): ticked orders -> "เลือก N ออเดอร์" + มอบหมาย + ล้าง }}
+            {{#if this.hasSelection}}
+                <div class="sc-sched-selbar" data-test-sched-selbar>
+                    <span class="sc-sched-selbar-count">{{t "scheduler.selected-orders" count=this.selectedOrderIds.size}}</span>
+                    {{#if (can "fleet-ops update order")}}
+                        <button type="button" class="sc-sched-selbar-assign" data-test-sched-selbar-assign {{on "click" this.openBulkAssignModal}}>
+                            <PhIcon @name="user-plus" @size="16" />
+                            {{t "scheduler.assign"}}
+                        </button>
+                    {{/if}}
+                    <button type="button" class="sc-sched-selbar-clear" data-test-sched-selbar-clear {{on "click" this.clearSelection}}>{{t "common.clear"}}</button>
+                </div>
+            {{/if}}
 
             {{! Select all / count header }}
             <div class="sc-sched-count">
@@ -78,6 +79,7 @@
                     <div draggable={{if (cannot "fleet-ops update order") "false" "true"}} class="cursor-grab active:cursor-grabbing" {{on "dragstart" (fn this.onSidebarDragStart order)}}>
                         <Order::ScheduleCard
                             @order={{order}}
+                            @compact={{true}}
                             @selectable={{true}}
                             @selected={{this.isOrderSelected order.id}}
                             @onSelect={{fn this.toggleOrderSelection order.id}}
@@ -110,33 +112,48 @@
              External drag-and-drop is handled via native HTML5 dragover/drop
              events on this container, with dateFromPoint() used to resolve the
              target date and resource from the drop coordinates. }}
-        <div
-            id="fleet-ops-scheduler-timeline"
-            class="sc-sched-timeline flex-1 overflow-hidden"
-            style={{scheduler-header-style (t "scheduler.resource-header") (t "scheduler.resource-header-unit")}}
-            {{on "dragover" this.onCalendarDragOver}}
-            {{on "dragleave" this.onCalendarDragLeave}}
-            {{on "drop" this.onCalendarDrop}}
-        >
-            <EventCalendar
-                @view={{this.currentCalendarView}}
-                @date={{this.viewDate}}
-                @locale={{(calendar-locale)}}
-                @events={{this.allCalendarEvents}}
-                @resources={{this.calendarResources}}
-                @editable={{true}}
-                @slotMinTime={{this.calendarSlotMinTime}}
-                @slotMaxTime={{this.calendarSlotMaxTime}}
-                @slotWidth={{80}}
-                @height="100%"
-                @headerToolbar={{this.calendarHeaderToolbar}}
-                @resourceLabelContent={{this.renderResourceLabel}}
-                @eventContent={{this.renderEventContent}}
-                @onEventDrop={{this.rescheduleEventFromDrag}}
-                @onEventClick={{this.viewOrderAsEvent}}
-                @onCalendarReady={{this.setCalendarApi}}
-                @options={{this.calendarOptions}}
-            />
+        <div class="sc-card sc-sched-timeline-wrap">
+            {{! driver search above the driver column: filters the timeline rows (client-side, 300 ms) }}
+            <div class="sc-sched-driver-search">
+                <PhIcon @name="magnifying-glass" @size="14" />
+                <input
+                    type="search"
+                    class="form-input w-full"
+                    placeholder={{t "scheduler.search-drivers"}}
+                    aria-label={{t "scheduler.search-drivers"}}
+                    value={{this.driverQuery}}
+                    data-test-sched-driver-search
+                    {{on "input" this.onDriverSearchInput}}
+                />
+            </div>
+            <div
+                id="fleet-ops-scheduler-timeline"
+                class="sc-sched-timeline flex-1 overflow-hidden"
+                style={{scheduler-header-style (t "scheduler.resource-header") (t "scheduler.resource-header-unit")}}
+                {{on "dragover" this.onCalendarDragOver}}
+                {{on "dragleave" this.onCalendarDragLeave}}
+                {{on "drop" this.onCalendarDrop}}
+            >
+                <EventCalendar
+                    @view={{this.currentCalendarView}}
+                    @date={{this.viewDate}}
+                    @locale={{(calendar-locale)}}
+                    @events={{this.allCalendarEvents}}
+                    @resources={{this.calendarResources}}
+                    @editable={{true}}
+                    @slotMinTime={{this.calendarSlotMinTime}}
+                    @slotMaxTime={{this.calendarSlotMaxTime}}
+                    @slotWidth={{80}}
+                    @height="100%"
+                    @headerToolbar={{this.calendarHeaderToolbar}}
+                    @resourceLabelContent={{this.renderResourceLabel}}
+                    @eventContent={{this.renderEventContent}}
+                    @onEventDrop={{this.rescheduleEventFromDrag}}
+                    @onEventClick={{this.viewOrderAsEvent}}
+                    @onCalendarReady={{this.setCalendarApi}}
+                    @options={{this.calendarOptions}}
+                />
+            </div>
         </div>
     </div>
 </Layout::Section::Body>

@@ -19266,3 +19266,406 @@ body[data-theme] .next-content-panel-wrapper.sc-panel-headless .next-content-pan
     gap: 8px;
     margin-top: 8px;
 }
+
+/* ── cc-review-1 §3 ตารางออเดอร์ (docs/ui-mockups/ordersched.png) ────────────────────────────────────────────── */
+/* short order card: header + driver / vehicle / destination lines; selected = 3px accent bar + light tint */
+.sc-sched-card.is-compact .sc-sched-card-head {
+    min-height: 44px;
+}
+.sc-sched-card-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 10px 0 12px;
+    list-style: none;
+}
+.sc-sched-card-lines li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text);
+}
+.sc-sched-card-lines li svg {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+.sc-sched-card-lines li span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sc-sched-card-lines li.is-empty {
+    color: var(--text-muted);
+}
+.sc-sched-card.is-compact.is-selected {
+    border-color: var(--border);
+    box-shadow: inset 3px 0 0 var(--accent);
+    background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+/* selection bar at the top of the order list: "เลือก N ออเดอร์" + มอบหมาย + ล้าง */
+.sc-sched-selbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 16px 10px;
+    padding: 6px 6px 6px 12px;
+    min-height: 44px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--accent-fg);
+}
+.sc-sched-selbar-count {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.sc-sched-selbar .sc-sched-selbar-assign {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--pending);
+    color: var(--accent-fg);
+    font-size: 13px;
+    font-weight: 600;
+}
+.sc-sched-selbar .sc-sched-selbar-assign:hover {
+    background: color-mix(in srgb, var(--pending) 88%, var(--text));
+}
+.sc-sched-selbar .sc-sched-selbar-clear {
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: color-mix(in srgb, var(--accent-fg) 80%, transparent);
+    font-size: 13px;
+}
+.sc-sched-selbar .sc-sched-selbar-clear:hover {
+    color: var(--accent-fg);
+    background: color-mix(in srgb, var(--accent-fg) 12%, transparent);
+}
+
+/* timeline card: driver search above the driver column */
+.sc-sched-timeline-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+.sc-sched-driver-search {
+    position: relative;
+    flex-shrink: 0;
+    width: 220px;
+    padding: 12px 12px 8px;
+}
+.sc-sched-driver-search svg {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-25%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.sc-sched-driver-search input.form-input {
+    height: 34px;
+    padding-left: 32px;
+}
+
+/* equal driver rows (the library's row height + sidebar width variables): a job block is a 2-line 44px tile, so a
+   row with a job is no taller than one without */
+.sc-sched-timeline .ec {
+    --ec-row-height: 60px;
+    --ec-sidebar-width: 220px;
+}
+.sc-sched-timeline .ec-row-head {
+    min-height: 60px;
+}
+.sc-sched-timeline .ec-event:not(.ec-bg-event) {
+    height: 44px;
+    margin-block-start: 8px;
+    padding: 0;
+    border-radius: 4px;
+    box-shadow: none;
+}
+.sc-sched-timeline .ec-event:not(.ec-bg-event) .ec-event-body {
+    height: 100%;
+    padding: 0;
+}
+.sc-sched-timeline .ec-toolbar {
+    display: none;
+}
+
+/* job block: order id + destination, light tint, coloured left bar by status */
+.sc-job {
+    --sc-job: var(--progress);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    height: 100%;
+    padding: 0 8px;
+    overflow: hidden;
+    border-left: 3px solid var(--sc-job);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--sc-job) 10%, var(--surface));
+}
+.sc-job.sc-job--created {
+    --sc-job: var(--pending);
+}
+.sc-job.sc-job--active {
+    --sc-job: var(--complete);
+}
+.sc-job-id {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sc-job);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sc-job-dest {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* toolbar range text "6–12 ธ.ค. 2026" / "ธันวาคม 2026" next to ‹ วันนี้ › */
+.sc-toolbar-range {
+    min-width: 128px;
+    padding: 0 4px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+/* ── cc-review-1 scheduler pages: the body holds two cards (left panel + calendar) on the page background ────── */
+body[data-theme] main.next-view-container .next-view-section-container .next-view-section-body.sc-split-cards {
+    background-color: transparent;
+    box-shadow: none;
+    overflow: hidden;
+}
+.sc-split-cards .sc-card {
+    background-color: var(--surface);
+    border-radius: var(--sc-card-radius, 8px);
+    box-shadow: var(--sc-card-shadow, var(--shadow-sm));
+    min-width: 0;
+    min-height: 0;
+}
+
+/* ── cc-review-1 §4 ตาราง Fleet (docs/ui-mockups/fleetcal.png) ─────────────────────────────────────────────── */
+.sc-fleetcal {
+    display: flex;
+    gap: var(--sc-card-gap, 12px);
+    height: 100%;
+    min-height: 0;
+}
+.sc-fleetcal-side {
+    flex: 0 0 240px;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+.sc-fleetcal-search {
+    position: relative;
+}
+.sc-fleetcal-search svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.sc-fleetcal-search input.form-input {
+    height: 34px;
+    padding-left: 32px;
+}
+.sc-fleetcal-side-title {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+}
+.sc-fleetcal-teams {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.sc-fleetcal-teams label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    font-size: 13.5px;
+    color: var(--text);
+    cursor: pointer;
+}
+.sc-fleetcal-team-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sc-fleetcal-team-count {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.sc-fleetcal-teams-empty {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+/* team checkbox in the team colour */
+.sc-fleetcal-teams .sc-team-check:checked {
+    background-color: var(--sc-team);
+    border-color: var(--sc-team);
+}
+.sc-fleetcal-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+}
+.sc-fleetcal-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+.sc-fleetcal-summary dt {
+    color: var(--text-dim);
+}
+.sc-fleetcal-summary dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--text);
+}
+.sc-fleetcal-main {
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+.sc-fleetcal-main.is-loading {
+    opacity: 0.6;
+}
+
+/* team colour: --sc-team from the categorical palette (theme tokens --sc-cat-1..6); 0 = no team */
+.sc-team-0 {
+    --sc-team: var(--closed);
+}
+.sc-team-1 {
+    --sc-team: var(--sc-cat-1);
+}
+.sc-team-2 {
+    --sc-team: var(--sc-cat-2);
+}
+.sc-team-3 {
+    --sc-team: var(--sc-cat-3);
+}
+.sc-team-4 {
+    --sc-team: var(--sc-cat-4);
+}
+.sc-team-5 {
+    --sc-team: var(--sc-cat-5);
+}
+.sc-team-6 {
+    --sc-team: var(--sc-cat-6);
+}
+
+/* shift card: "กะเช้า 06–14" bold in the team colour, "ทีม · N คน" muted; 3px left bar + tint */
+.sc-shift {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    padding: 3px 8px;
+    overflow: hidden;
+    border-left: 3px solid var(--sc-team);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--sc-team) 10%, var(--surface));
+    font-size: 11.5px;
+    line-height: 16px;
+}
+.sc-shift b {
+    font-weight: 700;
+    color: var(--sc-team);
+    white-space: nowrap;
+}
+.sc-shift span {
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sc-shift.sc-shift--line {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+}
+
+/* order schedule as two cards (order list | timeline) with the collapse handle in the gap */
+.sc-split-cards .sc-sched-cards {
+    gap: 0;
+}
+.sc-split-cards .sc-sched-sidebar {
+    border-right: 0;
+}
+.sc-split-cards .sc-sched-collapse {
+    width: 12px;
+    margin: 0 0;
+    background: transparent;
+    border-right: 0;
+}
+.sc-split-cards .sc-sched-collapse:hover {
+    background: transparent;
+}
+.sc-split-cards .sc-sched-note {
+    margin: 0 0 12px;
+}
+.sc-split-cards .sc-sched-timeline-wrap {
+    overflow: hidden;
+}
+
+/* "filters are set" dot on a ghost button (orchestrator ตัวกรองขั้นสูง) */
+.sc-dot-indicator {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 3px;
+    background-color: var(--pending);
+}
+
+/* vehicle-type tile (orchestrator resources, lists without a real photo): 36px, --surface-2, muted icon */
+.sc-type-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+}

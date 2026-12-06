@@ -295,6 +295,31 @@ export default class OrchestratorOrderPoolComponent extends Component {
         this._change('advanced', { date: event.target.value || null });
     }
 
+    @action selectAdvancedType(type) {
+        this._change('advanced', { type: type || null });
+    }
+
+    @action selectAdvancedStatus(option) {
+        this._change('advanced', { status: option?.value || null });
+    }
+
+    /** DatePicker reports yyyy-MM-dd (or '' when cleared), the format the filter always used. */
+    @action selectAdvancedDate(formatted) {
+        this._change('advanced', { date: (Array.isArray(formatted) ? formatted[0] : formatted) || null });
+    }
+
+    /** Status choices with their Thai / English names (order-status.*), raw value as the fallback label. */
+    get statusOptions() {
+        return this.availableStatuses.map((value) => {
+            const key = `order-status.${value}`;
+            return { value, label: this.intl.exists(key) ? this.intl.t(key) : value };
+        });
+    }
+
+    get selectedStatusOption() {
+        return this.statusOptions.find((option) => option.value === this.advancedStatus) ?? null;
+    }
+
     @action clearAdvancedFilters() {
         this._change('advanced', { country: null, type: null, status: null, date: null });
     }

@@ -19,22 +19,31 @@
             {{/if}}
 
             {{#if (or this.hasProposedPlan this.isCommitted this.hasUnassigned this.phaseCount)}}
-                <div class="w-px h-5 bg-gray-300 dark:bg-gray-600 mx-1"></div>
+                <span class="sc-toolbar-sep"></span>
             {{/if}}
 
             {{! Phase builder toggle }}
-            <Button @icon="list-ol" @text={{t "orchestrator.phases"}} @type={{if this.showPhaseBuilder "primary" "default"}} @size="sm" @onClick={{this.togglePhaseBuilder}} />
+            {{! cc-review-1 §1: ghost toggles — pressed = accent tint, not a solid primary }}
+            <Button
+                @icon="list-ol"
+                @text={{t "orchestrator.phases"}}
+                @type="default"
+                @size="sm"
+                @onClick={{this.togglePhaseBuilder}}
+                aria-pressed={{if this.showPhaseBuilder "true" "false"}}
+            />
 
             {{! Card fields settings toggle }}
             <Button
                 @icon="table-columns"
                 @text={{t "orchestrator.card-fields"}}
-                @type={{if this.showCardFieldsSettings "primary" "default"}}
+                @type="default"
                 @size="sm"
                 @onClick={{this.toggleCardFieldsSettings}}
+                aria-pressed={{if this.showCardFieldsSettings "true" "false"}}
             />
 
-            <div class="w-px h-5 bg-gray-300 dark:bg-gray-600 mx-1"></div>
+            <span class="sc-toolbar-sep"></span>
 
             {{! Commit / Discard / Run }}
             {{#if this.hasProposedPlan}}
@@ -69,7 +78,10 @@
     {{! ── Phase builder panel (collapsible, below toolbar) ──
          Mounted on first open and then only hidden, so reopening is instant (review fix 7.1). }}
     {{#if this.phaseBuilderMounted}}
-        <div class="workbench-phase-panel border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0 h-80 {{unless this.showPhaseBuilder 'hidden'}}" data-test-orchestrator-phase-panel>
+        <div
+            class="workbench-phase-panel border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0 h-80 {{unless this.showPhaseBuilder 'hidden'}}"
+            data-test-orchestrator-phase-panel
+        >
             <Orchestrator::PhaseBuilder
                 @phases={{this.phases}}
                 @availableEngines={{this.availableEngines}}
@@ -122,10 +134,7 @@
         {{! ── Left panel resize handle + collapse toggle ── }}
         <div class="flex flex-col flex-shrink-0 relative">
             {{! Drag resize handle }}
-            <div
-                class="workbench-resize-handle w-1 cursor-col-resize sc-wb-resize h-full absolute left-0 top-0 z-10"
-                {{on "mousedown" this.startLeftResize}}
-            ></div>
+            <div class="workbench-resize-handle w-1 cursor-col-resize sc-wb-resize h-full absolute left-0 top-0 z-10" {{on "mousedown" this.startLeftResize}}></div>
             {{! Collapse toggle bar }}
             <button
                 type="button"
@@ -279,10 +288,7 @@
         {{! ── Right panel resize handle + collapse toggle ── }}
         <div class="flex flex-col flex-shrink-0 relative">
             {{! Drag resize handle }}
-            <div
-                class="workbench-resize-handle w-1 cursor-col-resize sc-wb-resize h-full absolute right-0 top-0 z-10"
-                {{on "mousedown" this.startRightResize}}
-            ></div>
+            <div class="workbench-resize-handle w-1 cursor-col-resize sc-wb-resize h-full absolute right-0 top-0 z-10" {{on "mousedown" this.startRightResize}}></div>
             {{! Collapse toggle bar }}
             <button
                 type="button"

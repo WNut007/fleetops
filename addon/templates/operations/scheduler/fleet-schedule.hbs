@@ -1,42 +1,83 @@
-<Layout::Section::Header @title={{t "scheduler.fleet-schedule-tab"}}>
-    <div class="flex items-center gap-2">
-        <Button @type="default" @icon="chevron-left" @size="sm" @onClick={{this.previousWeek}} />
-        <Button @type="default" @text={{t "scheduler.today"}} @size="sm" @onClick={{this.goToToday}} />
-        <Button @type="default" @icon="chevron-right" @size="sm" @onClick={{this.nextWeek}} />
-        <div class="w-px h-5 bg-gray-300 dark:bg-gray-600 mx-1"></div>
-        <Button @type="primary" @text={{t "scheduler.add-shift"}} @icon="plus" @size="sm" @onClick={{this.addShift}} @permission="fleet-ops update driver" />
+{{! cc-review-1 §2/§4 (docs/ui-mockups/fleetcal.png): one toolbar card — the tabs are the title; right: เดือน/สัปดาห์/วัน |
+    ‹ วันนี้ › "ธันวาคม 2026" | + เพิ่มกะ. The calendar has no header of its own. }}
+<Layout::Section::Header @tabToolbar="fleet-ops-scheduler-toolbar">
+    <div class="sc-seg sc-seg--track" role="group" aria-label={{t "scheduler.view-range"}} data-test-fleetcal-range-toggle>
+        <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "month") "true" "false"}} {{on "click" (fn this.setViewRange "month")}}>
+            {{t "scheduler.view-month"}}
+        </button>
+        <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "week") "true" "false"}} {{on "click" (fn this.setViewRange "week")}}>
+            {{t "scheduler.view-week"}}
+        </button>
+        <button type="button" class="sc-seg-btn" aria-pressed={{if (eq this.viewRange "day") "true" "false"}} {{on "click" (fn this.setViewRange "day")}}>
+            {{t "scheduler.view-day"}}
+        </button>
     </div>
+    <span class="sc-toolbar-sep"></span>
+    <Button @type="default" @icon="chevron-left" @size="sm" @helpText={{t "scheduler.previous"}} @onClick={{this.previousWeek}} />
+    <Button @type="default" @text={{t "scheduler.today"}} @size="sm" @onClick={{this.goToToday}} />
+    <Button @type="default" @icon="chevron-right" @size="sm" @helpText={{t "scheduler.next"}} @onClick={{this.nextWeek}} />
+    <span class="sc-toolbar-range" data-test-fleetcal-range>{{this.rangeLabel}}</span>
+    <span class="sc-toolbar-sep"></span>
+    <Button @type="primary" @text={{t "scheduler.add-shift"}} @icon="plus" @size="sm" @onClick={{this.addShift}} @permission="fleet-ops update driver" />
 </Layout::Section::Header>
 
-<Layout::Section::Body class="h-full overflow-y-scroll">
-    <div id="fleet-ops-fleet-schedule-container" class="h-full p-4">
-        {{#if this.loadScheduleItems.isRunning}}
-            <div class="flex items-center justify-center h-64">
-                <Spinner @size="lg" />
+<Layout::Section::Body class="sc-split-cards">
+    <div id="fleet-ops-fleet-schedule-container" class="sc-fleetcal">
+        {{! ── Left panel: search, teams, week summary ───────────────────────── }}
+        <aside class="sc-card sc-fleetcal-side" aria-label={{t "scheduler.teams"}}>
+            <div class="sc-fleetcal-search">
+                <PhIcon @name="magnifying-glass" @size="14" />
+                <input
+                    type="search"
+                    class="form-input w-full"
+                    placeholder={{t "scheduler.search-drivers-teams"}}
+                    aria-label={{t "scheduler.search-drivers-teams"}}
+                    value={{this.driverQuery}}
+                    data-test-fleetcal-search
+                    {{on "input" this.onDriverSearchInput}}
+                />
             </div>
-        {{else}}
-            <FullCalendar
+            <h3 class="sc-fleetcal-side-title">{{t "scheduler.teams"}}</h3>
+            <ul class="sc-fleetcal-teams">
+                {{#each this.teamRows as |team|}}
+                    <li class="sc-team-{{team.color}}" data-test-fleetcal-team>
+                        <label>
+                            <input type="checkbox" class="form-checkbox sc-team-check" checked={{team.visible}} {{on "change" (fn this.toggleTeam team.id)}} />
+                            <span class="sc-fleetcal-team-name">{{team.name}}</span>
+                            <span class="sc-fleetcal-team-count">{{t "scheduler.driver-count" count=team.count}}</span>
+                        </label>
+                    </li>
+                {{else}}
+                    <li class="sc-fleetcal-teams-empty">{{t "scheduler.no-teams"}}</li>
+                {{/each}}
+            </ul>
+            <dl class="sc-fleetcal-summary" data-test-fleetcal-summary>
+                <div>
+                    <dt>{{t "scheduler.week-shifts"}}</dt>
+                    <dd>{{t "scheduler.shift-count" count=this.weekSummary.shifts}}</dd>
+                </div>
+                <div>
+                    <dt>{{t "scheduler.drivers-without-shift"}}</dt>
+                    <dd>{{t "scheduler.driver-count" count=this.weekSummary.driversWithoutShift}}</dd>
+                </div>
+            </dl>
+        </aside>
+
+        {{! ── Calendar ────────────────────────────────────────────────────── }}
+        <div class="sc-card sc-fleetcal-main {{if this.loadScheduleItems.isRunning 'is-loading'}}">
+            <EventCalendar
+                @view={{this.calendarView}}
+                @date={{this.viewDate}}
                 @locale={{(calendar-locale)}}
                 @events={{this.events}}
                 @resources={{this.calendarResources}}
-                @initialView="resourceTimelineWeek"
-                @editable={{true}}
-                @droppable={{true}}
+                @editable={{eq this.viewRange "day"}}
+                @height="100%"
                 @onEventDrop={{this.onEventDrop}}
                 @onEventClick={{this.onEventClick}}
-                @onInit={{this.setCalendarApi}}
-                @schedulerLicenseKey="GPL-My-Project-Is-Open-Source"
-                @resourceAreaHeaderContent={{t "resource.driver"}}
-                @resourceAreaWidth="180px"
-                @slotMinTime="05:00:00"
-                @slotMaxTime="23:00:00"
-                @height="auto"
-                @nowIndicator={{true}}
-                @weekends={{true}}
-                @slotDuration="01:00:00"
-                @slotLabelInterval="02:00:00"
+                @onCalendarReady={{this.setCalendarApi}}
+                @options={{this.calendarOptions}}
             />
-        {{/if}}
+        </div>
     </div>
-    <Spacer @height="200px" />
 </Layout::Section::Body>

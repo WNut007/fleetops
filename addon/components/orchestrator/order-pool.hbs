@@ -50,16 +50,19 @@
 
     {{! Advanced Filters toggle — on its own row }}
     <div class="px-3 py-1 border-b dark:border-gray-700 flex items-center flex-shrink-0">
+        {{! cc-review-1 §1: a ghost toolbar button (pressed while the panel is open); the dot = filters are set }}
         <button
             type="button"
-            class="sc-wb-chip {{if this.showAdvanced 'is-active'}} {{if this.hasAdvancedFilters 'has-value'}}"
+            class="btn btn-default btn-sm sc-ghost {{if this.hasAdvancedFilters 'has-value'}}"
             aria-expanded={{if this.showAdvanced "true" "false"}}
+            aria-pressed={{if this.showAdvanced "true" "false"}}
+            data-test-advanced-filters-toggle
             {{on "click" this.toggleAdvanced}}
         >
-            <FaIcon @icon="sliders" @size="xs" />
-            {{t "orchestrator.advanced-filters"}}
+            <PhIcon @name="sliders-horizontal" @size="15" />
+            <span class="ml-1.5">{{t "orchestrator.advanced-filters"}}</span>
             {{#if this.hasAdvancedFilters}}
-                <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 inline-block"></span>
+                <span class="sc-dot-indicator" aria-hidden="true"></span>
             {{/if}}
         </button>
     </div>
@@ -81,27 +84,50 @@
                 {{! Order Type }}
                 <div class="input-group">
                     <label class="input-label text-xs">{{t "orchestrator.filter-type"}}</label>
-                    <select class="form-select form-input-sm w-full" {{on "change" this.setAdvancedType}}>
-                        <option value="">{{t "orchestrator.filter-type-placeholder"}}</option>
-                        {{#each this.availableTypes as |type|}}
-                            <option value={{type}} selected={{eq type this.advancedType}}>{{type}}</option>
-                        {{/each}}
-                    </select>
+                    {{! cc-review-1 §1: shared select (not a native <select>) }}
+                    <PowerSelect
+                        @options={{this.availableTypes}}
+                        @selected={{this.advancedType}}
+                        @placeholder={{t "orchestrator.filter-type-placeholder"}}
+                        @onChange={{this.selectAdvancedType}}
+                        @allowClear={{true}}
+                        @searchEnabled={{false}}
+                        @renderInPlace={{true}}
+                        @triggerClass="form-select form-input form-input-sm w-full"
+                        data-test-advanced-type
+                        as |type|
+                    >
+                        {{type}}
+                    </PowerSelect>
                 </div>
                 {{! Status }}
                 <div class="input-group">
                     <label class="input-label text-xs">{{t "orchestrator.filter-status"}}</label>
-                    <select class="form-select form-input-sm w-full" {{on "change" this.setAdvancedStatus}}>
-                        <option value="">{{t "orchestrator.filter-status-placeholder"}}</option>
-                        {{#each this.availableStatuses as |status|}}
-                            <option value={{status}} selected={{eq status this.advancedStatus}}>{{status}}</option>
-                        {{/each}}
-                    </select>
+                    <PowerSelect
+                        @options={{this.statusOptions}}
+                        @selected={{this.selectedStatusOption}}
+                        @placeholder={{t "orchestrator.filter-status-placeholder"}}
+                        @onChange={{this.selectAdvancedStatus}}
+                        @allowClear={{true}}
+                        @searchEnabled={{false}}
+                        @renderInPlace={{true}}
+                        @triggerClass="form-select form-input form-input-sm w-full"
+                        data-test-advanced-status
+                        as |option|
+                    >
+                        {{option.label}}
+                    </PowerSelect>
                 </div>
                 {{! Scheduled Date }}
                 <div class="input-group">
                     <label class="input-label text-xs">{{t "orchestrator.filter-date"}}</label>
-                    <input type="date" class="form-input form-input-sm w-full" value={{this.advancedDate}} {{on "change" this.setAdvancedDate}} />
+                    {{! cc-review-1 §1: Thai date picker ("11 ธ.ค. 2026"), the filter still gets yyyy-MM-dd }}
+                    <DatePicker
+                        @value={{this.advancedDate}}
+                        @onDateChanged={{this.selectAdvancedDate}}
+                        @placeholder={{t "orchestrator.filter-date"}}
+                        class="form-input form-input-sm w-full"
+                    />
                 </div>
             </div>
             {{#if this.hasAdvancedFilters}}
@@ -213,9 +239,7 @@
                                             <ol class="mt-1 space-y-1.5">
                                                 {{#each stops as |stop|}}
                                                     <li class="flex items-start gap-1.5 text-xs">
-                                                        <span
-                                                            class="flex-shrink-0 w-4 h-4 rounded sc-wb-stop-label text-[0.6rem] font-bold flex items-center justify-center leading-none"
-                                                        >
+                                                        <span class="flex-shrink-0 w-4 h-4 rounded sc-wb-stop-label text-[0.6rem] font-bold flex items-center justify-center leading-none">
                                                             {{stop.label}}
                                                         </span>
                                                         <span class="text-gray-600 dark:text-gray-300 leading-4 line-clamp-2">{{stop.address}}</span>

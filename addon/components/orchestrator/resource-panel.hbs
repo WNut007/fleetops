@@ -78,19 +78,18 @@
                 {{#each this.filteredVehicles as |vehicle|}}
                     <button
                         type="button"
-                        class="sc-select-row w-full text-left flex items-start gap-3 px-3 py-2.5 border-b dark:border-gray-700/60 select-none {{if (this.isVehicleSelected vehicle.public_id) 'is-selected'}}"
+                        class="sc-select-row w-full text-left flex items-start gap-3 px-3 py-2.5 border-b dark:border-gray-700/60 select-none
+                            {{if (this.isVehicleSelected vehicle.public_id) 'is-selected'}}"
                         aria-pressed={{if (this.isVehicleSelected vehicle.public_id) "true" "false"}}
                         data-test-resource-vehicle
                         {{on "click" (fn @onToggleVehicle vehicle)}}
                     >
                         {{! Avatar (photo_url) — driver online dot top-right }}
                         <div class="relative flex-shrink-0 mt-0.5">
-                            <img
-                                src={{vehicle.photo_url}}
-                                alt={{or vehicle.display_name (t "fleetops-ui.components.orchestrator.resource-panel.vehicle")}}
-                                class="w-9 h-9 rounded object-cover bg-gray-200 dark:bg-gray-700"
-                                {{fallback-img-src (config "defaultValues.vehicleAvatar")}}
-                            />
+                            {{! cc-review-1 §1: a small vehicle-type icon tile, not the placeholder photo }}
+                            <span class="sc-type-tile" aria-hidden="true" data-test-resource-vehicle-tile>
+                                <PhIcon @name={{vehicle-type-icon vehicle.type}} @size="18" />
+                            </span>
                             <span
                                 class="absolute top-0 left-0 block w-2.5 h-2.5 rounded-full border-2 border-white dark:border-gray-900
                                     {{if vehicle.driver.online 'bg-green-500' 'bg-gray-400'}}"
@@ -148,7 +147,8 @@
                 {{#each this.filteredDrivers as |driver|}}
                     <button
                         type="button"
-                        class="sc-select-row w-full text-left flex items-start gap-3 px-3 py-2.5 border-b dark:border-gray-700/60 select-none {{if (this.isDriverSelected driver.public_id) 'is-selected'}}"
+                        class="sc-select-row w-full text-left flex items-start gap-3 px-3 py-2.5 border-b dark:border-gray-700/60 select-none
+                            {{if (this.isDriverSelected driver.public_id) 'is-selected'}}"
                         aria-pressed={{if (this.isDriverSelected driver.public_id) "true" "false"}}
                         data-test-resource-driver
                         {{on "click" (fn @onToggleDriver driver)}}

@@ -75,7 +75,7 @@ menu:
   vehicles: รถ
   trailers: หางพ่วง
   fleets: Fleet
-  vendors: Vendor
+  vendors: ผู้ให้บริการ
   contacts: ผู้ติดต่อ
   places: สถานที่
   fuel-reports: รายงานน้ำมัน
@@ -149,7 +149,7 @@ trailer:
     make: ยี่ห้อ
     model: รุ่น
     year: ปี
-    vendor: Vendor
+    vendor: ผู้ให้บริการ
     warranty: การรับประกัน
     vehicle: รถลาก
     attachment-state: สถานะการพ่วง
@@ -203,7 +203,7 @@ trailer:
     created-at: สร้างเมื่อ
     updated-at: อัปเดตล่าสุด
   placeholders:
-    filter-vendor: กรองตาม Vendor
+    filter-vendor: กรองตามผู้ให้บริการ
     name: เช่น ห้องเย็น 12
     code: รหัสภายใน Fleet เช่น TRL-0012
     description: หางพ่วงนี้ใช้ทำอะไร
@@ -218,7 +218,7 @@ trailer:
     make: เช่น Utility, Schmitz, Wabash
     model: เช่น 3000R
     year: เช่น 2024
-    vendor: เลือก Vendor (ไม่บังคับ)
+    vendor: เลือกผู้ให้บริการ (ไม่บังคับ)
     warranty: เลือกการรับประกัน (ไม่บังคับ)
     vehicle: เลือกรถ
     trailer: เลือกหางพ่วง
@@ -272,7 +272,7 @@ trailer:
     reefer-hours: ชั่วโมงการทำงานที่บันทึกไว้ในเครื่องทำความเย็น
     ownership-type: รูปแบบการถือครองหางพ่วงนี้ ข้อมูลการเช่าและผ่อนชำระจะแสดงเมื่อเกี่ยวข้อง
     lease-expires-at: วันสิ้นสุดสัญญาเช่า เช่ารายวัน หรือสัญญาผ่อนชำระ
-    vendor: Vendor หรือผู้ให้เช่าที่จัดหาหางพ่วงนี้
+    vendor: ผู้ให้บริการหรือผู้ให้เช่าที่จัดหาหางพ่วงนี้
     warranty: การรับประกันที่คุ้มครองหางพ่วงนี้
     acquisition-cost: ราคาซื้อหรือต้นทุนที่บันทึกเป็นสินทรัพย์ ในสกุลเงินที่เลือก
     depreciation-rate: ค่าเสื่อมราคาต่อปีที่ใช้ประมาณมูลค่าปัจจุบัน
@@ -365,7 +365,7 @@ trailer:
     make: ยี่ห้อ
     model: รุ่น
     year: ปี
-    vendor: Vendor
+    vendor: ผู้ให้บริการ
     ownership: กรรมสิทธิ์
     axles: เพลา
     gvwr: GVWR
@@ -484,8 +484,8 @@ resource:
   contacts: ผู้ติดต่อ
   customer-contact: ผู้ติดต่อลูกค้า
   customer-contacts: ผู้ติดต่อลูกค้า
-  customer-vendor: Vendor ที่เป็นลูกค้า
-  customer-vendors: Vendor ที่เป็นลูกค้า
+  customer-vendor: ผู้ให้บริการที่เป็นลูกค้า
+  customer-vendors: ผู้ให้บริการที่เป็นลูกค้า
   customer: ลูกค้า
   customers: ลูกค้า
   custom-entity: รายการกำหนดเอง
@@ -504,10 +504,10 @@ resource:
   facilitator-contacts: ผู้ติดต่อผู้ประสานงาน
   facilitator-customer: ลูกค้าผู้ประสานงาน
   facilitator-customers: ลูกค้าผู้ประสานงาน
-  facilitator-integrated-vendor: Vendor เชื่อมระบบที่เป็นผู้ประสานงาน
-  facilitator-integrated-vendors: Vendor เชื่อมระบบที่เป็นผู้ประสานงาน
-  facilitator-vendor: Vendor ผู้ประสานงาน
-  facilitator-vendors: Vendor ผู้ประสานงาน
+  facilitator-integrated-vendor: ผู้ให้บริการเชื่อมระบบที่เป็นผู้ประสานงาน
+  facilitator-integrated-vendors: ผู้ให้บริการเชื่อมระบบที่เป็นผู้ประสานงาน
+  facilitator-vendor: ผู้ให้บริการผู้ประสานงาน
+  facilitator-vendors: ผู้ให้บริการผู้ประสานงาน
   facilitator: ผู้ประสานงาน
   facilitators: ผู้ประสานงาน
   fleet-driver: คนขับใน Fleet
@@ -518,8 +518,8 @@ resource:
   fuel-reports: รายงานน้ำมัน
   inspection: การตรวจสภาพ
   inspections: การตรวจสภาพ
-  integrated-vendor: Vendor เชื่อมระบบ
-  integrated-vendors: Vendor เชื่อมระบบ
+  integrated-vendor: ผู้ให้บริการเชื่อมระบบ
+  integrated-vendors: ผู้ให้บริการเชื่อมระบบ
   issue: ปัญหา
   issues: ปัญหา
   maintenance: งานซ่อมบำรุง
@@ -564,8 +564,8 @@ resource:
   vehicle-devices: อุปกรณ์ประจำรถ
   vehicle: รถ
   vehicles: รถ
-  vendor: Vendor
-  vendors: Vendor
+  vendor: ผู้ให้บริการ
+  vendors: ผู้ให้บริการ
   warranty: การรับประกัน
   warranties: การรับประกัน
   waypoint: จุดแวะ
@@ -595,7 +595,7 @@ column:
   type: ประเภท
   updated-at: อัปเดตเมื่อ
   vehicle: รถ
-  vendor: Vendor
+  vendor: ผู้ให้บริการ
   created: สร้างเมื่อ
   email: อีเมล
   title: หัวข้อ
@@ -802,8 +802,8 @@ driver:
     select-vehicle: เลือกรถ
     upload-new-photo: อัปโหลดรูปใหม่
     user-account: บัญชีผู้ใช้
-    vendor: Vendor
-    select-vendor: เลือก Vendor
+    vendor: ผู้ให้บริการ
+    select-vendor: เลือกผู้ให้บริการ
     driver-license: ใบขับขี่
     license-expiry: วันหมดอายุใบขับขี่
     no-vehicle-assigned: ยังไม่ได้มอบหมายรถ
@@ -840,7 +840,7 @@ profile-account:
     send-credentials: ส่งข้อมูลเข้าสู่ระบบ
     deactivate-login: ปิดการเข้าสู่ระบบ
     reactivate-login: เปิดการเข้าสู่ระบบอีกครั้ง
-    convert-to-vendor: เปลี่ยนเป็น Vendor
+    convert-to-vendor: เปลี่ยนเป็นผู้ให้บริการ
   prompts:
     send-credentials-title: ส่งข้อมูลเข้าสู่ระบบ
     send-credentials-body: สร้างรหัสผ่านชั่วคราวใหม่และส่งข้อมูลเข้าสู่ระบบให้ {name}
@@ -948,7 +948,7 @@ device:
     detach-from-resource-body: จะถอด {deviceName} ออกจาก {resourceName} และหยุดอัปเดต Telemetry และเหตุการณ์ของ{resourceType}นี้
     detach-from-resource-success: ถอด {deviceName} ออกจาก {resourceName} แล้ว
     detach-telematic-device-title: ถอด {deviceName} ออกจากรถ?
-    detach-telematic-device-body: '{deviceName} จะยังซิงก์จากผู้ให้บริการ แต่จะไม่ผูกกับรถอีกต่อไป'
+    detach-telematic-device-body: '{deviceName} จะยังซิงก์จากผู้ให้บริการแต่จะไม่ผูกกับรถอีกต่อไป'
     manager-description: อุปกรณ์ Telematics ที่ติดตั้งกับ{resourceType}นี้ ติดตั้งอุปกรณ์เพื่อเริ่มรับตำแหน่งและเหตุการณ์
     no-devices-attached-title: ยังไม่ได้ติดตั้งอุปกรณ์
     no-devices-attached-body: คลิก ติดตั้งอุปกรณ์ ด้านบนเพื่อเริ่มรับข้อมูล Telematics ของ{resourceType}นี้
@@ -986,7 +986,7 @@ fleet:
     select-status: เลือกสถานะ
     select-status-fleet: เลือกสถานะของ Fleet
     select-vendor: เลือกผู้ให้บริการของ Fleet
-    vendor: ผู้ให้บริการ (Vendor)
+    vendor: ผู้ให้บริการ (ผู้ให้บริการ)
     select-zone: เลือกโซนของ Fleet
     service-title: กำหนดพื้นที่ให้บริการ
     task-mission-title: งาน / ภารกิจ
@@ -1759,7 +1759,7 @@ place:
     coordinates: พิกัด
     phone: โทรศัพท์
   prompts:
-    vendor-assigned-success: กำหนด {placeName} เป็นสถานที่ใหม่ของ Vendor แล้ว
+    vendor-assigned-success: กำหนด {placeName} เป็นสถานที่ใหม่ของผู้ให้บริการแล้ว
   actions:
     locate-place: ดูสถานที่บนแผนที่
 service-area:
@@ -1940,35 +1940,35 @@ vehicle:
     issue-title: ปัญหาที่แจ้งสำหรับ {vehicleName}
 vendor:
   fields:
-    setup-vendor: ตั้งค่า Vendor
-    choose-vendor: เลือกผู้ให้บริการ Vendor เชื่อมระบบ
-    email-help-text: อีเมลของ Vendor ใช้ส่งอีเมลถึง Vendor ได้
-    name-help-text: ชื่อ Vendor ปกติเป็นชื่อธุรกิจ
-    phone-text: เบอร์โทรของ Vendor ใช้ส่ง SMS หรือข้อความถึง Vendor ได้
+    setup-vendor: ตั้งค่าผู้ให้บริการ
+    choose-vendor: เลือกผู้ให้บริการผู้ให้บริการเชื่อมระบบ
+    email-help-text: อีเมลของผู้ให้บริการใช้ส่งอีเมลถึงผู้ให้บริการได้
+    name-help-text: ชื่อผู้ให้บริการปกติเป็นชื่อธุรกิจ
+    phone-text: เบอร์โทรของผู้ให้บริการใช้ส่ง SMS หรือข้อความถึงผู้ให้บริการได้
     website: เว็บไซต์
     edit-address: แก้ไขที่อยู่
     new-address: ที่อยู่ใหม่
     select-address: เลือกที่อยู่
-    select-vendor-status: เลือกสถานะ Vendor
-    select-vendor-type: เลือกประเภท Vendor
+    select-vendor-status: เลือกสถานะผู้ให้บริการ
+    select-vendor-type: เลือกประเภทผู้ให้บริการ
     title: ตั้งค่า
-    vendor-details: รายละเอียด Vendor
-    website-help-text: เว็บไซต์ของ Vendor ใส่ไว้เพื่ออ้างอิง (ไม่บังคับ)
+    vendor-details: รายละเอียดผู้ให้บริการ
+    website-help-text: เว็บไซต์ของผู้ให้บริการใส่ไว้เพื่ออ้างอิง (ไม่บังคับ)
 integrated-vendor:
   fields:
     provider: ผู้ให้บริการ
     credentials: ข้อมูลรับรอง
-    credentials-configure-help-text: ใส่ {param} ของคุณเองเพื่อตั้งค่า Vendor นี้ (ไม่บังคับ)
+    credentials-configure-help-text: ใส่ {param} ของคุณเองเพื่อตั้งค่าผู้ให้บริการนี้ (ไม่บังคับ)
     options: ตัวเลือก
-    choose-vendor: เลือกผู้ให้บริการ Vendor เชื่อมระบบ
-    select-integrated: เลือกผู้ให้บริการ Vendor เชื่อมระบบ
+    choose-vendor: เลือกผู้ให้บริการผู้ให้บริการเชื่อมระบบ
+    select-integrated: เลือกผู้ให้บริการผู้ให้บริการเชื่อมระบบ
     advanced-options: ตัวเลือกขั้นสูง
     cancel-credentials: ยกเลิกการรีเซ็ตข้อมูลรับรอง
     sensitive-credentials: ข้อมูลรับรองที่เป็นความลับทำได้แค่รีเซ็ต ถ้าจะอัปเดตต้องกรอกใหม่ทั้งหมด
     reset-credentials: คลิกเพื่อรีเซ็ตข้อมูลรับรอง
     sandbox: Sandbox
     webhook: Webhook URL
-    webhook-help-text: Vendor เชื่อมระบบมักต้องใช้ค่านี้เพื่อส่งอัปเดตกิจกรรมของออเดอร์กลับมา อย่าเปลี่ยนถ้าไม่แน่ใจ! การเปลี่ยนอาจทำให้อัปเดตออเดอร์ใช้ไม่ได้!
+    webhook-help-text: ผู้ให้บริการเชื่อมระบบมักต้องใช้ค่านี้เพื่อส่งอัปเดตกิจกรรมของออเดอร์กลับมา อย่าเปลี่ยนถ้าไม่แน่ใจ! การเปลี่ยนอาจทำให้อัปเดตออเดอร์ใช้ไม่ได้!
     host: Host กำหนดเอง
     host-help-text: ระบุ host ที่จะใช้กับการเชื่อมระบบนี้ (ไม่บังคับ)
     namespace: Namespace กำหนดเอง
@@ -2150,6 +2150,26 @@ live-map-drawer:
     warning-message: หาตำแหน่งรถไม่พบ
     message: กรองรถด้วยคำค้น...
 scheduler:
+  view-month: เดือน
+  teams: ทีม / Fleet
+  search-drivers-teams: ค้นหาคนขับ / ทีม…
+  no-team: ไม่มีทีม
+  no-teams: ยังไม่มีทีม
+  driver-count: "{count} คน"
+  shift-count: "{count} กะ"
+  week-shifts: สัปดาห์นี้จัดกะแล้ว
+  drivers-without-shift: ยังไม่มีกะ
+  shift-morning: กะเช้า
+  shift-afternoon: กะบ่าย
+  shift-night: กะดึก
+  more-shifts: "+{count} กะ"
+  drivers-on-day: "คนขับ {count}"
+  view-range: ช่วงที่แสดง
+  previous: ก่อนหน้า
+  next: ถัดไป
+  selected-orders: "เลือก {count} ออเดอร์"
+  assign: มอบหมาย
+  search-drivers: ค้นหาคนขับ / รถ…
   load-tooltip: '{name} · {assigned} จาก {capacity} งาน · ว่าง {free}'
   resource-header: คนขับ
   resource-header-unit: งาน/วัน
@@ -2264,7 +2284,7 @@ scheduler:
   view-week: สัปดาห์
   undo: เลิกทำล่าสุด
   redo: ทำซ้ำล่าสุด
-  search-orders: ค้นหาออเดอร์...
+  search-orders: ค้นหาออเดอร์ / ลูกค้า / ปลายทาง…
   select-all: เลือกทั้งหมด
   all-scheduled: กำหนดเวลาออเดอร์ครบแล้ว
   not-scheduled: ยังไม่กำหนดเวลา
@@ -2303,12 +2323,12 @@ modals:
     vehicle: เลือกรถ
     assign-vehicle: เลือกรถที่จะมอบหมาย
   driver-assign-vendor:
-    vendor: เลือก Vendor
+    vendor: เลือกผู้ให้บริการ
   driver-details:
     job: งานปัจจุบัน
     view: ดูบนแผนที่
   driver-form:
-    select-vendor: เลือก Vendor
+    select-vendor: เลือกผู้ให้บริการ
     select-vehicle: เลือกรถ
   edit-meta-form:
     add: เพิ่ม Meta Field
@@ -2474,7 +2494,7 @@ modals:
     return: จุดส่งคืน
     select-return: เลือกจุดส่งคืน
   place-assign-vendor:
-    select-vendor: เลือก Vendor
+    select-vendor: เลือกผู้ให้บริการ
   place-details:
     view: ดูบนแผนที่
   policy-form:
@@ -2582,8 +2602,8 @@ modals:
     host: Host
     namespace: Namespace
   vendor-form:
-    choose-vendor: เลือก Vendor เชื่อมระบบ
-    create-vendor: สร้าง Vendor เอง
+    choose-vendor: เลือกผู้ให้บริการเชื่อมระบบ
+    create-vendor: สร้างผู้ให้บริการเอง
     credentials: ข้อมูลรับรอง
     options: ตัวเลือก
     hide-advanced: ซ่อนตัวเลือกขั้นสูง
@@ -2593,17 +2613,17 @@ modals:
     custom-namespace: Namespace กำหนดเอง
     namespace-text: ระบุ namespace หรือเวอร์ชัน API ที่จะใช้กับการเชื่อมระบบนี้ (ไม่บังคับ)
     webhook: Webhook URL
-    webhook-text: Vendor เชื่อมระบบมักต้องใช้ค่านี้เพื่อส่งอัปเดตกิจกรรมของออเดอร์กลับมา อย่าเปลี่ยนถ้าไม่แน่ใจ! การเปลี่ยนอาจทำให้อัปเดตออเดอร์ใช้ไม่ได้!
+    webhook-text: ผู้ให้บริการเชื่อมระบบมักต้องใช้ค่านี้เพื่อส่งอัปเดตกิจกรรมของออเดอร์กลับมา อย่าเปลี่ยนถ้าไม่แน่ใจ! การเปลี่ยนอาจทำให้อัปเดตออเดอร์ใช้ไม่ได้!
     cancel-credentials: ยกเลิกการรีเซ็ตข้อมูลรับรอง
     reset-message: ข้อมูลรับรองที่เป็นความลับทำได้แค่รีเซ็ต ถ้าจะอัปเดตต้องกรอกใหม่ทั้งหมด
     optionally: ใส่ค่าของคุณเอง (ไม่บังคับ)
-    configure-vendor: เพื่อตั้งค่า Vendor นี้
+    configure-vendor: เพื่อตั้งค่าผู้ให้บริการนี้
     select: เลือก
     sandbox: Sandbox
-    name-text: ชื่อ Vendor ปกติเป็นชื่อธุรกิจ
-    email-text: อีเมลของ Vendor ใช้ส่งอีเมลถึง Vendor ได้
-    phone-text: เบอร์โทรของ Vendor ใช้ส่ง SMS หรือข้อความถึง Vendor ได้
-    website-text: เว็บไซต์ของ Vendor ใส่ไว้เพื่ออ้างอิง (ไม่บังคับ)
+    name-text: ชื่อผู้ให้บริการปกติเป็นชื่อธุรกิจ
+    email-text: อีเมลของผู้ให้บริการใช้ส่งอีเมลถึงผู้ให้บริการได้
+    phone-text: เบอร์โทรของผู้ให้บริการใช้ส่ง SMS หรือข้อความถึงผู้ให้บริการได้
+    website-text: เว็บไซต์ของผู้ให้บริการใส่ไว้เพื่ออ้างอิง (ไม่บังคับ)
     select-address: เลือกที่อยู่
   zone-form:
     name: ชื่อโซน
@@ -4200,7 +4220,7 @@ resource-summary:
     user: ผู้ใช้
     vehicle: รถ
     vehicles: รถ
-    vendor: Vendor
+    vendor: ผู้ให้บริการ
     version: เวอร์ชัน
     volume: ปริมาณ
     warranty: การรับประกัน
@@ -4519,7 +4539,7 @@ fleetops-ui:
                 add-organization: เพิ่มองค์กร
                 advanced-settings: ตั้งค่าขั้นสูง
                 billed-per-request-to-the-platform: คิดเงินต่อคำขอกับ Google Maps key ของแพลตฟอร์ม
-                choose-which-providers-organizations-may-use: เลือกผู้ให้บริการที่องค์กรใช้ได้สำหรับเส้นทางบนแผนที่ การจัดลำดับเส้นทาง ระยะทางออเดอร์ และการติดตาม ผู้ให้บริการที่ปิดที่นี่จะไม่ถูกเรียกใช้แม้องค์กรเลือกไว้ และจะใช้ค่าเริ่มต้นด้านล่างแทน มีผลกับทุกเซิร์ฟเวอร์ภายใน 30 วินาที
+                choose-which-providers-organizations-may-use: เลือกผู้ให้บริการที่องค์กรใช้ได้สำหรับเส้นทางบนแผนที่ การจัดลำดับเส้นทาง ระยะทางออเดอร์ และการติดตามผู้ให้บริการที่ปิดที่นี่จะไม่ถูกเรียกใช้แม้องค์กรเลือกไว้ และจะใช้ค่าเริ่มต้นด้านล่างแทน มีผลกับทุกเซิร์ฟเวอร์ภายใน 30 วินาที
                 configure-system-wide-routing-engine-defaults: ตั้งค่า routing engine เริ่มต้นของทั้งระบบที่นี่ องค์กรเลือกใช้ค่าของตัวเองได้จากการตั้งค่าเส้นทางขององค์กร แต่เฉพาะผู้ให้บริการที่เปิดไว้ด้านล่าง
                 decides-the-order-stops-are-visited: กำหนดลำดับการเข้าจุด สำหรับองค์กรที่ไม่ได้เลือกเอง
                 default-route-optimization-engine: Engine จัดลำดับเส้นทางเริ่มต้น
@@ -4928,7 +4948,7 @@ fleetops-ui:
                 active: ใช้งาน {length}
                 all-identifiers-are-active: ตัวระบุทั้งหมดใช้งานอยู่
                 available-identifiers: ตัวระบุที่ใช้ได้
-                fuel-transactions-arrive-with-vehicle-identifiers: ธุรกรรมน้ำมันเข้ามาพร้อมตัวระบุรถจากผู้ให้บริการ การจับคู่จะตรวจรายการนี้จากบนลงล่างและเชื่อมกับรถหรือออเดอร์แรกที่พบ
+                fuel-transactions-arrive-with-vehicle-identifiers: ธุรกรรมน้ำมันเข้ามาพร้อมตัวระบุรถจากผู้ให้บริการการจับคู่จะตรวจรายการนี้จากบนลงล่างและเชื่อมกับรถหรือออเดอร์แรกที่พบ
                 how-matching-works: วิธีการจับคู่
                 move-earlier: เลื่อนให้เร็วขึ้น
                 move-later: เลื่อนให้ช้าลง
@@ -5199,7 +5219,7 @@ fleetops-ui:
                 select-asset-type-vehicle-equipment: เลือกประเภททรัพย์สิน (รถ อุปกรณ์…)
                 select-maintenance-type: เลือกประเภทการซ่อมบำรุง
                 select-performer: เลือกผู้ดำเนินการ
-                select-performer-type-vendor-driver-user: เลือกประเภทผู้ดำเนินการ (Vendor คนขับ ผู้ใช้…)
+                select-performer-type-vendor-driver-user: เลือกประเภทผู้ดำเนินการ (ผู้ให้บริการคนขับ ผู้ใช้…)
                 select-priority: เลือกความสำคัญ
                 select-status: เลือกสถานะ
                 started-at: เริ่มเมื่อ
@@ -5392,8 +5412,8 @@ fleetops-ui:
                 email: อีเมล
                 phone: โทรศัพท์
                 primary-personnel: บุคลากรหลัก
-                this-action-will-create-a-vendor: จะสร้าง Vendor ตั้ง {name} เป็นบุคลากรผู้ดูแล และย้ายประวัติ Portal ของลูกค้าไปที่บัญชี Vendor
-                vendor-name: ชื่อ Vendor
+                this-action-will-create-a-vendor: จะสร้างผู้ให้บริการตั้ง {name} เป็นบุคลากรผู้ดูแล และย้ายประวัติ Portal ของลูกค้าไปที่บัญชีผู้ให้บริการ
+                vendor-name: ชื่อผู้ให้บริการ
             fleet-details:
                 of-online: ออนไลน์ {drivers_online_count} จาก {drivers_count}
             fuel-connection-diagnostics:
@@ -5455,12 +5475,12 @@ fleetops-ui:
                 selected: เลือกแล้ว
             send-work-order:
                 due: ครบกำหนด
-                no-vendor-assigned-to-this-work: ใบสั่งงานนี้ยังไม่มี Vendor
+                no-vendor-assigned-to-this-work: ใบสั่งงานนี้ยังไม่มีผู้ให้บริการ
                 recipient: ผู้รับ
-                review-the-details-below-before-sending: ตรวจรายละเอียดด้านล่างก่อนส่ง ใบสั่งงานจะถูกส่งอีเมลถึง Vendor ที่มอบหมาย
+                review-the-details-below-before-sending: ตรวจรายละเอียดด้านล่างก่อนส่ง ใบสั่งงานจะถูกส่งอีเมลถึงผู้ให้บริการที่มอบหมาย
                 status: สถานะ
                 subject: หัวข้อ
-                the-assigned-vendor-does-not-have: Vendor ที่มอบหมายไม่มีอีเมลในระบบ อัปเดตข้อมูล Vendor ก่อนส่ง
+                the-assigned-vendor-does-not-have: ผู้ให้บริการที่มอบหมายไม่มีอีเมลในระบบ อัปเดตข้อมูลผู้ให้บริการก่อนส่ง
                 work-order: ใบสั่งงาน
             stop-activity:
                 loading-activity: กำลังโหลดกิจกรรม...
@@ -5695,7 +5715,7 @@ fleetops-ui:
                 quantity-on-hand: จำนวนคงเหลือ
                 serial-number: หมายเลขซีเรียล
                 status: สถานะ
-                supplier-vendor: ผู้จำหน่าย / Vendor
+                supplier-vendor: ผู้จำหน่าย / ผู้ให้บริการ
                 supplier-warranty: ผู้จำหน่ายและการรับประกัน
                 total-inventory-value: มูลค่าสินค้าคงคลังรวม
                 type: ประเภท
@@ -5729,7 +5749,7 @@ fleetops-ui:
                 select-compatible-asset-type: เลือกประเภททรัพย์สินที่เข้ากันได้
                 select-part-type: เลือกประเภทอะไหล่
                 select-status: เลือกสถานะ
-                select-vendor: เลือก Vendor
+                select-vendor: เลือกผู้ให้บริการ
                 select-warranty-optional: เลือกการรับประกัน (ไม่บังคับ)
                 serial-number: หมายเลขซีเรียล
                 serial-number-2: เลขซีเรียล
@@ -5743,8 +5763,8 @@ fleetops-ui:
                 unit-cost: ราคาต่อหน่วย
                 upload-a-new-photo: อัปโหลดรูปใหม่
                 upload-image: อัปโหลดรูป
-                vendor: Vendor
-                vendor-warranty: Vendor และการรับประกัน
+                vendor: ผู้ให้บริการ
+                vendor-warranty: ผู้ให้บริการและการรับประกัน
                 warranty: การรับประกัน
         place:
             details:
@@ -5993,7 +6013,7 @@ fleetops-ui:
                 manage-connection: จัดการการเชื่อมต่อ
                 native-providers: ผู้ให้บริการในตัว
                 provider-connections: การเชื่อมต่อผู้ให้บริการ
-                start-with-a-provider-connection-then: เริ่มจากเชื่อมต่อผู้ให้บริการ แล้วซิงก์อุปกรณ์และติดตั้งกับรถ
+                start-with-a-provider-connection-then: เริ่มจากเชื่อมต่อผู้ให้บริการแล้วซิงก์อุปกรณ์และติดตั้งกับรถ
                 warnings: คำเตือน {healthWarningCount}
                 hp:
                     no-provider-connections: ยังไม่มีการเชื่อมต่อผู้ให้บริการ
@@ -6294,7 +6314,7 @@ fleetops-ui:
                 details: รายละเอียด
             form:
                 remove: ลบ
-                select-integrated-vendor-provider: เลือกผู้ให้บริการ Vendor ที่เชื่อมต่อ
+                select-integrated-vendor-provider: เลือกผู้ให้บริการผู้ให้บริการที่เชื่อมต่อ
             personnel-manager:
                 actions: การดำเนินการ
                 add-personnel: เพิ่มบุคลากร
@@ -6303,7 +6323,7 @@ fleetops-ui:
                 email: อีเมล
                 existing-contact: ผู้ติดต่อที่มีอยู่
                 loading-personnel: กำลังโหลดบุคลากร...
-                manage-contacts-assigned-to-this-vendor: จัดการผู้ติดต่อที่มอบหมายให้บัญชี Vendor นี้
+                manage-contacts-assigned-to-this-vendor: จัดการผู้ติดต่อที่มอบหมายให้บัญชีผู้ให้บริการนี้
                 name: ชื่อ
                 new-contact: ผู้ติดต่อใหม่
                 no-personnel-added-yet: ยังไม่มีบุคลากร
@@ -6316,7 +6336,7 @@ fleetops-ui:
                 select-existing-customer-contact: เลือกผู้ติดต่อลูกค้าที่มีอยู่
                 select-role: เลือกบทบาท
                 status: สถานะ
-                vendor-personnel: บุคลากรของ Vendor
+                vendor-personnel: บุคลากรของผู้ให้บริการ
         warranty:
             details:
                 active: ใช้งาน
@@ -6335,7 +6355,7 @@ fleetops-ui:
                 status: สถานะ
                 subject: หัวข้อ
                 terms: เงื่อนไข
-                vendor: Vendor
+                vendor: ผู้ให้บริการ
             form:
                 end-date: วันที่สิ้นสุด
                 policy: นโยบาย
@@ -6344,10 +6364,10 @@ fleetops-ui:
                 provider: ผู้ให้บริการ
                 select-end-date: เลือกวันที่สิ้นสุด
                 select-start-date: เลือกวันที่เริ่ม
-                select-vendor: เลือก Vendor
+                select-vendor: เลือกผู้ให้บริการ
                 start-date: วันที่เริ่ม
                 terms: เงื่อนไข
-                vendor: Vendor
+                vendor: ผู้ให้บริการ
                 warranty-details: รายละเอียดการรับประกัน
                 warranty-terms: เงื่อนไขการรับประกัน
         widget:
@@ -6396,7 +6416,7 @@ fleetops-ui:
                 actual-cost: ค่าใช้จ่ายจริง
                 approved-budget: งบประมาณที่อนุมัติ
                 asset-readings-at-completion: ค่าของทรัพย์สินเมื่องานเสร็จ
-                assigned-vendor: Vendor ที่มอบหมาย
+                assigned-vendor: ผู้ให้บริการที่มอบหมาย
                 assignment: การมอบหมาย
                 budget: งบประมาณ
                 budget-code: รหัสงบประมาณ
@@ -6552,7 +6572,7 @@ fleetops-ui:
                         no-connectivity-events-yet: ยังไม่มีเหตุการณ์การเชื่อมต่อ
                         events-appear-here-after-connected-devices: เหตุการณ์จะแสดงที่นี่เมื่ออุปกรณ์หรือผู้ให้บริการเริ่มส่งสัญญาณ Telemetry
                         no-events-match-your-filters: ไม่พบเหตุการณ์ที่ตรงกับตัวกรอง
-                        adjust-the-search-provider-device-or: ปรับคำค้น ผู้ให้บริการ อุปกรณ์ หรือช่วงวันที่ เพื่อดูเหตุการณ์อื่น
+                        adjust-the-search-provider-device-or: ปรับคำค้นผู้ให้บริการอุปกรณ์ หรือช่วงวันที่ เพื่อดูเหตุการณ์อื่น
                         refresh: รีเฟรช
                         events-guide: คู่มือเหตุการณ์
             fuel-providers:
@@ -6675,12 +6695,12 @@ fleetops-ui:
                     devices-label: 'อุปกรณ์: {last_sync_total}'
                     devices:
                         device-inventory: รายการอุปกรณ์
-                        review-synced-provider-devices-connection-state: ดูอุปกรณ์ที่ซิงก์จากผู้ให้บริการ สถานะการเชื่อมต่อ และการจับคู่รถของการเชื่อมต่อนี้
-                        search-provider-identifiers-filter-attachment-state: ค้นหาตัวระบุของผู้ให้บริการ กรองสถานะการติดตั้ง และเปิดอุปกรณ์เพื่อแก้ปัญหา
+                        review-synced-provider-devices-connection-state: ดูอุปกรณ์ที่ซิงก์จากผู้ให้บริการสถานะการเชื่อมต่อ และการจับคู่รถของการเชื่อมต่อนี้
+                        search-provider-identifiers-filter-attachment-state: ค้นหาตัวระบุของผู้ให้บริการกรองสถานะการติดตั้ง และเปิดอุปกรณ์เพื่อแก้ปัญหา
                         synced-devices: อุปกรณ์ที่ซิงก์
                         hp:
                             no-synced-devices: ยังไม่มีอุปกรณ์ที่ซิงก์
-                            run-a-provider-sync-or-adjust: สั่งซิงก์ผู้ให้บริการ หรือปรับตัวกรอง เพื่อดูอุปกรณ์จากการเชื่อมต่อนี้
+                            run-a-provider-sync-or-adjust: สั่งซิงก์ผู้ให้บริการหรือปรับตัวกรอง เพื่อดูอุปกรณ์จากการเชื่อมต่อนี้
                             no-devices-match-your-filters: ไม่พบอุปกรณ์ที่ตรงกับตัวกรอง
                             adjust-the-search-or-filters-to: ปรับคำค้นหรือตัวกรองเพื่อหาอุปกรณ์ที่ซิงก์อื่น
                             refresh: รีเฟรช
@@ -6690,7 +6710,7 @@ fleetops-ui:
                         no-warning-or-unprocessed-events: ไม่มีเหตุการณ์คำเตือนหรือที่ยังไม่ประมวลผล
                         recent-telemetry-is-reviewed-and-no: ตรวจทาน Telemetry ล่าสุดแล้ว ตอนนี้ไม่มีเหตุการณ์ระดับคำเตือนในการเชื่อมต่อนี้
                         refresh: รีเฟรช
-                        review-provider-events-warning-signals-and: ตรวจเหตุการณ์ของผู้ให้บริการ สัญญาณเตือน และ Telemetry ที่ยังไม่ประมวลผลของการเชื่อมต่อนี้
+                        review-provider-events-warning-signals-and: ตรวจเหตุการณ์ของผู้ให้บริการสัญญาณเตือน และ Telemetry ที่ยังไม่ประมวลผลของการเชื่อมต่อนี้
                         telemetry-events: เหตุการณ์ Telemetry
                         hp:
                             no-telemetry-events: ยังไม่มีเหตุการณ์ Telemetry
@@ -6726,7 +6746,7 @@ fleetops-ui:
                     test: ทดสอบ
                 edit:
                     cancel: ยกเลิก
-                    changes-affect-provider-sync-webhook-ingestion: การเปลี่ยนแปลงมีผลกับการซิงก์ผู้ให้บริการ การรับ Webhook และการค้นหาอุปกรณ์
+                    changes-affect-provider-sync-webhook-ingestion: การเปลี่ยนแปลงมีผลกับการซิงก์ผู้ให้บริการการรับ Webhook และการค้นหาอุปกรณ์
                     connection-settings: ตั้งค่าการเชื่อมต่อ
                     edit: แก้ไข{value}
                     save-changes: บันทึกการเปลี่ยนแปลง
@@ -6738,7 +6758,7 @@ fleetops-ui:
                     cancel: ยกเลิก
                     connect-provider: เชื่อมต่อผู้ให้บริการ
                     connectivity-setup: ตั้งค่าการเชื่อมต่อ
-                    create-a-provider-connection-test-credentials: สร้างการเชื่อมต่อผู้ให้บริการ ทดสอบข้อมูลเข้าระบบ และเตรียมซิงก์อุปกรณ์
+                    create-a-provider-connection-test-credentials: สร้างการเชื่อมต่อผู้ให้บริการทดสอบข้อมูลเข้าระบบ และเตรียมซิงก์อุปกรณ์
                     create-connection: สร้างการเชื่อมต่อ
                     creating-connection: กำลังสร้างการเชื่อมต่อ
                     save-the-connection-then-open-it: บันทึกการเชื่อมต่อ แล้วเปิดเพื่อซิงก์อุปกรณ์และติดตั้งกับรถ
@@ -6844,7 +6864,7 @@ fleetops-ui:
                         create-a-new-contact: สร้างผู้ติดต่อใหม่
                     hp:
                         add-your-first-contact: เพิ่มผู้ติดต่อคนแรก
-                        contacts-keep-customer-vendor-and-internal: เก็บข้อมูลลูกค้า ผู้ให้บริการ และผู้เกี่ยวข้องภายในไว้พร้อมใช้กับออเดอร์และการติดต่อ
+                        contacts-keep-customer-vendor-and-internal: เก็บข้อมูลลูกค้าผู้ให้บริการและผู้เกี่ยวข้องภายในไว้พร้อมใช้กับออเดอร์และการติดต่อ
                         no-contacts-match-your-filters: ไม่พบผู้ติดต่อที่ตรงกับตัวกรอง
                         adjust-the-search-or-filters-to: ปรับคำค้นหรือตัวกรองเพื่อหาผู้ติดต่ออื่น
                         new-contact: ผู้ติดต่อใหม่
@@ -6941,10 +6961,10 @@ fleetops-ui:
             vendors:
                 index:
                     new:
-                        create-a-new-vendor: สร้าง Vendor ใหม่
+                        create-a-new-vendor: สร้างผู้ให้บริการใหม่
                     hp:
                         add-your-first-vendor: เพิ่มผู้ให้บริการรายแรก
-                        vendors-let-your-team-manage-external: ใช้จัดการผู้ขนส่งภายนอก ผู้ให้บริการ และพาร์ทเนอร์ที่ทำงานร่วมกัน
+                        vendors-let-your-team-manage-external: ใช้จัดการผู้ขนส่งภายนอกผู้ให้บริการและพาร์ทเนอร์ที่ทำงานร่วมกัน
                         no-vendors-match-your-filters: ไม่พบผู้ให้บริการที่ตรงกับตัวกรอง
                         adjust-the-search-or-filters-to: ปรับคำค้นหรือตัวกรองเพื่อหาผู้ให้บริการอื่น
                         new-vendor: ผู้ให้บริการใหม่
@@ -7236,7 +7256,7 @@ fleetops-ui:
                 form:
                     driver: คนขับ
                     user: ผู้ใช้
-                    vendor: Vendor
+                    vendor: ผู้ให้บริการ
             map:
                 drawer:
                     device-event-listing:
@@ -7272,7 +7292,7 @@ fleetops-ui:
                         geofence: Geofence
             modals:
                 convert-customer-to-vendor:
-                    customer-converted-to-vendor-account: เปลี่ยนลูกค้าเป็นบัญชี Vendor แล้ว
+                    customer-converted-to-vendor-account: เปลี่ยนลูกค้าเป็นบัญชีผู้ให้บริการแล้ว
                 fuel-connection-diagnostics:
                     connection-diagnostics-copied: คัดลอกข้อมูลวินิจฉัยการเชื่อมต่อแล้ว
                     unable-to-copy-diagnostics: คัดลอกข้อมูลวินิจฉัยไม่ได้
@@ -7475,8 +7495,8 @@ fleetops-ui:
             vendor:
                 personnel-manager:
                     admin: ผู้ดูแล
-                    can-access-the-vendor-customer-workspace: เข้าพื้นที่ทำงานลูกค้าของ Vendor ได้
-                    can-manage-vendor-account-settings-and: จัดการการตั้งค่าบัญชีและบุคลากรของ Vendor ได้
+                    can-access-the-vendor-customer-workspace: เข้าพื้นที่ทำงานลูกค้าของผู้ให้บริการได้
+                    can-manage-vendor-account-settings-and: จัดการการตั้งค่าบัญชีและบุคลากรของผู้ให้บริการได้
                     member: สมาชิก
                     personnel-added: เพิ่มบุคลากรแล้ว
                     personnel-removed: นำบุคลากรออกแล้ว
@@ -7487,7 +7507,7 @@ fleetops-ui:
                 form:
                     contact: ผู้ติดต่อ
                     user: ผู้ใช้
-                    vendor: Vendor
+                    vendor: ผู้ให้บริการ
             ai:
                 create-order-preview:
                     this-order-creation-preview-was-cancelled: ยกเลิกตัวอย่างการสร้างออเดอร์นี้แล้ว
@@ -7672,7 +7692,7 @@ fleetops-ui:
                             close: ปิด
                             device-sync-is-running: กำลังซิงก์อุปกรณ์
                             device-sync-queued: เข้าคิวซิงก์อุปกรณ์แล้ว
-                            devices-are-being-fetched-from-the: กำลังดึงอุปกรณ์จากผู้ให้บริการ รีเฟรชแท็บนี้เมื่อซิงก์เสร็จ
+                            devices-are-being-fetched-from-the: กำลังดึงอุปกรณ์จากผู้ให้บริการรีเฟรชแท็บนี้เมื่อซิงก์เสร็จ
                             no-device-sync-has-run-yet: ยังไม่เคยซิงก์อุปกรณ์
                             no-devices-match-these-filters: ไม่มีอุปกรณ์ที่ตรงกับตัวกรอง
                             offline-unknown: ออฟไลน์ / ไม่ทราบ
@@ -7803,9 +7823,9 @@ fleetops-ui:
                     index:
                         delete-selected: ลบที่เลือก...
                         details:
-                            send-to-vendor: ส่งถึง Vendor
+                            send-to-vendor: ส่งถึงผู้ให้บริการ
                         select-work-order-category: เลือกหมวดใบสั่งงาน
-                        send-work-order-to-vendor: ส่งใบสั่งงานถึง Vendor
+                        send-work-order-to-vendor: ส่งใบสั่งงานถึงผู้ให้บริการ
             management:
                 contacts:
                     contacts: ผู้ติดต่อ
@@ -7918,7 +7938,7 @@ fleetops-ui:
                     issue: ปัญหา
                     place: สถานที่
                     vehicle: รถ
-                    vendor: Vendor
+                    vendor: ผู้ให้บริการ
                 index:
                     add-custom-fields-after-core-workflows: เพิ่มฟิลด์กำหนดเองหลังขั้นตอนหลักนิ่งแล้ว เพื่อให้หน้าจอปฏิบัติงานยังอ่านง่าย
                     add-structured-operational-metadata-to-fleet: เพิ่ม Metadata สำหรับการปฏิบัติงานให้ข้อมูลใน Fleet-Ops
@@ -8047,7 +8067,7 @@ fleetops-ui:
             percentage-of-deliveries-completed-within-the: เปอร์เซ็นต์การส่งที่เสร็จภายใน SLA
             places: สถานที่
             proof-of-delivery: หลักฐานการส่งมอบ (POD)
-            provider-spend-unmatched-transactions-and-sync: ยอดใช้จ่ายต่อผู้ให้บริการ ธุรกรรมที่ยังไม่จับคู่ และสุขภาพการซิงก์
+            provider-spend-unmatched-transactions-and-sync: ยอดใช้จ่ายต่อผู้ให้บริการธุรกรรมที่ยังไม่จับคู่ และสุขภาพการซิงก์
             radar: Radar
             real-time-driver-positions-and-active: ตำแหน่งคนขับและเส้นทางที่กำลังวิ่งแบบเรียลไทม์
             reports: รายงาน
@@ -8141,13 +8161,13 @@ fleetops-ui:
                 work-orders: ใบสั่งงาน
             vendor-actions:
                 failed-to-create-integration: สร้าง Integration ไม่สำเร็จ
-                invalid-vendor-provider-configuration: ตั้งค่าผู้ให้บริการ Vendor ไม่ถูกต้อง
+                invalid-vendor-provider-configuration: ตั้งค่าผู้ให้บริการผู้ให้บริการไม่ถูกต้อง
                 personnel: บุคลากร
             work-order-actions:
                 cancel: ยกเลิก
-                send-to-vendor: ส่งถึง Vendor
+                send-to-vendor: ส่งถึงผู้ให้บริการ
                 send-work-order: ส่งใบสั่งงาน
-                send-work-order-to-vendor: ส่งใบสั่งงานถึง Vendor
+                send-work-order-to-vendor: ส่งใบสั่งงานถึงผู้ให้บริการ
         utils:
             device-table-columns:
                 attachment: การพ่วง
@@ -8279,8 +8299,8 @@ fleetops-ui:
                 description: ผู้ติดต่อฝ่ายสนับสนุนหรือ Helpdesk ทั่วไป
                 label: ช่วยเหลือ
             vendor_contact:
-                description: ผู้ติดต่อของ Vendor
-                label: ผู้ติดต่อ Vendor
+                description: ผู้ติดต่อของผู้ให้บริการ
+                label: ผู้ติดต่อผู้ให้บริการ
         deviceStatuses:
             active:
                 description: อุปกรณ์ออนไลน์และสื่อสารกับแพลตฟอร์มอยู่
@@ -9057,7 +9077,7 @@ fleetops-ui:
                 label: สภาพอากาศไม่เอื้ออำนวย
             vendor_management:
                 description: ปัญหาการประสานงานกับบุคคลที่สามหรือ SLA ไม่ครบ
-                label: ปัญหาการจัดการ Vendor
+                label: ปัญหาการจัดการผู้ให้บริการ
             waste_management:
                 description: การจัดการและกำจัดของเสีย
                 label: การจัดการของเสีย
@@ -9086,7 +9106,7 @@ fleetops-ui:
                 label: รออะไหล่
             awaiting_vendor:
                 description: รอบุคคลที่สามดำเนินการ
-                label: รอ Vendor
+                label: รอผู้ให้บริการ
             backlogged:
                 description: จัดลำดับความสำคัญแล้วแต่ยังไม่ได้กำหนดเวลา
                 label: งานค้าง
@@ -9152,7 +9172,7 @@ fleetops-ui:
                 description: อันตรายด้านสิ่งแวดล้อม การปล่อยมลพิษ ของเสีย และโครงการสีเขียว
                 label: สิ่งแวดล้อม / ความยั่งยืน
             operational:
-                description: ปัญหากระบวนการ ทรัพยากร Vendor หรือค่าใช้จ่าย รวมถึงข้อกำหนดและเอกสาร
+                description: ปัญหากระบวนการ ทรัพยากรผู้ให้บริการหรือค่าใช้จ่าย รวมถึงข้อกำหนดและเอกสาร
                 label: ปฏิบัติการ
             payload-cargo:
                 description: ปัญหาสินค้า (เสียหาย สูญหาย เอกสาร การควบคุมอุณหภูมิ)
@@ -9220,7 +9240,7 @@ fleetops-ui:
                             fleet-ops_driver:
                                 label: คนขับ
                             fleet-ops_vendor:
-                                label: Vendor
+                                label: ผู้ให้บริการ
                         INTERVAL_METHOD_OPTIONS:
                             distance:
                                 label: ตามระยะทาง (กม. / ไมล์)
@@ -9334,7 +9354,7 @@ fleetops-ui:
                             entity_width:
                                 label: ความกว้างสินค้า
                             facilitator_email:
-                                hint: ใช้ค้นหาหรือสร้าง Vendor
+                                hint: ใช้ค้นหาหรือสร้างผู้ให้บริการ
                                 label: อีเมลผู้ประสานงาน
                             facilitator_name:
                                 label: ชื่อผู้ประสานงาน
@@ -9624,8 +9644,8 @@ fleetops-ui:
                 description: จุดชำระค่าผ่านทาง
                 label: ด่านเก็บเงิน
             vendor_facility:
-                description: สถานที่ของ Vendor
-                label: สถานที่ของ Vendor
+                description: สถานที่ของผู้ให้บริการ
+                label: สถานที่ของผู้ให้บริการ
             warehouse:
                 description: คลังเก็บหรือกระจายสินค้า
                 label: คลังสินค้า
@@ -10047,14 +10067,14 @@ fleetops-ui:
                 description: รถที่ซื้อผ่านสินเชื่อหรือสัญญาเงินกู้
                 label: ผ่อนชำระ
             leased:
-                description: รถเช่าจาก Vendor หรือผู้ให้เช่าตามสัญญา
+                description: รถเช่าจากผู้ให้บริการหรือผู้ให้เช่าตามสัญญา
                 label: ลีสซิ่ง
             rented:
                 description: ทรัพย์สินเช่าระยะสั้นสำหรับขยาย Fleet ชั่วคราวหรือโครงการ
                 label: เช่า
             vendor_supplied:
-                description: ทรัพย์สินที่ Vendor ภายนอกจัดหาและดูแล
-                label: Vendor จัดหา
+                description: ทรัพย์สินที่ผู้ให้บริการภายนอกจัดหาและดูแล
+                label: ผู้ให้บริการจัดหา
         vehicleSkills:
             adr_certified:
                 description: ใบรับรองรถขนสินค้าอันตราย ADR ของยุโรป
@@ -10253,16 +10273,16 @@ fleetops-ui:
                 label: อยู่ระหว่างซ่อมบำรุง
         vendorStatuses:
             active:
-                description: Vendor ใช้งานได้และพร้อม
+                description: ผู้ให้บริการใช้งานได้และพร้อม
                 label: ใช้งาน
             blacklisted:
-                description: Vendor ถูกห้ามปฏิบัติงาน
+                description: ผู้ให้บริการถูกห้ามปฏิบัติงาน
                 label: บัญชีดำ
             connected:
                 description: การเชื่อมต่อ API ปกติ
                 label: เชื่อมต่อ
             inactive:
-                description: Vendor ไม่ใช้งานหรือพักไว้
+                description: ผู้ให้บริการไม่ใช้งานหรือพักไว้
                 label: ไม่ใช้งาน
             integration_error:
                 description: การเชื่อมต่อ API ล้มเหลว ต้องตรวจสอบ
@@ -10274,7 +10294,7 @@ fleetops-ui:
                 description: ผ่านเกณฑ์ขั้นต่ำ — แบบมีเงื่อนไข
                 label: ผ่านการคัดเลือกเบื้องต้น
             suspended:
-                description: Vendor ถูกระงับชั่วคราว
+                description: ผู้ให้บริการถูกระงับชั่วคราว
                 label: ระงับ
             syncing:
                 description: กำลังซิงก์ข้อมูล
@@ -10311,8 +10331,8 @@ fleetops-ui:
                 description: ให้บริการประกันภัย
                 label: บริษัทประกัน
             integrated_vendor:
-                description: Vendor ที่เชื่อมต่อ API กับ Fleetbase โดยตรง
-                label: Vendor เชื่อมระบบ
+                description: ผู้ให้บริการที่เชื่อมต่อ API กับ Fleetbase โดยตรง
+                label: ผู้ให้บริการเชื่อมระบบ
             leasing_company:
                 description: ให้เช่าหรือลีสซิ่งรถและอุปกรณ์
                 label: บริษัทลีสซิ่ง
@@ -10338,8 +10358,8 @@ fleetops-ui:
                 description: ช่วยเหลือบนถนน รถลาก และกู้ภัย
                 label: บริการรถลาก
             vendor:
-                description: ประเภท Vendor ทั่วไปสำหรับบริการที่ไม่ได้จัดหมวด
-                label: Vendor
+                description: ประเภทผู้ให้บริการทั่วไปสำหรับบริการที่ไม่ได้จัดหมวด
+                label: ผู้ให้บริการ
             wash_detailing:
                 description: บริการทำความสะอาดและฆ่าเชื้อ
                 label: ล้างและเคลือบรถ
@@ -10422,14 +10442,14 @@ fleetops-ui:
                 label: ปัญหายาง
         workOrderStatuses:
             assigned:
-                description: มอบหมายช่าง Vendor หรือทีมแล้ว
+                description: มอบหมายช่างผู้ให้บริการหรือทีมแล้ว
                 label: มอบหมายแล้ว
             awaiting_parts:
                 description: งานติดอยู่จนกว่าจะมีอะไหล่
                 label: รออะไหล่
             awaiting_vendor:
-                description: งานรอ Vendor หรืออู่ซ่อม
-                label: รอ Vendor
+                description: งานรอผู้ให้บริการหรืออู่ซ่อม
+                label: รอผู้ให้บริการ
             canceled:
                 description: ยกเลิกใบสั่งงานก่อนเสร็จ
                 label: ยกเลิก
@@ -10597,7 +10617,7 @@ registry-text:
     percentage-of-deliveries-completed-within-the-sl: "เปอร์เซ็นต์การส่งที่เสร็จภายใน SLA"
     places: "สถานที่"
     proof-of-delivery: "หลักฐานการส่งมอบ (POD)"
-    provider-spend-unmatched-transactions-and-sync-h: "ยอดใช้จ่ายต่อผู้ให้บริการ ธุรกรรมที่ยังไม่จับคู่ และสุขภาพการซิงก์"
+    provider-spend-unmatched-transactions-and-sync-h: "ยอดใช้จ่ายต่อผู้ให้บริการธุรกรรมที่ยังไม่จับคู่ และสุขภาพการซิงก์"
     radar: "Radar"
     real-time-driver-positions-and-active-routes: "ตำแหน่งคนขับและเส้นทางที่กำลังวิ่งแบบเรียลไทม์"
     reports: "รายงาน"

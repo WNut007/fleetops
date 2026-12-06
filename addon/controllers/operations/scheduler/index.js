@@ -4,7 +4,7 @@ import { inject as service } from '@ember/service';
 import { action, computed } from '@ember/object';
 import { isNone } from '@ember/utils';
 import { isValid as isValidDate } from 'date-fns';
-import { later } from '@ember/runloop';
+import { later, debounce } from '@ember/runloop';
 import { task } from 'ember-concurrency';
 import isObject from '@fleetbase/ember-core/utils/is-object';
 import isJson from '@fleetbase/ember-core/utils/is-json';
@@ -12,6 +12,20 @@ import createFullCalendarEventFromOrder from '../../../utils/create-full-calenda
 import createFullCalendarEventFromScheduleItem from '../../../utils/create-full-calendar-event-from-schedule-item';
 import toCalendarDate from '../../../utils/to-calendar-date';
 import escapeHtml from '../../../utils/escape-html';
+
+/** yyyy-mm-dd of a (company-local) calendar date — for "same day" comparisons. */
+function dayKey(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+/** Driver search: name, phone, vehicle name or plate contains the query (already lower-case). */
+function driverMatches(driver, q) {
+    const vehicle = driver.vehicle;
+    return [driver.name, driver.phone, driver.vehicle_name, vehicle?.display_name, vehicle?.plate_number, vehicle?.name]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(q));
+}
 
 // The ember-core socket service subscribes ~300 ms after listen() is called.
 const SOCKET_SUBSCRIBE_SETTLE_MS = 500;
@@ -75,6 +89,12 @@ export default class OperationsSchedulerIndexController extends Controller {
     @tracked selectedOrderIds = new Set();
     @tracked drivers = [];
     @tracked sidebarCollapsed = false;
+    /** Driver search above the driver column (cc-review-1 §3): input value and the debounced filter it applies. */
+    @tracked driverQuery = '';
+    @tracked driverFilter = '';
+    /** Visible range reported by the calendar (datesSet); drives the toolbar range label and the per-day load. */
+    @tracked visibleStart = null;
+    @tracked visibleEnd = null;
 
     // Holds the order being dragged from the sidebar so onCalendarDrop can access it.
     _draggedOrder = null;
@@ -104,7 +124,13 @@ export default class OperationsSchedulerIndexController extends Controller {
         if (this.searchQuery && this.searchQuery.length >= 2) {
             const q = this.searchQuery.toLowerCase();
             orders = orders.filter((o) => {
-                return (o.public_id ?? '').toLowerCase().includes(q) || (o.tracking ?? '').toLowerCase().includes(q) || (o.payload?.dropoff?.address ?? '').toLowerCase().includes(q);
+                return (
+                    (o.public_id ?? '').toLowerCase().includes(q) ||
+                    (o.tracking ?? '').toLowerCase().includes(q) ||
+                    (o.payload?.dropoff?.address ?? '').toLowerCase().includes(q) ||
+                    (o.dropoffName ?? '').toLowerCase().includes(q) ||
+                    (o.customer?.name ?? o.get?.('customer.name') ?? '').toLowerCase().includes(q)
+                );
             });
         }
         this.activeFilters.forEach((filter) => {
@@ -117,13 +143,33 @@ export default class OperationsSchedulerIndexController extends Controller {
     @computed('allActiveOrders.@each.{scheduled_at,driver_assigned_uuid,status}', 'currentUser.company.timezone', 'companyTimezone')
     get calendarEvents() {
         const tz = this.companyTimezone;
-        return this.allActiveOrders.filter((o) => !isNone(o.scheduled_at) && isValidDate(new Date(o.scheduled_at))).map((o) => createFullCalendarEventFromOrder(o, tz));
+        // the job block draws its own tint and status bar (.sc-job); the calendar's event box stays transparent
+        return this.allActiveOrders
+            .filter((o) => !isNone(o.scheduled_at) && isValidDate(new Date(o.scheduled_at)))
+            .map((o) => ({ ...createFullCalendarEventFromOrder(o, tz), backgroundColor: 'transparent', borderColor: 'transparent', textColor: 'inherit' }));
     }
 
-    @computed('drivers.[]', 'allActiveOrders.@each.{scheduled_at,driver_assigned_uuid}')
+    /**
+     * The day the "งาน/วัน" load counts: the shown day in day view, otherwise today (company time).
+     * Before cc-review-1 the count was every scheduled order ever, so "2/10" could show with no job on screen.
+     */
+    get loadDay() {
+        const tz = this.companyTimezone;
+        const day = this.viewRange === 'day' && this.visibleStart ? this.visibleStart : toCalendarDate(new Date(), tz);
+        return dayKey(day);
+    }
+
+    @computed('drivers.[]', 'allActiveOrders.@each.{scheduled_at,driver_assigned_uuid}', 'driverFilter', 'loadDay', 'companyTimezone')
     get calendarResources() {
-        return this.drivers.map((driver) => {
-            const assignedCount = this.allActiveOrders.filter((o) => o.driver_assigned_uuid === driver.id && !isNone(o.scheduled_at)).length;
+        const tz = this.companyTimezone;
+        const day = this.loadDay;
+        const q = (this.driverFilter ?? '').trim().toLowerCase();
+        const drivers = q ? this.drivers.filter((driver) => driverMatches(driver, q)) : this.drivers;
+        return drivers.map((driver) => {
+            const assignedCount = this.allActiveOrders.filter(
+                (o) =>
+                    o.driver_assigned_uuid === driver.id && !isNone(o.scheduled_at) && isValidDate(new Date(o.scheduled_at)) && dayKey(toCalendarDate(new Date(o.scheduled_at), tz)) === day
+            ).length;
             const maxCapacity = driver.max_daily_orders ?? 10;
             const pct = Math.round((assignedCount / maxCapacity) * 100);
             return {
@@ -178,7 +224,19 @@ export default class OperationsSchedulerIndexController extends Controller {
      * the duplicates here.
      */
     get calendarHeaderToolbar() {
-        return { start: '', center: 'title', end: '' };
+        // cc-review-1 §3: the page toolbar shows the range ("6–12 ธ.ค. 2026"); the calendar keeps no header of its own.
+        return { start: '', center: '', end: '' };
+    }
+
+    /** "6–12 ธ.ค. 2026" / "7 ธ.ค. 2026" in the UI language, Gregorian (C.E.) years. */
+    get rangeLabel() {
+        const start = this.visibleStart;
+        if (!start) return '';
+        const locale = this.intl.primaryLocale ?? 'en-us';
+        const fmt = new Intl.DateTimeFormat(locale, { calendar: 'gregory', day: 'numeric', month: 'short', year: 'numeric' });
+        if (this.viewRange === 'day' || !this.visibleEnd) return fmt.format(start);
+        const last = new Date(this.visibleEnd.getTime() - 1);
+        return typeof fmt.formatRange === 'function' ? fmt.formatRange(start, last) : `${fmt.format(start)} – ${fmt.format(last)}`;
     }
 
     /**
@@ -199,12 +257,14 @@ export default class OperationsSchedulerIndexController extends Controller {
      *
      * @returns {object}
      */
-    @computed('currentUser.company.timezone')
+    @computed('currentUser.company.timezone', 'onDatesSet', 'onEventDidMount')
     get calendarOptions() {
         return {
             slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
             eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
             dayHeaderFormat: { weekday: 'short', month: 'numeric', day: 'numeric' },
+            datesSet: this.onDatesSet,
+            eventDidMount: this.onEventDidMount,
         };
     }
 
@@ -265,24 +325,17 @@ export default class OperationsSchedulerIndexController extends Controller {
      */
     @action renderEventContent({ event }) {
         if (event.display === 'background') return null;
+        // cc-review-1 §3 job block: order id + destination, light tint with a left bar coloured by status (CSS .sc-job)
         const { order, status } = event.extendedProps ?? {};
-        const tracking = event.title ?? order?.tracking ?? order?.public_id ?? '';
-        const driverName = order?.driver_assigned?.name ?? order?.get?.('driver_assigned.name') ?? '';
-        // where the order is going: the dropoff, falling back to the pickup for single-stop orders
+        const id = event.title ?? order?.tracking ?? order?.public_id ?? '';
         const destination = order?.dropoffName || order?.get?.('dropoffName') || order?.pickupName || order?.get?.('pickupName') || '';
-        const scheduledTime = order?.scheduledAtTime ?? order?.get?.('scheduledAtTime') ?? '';
         const statusKey = `order-status.${status}`;
-        const statusLabel = status ? (this.intl.exists(statusKey) ? this.intl.t(statusKey) : status.charAt(0).toUpperCase() + status.slice(1)) : '';
-        const metaLine = [scheduledTime, driverName].filter(Boolean).join(' · ');
+        const statusLabel = status && this.intl.exists(statusKey) ? this.intl.t(statusKey) : '';
+        const tip = [id, statusLabel, destination].filter(Boolean).join(' · ');
         return {
-            html: `<div style="display:flex;flex-direction:column;gap:2px;padding:2px 0;overflow:hidden;height:100%;">
-                <div style="display:flex;align-items:center;gap:4px;flex-wrap:nowrap;">
-                    <span style="width:7px;height:7px;border-radius:50%;background:#ffffff;opacity:0.9;flex-shrink:0;"></span>
-                    <span style="font-size:0.72rem;font-weight:700;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${escapeHtml(tracking)}</span>
-                    <span style="font-size:0.58rem;background:rgba(255,255,255,0.2);color:#ffffff;border-radius:3px;padding:1px 4px;white-space:nowrap;flex-shrink:0;">${escapeHtml(statusLabel)}</span>
-                </div>
-                ${metaLine ? `<div style="font-size:0.65rem;color:rgba(255,255,255,0.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(metaLine)}</div>` : ''}
-                ${destination ? `<div style="font-size:0.65rem;color:rgba(255,255,255,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">→ ${escapeHtml(destination)}</div>` : ''}
+            html: `<div class="sc-job sc-job--${escapeHtml(status ?? 'none')}" title="${escapeHtml(tip)}" data-test-sched-job>
+                <span class="sc-job-id">${escapeHtml(id)}</span>
+                ${destination ? `<span class="sc-job-dest">${escapeHtml(destination)}</span>` : ''}
             </div>`,
         };
     }
@@ -333,6 +386,73 @@ export default class OperationsSchedulerIndexController extends Controller {
 
     @action clearSearch() {
         this.searchQuery = '';
+    }
+
+    @task({ restartable: true })
+    *driverSearchTask(query) {
+        yield new Promise((resolve) => setTimeout(resolve, 300));
+        this.driverFilter = query;
+    }
+
+    @action onDriverSearchInput(event) {
+        this.driverQuery = event.target.value;
+        this.driverSearchTask.perform(event.target.value);
+    }
+
+    /** EventCalendar datesSet: remember the visible range, then bring the first job (or working hours) into view. */
+    @action onDatesSet(info) {
+        this.visibleStart = info?.start ?? null;
+        this.visibleEnd = info?.end ?? null;
+        this._scrolledToJobFor = null;
+        this.scrollToFirstJob();
+    }
+
+    /** Jobs often arrive after datesSet: scroll once per range when the first ones mount (not on later live updates). */
+    @action onEventDidMount() {
+        if (this._scrolledToJobFor === this.rangeKey) return;
+        debounce(this, this.scrollToFirstJob, 150);
+    }
+
+    get rangeKey() {
+        return `${this.viewRange}:${this.visibleStart?.getTime?.() ?? ''}`;
+    }
+
+    /**
+     * cc-review-1 §3: the timeline is 24 h x 7 days wide, so jobs used to sit far off-screen (only 06:00-11:00 of the
+     * first day showed). After a range change or load, scroll the timeline to the earliest job in range (one slot
+     * before it, and its row into view); with no job in range, to 06:00 today (or of the first day shown).
+     */
+    scrollToFirstJob() {
+        later(
+            this,
+            () => {
+                const main = document.querySelector('#fleet-ops-scheduler-timeline .ec-main');
+                if (!main) return;
+                const box = main.getBoundingClientRect();
+                const sidebar = main.querySelector('.ec-sidebar');
+                const sidebarWidth = sidebar ? sidebar.getBoundingClientRect().width : 0;
+                const jobs = [...main.querySelectorAll('.ec-event:not(.ec-bg-event)')];
+                const slotWidth = 80;
+                if (jobs.length) {
+                    const at = (el) => {
+                        const r = el.getBoundingClientRect();
+                        return { left: r.left - box.left + main.scrollLeft - sidebarWidth, top: r.top - box.top + main.scrollTop };
+                    };
+                    const first = jobs.map(at).sort((a, b) => a.left - b.left)[0];
+                    main.scrollTo({ left: Math.max(0, first.left - slotWidth), top: Math.max(0, first.top - 60) });
+                    this._scrolledToJobFor = this.rangeKey;
+                    return;
+                }
+                // no job in range: 06:00 of today when today is shown, else of the first day
+                const start = this.visibleStart;
+                const end = this.visibleEnd;
+                const today = toCalendarDate(new Date(), this.companyTimezone);
+                const dayIndex = start && end && today >= start && today < end ? Math.floor((today - start) / 86400000) : 0;
+                const perHour = main.scrollWidth > 0 && start && end ? (main.scrollWidth - sidebarWidth) / ((end - start) / 3600000) : slotWidth * 2;
+                main.scrollTo({ left: Math.max(0, (dayIndex * 24 + 6) * perHour), top: 0 });
+            },
+            120
+        );
     }
 
     // -------------------------------------------------------------------------
