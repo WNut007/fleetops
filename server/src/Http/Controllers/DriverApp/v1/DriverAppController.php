@@ -13,6 +13,7 @@ use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Models\Position;
 use Fleetbase\FleetOps\Models\Proof;
 use Fleetbase\FleetOps\Support\DriverAppToken;
+use Fleetbase\FleetOps\Support\DriverRoute;
 use Fleetbase\FleetOps\Support\MailText;
 use Fleetbase\FleetOps\Support\SocketChannels;
 use Fleetbase\Support\SocketCluster\SocketToken;
@@ -57,6 +58,7 @@ class DriverAppController extends Controller
             'stop_done'        => 'This stop is already done.',
             'proof_mismatch'   => 'This proof belongs to another order or stop.',
             'waypoint_required' => 'Choose the stop (waypoint).',
+            'route_unavailable' => 'No route can be worked out for this order right now.',
         ],
         'th' => [
             'login_failed'     => 'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง',
@@ -74,6 +76,7 @@ class DriverAppController extends Controller
             'stop_done'        => 'จุดนี้ทำเสร็จแล้ว',
             'proof_mismatch'   => 'หลักฐานนี้เป็นของออเดอร์หรือจุดอื่น',
             'waypoint_required' => 'กรุณาเลือกจุดส่ง',
+            'route_unavailable' => 'ยังหาเส้นทางของออเดอร์นี้ไม่ได้',
         ],
     ];
 
@@ -230,6 +233,37 @@ class DriverAppController extends Controller
         }
 
         return app(ApiOrderController::class)->getNextActivity($order->public_id, $request);
+    }
+
+    /**
+     * GET orders/{id}/route?from=lat,lng&remaining=1 — the road route through the order's stops
+     * in order (pickup, waypoints, dropoff), from the driver's position when `from` is given and
+     * through the unfinished stops only with `remaining`. Worked out on the server with the
+     * organization's routing engine and cached per order (see DriverRoute).
+     */
+    public function route(Request $request, string $id)
+    {
+        $locale = $this->requestLocale($request);
+        if (!$order = $this->ownOrder($request, $id)) {
+            return $this->notFound($request);
+        }
+
+        $from = null;
+        if (filled($request->query('from'))) {
+            if (!$from = DriverRoute::parseFrom((string) $request->query('from'))) {
+                return $this->error('bad_location', 422, $locale);
+            }
+        }
+
+        $route = app(DriverRoute::class)->forOrder($order, $from, $request->boolean('remaining'));
+        if ($route === null) {
+            return $this->error('route_unavailable', 422, $locale);
+        }
+        if ($route['provider'] === 'none') {
+            return $this->error('route_unavailable', 503, $locale);
+        }
+
+        return response()->json($route);
     }
 
     /**
