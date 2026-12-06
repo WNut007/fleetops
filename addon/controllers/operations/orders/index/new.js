@@ -28,6 +28,14 @@ export default class OperationsOrdersIndexNewController extends Controller {
     get actionButtons() {
         return [
             {
+                id: 'try-order-entry',
+                permission: 'fleet-ops create order',
+                text: this.intl.t('order-entry.try-new'),
+                icon: 'magic',
+                type: 'default',
+                onClick: () => this.hostRouter.transitionTo('console.fleet-ops.operations.order-entry'),
+            },
+            {
                 id: 'import',
                 permission: 'fleet-ops import order',
                 text: this.intl.t('common.import'),

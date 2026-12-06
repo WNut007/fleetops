@@ -1,0 +1,195 @@
+{{page-title (t "order-entry.title")}}
+{{! Single order page (docs/order-entry/cc-order-entry.md week 1, neworder2.png / neworder3.png / maximize.png). }}
+<div class="oe-page {{if this.maximised 'has-maximised'}}" data-test-order-entry>
+    {{! ── page toolbar card: title + order type, actions, primary create (always visible) ── }}
+    <div class="oe-toolbar sc-card" data-test-order-entry-toolbar>
+        <div class="oe-toolbar-title">
+            <h1>{{t "order-entry.title"}}</h1>
+            <span class="oe-toolbar-sub">{{or this.order.order_config.name (t "order-entry.no-order-type")}}</span>
+            <span class="oe-beta-tag">{{t "order-entry.beta"}}</span>
+        </div>
+        <div class="oe-toolbar-actions">
+            <Button @text={{t "order-entry.back-to-classic"}} @type="default" @size="sm" @onClick={{transition-to "operations.orders.index.new"}} data-test-order-entry-classic />
+            <Button @text={{t "order-entry.paste"}} @type="default" @size="sm" @disabled={{true}} @helpText={{t "order-entry.paste-later"}} data-test-order-entry-paste />
+            <Button
+                @text={{t "order-entry.import-excel"}}
+                @type="default"
+                @size="sm"
+                @permission="fleet-ops import order"
+                @onClick={{transition-to "operations.order-import"}}
+                data-test-order-entry-import
+            />
+            <Button @text={{t "order-entry.keep-draft"}} @type="default" @size="sm" @onClick={{this.keepDraft}} @helpText={{t "order-entry.keep-draft-help"}} data-test-order-entry-draft />
+            <Button
+                @icon="check"
+                @text={{t "order-entry.create"}}
+                @type="primary"
+                @size="sm"
+                @isLoading={{this.create.isRunning}}
+                @onClick={{perform this.create}}
+                @helpText={{t "order-entry.create-help"}}
+                data-test-order-entry-create
+            />
+        </div>
+    </div>
+
+    {{! ── sticky section nav + live summary ── }}
+    <nav class="oe-nav sc-card" aria-label={{t "order-entry.sections-label"}} data-test-order-entry-nav>
+        <div class="oe-nav-items">
+            {{#each this.sections as |section|}}
+                <button
+                    type="button"
+                    class="oe-nav-item {{if (eq this.activeSection section.key) 'is-active'}} {{if section.complete 'is-complete'}}"
+                    data-test-order-entry-nav-item={{section.key}}
+                    {{on "click" (fn this.jumpTo section.key)}}
+                >
+                    <span>{{section.navLabel}}</span>
+                    {{#if section.complete}}
+                        <PhIcon @name="check" @size="13" class="oe-nav-check" />
+                    {{/if}}
+                </button>
+            {{/each}}
+        </div>
+        <div class="oe-nav-summary" data-test-order-entry-summary>{{this.summary}}</div>
+    </nav>
+
+    <div class="oe-collapse-bar">
+        <button type="button" class="oe-link" {{on "click" this.collapseAll}} data-test-order-entry-collapse-all>
+            <PhIcon @name="arrows-in" @size="13" />
+            {{t "order-entry.collapse-all"}}
+        </button>
+        <button type="button" class="oe-link" {{on "click" this.expandAll}} data-test-order-entry-expand-all>
+            <PhIcon @name="arrows-out" @size="13" />
+            {{t "order-entry.expand-all"}}
+        </button>
+        <span class="oe-collapse-hint">{{t "order-entry.collapse-hint"}}</span>
+    </div>
+
+    {{#if (and this.showMissing this.missing.length)}}
+        <div class="oe-missing" role="alert" data-test-order-entry-missing>
+            <PhIcon @name="note" @size="15" />
+            <span>{{t "order-entry.missing-title"}}</span>
+            {{#each this.missing as |item|}}
+                <button type="button" class="oe-missing-item" {{on "click" (fn this.jumpTo item.section)}}>{{item.label}}</button>
+            {{/each}}
+        </div>
+    {{/if}}
+
+    {{#if this.order}}
+        {{#if this.profile}}
+            {{! an order type with its own form profile keeps that form (Order Config decides the sections) }}
+            <section class="oe-section sc-card" data-order-entry-section="customer">
+                <div class="oe-section-body oe-legacy">
+                    <Order::Form @resource={{this.order}} @controller={{this}} />
+                </div>
+            </section>
+        {{else}}
+            <Order::Form @resource={{this.order}} @controller={{this}} class="oe-form" as |F|>
+                {{#each this.sections as |sec|}}
+                    <section
+                        class="oe-section sc-card {{if sec.collapsed 'is-collapsed'}} {{if sec.maximised 'is-maximised'}}"
+                        data-order-entry-section={{sec.key}}
+                        aria-labelledby="oe-title-{{sec.key}}"
+                        {{on "focusin" (fn this.onSectionFocus sec.key)}}
+                    >
+                        <header class="oe-section-header">
+                            <span class="oe-section-status {{if sec.complete 'is-complete'}}" aria-hidden="true">
+                                {{#if sec.complete}}
+                                    <PhIcon @name="check" @size="14" />
+                                {{else}}
+                                    {{sec.number}}
+                                {{/if}}
+                            </span>
+                            <div class="oe-section-heading">
+                                <h2 id="oe-title-{{sec.key}}">
+                                    <button
+                                        type="button"
+                                        aria-expanded={{if sec.collapsed "false" "true"}}
+                                        data-test-order-entry-section-toggle={{sec.key}}
+                                        {{on "click" (fn this.toggleSection sec.key)}}
+                                    >{{sec.title}}</button>
+                                </h2>
+                                {{#unless sec.collapsed}}
+                                    <span class="oe-section-hint">{{sec.hint}}</span>
+                                {{/unless}}
+                            </div>
+                            {{#if sec.collapsed}}
+                                <div class="oe-chips" data-test-order-entry-chips={{sec.key}}>
+                                    {{#each sec.chips as |chip|}}
+                                        <span class="oe-chip"><PhIcon @name={{chip.icon}} @size="13" />{{chip.text}}</span>
+                                    {{else}}
+                                        <span class="oe-chip is-empty">{{if sec.optional (t "order-entry.empty-optional") (t "order-entry.empty")}}</span>
+                                    {{/each}}
+                                </div>
+                            {{/if}}
+                            <div class="oe-section-actions">
+                                {{#if sec.collapsed}}
+                                    <button type="button" class="oe-link" {{on "click" (fn this.expandSection sec.key)}}>
+                                        <PhIcon @name="pencil-simple" @size="13" />
+                                        {{t "order-entry.edit"}}
+                                    </button>
+                                {{else}}
+                                    <button
+                                        type="button"
+                                        class="oe-icon-btn"
+                                        aria-label={{if sec.maximised (t "order-entry.restore") (t "order-entry.maximise")}}
+                                        title={{if sec.maximised (t "order-entry.restore") (t "order-entry.maximise")}}
+                                        data-test-order-entry-maximise={{sec.key}}
+                                        {{on "click" (fn this.toggleMaximise sec.key)}}
+                                    >
+                                        <PhIcon @name={{if sec.maximised "arrows-in" "arrows-out"}} @size="15" />
+                                    </button>
+                                    {{#if sec.maximised}}
+                                        <kbd class="oe-kbd">Esc</kbd>
+                                    {{/if}}
+                                {{/if}}
+                                <button
+                                    type="button"
+                                    class="oe-icon-btn"
+                                    aria-label={{if sec.collapsed (t "order-entry.expand") (t "order-entry.collapse")}}
+                                    {{on "click" (fn this.toggleSection sec.key)}}
+                                >
+                                    <PhIcon @name={{if sec.collapsed "caret-down" "caret-up"}} @size="15" />
+                                </button>
+                            </div>
+                        </header>
+                        {{! collapsed sections stay rendered (hidden) so their fields keep state and validation }}
+                        <div class="oe-section-body {{if sec.collapsed 'hidden'}}" data-test-order-entry-body={{sec.key}}>
+                            {{#if (eq sec.key "customer")}}
+                                <F.RegistryYieldStart />
+                                <F.Details />
+                                <Order::CustomerShortcuts @order={{this.order}} @onFilled={{this.expandSection}} />
+                                <F.CustomFields />
+                            {{else if (eq sec.key "route")}}
+                                <F.Route />
+                                <F.RegistryYield />
+                            {{else if (eq sec.key "items")}}
+                                <Order::ItemGrid @resource={{this.order}} @onAddStop={{fn this.jumpTo "route"}} />
+                            {{else}}
+                                <F.ServiceRate />
+                                <F.Notes />
+                                <F.Documents />
+                                <F.OrchestratorConstraints />
+                                <F.Metadata />
+                                <F.RegistryYieldEnd />
+                            {{/if}}
+                        </div>
+                    </section>
+                {{/each}}
+            </Order::Form>
+        {{/if}}
+    {{/if}}
+    <div class="oe-footer-hint">
+        <kbd class="oe-kbd">Ctrl</kbd>+<kbd class="oe-kbd">Enter</kbd>
+        {{t "order-entry.shortcut-create"}}
+        ·
+        <kbd class="oe-kbd">Ctrl</kbd>+<kbd class="oe-kbd">S</kbd>
+        {{t "order-entry.shortcut-draft"}}
+        ·
+        <kbd class="oe-kbd">Esc</kbd>
+        {{t "order-entry.shortcut-esc"}}
+    </div>
+</div>
+{{#if this.maximised}}
+    <div class="oe-backdrop" role="presentation" {{on "click" (fn this.toggleMaximise this.maximised)}}></div>
+{{/if}}

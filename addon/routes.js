@@ -15,6 +15,9 @@ export default buildRoutes(function () {
             });
         });
         this.route('orchestrator', function () {});
+        // new single order page, opt-in from the create panel ("ลองแบบใหม่"); the panel stays the default
+        this.route('order-entry');
+        this.route('order-import');
         this.route('scheduler', function () {
             this.route('index', { path: '/' });
             this.route('fleet-schedule');
