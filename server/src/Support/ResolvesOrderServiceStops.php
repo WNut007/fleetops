@@ -134,7 +134,38 @@ trait ResolvesOrderServiceStops
             ]);
         }
 
-        return $stops->values();
+        // What the driver does at each stop: collect at a pickup, hand over at a drop-off. A
+        // console-style multi-drop order (waypoints only, no pickup/dropoff) starts at its first
+        // waypoint, as the console and the driver app read it; a waypoint typed `pickup` is one too.
+        $waypointsOnly = !($payload->pickup instanceof Place) && !($payload->dropoff instanceof Place);
+
+        return $stops->values()->map(function (array $stop, int $index) use ($waypointsOnly) {
+            $stop['role'] = match (true) {
+                $stop['type'] === 'pickup'                                                                         => 'pickup',
+                $stop['type'] === 'waypoint' && strtolower((string) data_get($stop, 'waypoint.type')) === 'pickup' => 'pickup',
+                $stop['type'] === 'waypoint' && $waypointsOnly && $index === 0                                     => 'pickup',
+                default                                                                                            => 'dropoff',
+            };
+
+            return $stop;
+        });
+    }
+
+    /**
+     * The facts a flow condition can test about a stop (`stop.role`, `stop.type`, `stop.sequence`),
+     * so one order flow can take different steps at the pickup and at the drops.
+     */
+    protected function serviceStopFlowFacts(?array $stop): array
+    {
+        if (!$stop) {
+            return [];
+        }
+
+        return ['stop' => [
+            'role'     => $stop['role'] ?? ($stop['type'] === 'pickup' ? 'pickup' : 'dropoff'),
+            'type'     => $stop['type'] ?? null,
+            'sequence' => $stop['sequence'] ?? null,
+        ]];
     }
 
     protected function payloadCurrentServiceStop(?Payload $payload): ?array
@@ -517,9 +548,10 @@ trait ResolvesOrderServiceStops
             return collect();
         }
 
+        $facts    = $this->serviceStopFlowFacts($stop);
         $waypoint = $stop['waypoint'] ?? null;
         if ($waypoint instanceof Waypoint) {
-            return $orderConfig->nextActivity($waypoint);
+            return $orderConfig->currentActivity($waypoint)?->getNext($waypoint, $facts) ?? collect();
         }
 
         $trackingNumberUuid = $this->serviceStopTrackingNumberUuid($payload, $stop);
@@ -533,7 +565,7 @@ trait ResolvesOrderServiceStops
             return collect();
         }
 
-        return $currentActivity->getNext($this->serviceStopActivityContext($order, $payload, $stop));
+        return $currentActivity->getNext($this->serviceStopActivityContext($order, $payload, $stop), $facts);
     }
 
     protected function trackingNumberStatus(string $trackingNumberUuid): ?TrackingStatus

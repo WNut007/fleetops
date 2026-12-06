@@ -34,7 +34,7 @@ class Logic extends FlowResource
      *
      * @throws \Exception if the logic type is unknown
      */
-    public function passes(Order $order)
+    public function passes(Order $order, array $facts = [])
     {
         $logicType  = $this->type;
         $conditions = collect($this->conditions);
@@ -42,19 +42,19 @@ class Logic extends FlowResource
         switch ($logicType) {
             case 'and':
                 // All conditions must be true
-                return $conditions->every(fn ($condition) => $condition->eval($order));
+                return $conditions->every(fn ($condition) => $condition->eval($order, $facts));
 
             case 'or':
                 // At least one condition must be true
-                return $conditions->contains(fn ($condition) => $condition->eval($order));
+                return $conditions->contains(fn ($condition) => $condition->eval($order, $facts));
 
             case 'not':
                 // None of the conditions must be true
-                return !$conditions->contains(fn ($condition) => $condition->eval($order));
+                return !$conditions->contains(fn ($condition) => $condition->eval($order, $facts));
 
             case 'if':
                 // 'if' type logic can have multiple conditions; all must be true
-                return $conditions->every(fn ($condition) => $condition->eval($order));
+                return $conditions->every(fn ($condition) => $condition->eval($order, $facts));
 
             default:
                 throw new \Exception("Unknown logic type: {$logicType}");
