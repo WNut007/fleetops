@@ -23,13 +23,13 @@
         {{! Scheduled date }}
         <div class="sc-sched-card-row">
             <dt><FaIcon @icon="clock" @size="sm" />{{t "order.schedule-card.date"}}</dt>
-            <dd class={{unless @order.scheduled_at "is-empty"}}>{{n-a @order.scheduledAt (t "scheduler.not-scheduled")}}</dd>
+            <dd class={{unless @order.scheduled_at "is-empty"}}>{{n-a (format-table-date @order.scheduled_at) (t "scheduler.not-scheduled")}}</dd>
         </div>
 
         {{! Created date }}
         <div class="sc-sched-card-row">
             <dt><FaIcon @icon="calendar" @size="sm" />{{t "order.schedule-card.date-created"}}</dt>
-            <dd>{{n-a @order.createdAtWithTime}}</dd>
+            <dd>{{n-a (format-table-date @order.created_at)}}</dd>
         </div>
 
         {{! Driver }}
