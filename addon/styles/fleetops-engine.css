@@ -17311,3 +17311,70 @@ body .sc-wb-list-note {
         animation: none;
     }
 }
+
+/* ── Layout C (9b): ops toolbar card, view switch as ghost buttons, map = content card edge to edge ───────── */
+/* fleetops map/table/board: the map is the content card, edge to edge */
+body[data-theme] main.next-view-container .sc-ops-toolbar.next-topbar-map ~ .fleetops-layout-pane .next-map-container.next-map-container-layout-map {
+    top: 0;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: var(--sc-card-radius);
+    overflow: hidden;
+}
+/* a title row below a toolbar card is the head of the content card under it */
+body[data-theme] main.next-view-container .next-view-section-container:has(> .sc-ops-toolbar) .next-view-section-subheader {
+    margin-bottom: calc(-1 * var(--sc-card-gap));
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+}
+body[data-theme] main.next-view-container .next-view-section-container:has(> .sc-ops-toolbar) .next-view-section-subheader + .next-view-section-body {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+body[data-theme] main.next-view-container .next-view-section-body .kanban-board {
+    background: transparent;
+}
+
+/* ── view switch แผนที่ / ตาราง / บอร์ด: three ghost buttons, active = accent tint ───────────────────────────── */
+body[data-theme] main.next-view-container .sc-ops-toolbar .next-map-container-view-switch.sc-view-switch {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    gap: 2px;
+    box-shadow: none;
+    align-items: center;
+}
+body[data-theme] main.next-view-container .sc-ops-toolbar .next-map-container-view-switch.sc-view-switch:not(:last-child)::after {
+    content: '';
+    width: 1px;
+    height: 22px;
+    margin-left: 10px;
+    background-color: var(--border);
+}
+body[data-theme] main.next-view-container .sc-ops-toolbar .sc-view-switch > button {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-dim);
+    box-shadow: none;
+}
+body[data-theme] main.next-view-container .sc-ops-toolbar .sc-view-switch > button:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+body[data-theme] main.next-view-container .sc-ops-toolbar .sc-view-switch > button.active {
+    background: var(--accent-bg-subtle);
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: none;
+}
+body[data-theme] main.next-view-container .sc-ops-toolbar .sc-view-switch > button .sc-count-badge {
+    background: transparent;
+    padding: 0;
+    color: var(--text-muted);
+    font-weight: 400;
+    font-size: 12px;
+}
