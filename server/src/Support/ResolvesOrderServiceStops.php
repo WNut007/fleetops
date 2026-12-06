@@ -579,7 +579,7 @@ trait ResolvesOrderServiceStops
             return TrackingStatus::where('uuid', $trackingNumber->status_uuid)->first();
         }
 
-        return TrackingStatus::where('tracking_number_uuid', $trackingNumberUuid)->latest()->first();
+        return TrackingStatus::where('tracking_number_uuid', $trackingNumberUuid)->latest()->orderByDesc('id')->first();
     }
 
     protected function serviceStopLocationPoint(Place $place): Point

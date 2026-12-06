@@ -52,6 +52,6 @@ class ServiceStopState
             }
         }
 
-        return TrackingStatus::where('tracking_number_uuid', $trackingNumber->uuid)->latest()->first();
+        return TrackingStatus::where('tracking_number_uuid', $trackingNumber->uuid)->latest()->orderByDesc('id')->first();
     }
 }

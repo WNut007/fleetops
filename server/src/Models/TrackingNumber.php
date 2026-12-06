@@ -130,11 +130,14 @@ class TrackingNumber extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * The latest status. created_at has whole seconds, so two steps in the same second (a driver's
+     * "arrived" right after "enroute") tie: the later insert (higher id) wins, never the earlier one.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function status()
     {
-        return $this->hasOne(TrackingStatus::class)->latest()->without(['trackingNumber']);
+        return $this->hasOne(TrackingStatus::class)->latest()->orderByDesc('id')->without(['trackingNumber']);
     }
 
     /**
