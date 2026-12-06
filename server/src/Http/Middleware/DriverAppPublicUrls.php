@@ -18,13 +18,20 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class DriverAppPublicUrls
 {
+    /** Request attribute with the public origin, for links made after this middleware (bundled assets). */
+    public const ORIGIN_ATTRIBUTE = 'fleetops.driver_app.public_origin';
+
     public function handle(Request $request, Closure $next)
     {
-        $response = $next($request);
-
         $from = static::appOrigin(config('app.url'));
         $to   = $from ? static::publicOrigin($request, $from) : null;
-        if ($from === null || $to === null || $to === $from['origin'] || !static::isJson($response)) {
+        if ($to !== null) {
+            $request->attributes->set(static::ORIGIN_ATTRIBUTE, $to);
+        }
+
+        $response = $next($request);
+
+        if ($from === null || $to === null || !static::isJson($response)) {
             return $response;
         }
 
@@ -33,7 +40,16 @@ class DriverAppPublicUrls
             return $response;
         }
 
-        $rewritten = static::rewrite($content, $from['origin'], $to);
+        $rewritten = $to === $from['origin'] ? $content : static::rewrite($content, $from['origin'], $to);
+        // links built from the request (pagination) lack the port the proxy dropped
+        $requestOrigin = strtolower($request->getSchemeAndHttpHost());
+        if ($requestOrigin !== $to && $requestOrigin !== $from['origin']) {
+            $rewritten = static::rewrite($rewritten, $requestOrigin, $to);
+        }
+        if ($rewritten === $content) {
+            return $response;
+        }
+
         if ($response instanceof \Symfony\Component\HttpFoundation\JsonResponse) {
             $response->setJson($rewritten); // keeps getData() in step with what is sent
         } else {

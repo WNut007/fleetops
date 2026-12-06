@@ -33,6 +33,12 @@ class BundledAssets
      */
     public static function baseUrl(Request $request): string
     {
+        // the driver app: the address the phone reached (see DriverAppPublicUrls)
+        $public = $request->attributes->get(\Fleetbase\FleetOps\Http\Middleware\DriverAppPublicUrls::ORIGIN_ATTRIBUTE);
+        if (is_string($public) && $public !== '') {
+            return rtrim($public, '/') . '/' . static::ROUTE_PREFIX;
+        }
+
         $configured = rtrim((string) config('app.url'), '/');
         $origin     = parse_url($configured, PHP_URL_HOST) ? $configured : rtrim($request->getSchemeAndHttpHost(), '/');
 

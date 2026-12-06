@@ -61,3 +61,18 @@ test('an APP_URL without a port maps to the bare host', function () {
 
     expect($body['u'])->toBe('http://192.168.1.163/storage/a.jpg');
 });
+
+test('links built from the request (pagination) get the port the proxy dropped', function () {
+    $body = fleetops_public_urls('192.168.1.163', new JsonResponse(['links' => ['next' => 'http://192.168.1.163/driver/v1/issues?page=2', 'kept' => 'http://192.168.1.163:8000/x']]))->getData(true);
+
+    expect($body['links'])->toBe(['next' => 'http://192.168.1.163:8000/driver/v1/issues?page=2', 'kept' => 'http://192.168.1.163:8000/x']);
+});
+
+test('bundled asset links made after it (avatars, placeholders) use the phone\'s address too', function () {
+    config(['app.url' => 'http://localhost:8000']);
+    $request = Request::create('http://192.168.1.163/driver/v1/me', 'GET');
+    (new DriverAppPublicUrls())->handle($request, fn () => new JsonResponse([]));
+
+    expect(\Fleetbase\FleetOps\Support\BundledAssets::baseUrl($request))->toBe('http://192.168.1.163:8000/fleetops-assets')
+        ->and(\Fleetbase\FleetOps\Support\BundledAssets::baseUrl(Request::create('http://localhost/int/v1/orders', 'GET')))->toBe('http://localhost:8000/fleetops-assets');
+});
