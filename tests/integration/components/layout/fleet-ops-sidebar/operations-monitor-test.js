@@ -237,4 +237,29 @@ module('Integration | Component | layout/fleet-ops-sidebar/operations-monitor', 
         assert.dom('[data-test-operations-monitor-lone-vehicle]').exists();
         assert.dom('[data-test-operations-monitor-pair-action]').doesNotExist();
     });
+
+    test('Part 10: the team ⋯ menu leaves out assign actions the role may not use', async function (assert) {
+        const abilities = this.owner.lookup('service:abilities');
+        abilities.denied.add('fleet-ops assign-driver-for fleet');
+        abilities.denied.add('fleet-ops assign-vehicle-for fleet');
+        await render(hbs`<Layout::FleetOpsSidebar::OperationsMonitor />`);
+        await waitUntil(() => this.element.textContent.includes('North Fleet'));
+
+        await click('.sc-ops-team-actions .sc-header-btn');
+        const menu = document.querySelector('.fleet-ops-operations-monitor-dropdown');
+        assert.ok(menu, 'the menu opens');
+        assert.notOk(menu.querySelector('[data-test-ops-fleet-assign-driver]'), 'no assign driver');
+        assert.notOk(menu.querySelector('[data-test-ops-fleet-assign-vehicle]'), 'no assign vehicle');
+        assert.notOk(menu.querySelector('.next-dd-menu-seperator'), 'no separator left hanging');
+    });
+
+    test('Part 10: the team ⋯ menu offers assign actions to a role that has them', async function (assert) {
+        await render(hbs`<Layout::FleetOpsSidebar::OperationsMonitor />`);
+        await waitUntil(() => this.element.textContent.includes('North Fleet'));
+
+        await click('.sc-ops-team-actions .sc-header-btn');
+        const menu = document.querySelector('.fleet-ops-operations-monitor-dropdown');
+        assert.ok(menu.querySelector('[data-test-ops-fleet-assign-driver]'));
+        assert.ok(menu.querySelector('[data-test-ops-fleet-assign-vehicle]'));
+    });
 });

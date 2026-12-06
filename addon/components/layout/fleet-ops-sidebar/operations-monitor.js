@@ -8,6 +8,7 @@ import { SIDEBAR_RENDER_STEP, renderWindow, isNearScrollEnd } from '../../../uti
 
 export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Component {
     @service intl;
+    @service abilities;
     @service store;
     @service fetch;
     @service liveMapPrefetch;
@@ -156,26 +157,36 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
             };
         }
 
-        return {
+        const state = {
             drivers: {
                 icon: 'id-card',
                 title: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.no-drivers-yet'),
                 description: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.create-drivers-so-dispatchers-can-assign'),
                 action: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.create-driver'),
+                permission: 'fleet-ops create driver',
             },
             vehicles: {
                 icon: 'truck',
                 title: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.no-vehicles-yet'),
                 description: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.add-vehicles-to-power-live-map'),
                 action: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.create-vehicle'),
+                permission: 'fleet-ops create vehicle',
             },
             fleets: {
                 icon: 'user-group',
                 title: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.no-fleets-yet'),
                 description: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.create-fleets-to-organize-drivers-and'),
                 action: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.create-fleet'),
+                permission: 'fleet-ops create fleet',
             },
         }[this.activeTab];
+
+        // Part 10 (7 Dec): no "Create …" button for a user who may not create (the empty-state text stays).
+        if (state?.permission && this.abilities.cannot(state.permission)) {
+            return { ...state, action: null };
+        }
+
+        return state;
     }
 
     get tabs() {

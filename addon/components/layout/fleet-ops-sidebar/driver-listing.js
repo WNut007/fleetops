@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
+import permittedActions from '@fleetbase/ember-ui/utils/permitted-actions';
 
 export default class LayoutFleetOpsSidebarDriverListingComponent extends Component {
     @service driverActions;
@@ -16,74 +17,81 @@ export default class LayoutFleetOpsSidebarDriverListingComponent extends Compone
     @tracked drivers = [];
     @tracked displayPanelDropdown = true;
 
+    // Part 10 (7 Dec): actions without the permission are left out (permittedActions), not disabled.
     get panelDropdownButtonActions() {
-        return [
-            {
-                label: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.driver') }),
-                disabled: this.abilities.cannot('fleet-ops create driver'),
-                onClick: () => {
-                    this.driverActions.panel.create();
+        return permittedActions(
+            [
+                {
+                    label: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.driver') }),
+                    permission: 'fleet-ops create driver',
+                    onClick: () => {
+                        this.driverActions.panel.create();
+                    },
                 },
-            },
-        ];
+            ],
+            this.abilities
+        );
     }
 
     get dropdownButtonActions() {
-        return [
-            {
-                label: this.intl.t('common.view-resource-details', { resource: this.intl.t('resource.driver') }),
-                disabled: this.abilities.cannot('fleet-ops view driver'),
-                onClick: (driver) => {
-                    this.driverActions.panel.view(driver);
+        return permittedActions(
+            [
+                {
+                    label: this.intl.t('common.view-resource-details', { resource: this.intl.t('resource.driver') }),
+                    permission: 'fleet-ops view driver',
+                    onClick: (driver) => {
+                        this.driverActions.panel.view(driver);
+                    },
                 },
-            },
-            {
-                label: this.intl.t('common.edit-resource-details', { resource: this.intl.t('resource.driver') }),
-                disabled: this.abilities.cannot('fleet-ops update driver'),
-                onClick: (driver) => {
-                    this.driverActions.panel.edit(driver, { useDefaultSaveTask: true });
+                {
+                    label: this.intl.t('common.edit-resource-details', { resource: this.intl.t('resource.driver') }),
+                    permission: 'fleet-ops update driver',
+                    onClick: (driver) => {
+                        this.driverActions.panel.edit(driver, { useDefaultSaveTask: true });
+                    },
                 },
-            },
-            {
-                separator: true,
-            },
-            {
-                label: this.intl.t('driver.actions.assign-order'),
-                disabled: this.abilities.cannot('fleet-ops assign-order-for driver'),
-                onClick: (driver) => {
-                    this.driverActions.assignOrder(driver);
+                {
+                    separator: true,
                 },
-            },
-            {
-                label: this.intl.t('driver.actions.assign-vehicle'),
-                disabled: this.abilities.cannot('fleet-ops assign-vehicle-for driver'),
-                onClick: (driver) => {
-                    this.driverActions.assignVehicle(driver);
+                {
+                    label: this.intl.t('driver.actions.assign-order'),
+                    permission: 'fleet-ops assign-order-for driver',
+                    onClick: (driver) => {
+                        this.driverActions.assignOrder(driver);
+                    },
                 },
-            },
-            {
-                label: this.intl.t('driver.actions.locate-driver'),
-                disabled: this.abilities.cannot('fleet-ops view driver'),
-                onClick: (driver) => {
-                    // If currently on the operations dashboard focus driver on the map
-                    if (typeof this.hostRouter.currentRouteName === 'string' && this.hostRouter.currentRouteName.startsWith('console.fleet-ops.operations.orders')) {
-                        return this.onDriverClicked(driver);
-                    }
+                {
+                    label: this.intl.t('driver.actions.assign-vehicle'),
+                    permission: 'fleet-ops assign-vehicle-for driver',
+                    onClick: (driver) => {
+                        this.driverActions.assignVehicle(driver);
+                    },
+                },
+                {
+                    label: this.intl.t('driver.actions.locate-driver'),
+                    permission: 'fleet-ops view driver',
+                    onClick: (driver) => {
+                        // If currently on the operations dashboard focus driver on the map
+                        if (typeof this.hostRouter.currentRouteName === 'string' && this.hostRouter.currentRouteName.startsWith('console.fleet-ops.operations.orders')) {
+                            return this.onDriverClicked(driver);
+                        }
 
-                    this.driverActions.locate(driver);
+                        this.driverActions.locate(driver);
+                    },
                 },
-            },
-            {
-                separator: true,
-            },
-            {
-                label: this.intl.t('common.delete-resource', { resource: this.intl.t('resource.driver') }),
-                disabled: this.abilities.cannot('fleet-ops delete driver'),
-                onClick: (driver) => {
-                    this.driverActions.delete(driver);
+                {
+                    separator: true,
                 },
-            },
-        ];
+                {
+                    label: this.intl.t('common.delete-resource', { resource: this.intl.t('resource.driver') }),
+                    permission: 'fleet-ops delete driver',
+                    onClick: (driver) => {
+                        this.driverActions.delete(driver);
+                    },
+                },
+            ],
+            this.abilities
+        );
     }
 
     constructor() {

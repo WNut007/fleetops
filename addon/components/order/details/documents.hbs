@@ -8,7 +8,8 @@
                     <Spinner class="text-sm dar:text-gray-100" @loadingMessage={{concat (t "common.uploading") "..."}} />
                 </div>
             </div>
-        {{else}}
+        {{else if (can-write @resource defaultWhenUnknown=true)}}
+            {{! Part 10 (7 Dec): no upload area for a user who may not change the order. }}
             {{#let (file-queue name="files" onFileAdded=(perform this.queueFile) accept=(join "," this.acceptedFileTypes)) as |queue|}}
                 <FileDropzone @queue={{queue}} class="dropzone file-dropzone" @disabled={{cannot-write @resource}} as |dropzone|>
                     {{#if dropzone.active}}
@@ -67,7 +68,7 @@
             <div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
                     {{#each @resource.files as |file|}}
-                        <File @file={{file}} @onDelete={{perform this.removeFile}} />
+                        <File @file={{file}} @onDelete={{if (can-write @resource defaultWhenUnknown=true) (perform this.removeFile)}} />
                     {{/each}}
                 </div>
             </div>

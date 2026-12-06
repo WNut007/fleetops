@@ -79,23 +79,32 @@
                                 <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.viewDriver driver)}}>{{t
                                         "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.view-details"
                                     }}</a>
-                                <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.editDriver driver)}}>{{t
-                                        "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.edit-details"
-                                    }}</a>
+                                {{! Part 10 (7 Dec): actions without the permission are not shown. }}
+                                {{#if (can "fleet-ops update driver")}}
+                                    <a href="javascript:;" class="next-dd-item" data-test-ops-driver-edit {{on "click" (dropdown-fn dd this.editDriver driver)}}>{{t
+                                            "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.edit-details"
+                                        }}</a>
+                                {{/if}}
                                 <div class="next-dd-menu-seperator"></div>
-                                <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignOrderToDriver driver)}}>{{t
-                                        "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-order"
-                                    }}</a>
-                                <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignVehicleToDriver driver)}}>{{t
-                                        "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-vehicle"
-                                    }}</a>
+                                {{#if (can "fleet-ops assign-order-for driver")}}
+                                    <a href="javascript:;" class="next-dd-item" data-test-ops-driver-assign-order {{on "click" (dropdown-fn dd this.assignOrderToDriver driver)}}>{{t
+                                            "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-order"
+                                        }}</a>
+                                {{/if}}
+                                {{#if (can "fleet-ops assign-vehicle-for driver")}}
+                                    <a href="javascript:;" class="next-dd-item" data-test-ops-driver-assign-vehicle {{on "click" (dropdown-fn dd this.assignVehicleToDriver driver)}}>{{t
+                                            "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-vehicle"
+                                        }}</a>
+                                {{/if}}
                                 <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.locateDriver driver)}}>{{t
                                         "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.locate-on-map"
                                     }}</a>
-                                <div class="next-dd-menu-seperator"></div>
-                                <a href="javascript:;" class="next-dd-item text-danger" {{on "click" (dropdown-fn dd this.deleteDriver driver)}}>{{t
-                                        "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.delete-driver"
-                                    }}</a>
+                                {{#if (can "fleet-ops delete driver")}}
+                                    <div class="next-dd-menu-seperator"></div>
+                                    <a href="javascript:;" class="next-dd-item text-danger" data-test-ops-driver-delete {{on "click" (dropdown-fn dd this.deleteDriver driver)}}>{{t
+                                            "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.delete-driver"
+                                        }}</a>
+                                {{/if}}
                             </div>
                         </DropdownButton>
                     </div>
@@ -106,7 +115,9 @@
                         <span class="fleet-ops-operations-monitor-empty-icon"><FaIcon @icon={{emptyState.icon}} @size="xs" /></span>
                         <span class="fleet-ops-operations-monitor-empty-title">{{emptyState.title}}</span>
                         <span class="fleet-ops-operations-monitor-empty-description">{{emptyState.description}}</span>
-                        <button type="button" class="fleet-ops-operations-monitor-empty-action" {{on "click" this.performEmptyStateAction}}>{{emptyState.action}}</button>
+                        {{#if emptyState.action}}
+                            <button type="button" class="fleet-ops-operations-monitor-empty-action" {{on "click" this.performEmptyStateAction}}>{{emptyState.action}}</button>
+                        {{/if}}
                     </div>
                 {{/let}}
             {{/each}}
@@ -166,7 +177,9 @@
                         <span class="fleet-ops-operations-monitor-empty-icon"><FaIcon @icon={{emptyState.icon}} @size="xs" /></span>
                         <span class="fleet-ops-operations-monitor-empty-title">{{emptyState.title}}</span>
                         <span class="fleet-ops-operations-monitor-empty-description">{{emptyState.description}}</span>
-                        <button type="button" class="fleet-ops-operations-monitor-empty-action" {{on "click" this.performEmptyStateAction}}>{{emptyState.action}}</button>
+                        {{#if emptyState.action}}
+                            <button type="button" class="fleet-ops-operations-monitor-empty-action" {{on "click" this.performEmptyStateAction}}>{{emptyState.action}}</button>
+                        {{/if}}
                     </div>
                 {{/let}}
             {{/each}}
@@ -228,13 +241,19 @@
                                     <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.viewFleet row.fleet)}}>{{t
                                             "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.view-details"
                                         }}</a>
-                                    <div class="next-dd-menu-seperator"></div>
-                                    <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignDriverToFleet row.fleet)}}>{{t
-                                            "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-driver"
-                                        }}</a>
-                                    <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignVehicleToFleet row.fleet)}}>{{t
-                                            "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-vehicle"
-                                        }}</a>
+                                    {{#if (or (can "fleet-ops assign-driver-for fleet") (can "fleet-ops assign-vehicle-for fleet"))}}
+                                        <div class="next-dd-menu-seperator"></div>
+                                    {{/if}}
+                                    {{#if (can "fleet-ops assign-driver-for fleet")}}
+                                        <a href="javascript:;" class="next-dd-item" data-test-ops-fleet-assign-driver {{on "click" (dropdown-fn dd this.assignDriverToFleet row.fleet)}}>{{t
+                                                "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-driver"
+                                            }}</a>
+                                    {{/if}}
+                                    {{#if (can "fleet-ops assign-vehicle-for fleet")}}
+                                        <a href="javascript:;" class="next-dd-item" data-test-ops-fleet-assign-vehicle {{on "click" (dropdown-fn dd this.assignVehicleToFleet row.fleet)}}>{{t
+                                                "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.assign-vehicle"
+                                            }}</a>
+                                    {{/if}}
                                 </div>
                             </DropdownButton>
                         </div>
@@ -327,7 +346,9 @@
                         <span class="fleet-ops-operations-monitor-empty-icon"><FaIcon @icon={{emptyState.icon}} @size="xs" /></span>
                         <span class="fleet-ops-operations-monitor-empty-title">{{emptyState.title}}</span>
                         <span class="fleet-ops-operations-monitor-empty-description">{{emptyState.description}}</span>
-                        <button type="button" class="fleet-ops-operations-monitor-empty-action" {{on "click" this.performEmptyStateAction}}>{{emptyState.action}}</button>
+                        {{#if emptyState.action}}
+                            <button type="button" class="fleet-ops-operations-monitor-empty-action" {{on "click" this.performEmptyStateAction}}>{{emptyState.action}}</button>
+                        {{/if}}
                     </div>
                 {{/let}}
             {{/each}}

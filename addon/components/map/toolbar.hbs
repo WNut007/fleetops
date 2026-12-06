@@ -56,23 +56,26 @@
             {{/if}}
         </button>
     </div>
-    <div class="next-map-container-toolbar-panel next-map-container-toolbar-actions sc-map-control-group" role="group" aria-label={{t "map.toolbar.action-group"}} data-test-map-action-controls>
-        {{#let (cannot "fleet-ops create order") as |unauthorized|}}
-            {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "common.create-order")) (t "common.create-order")) as |label|}}
-                <button
-                    type="button"
-                    id="map-toolbar-create-order-button"
-                    class="toolbar-button is-action {{if unauthorized 'unauthorized'}}"
-                    aria-label={{label}}
-                    data-sc-tooltip={{label}}
-                    data-sc-tooltip-placement="right"
-                    disabled={{unauthorized}}
-                    {{on "click" (transition-to "operations.orders.index.new")}}
-                >
-                    <PhIcon @name="paper-plane" @size="18" />
-                </button>
-            {{/let}}
-        {{/let}}
+    <div
+        class="next-map-container-toolbar-panel next-map-container-toolbar-actions sc-map-control-group"
+        role="group"
+        aria-label={{t "map.toolbar.action-group"}}
+        data-test-map-action-controls
+    >
+        {{! Part 10 (7 Dec): no create-order button for a user who may not create orders (hidden, not disabled). }}
+        {{#if (can "fleet-ops create order")}}
+            <button
+                type="button"
+                id="map-toolbar-create-order-button"
+                class="toolbar-button is-action"
+                aria-label={{t "common.create-order"}}
+                data-sc-tooltip={{t "common.create-order"}}
+                data-sc-tooltip-placement="right"
+                {{on "click" (transition-to "operations.orders.index.new")}}
+            >
+                <PhIcon @name="paper-plane" @size="18" />
+            </button>
+        {{/if}}
         {{#let (cannot "fleet-ops list order") as |unauthorized|}}
             {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "map.toolbar.view-order")) (t "map.toolbar.view-order")) as |label|}}
                 <button
@@ -94,12 +97,7 @@
         {{#let (cannot "fleet-ops list service-area") as |unauthorized|}}
             {{#let (if unauthorized (concat (t "common.unauthorized-to") " " (t "map.toolbar.view-service-area")) (t "map.toolbar.view-service-area")) as |label|}}
                 <BasicDropdown id="map-toolbar-service-areas-button" @horizontalPosition="right" @calculatePosition={{this.calculatePosition}} @renderInPlace={{true}} as |dd|>
-                    <dd.Trigger
-                        class="toolbar-button {{if unauthorized 'unauthorized'}}"
-                        aria-label={{label}}
-                        data-sc-tooltip={{unless dd.isOpen label}}
-                        data-sc-tooltip-placement="right"
-                    >
+                    <dd.Trigger class="toolbar-button {{if unauthorized 'unauthorized'}}" aria-label={{label}} data-sc-tooltip={{unless dd.isOpen label}} data-sc-tooltip-placement="right">
                         <PhIcon @name="polygon" @size="18" />
                     </dd.Trigger>
                     <dd.Content>

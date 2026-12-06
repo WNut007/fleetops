@@ -10,7 +10,8 @@
         <div class="issue-detail-dropzone is-loading">
             <Spinner @loadingMessage={{t "fleetops-ui.components.issue.details.documents.uploading"}} />
         </div>
-    {{else}}
+    {{else if (can-write @resource defaultWhenUnknown=true)}}
+        {{! Part 10 (7 Dec): no upload area for a user who may not change the issue. }}
         {{#let (file-queue name="issue-files" onFileAdded=(perform this.queueFile) accept=(join "," this.acceptedFileTypes)) as |queue|}}
             <FileDropzone @queue={{queue}} class="issue-detail-dropzone file-dropzone" @disabled={{cannot-write @resource}} as |dropzone|>
                 {{#if dropzone.active}}
@@ -62,7 +63,7 @@
     {{#if this.files.length}}
         <div class="issue-detail-file-grid mt-4">
             {{#each this.files as |file|}}
-                <File @file={{file}} @onDownload={{this.downloadFile}} @onDelete={{perform this.removeFile}} />
+                <File @file={{file}} @onDownload={{this.downloadFile}} @onDelete={{if (can-write @resource defaultWhenUnknown=true) (perform this.removeFile)}} />
             {{/each}}
         </div>
     {{/if}}
