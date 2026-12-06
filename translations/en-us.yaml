@@ -1778,6 +1778,7 @@ order-config-manager:
         glance-policies: '{count, plural, =0 {Every policy at its default} one {# policy setting changed from the defaults} other {# policy settings changed from the defaults}}'
 place:
     fields:
+        pick-tambon: "This postcode covers several sub-districts, pick one:"
         details: Place Details
         building: Building
         neighborhood: Neighborhood
@@ -10808,3 +10809,232 @@ filter-placeholders:
     select-assignee: Select assignee
     filter-order-config: Filter by order config
 
+order-entry:
+    title: Create order
+    try-new: Try the new page
+    beta: New (preview)
+    back-to-classic: Use the classic form
+    no-order-type: No order type yet
+    paste: Paste text / image
+    paste-later: Coming soon — AI fill from text or an image
+    import-excel: Import Excel
+    keep-draft: Save draft
+    keep-draft-help: Keeps what you entered in this browser until the order is created (Ctrl+S)
+    draft-kept: Draft saved · open this page again to continue (kept in this browser)
+    create: Create order
+    create-help: Ctrl+Enter
+    sections-label: Order sections
+    collapse-all: Collapse all
+    expand-all: Expand all
+    collapse-hint: Completed sections collapse to a summary line · click a heading to open it
+    missing-title: "Missing:"
+    edit: Edit
+    expand: Expand
+    collapse: Collapse
+    maximise: Maximise
+    restore: Restore
+    empty: Not filled in yet
+    empty-optional: Not filled in yet · optional
+    shortcut-create: create order
+    shortcut-draft: save draft
+    shortcut-esc: close the maximised section
+    nav:
+        customer: Customer
+        route: "Route · {count} stops"
+        items: "Items · {count}"
+        service: Service and charges
+    summary:
+        stops: "{count} stops"
+        items: "{count} items"
+        weight: "{weight} kg"
+    missing:
+        order-type: Order type
+        pickup: Pickup
+        dropoff: Drop-off
+    sections:
+        customer:
+            title: Customer and billing
+            hint: Who orders, the order type and references
+        route:
+            title: Route
+            hint: Pickup, drop-offs and waypoints with contacts and time windows
+        items:
+            title: Items
+            hint: Items in this order · weight and size
+        service:
+            title: Service and charges
+            hint: Service rate, driver note and attachments
+    grid:
+        search: "Search items in this order"
+        order-label: "Display order"
+        newest-first: "Newest first"
+        line-order: "Line order"
+        edited: "{count} edited"
+        add-item: "Add item"
+        bulk-label: "Bulk edit"
+        selected: "{count} selected"
+        select-all: "Select all {count} items"
+        change-stop: "Change drop-off"
+        change-temperature: "Temperature"
+        duplicate: "Duplicate"
+        delete: "Delete"
+        clear-selection: "Clear selection"
+        select-page: "Select every row on this page"
+        select-row: "Select line {line}"
+        sort-line: "Sort by line number"
+        new: "New"
+        entry-placeholder: "Type an item name and press Enter"
+        search-unit: "Search units"
+        common-units: "Common units"
+        no-match: "Nothing matches"
+        kg: "kg"
+        pick-stop: "Pick a drop-off"
+        no-stops: "No drop-offs yet"
+        add-stop: "Add a new drop-off…"
+        unnamed-stop: "Drop-off (no name yet)"
+        items-count: "{count} items"
+        empty: "No items yet · type in the top row and press Enter"
+        showing: "{from}–{to} of {total}"
+        prev-page: "Previous page"
+        next-page: "Next page"
+        page-size: "Rows per page"
+        per-page: "{count} / page"
+        total-lines: "{count} lines"
+        total-quantity: "Total quantity {count}"
+        total-weight: "Total weight {weight} kg"
+        suggest-excel: "Many lines: importing from Excel is faster"
+        suggestions: "Ordered before"
+        frequent: "Frequent"
+        per-unit: "{weight} kg / {unit}"
+        undo: "Undo"
+        close: "Close"
+        undo-added: "Added \"{name}\""
+        undo-edited: "Line {line} edited"
+        undo-deleted-one: "Line {line} deleted"
+        undo-deleted: "{count} items deleted"
+        undo-duplicated: "{count} items duplicated"
+        undo-bulk: "{count} items changed"
+        col:
+            item: "Item"
+            quantity: "Qty"
+            unit: "Unit"
+            unit-weight: "kg / unit"
+            weight: "Weight (kg)"
+            stop: "Drop-off"
+            temperature: "Temperature"
+            actions: "Actions"
+        temperature:
+            ambient: "Ambient"
+            chilled: "Chilled"
+            frozen: "Frozen"
+    customer:
+        loading: "Loading customer history…"
+        last-order: "Last order"
+        repeat: "Repeat this order"
+        repeat-confirm-title: "Repeat the last order?"
+        repeat-confirm-body: "The route and items entered so far are replaced by the last order’s."
+        repeated: "Copied the route and items from {tracking} · check before creating"
+        repeated-other-type: "Copied from {tracking} · that order was \"{type}\", pick the order type before creating"
+        saved-places: "Saved places"
+        used: "used {count}×"
+        as-pickup: "Pickup"
+        as-dropoff: "Drop-off"
+        first-order: "No earlier orders for this customer"
+    import:
+        title: "Import orders from Excel"
+        back-to-entry: "Back to create order"
+        steps-label: "Import steps"
+        steps:
+            upload: "Upload file"
+            map: "Map columns"
+            review: "Check and fix"
+            create: "Create orders"
+        customer-help: "Pick the customer to remember how their file maps and to use their saved places"
+        order-type: "Order type"
+        pickup: "Default pickup"
+        pickup-help: "Used for every order except rows whose pickup matches a saved place"
+        choose-file: "Choose an Excel file"
+        file-types: ".xlsx, .xls or .csv · read in the browser, nothing is sent until you create"
+        pick-first: "Pick the order type and pickup first"
+        template-help: "No file yet? Use the Thai template; its columns map automatically"
+        template: "Download template"
+        read-error: "The file could not be read. Save it as .xlsx and pick it again"
+        map-title: "Map columns"
+        rows: "{count} rows"
+        mapping-saved: "Using the mapping remembered for this customer"
+        mapping-auto: "Mapped automatically from the headers"
+        file-column: "Column in the file"
+        sample: "Sample"
+        maps-to: "Use as"
+        ignore: "— Not used —"
+        column-n: "Column {n}"
+        missing-columns: "Still to map:"
+        remember: "Remember this mapping for {name}"
+        back: "Back"
+        to-review: "Check data"
+        filter-label: "Filter by status"
+        next-problem: "Next"
+        accept: "Checked, OK"
+        nothing: "No rows with this status"
+        summary: "Summary"
+        check-and-duplicate: "Check / duplicate"
+        total-orders: "{count} orders"
+        freight-later: "Estimated freight is calculated when the orders are created"
+        skip-duplicates: "Skip duplicate rows"
+        capacity: "Load per vehicle (kg) for split suggestions"
+        created: "{count} orders created"
+        open-orders: "Go to orders"
+        create: "Create {count} orders"
+        create-help: "Only ready rows are created; the rest stay here to fix"
+        download-leftovers: "Download the {count} orders not ready as Excel"
+        back-to-mapping: "Back to column mapping"
+        reason: "Reason"
+        create-failed: "Could not be created"
+        some-failed: "{count} orders could not be created; see the reasons in the table"
+        mapping-not-saved: "The column mapping could not be remembered; you can carry on"
+        col:
+            status: "Status"
+            row: "Row"
+            reference: "Reference"
+            date: "Delivery date"
+            time_from: "From"
+            time_to: "Until"
+            pickup_name: "Pickup"
+            dropoff_name: "Drop-off"
+            dropoff_address: "Drop-off address"
+            dropoff_tambon: "Sub-district"
+            dropoff_amphoe: "District"
+            dropoff_province: "Province"
+            dropoff_postcode: "Postcode"
+            contact_name: "Contact"
+            contact_phone: "Phone"
+            item_name: "Item"
+            quantity: "Quantity"
+            unit: "Unit"
+            unit_weight: "Weight per unit (kg)"
+            temperature: "Temperature"
+            notes: "Notes"
+        status:
+            all: "All"
+            ready: "Ready"
+            fix: "Needs fix"
+            check: "Check"
+            duplicate: "Duplicate"
+            created: "Created"
+            duplicate-of: "Duplicate of row {row}"
+        issue:
+            required: "Required"
+            bad-date: "Date not readable (e.g. 15/12/2026)"
+            postcode-unknown: "Postcode {postcode} not found"
+            postcode-province: "Postcode {postcode} does not match the province"
+            postcode-missing: "No postcode"
+            saved-place: "Matches the saved place \"{name}\""
+            no-window: "No delivery time window"
+            bad-number: "Must be a number above 0"
+            bad-temperature: "Unknown temperature (ambient / chilled / frozen)"
+            over-capacity: "{weight} kg is over {capacity} kg per vehicle"
+        fix:
+            split: "Split into several orders"
+            use-place: "Use \"{name}\""
+            window: "Use {from}–{to}"
+            set: "Use {value}"

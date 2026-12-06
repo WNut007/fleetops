@@ -1746,14 +1746,15 @@ order-config-manager:
 place:
   fields:
     details: รายละเอียดสถานที่
+    pick-tambon: "รหัสไปรษณีย์นี้มีหลายตำบล เลือกหนึ่ง:"
     building: อาคาร
-    neighborhood: ย่าน
+    neighborhood: ตำบล / แขวง
     postal-code: รหัสไปรษณีย์
     security-access-code: รหัสผ่านเข้าอาคาร
-    city: เมือง/อำเภอ
+    city: อำเภอ / เขต
     province: จังหวัด
     country: ประเทศ
-    state: รัฐ/จังหวัด
+    state: จังหวัด
     street-1: ที่อยู่ บรรทัด 1
     street-2: ที่อยู่ บรรทัด 2
     coordinates: พิกัด
@@ -10680,3 +10681,232 @@ filter-placeholders:
   select-assignee: เลือกผู้รับผิดชอบ
   filter-order-config: กรองตาม Order Config
 
+order-entry:
+  title: สร้างออเดอร์
+  try-new: ลองแบบใหม่
+  beta: แบบใหม่ (ทดลอง)
+  back-to-classic: ใช้แบบเดิม
+  no-order-type: ยังไม่ได้เลือกประเภทงาน
+  paste: วางข้อความ / รูป
+  paste-later: เร็ว ๆ นี้ — ใช้ AI กรอกจากข้อความหรือรูป
+  import-excel: นำเข้า Excel
+  keep-draft: บันทึกร่าง
+  keep-draft-help: เก็บสิ่งที่กรอกไว้ในเบราว์เซอร์นี้จนกว่าจะสร้างออเดอร์ (Ctrl+S)
+  draft-kept: บันทึกร่างแล้ว · เปิดหน้านี้อีกครั้งเพื่อทำต่อ (เก็บไว้ในเบราว์เซอร์นี้)
+  create: สร้างออเดอร์
+  create-help: Ctrl+Enter
+  sections-label: ส่วนของออเดอร์
+  collapse-all: ยุบทั้งหมด
+  expand-all: ขยายทั้งหมด
+  collapse-hint: หัวข้อที่กรอกครบจะยุบเป็นบรรทัดสรุปให้อัตโนมัติ · คลิกหัวข้อเพื่อเปิด
+  missing-title: "ยังขาด:"
+  edit: แก้ไข
+  expand: ขยาย
+  collapse: ยุบ
+  maximise: ขยายเต็มจอ
+  restore: กลับขนาดเดิม
+  empty: ยังไม่ได้กรอก
+  empty-optional: ยังไม่ได้กรอก · ไม่บังคับ
+  shortcut-create: สร้างออเดอร์
+  shortcut-draft: บันทึกร่าง
+  shortcut-esc: ปิดหน้าต่างที่ขยาย
+  nav:
+    customer: ลูกค้า
+    route: "เส้นทาง · {count} จุด"
+    items: "สินค้า · {count} รายการ"
+    service: บริการและค่าใช้จ่าย
+  summary:
+    stops: "{count} จุด"
+    items: "{count} รายการ"
+    weight: "{weight} กก."
+  missing:
+    order-type: ประเภทงาน
+    pickup: จุดรับ
+    dropoff: จุดส่ง
+  sections:
+    customer:
+      title: ลูกค้าและการวางบิล
+      hint: ข้อมูลผู้สั่งงาน ประเภทงาน และเลขอ้างอิง
+    route:
+      title: เส้นทาง
+      hint: จุดรับ จุดส่ง จุดแวะ พร้อมผู้ติดต่อและช่วงเวลาของแต่ละจุด
+    items:
+      title: สินค้า
+      hint: รายการสินค้าในออเดอร์ · น้ำหนักและขนาด
+    service:
+      title: บริการและค่าใช้จ่าย
+      hint: อัตราค่าบริการ หมายเหตุถึงคนขับ และเอกสารแนบ
+  grid:
+    search: "ค้นหาสินค้าในออเดอร์"
+    order-label: "ลำดับการแสดง"
+    newest-first: "ล่าสุดก่อน"
+    line-order: "ตามลำดับ"
+    edited: "แก้ไข {count} จุด"
+    add-item: "เพิ่มสินค้า"
+    bulk-label: "แก้ไขหลายรายการ"
+    selected: "เลือก {count} รายการ"
+    select-all: "เลือกทั้งหมด {count} รายการ"
+    change-stop: "เปลี่ยนจุดส่ง"
+    change-temperature: "อุณหภูมิ"
+    duplicate: "ทำซ้ำ"
+    delete: "ลบ"
+    clear-selection: "ยกเลิกการเลือก"
+    select-page: "เลือกทุกแถวในหน้านี้"
+    select-row: "เลือกแถว {line}"
+    sort-line: "เรียงตามเลขบรรทัด"
+    new: "ใหม่"
+    entry-placeholder: "พิมพ์ชื่อสินค้าแล้วกด Enter"
+    search-unit: "ค้นหาหน่วย"
+    common-units: "หน่วยทั่วไป"
+    no-match: "ไม่พบรายการที่ตรงกัน"
+    kg: "กก."
+    pick-stop: "เลือกจุดส่ง"
+    no-stops: "ยังไม่มีจุดส่ง"
+    add-stop: "เพิ่มจุดส่งใหม่…"
+    unnamed-stop: "จุดส่ง (ยังไม่มีชื่อ)"
+    items-count: "{count} รายการ"
+    empty: "ยังไม่มีสินค้า · พิมพ์ในแถวบนสุดแล้วกด Enter"
+    showing: "{from}–{to} จาก {total}"
+    prev-page: "หน้าก่อน"
+    next-page: "หน้าถัดไป"
+    page-size: "จำนวนต่อหน้า"
+    per-page: "{count} / หน้า"
+    total-lines: "{count} รายการ"
+    total-quantity: "จำนวนรวม {count}"
+    total-weight: "น้ำหนักรวม {weight} กก."
+    suggest-excel: "รายการเยอะ ลองนำเข้าจาก Excel จะเร็วกว่า"
+    suggestions: "เคยสั่ง"
+    frequent: "สั่งบ่อย"
+    per-unit: "{weight} กก./{unit}"
+    undo: "เลิกทำ"
+    close: "ปิด"
+    undo-added: "เพิ่ม \"{name}\" แล้ว"
+    undo-edited: "แก้ไขบรรทัด {line} แล้ว"
+    undo-deleted-one: "ลบบรรทัด {line} แล้ว"
+    undo-deleted: "ลบ {count} รายการแล้ว"
+    undo-duplicated: "ทำซ้ำ {count} รายการแล้ว"
+    undo-bulk: "เปลี่ยน {count} รายการแล้ว"
+    col:
+      item: "สินค้า"
+      quantity: "จำนวน"
+      unit: "หน่วย"
+      unit-weight: "กก./หน่วย"
+      weight: "น้ำหนัก (กก.)"
+      stop: "จุดส่ง"
+      temperature: "อุณหภูมิ"
+      actions: "จัดการ"
+    temperature:
+      ambient: "ปกติ"
+      chilled: "แช่เย็น"
+      frozen: "แช่แข็ง"
+  customer:
+    loading: "กำลังโหลดประวัติลูกค้า…"
+    last-order: "ออเดอร์ล่าสุด"
+    repeat: "ทำซ้ำออเดอร์นี้"
+    repeat-confirm-title: "ทำซ้ำออเดอร์ล่าสุด?"
+    repeat-confirm-body: "เส้นทางและสินค้าที่กรอกไว้จะถูกแทนที่ด้วยของออเดอร์ล่าสุด"
+    repeated: "คัดลอกเส้นทางและสินค้าจาก {tracking} แล้ว · ตรวจสอบก่อนสร้าง"
+    repeated-other-type: "คัดลอกจาก {tracking} แล้ว · ออเดอร์นั้นเป็นประเภท \"{type}\" เลือกประเภทงานก่อนสร้าง"
+    saved-places: "สถานที่ประจำ"
+    used: "ใช้ {count} ครั้ง"
+    as-pickup: "เป็นจุดรับ"
+    as-dropoff: "เป็นจุดส่ง"
+    first-order: "ลูกค้ารายนี้ยังไม่มีออเดอร์ก่อนหน้า"
+  import:
+    title: "นำเข้าออเดอร์จาก Excel"
+    back-to-entry: "กลับไปหน้าสร้างออเดอร์"
+    steps-label: "ขั้นตอนการนำเข้า"
+    steps:
+      upload: "อัปโหลดไฟล์"
+      map: "จับคู่คอลัมน์"
+      review: "ตรวจและแก้"
+      create: "สร้างออเดอร์"
+    customer-help: "เลือกลูกค้าเพื่อจำการจับคู่คอลัมน์ของไฟล์ลูกค้ารายนี้ และใช้สถานที่ประจำ"
+    order-type: "ประเภทงาน"
+    pickup: "จุดรับเริ่มต้น"
+    pickup-help: "ใช้กับทุกออเดอร์ ยกเว้นแถวที่ระบุจุดรับซึ่งตรงกับสถานที่ประจำ"
+    choose-file: "เลือกไฟล์ Excel"
+    file-types: ".xlsx, .xls หรือ .csv · อ่านในเบราว์เซอร์ ยังไม่ส่งข้อมูลจนกว่าจะกดสร้าง"
+    pick-first: "เลือกประเภทงานและจุดรับก่อน"
+    template-help: "ยังไม่มีไฟล์? ใช้เทมเพลตภาษาไทย คอลัมน์จะจับคู่ให้อัตโนมัติ"
+    template: "ดาวน์โหลดเทมเพลต"
+    read-error: "อ่านไฟล์ไม่ได้ ลองบันทึกเป็น .xlsx แล้วเลือกใหม่"
+    map-title: "จับคู่คอลัมน์"
+    rows: "{count} แถว"
+    mapping-saved: "ใช้การจับคู่ที่จำไว้ของลูกค้ารายนี้"
+    mapping-auto: "จับคู่อัตโนมัติจากหัวคอลัมน์"
+    file-column: "คอลัมน์ในไฟล์"
+    sample: "ตัวอย่างข้อมูล"
+    maps-to: "ใช้เป็น"
+    ignore: "— ไม่ใช้ —"
+    column-n: "คอลัมน์ {n}"
+    missing-columns: "ต้องจับคู่ให้ครบ:"
+    remember: "จำการจับคู่นี้สำหรับ {name}"
+    back: "ย้อนกลับ"
+    to-review: "ตรวจข้อมูล"
+    filter-label: "กรองตามสถานะ"
+    next-problem: "ถัดไป"
+    accept: "ตรวจแล้ว ใช้ได้"
+    nothing: "ไม่มีแถวในสถานะนี้"
+    summary: "สรุป"
+    check-and-duplicate: "ตรวจสอบ / ซ้ำ"
+    total-orders: "{count} ออเดอร์"
+    freight-later: "ค่าขนส่งโดยประมาณจะคำนวณเมื่อสร้างออเดอร์"
+    skip-duplicates: "ข้ามแถวที่ซ้ำ"
+    capacity: "น้ำหนักบรรทุกต่อคัน (กก.) สำหรับแนะนำการแยกออเดอร์"
+    created: "สร้างแล้ว {count} ออเดอร์"
+    open-orders: "ไปที่รายการออเดอร์"
+    create: "สร้าง {count} ออเดอร์"
+    create-help: "สร้างเฉพาะแถวที่พร้อม แถวที่เหลือยังอยู่ในหน้านี้ให้แก้ต่อ"
+    download-leftovers: "ดาวน์โหลด {count} ออเดอร์ที่ยังไม่พร้อมเป็น Excel"
+    back-to-mapping: "กลับไปจับคู่คอลัมน์"
+    reason: "เหตุผล"
+    create-failed: "สร้างไม่สำเร็จ"
+    some-failed: "สร้างไม่สำเร็จ {count} ออเดอร์ ดูเหตุผลในตาราง"
+    mapping-not-saved: "จำการจับคู่คอลัมน์ไม่สำเร็จ ใช้ต่อได้ตามปกติ"
+    col:
+      status: "สถานะ"
+      row: "แถว"
+      reference: "เลขอ้างอิง"
+      date: "วันที่ส่ง"
+      time_from: "ส่งตั้งแต่"
+      time_to: "ส่งไม่เกิน"
+      pickup_name: "จุดรับ"
+      dropoff_name: "จุดส่ง"
+      dropoff_address: "ที่อยู่จุดส่ง"
+      dropoff_tambon: "ตำบล"
+      dropoff_amphoe: "อำเภอ"
+      dropoff_province: "จังหวัด"
+      dropoff_postcode: "รหัสไปรษณีย์"
+      contact_name: "ผู้ติดต่อ"
+      contact_phone: "เบอร์โทร"
+      item_name: "สินค้า"
+      quantity: "จำนวน"
+      unit: "หน่วย"
+      unit_weight: "น้ำหนักต่อหน่วย (กก.)"
+      temperature: "อุณหภูมิ"
+      notes: "หมายเหตุ"
+    status:
+      all: "ทั้งหมด"
+      ready: "พร้อม"
+      fix: "ต้องแก้"
+      check: "ตรวจสอบ"
+      duplicate: "ซ้ำ"
+      created: "สร้างแล้ว"
+      duplicate-of: "ซ้ำแถว {row}"
+    issue:
+      required: "ต้องกรอก"
+      bad-date: "อ่านวันที่ไม่ได้ (เช่น 15/12/2569)"
+      postcode-unknown: "ไม่พบรหัสไปรษณีย์ {postcode}"
+      postcode-province: "รหัสไปรษณีย์ {postcode} ไม่ตรงกับจังหวัด"
+      postcode-missing: "ไม่มีรหัสไปรษณีย์"
+      saved-place: "ตรงกับสถานที่ประจำ \"{name}\""
+      no-window: "ไม่มีช่วงเวลาส่ง"
+      bad-number: "ต้องเป็นตัวเลขมากกว่า 0"
+      bad-temperature: "ไม่รู้จักอุณหภูมินี้ (ปกติ / แช่เย็น / แช่แข็ง)"
+      over-capacity: "หนัก {weight} กก. เกินคันละ {capacity} กก."
+    fix:
+      split: "แยกเป็นหลายออเดอร์"
+      use-place: "ใช้ \"{name}\""
+      window: "ใช้ {from}–{to}"
+      set: "ใช้ {value}"

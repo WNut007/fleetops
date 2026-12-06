@@ -1,0 +1,44 @@
+{{! Order entry §2: the picked customer's last order and saved places (most used first). }}
+<div class="oe-shortcuts" {{did-insert this.load}} {{did-update this.load this.customerId}} data-test-customer-shortcuts ...attributes>
+    {{#if this.visible}}
+        {{#if this.isLoading}}
+            <span class="ig-muted">{{t "order-entry.customer.loading"}}</span>
+        {{else if this.lastOrder}}
+            <div class="oe-shortcut-row" data-test-customer-last-order>
+                <span class="oe-shortcut-label">{{t "order-entry.customer.last-order"}}</span>
+                <span class="oe-shortcut-text">
+                    <strong>{{or this.lastOrder.tracking this.lastOrder.public_id}}</strong>
+                    ·
+                    {{format-table-date this.lastOrder.created_at dateOnly=true}}
+                    ·
+                    {{t "order-entry.summary.stops" count=this.lastStops.length}}
+                    ·
+                    {{t "order-entry.summary.items" count=this.lastOrder.payload.entities.length}}
+                </span>
+                <Button @icon="redo" @size="xs" @type="default" @text={{t "order-entry.customer.repeat"}} @onClick={{this.repeatLast}} data-test-customer-repeat />
+            </div>
+            {{#if this.places.length}}
+                <div class="oe-shortcut-row is-places" data-test-customer-places>
+                    <span class="oe-shortcut-label">{{t "order-entry.customer.saved-places"}}</span>
+                    <div class="oe-place-chips">
+                        {{#each this.places as |saved|}}
+                            <div class="oe-place-chip" data-test-customer-place>
+                                <PhIcon @name="map-pin" @size="13" />
+                                <span class="oe-place-name" title={{saved.place.address}}>{{or saved.place.name saved.place.street1 saved.place.address}}</span>
+                                <span class="ig-muted">{{t "order-entry.customer.used" count=saved.count}}</span>
+                                <button type="button" class="oe-place-use" {{on "click" (fn this.usePickup saved.place)}} data-test-customer-place-pickup>{{t
+                                        "order-entry.customer.as-pickup"
+                                    }}</button>
+                                <button type="button" class="oe-place-use" {{on "click" (fn this.useDropoff saved.place)}} data-test-customer-place-dropoff>{{t
+                                        "order-entry.customer.as-dropoff"
+                                    }}</button>
+                            </div>
+                        {{/each}}
+                    </div>
+                </div>
+            {{/if}}
+        {{else}}
+            <span class="ig-muted" data-test-customer-first-order>{{t "order-entry.customer.first-order"}}</span>
+        {{/if}}
+    {{/if}}
+</div>

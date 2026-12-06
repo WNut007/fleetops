@@ -18,12 +18,50 @@
                 </AutocompleteInput>
             </InputGroup>
             <InputGroup @name={{t "place.fields.street-2"}} @autocomplete="nope" @value={{@resource.street2}} @wrapperClass="col-span-3" @disabled={{cannot-write @resource}} />
-            <InputGroup @name={{t "place.fields.neighborhood"}} @autocomplete="nope" @value={{@resource.neighborhood}} @disabled={{cannot-write @resource}} />
+            {{! Thai address (order entry §2): postcode first; one ตำบล fills ตำบล / อำเภอ / จังหวัด (green tint), several -> pick one }}
+            <InputGroup @name={{t "place.fields.postal-code"}}>
+                <input
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="nope"
+                    class="form-input w-full"
+                    value={{@resource.postal_code}}
+                    disabled={{cannot-write @resource}}
+                    data-test-place-postcode
+                    {{on "input" this.onPostcodeInput}}
+                />
+            </InputGroup>
+            <InputGroup
+                @name={{t "place.fields.neighborhood"}}
+                @autocomplete="nope"
+                @value={{@resource.neighborhood}}
+                @wrapperClass={{if this.autofilled "sc-autofilled"}}
+                @disabled={{cannot-write @resource}}
+            />
+            <InputGroup
+                @name={{t "place.fields.city"}}
+                @autocomplete="nope"
+                @value={{@resource.city}}
+                @wrapperClass={{if this.autofilled "sc-autofilled"}}
+                @disabled={{cannot-write @resource}}
+            />
+            {{#if this.postcodeChoices.length}}
+                <div class="col-span-3 sc-postcode-choices" role="group" aria-label={{t "place.fields.pick-tambon"}} data-test-place-postcode-choices>
+                    <span class="sc-postcode-choices-label">{{t "place.fields.pick-tambon"}}</span>
+                    {{#each this.postcodeChoices as |entry|}}
+                        <button type="button" class="sc-postcode-choice" {{on "click" (fn this.applyAddress entry)}}>{{this.thaiAddress.label entry}}</button>
+                    {{/each}}
+                </div>
+            {{/if}}
+            <InputGroup
+                @name={{t "place.fields.state"}}
+                @autocomplete="nope"
+                @value={{@resource.province}}
+                @wrapperClass={{if this.autofilled "sc-autofilled"}}
+                @disabled={{cannot-write @resource}}
+            />
             <InputGroup @name={{t "place.fields.building"}} @autocomplete="nope" @value={{@resource.building}} @disabled={{cannot-write @resource}} />
             <InputGroup @name={{t "place.fields.security-access-code"}} @autocomplete="nope" @value={{@resource.security_access_code}} @disabled={{cannot-write @resource}} />
-            <InputGroup @name={{t "place.fields.postal-code"}} @autocomplete="nope" @value={{@resource.postal_code}} @disabled={{cannot-write @resource}} />
-            <InputGroup @name={{t "place.fields.city"}} @autocomplete="nope" @value={{@resource.city}} @disabled={{cannot-write @resource}} />
-            <InputGroup @name={{t "place.fields.state"}} @autocomplete="nope" @value={{@resource.province}} @disabled={{cannot-write @resource}} />
             <InputGroup @name={{t "place.fields.country"}} @wrapperClass="col-span-2">
                 <CountrySelect
                     class="w-full form-input form-select form-datalist"

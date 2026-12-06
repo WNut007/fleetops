@@ -1,0 +1,73 @@
+<div class="ig-combo {{if this.open 'is-open'}} {{if @disabled 'is-disabled'}}" {{on "keydown" this.onKeydown}} {{on "focusout" this.onFocusOut}} ...attributes>
+    <button
+        type="button"
+        class="ig-combo-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={{if this.open "true" "false"}}
+        aria-controls="{{this.id}}-list"
+        aria-label={{@label}}
+        disabled={{@disabled}}
+        {{on "click" this.toggle}}
+    >
+        {{#if this.selected}}
+            {{#if this.selected.pin}}
+                <span class="ig-pin">{{this.selected.pin}}</span>
+            {{/if}}
+            {{#if this.selected.color}}
+                <span class="ig-swatch" style={{html-safe (concat "background-color:" this.selected.color)}}></span>
+            {{/if}}
+            <span class="ig-combo-value">{{this.selected.label}}</span>
+        {{else}}
+            <span class="ig-combo-placeholder">{{@placeholder}}</span>
+        {{/if}}
+        <PhIcon @name="caret-down" @size="12" class="ig-combo-caret" />
+    </button>
+    {{#if this.open}}
+        <div class="ig-combo-pop">
+            {{#if @searchable}}
+                <input
+                    type="text"
+                    class="form-input form-input-sm ig-combo-search"
+                    placeholder={{@searchPlaceholder}}
+                    aria-label={{@searchPlaceholder}}
+                    value={{this.query}}
+                    {{on "input" this.onSearch}}
+                    {{did-insert this.focusSearch}}
+                />
+            {{/if}}
+            <ul id="{{this.id}}-list" class="ig-combo-list" role="listbox" aria-label={{@label}}>
+                {{#each this.items as |item|}}
+                    {{#if item.heading}}
+                        <li class="ig-combo-group" role="presentation">{{item.heading}}</li>
+                    {{/if}}
+                    <li
+                        class="ig-combo-option {{if item.active 'is-active'}} {{if item.selected 'is-selected'}}"
+                        role="option"
+                        aria-selected={{if item.selected "true" "false"}}
+                        {{on "mousedown" this.keepFocus}}
+                        {{on "click" (fn this.pick item.option)}}
+                    >
+                        {{#if item.option.pin}}
+                            <span class="ig-pin">{{item.option.pin}}</span>
+                        {{/if}}
+                        {{#if item.option.color}}
+                            <span class="ig-swatch" style={{html-safe (concat "background-color:" item.option.color)}}></span>
+                        {{/if}}
+                        <span class="ig-combo-option-label">{{item.option.label}}</span>
+                        {{#if item.option.sub}}
+                            <span class="ig-combo-option-sub">{{item.option.sub}}</span>
+                        {{/if}}
+                    </li>
+                {{else}}
+                    <li class="ig-combo-empty" role="presentation">{{@emptyText}}</li>
+                {{/each}}
+            </ul>
+            {{#if @footer}}
+                <button type="button" class="ig-combo-footer" {{on "click" (fn this.footerClick @footer)}}>
+                    <PhIcon @name="plus" @size="12" />
+                    {{@footer.label}}
+                </button>
+            {{/if}}
+        </div>
+    {{/if}}
+</div>
