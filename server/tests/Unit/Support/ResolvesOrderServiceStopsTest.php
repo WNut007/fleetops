@@ -92,7 +92,7 @@ class FleetOpsResolvesStopsNextActivityFake extends Activity
         $this->next = collect([new Activity(['code' => 'delivered'])]);
     }
 
-    public function getNext(Order|Waypoint $context)
+    public function getNext(Order|Waypoint $context, array $facts = [])
     {
         $this->contexts[] = $context;
 
@@ -112,6 +112,23 @@ class FleetOpsResolvesStopsOrderConfigFake extends OrderConfig
     public function activities(): Collection
     {
         return $this->activities;
+    }
+
+    // the waypoint path asks for the stop's current activity, then its next steps for that stop
+    public function currentActivity(Order|Waypoint|null $context = null): ?Activity
+    {
+        if (!$context instanceof Waypoint) {
+            return parent::currentActivity($context);
+        }
+
+        $this->nextActivityContext = $context;
+
+        return new class(['code' => 'current']) extends Activity {
+            public function getNext(Order|Waypoint $context, array $facts = [])
+            {
+                return collect([new Activity(['code' => 'loaded'])]);
+            }
+        };
     }
 
     public function nextActivity(Order|Waypoint|null $context = null): Collection
