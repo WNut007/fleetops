@@ -62,29 +62,29 @@ class Activity extends FlowResource
      *
      * @return bool true if all the logic associated with the Activity passes; False otherwise
      */
-    public function passes(Order $order)
+    public function passes(Order $order, array $facts = [])
     {
         $logicCollection = collect($this->logic);
 
-        return $logicCollection->every(function ($logic) use ($order) {
+        return $logicCollection->every(function ($logic) use ($order, $facts) {
             $conditionCollection = collect($logic->conditions);
 
             switch ($logic->type) {
                 case 'and':
                     // All conditions must be true
-                    return $conditionCollection->every(fn ($condition) => $condition->eval($order));
+                    return $conditionCollection->every(fn ($condition) => $condition->eval($order, $facts));
 
                 case 'or':
                     // At least one condition must be true
-                    return $conditionCollection->contains(fn ($condition) => $condition->eval($order));
+                    return $conditionCollection->contains(fn ($condition) => $condition->eval($order, $facts));
 
                 case 'not':
                     // None of the conditions must be true (assuming 'not' can have multiple conditions)
-                    return !$conditionCollection->contains(fn ($condition) => $condition->eval($order));
+                    return !$conditionCollection->contains(fn ($condition) => $condition->eval($order, $facts));
 
                 case 'if':
                     // Only one condition in 'if', and it must be true (typically, 'if' has only one condition)
-                    return $conditionCollection->first()->eval($order);
+                    return $conditionCollection->first()->eval($order, $facts);
 
                 default:
                     // Unrecognized logic type
@@ -171,7 +171,7 @@ class Activity extends FlowResource
      *
      * @return \Illuminate\Support\Collection a collection of the next activities
      */
-    public function getNext(Order|Waypoint $context)
+    public function getNext(Order|Waypoint $context, array $facts = [])
     {
         $children       = $this->getChildActivities($context);
         $nextActivities = collect();
@@ -183,7 +183,7 @@ class Activity extends FlowResource
         }
 
         foreach ($children as $childActivity) {
-            if ($childActivity->passes($order)) {
+            if ($childActivity->passes($order, $facts)) {
                 $nextActivities->push($childActivity);
             }
         }
