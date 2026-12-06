@@ -3,6 +3,7 @@
 namespace Fleetbase\FleetOps\Http\Resources\v1;
 
 use Fleetbase\FleetOps\Models\Waypoint as WaypointModel;
+use Fleetbase\FleetOps\Support\ServiceStopState;
 use Fleetbase\FleetOps\Support\Utils;
 use Fleetbase\Http\Resources\FleetbaseResource;
 use Fleetbase\LaravelMysqlSpatial\Types\Point;
@@ -39,7 +40,9 @@ class Waypoint extends FleetbaseResource
             'status'                 => $waypoint->status,
             'status_code'            => $waypoint->status_code,
             'complete'               => $waypoint->complete,
-            'name'                   => $this->name,
+            // when the stop's latest status finished it (ISO), for "delivered 10:05"
+            'completed_at'           => ServiceStopState::completedAt(data_get($waypoint, 'trackingNumber.status')),
+            'name'                => $this->name,
             'location'               => data_get($this, 'location', new Point(0, 0)),
             'address'                => $this->address,
             'address_html'           => $this->when(Http::isInternalRequest(), $this->address_html),
