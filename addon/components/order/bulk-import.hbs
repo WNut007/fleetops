@@ -1,0 +1,319 @@
+{{! Many orders from Excel (docs/order-entry/cc-order-entry.md §4; bulkorder.png) }}
+<div class="bi" data-test-bulk-import ...attributes>
+    <ol class="bi-steps" aria-label={{t "order-entry.import.steps-label"}}>
+        {{#each this.steps as |s|}}
+            <li class="bi-step {{if s.active 'is-active'}} {{if s.done 'is-done'}}" aria-current={{if s.active "step"}}>
+                <span class="oe-section-status {{if s.done 'is-complete'}}">
+                    {{#if s.done}}<PhIcon @name="check" @size="13" />{{else}}{{s.number}}{{/if}}
+                </span>
+                <span>{{s.label}}</span>
+            </li>
+        {{/each}}
+    </ol>
+
+    {{#if (eq this.step "upload")}}
+        <div class="bi-card sc-card" data-test-bulk-import-upload>
+            <div class="bi-grid">
+                <InputGroup @name={{t "order.fields.customer"}} @helpText={{t "order-entry.import.customer-help"}}>
+                    <ModelSelect
+                        @modelName="customer"
+                        @selectedItemComponent={{component "select-option/customer" compact=true}}
+                        @selectedModel={{this.customer}}
+                        @placeholder={{t "order.fields.customer-placeholder"}}
+                        @triggerClass="form-select form-input"
+                        @infiniteScroll={{false}}
+                        @renderInPlace={{true}}
+                        @allowClear={{true}}
+                        @onChange={{this.selectCustomer}}
+                        as |model|
+                    >
+                        <SelectOption::Customer @option={{model}} />
+                    </ModelSelect>
+                </InputGroup>
+                <InputGroup @name={{t "order-entry.import.order-type"}} @required={{true}}>
+                    <Order::ItemGrid::Combo
+                        @label={{t "order-entry.import.order-type"}}
+                        @placeholder={{t "order.fields.order-type-placeholder"}}
+                        @options={{this.orderConfigOptions}}
+                        @value={{this.orderConfig.id}}
+                        @emptyText={{t "order-entry.grid.no-match"}}
+                        @onSelect={{this.selectOrderConfig}}
+                        class="bi-field-combo"
+                        data-test-bulk-import-order-type
+                    />
+                </InputGroup>
+                <InputGroup @name={{t "order-entry.import.pickup"}} @helpText={{t "order-entry.import.pickup-help"}} @required={{true}}>
+                    <ModelSelect
+                        @modelName="place"
+                        @selectedItemComponent={{component "select-option/place" compact=true}}
+                        @selectedModel={{this.pickup}}
+                        @placeholder={{t "order.fields.select-pickup"}}
+                        @triggerClass="form-select form-input"
+                        @infiniteScroll={{false}}
+                        @customSearchEndpoint="places/search"
+                        @renderInPlace={{true}}
+                        @onChange={{this.selectPickup}}
+                        as |place|
+                    >
+                        <SelectOption::Place @option={{place}} />
+                    </ModelSelect>
+                </InputGroup>
+            </div>
+            <div class="bi-upload">
+                <label class="bi-drop {{unless this.canRead 'is-disabled'}}" data-test-bulk-import-file>
+                    <PhIcon @name="file-xls" @size="28" />
+                    <span class="bi-drop-title">{{t "order-entry.import.choose-file"}}</span>
+                    <span class="ig-muted">{{if this.canRead (t "order-entry.import.file-types") (t "order-entry.import.pick-first")}}</span>
+                    <input type="file" class="sr-only" accept=".xlsx,.xls,.csv" disabled={{not this.canRead}} {{on "change" this.readFile}} />
+                </label>
+                <div class="bi-template">
+                    <span class="ig-muted">{{t "order-entry.import.template-help"}}</span>
+                    <Button @icon="download" @size="sm" @type="default" @text={{t "order-entry.import.template"}} @onClick={{this.downloadTemplate}} data-test-bulk-import-template />
+                </div>
+                {{#if this.readError}}
+                    <div class="oe-missing" role="alert">{{this.readError}}</div>
+                {{/if}}
+            </div>
+        </div>
+    {{else if (eq this.step "map")}}
+        <div class="bi-card sc-card" data-test-bulk-import-map>
+            <div class="bi-card-head">
+                <div>
+                    <h2 class="bi-title">{{t "order-entry.import.map-title"}}</h2>
+                    <span class="ig-muted">
+                        {{this.fileName}}
+                        ·
+                        {{t "order-entry.import.rows" count=this.dataRowCount}}
+                        ·
+                        {{if (eq this.mappingSource "saved") (t "order-entry.import.mapping-saved") (t "order-entry.import.mapping-auto")}}
+                    </span>
+                </div>
+            </div>
+            <table class="ig-table bi-map-table">
+                <thead>
+                    <tr>
+                        <th>{{t "order-entry.import.file-column"}}</th>
+                        <th>{{t "order-entry.import.sample"}}</th>
+                        <th>{{t "order-entry.import.maps-to"}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.mappingRows as |m|}}
+                        <tr data-test-bulk-import-mapping={{m.index}}>
+                            <td class="ig-strong">{{m.header}}</td>
+                            <td class="ig-muted bi-sample">{{m.sample}}</td>
+                            <td class="bi-map-cell {{if m.key 'is-mapped'}}">
+                                <Order::ItemGrid::Combo
+                                    @label={{m.header}}
+                                    @options={{this.columnOptions}}
+                                    @value={{m.key}}
+                                    @searchable={{true}}
+                                    @searchPlaceholder={{t "order-entry.grid.search"}}
+                                    @emptyText={{t "order-entry.grid.no-match"}}
+                                    @onSelect={{fn this.setMapping m.index}}
+                                />
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+            {{#if this.missingColumns.length}}
+                <div class="oe-missing" role="alert" data-test-bulk-import-missing>
+                    {{t "order-entry.import.missing-columns"}}
+                    {{#each this.missingColumns as |name|}}<strong class="oe-missing-item">{{name}}</strong>{{/each}}
+                </div>
+            {{/if}}
+            <div class="bi-actions">
+                {{#if this.customer}}
+                    <label class="bi-check">
+                        <input type="checkbox" checked={{this.rememberMapping}} {{on "change" this.toggleRemember}} />
+                        {{t "order-entry.import.remember" name=this.customer.name}}
+                    </label>
+                {{/if}}
+                <Button @size="sm" @type="default" @text={{t "order-entry.import.back"}} @onClick={{this.back}} />
+                <Button
+                    @size="sm"
+                    @type="primary"
+                    @icon="arrow-right"
+                    @text={{t "order-entry.import.to-review"}}
+                    @disabled={{gt this.missingColumns.length 0}}
+                    @onClick={{this.toReview}}
+                    data-test-bulk-import-to-review
+                />
+            </div>
+        </div>
+    {{else}}
+        <div class="bi-review">
+            <div class="bi-card sc-card bi-review-main" data-test-bulk-import-review>
+                <div class="bi-card-head">
+                    <div class="bi-filters" role="group" aria-label={{t "order-entry.import.filter-label"}}>
+                        {{#each this.filters as |f|}}
+                            <button
+                                type="button"
+                                class="bi-filter is-{{f.key}}"
+                                aria-pressed={{if f.active "true" "false"}}
+                                {{on "click" (fn this.setFilter f.key)}}
+                                data-test-bulk-import-filter={{f.key}}
+                            >
+                                {{f.label}}
+                                <span class="bi-filter-count">{{f.count}}</span>
+                            </button>
+                        {{/each}}
+                    </div>
+                    <Button @size="sm" @type="default" @icon="arrow-down" @text={{t "order-entry.import.next-problem"}} @onClick={{this.nextProblem}} data-test-bulk-import-next />
+                </div>
+                <div class="ig-table-wrap">
+                    <table class="ig-table bi-table">
+                        <thead>
+                            <tr>
+                                <th>{{t "order-entry.import.col.status"}}</th>
+                                <th class="ig-col-line">{{t "order-entry.import.col.row"}}</th>
+                                <th>{{t "order-entry.import.col.reference"}}</th>
+                                {{#each this.reviewColumns as |c|}}
+                                    <th>{{c.label}}</th>
+                                {{/each}}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each this.view.lines as |line|}}
+                                <tr
+                                    class="bi-row {{if line.first 'is-first'}} {{if line.focused 'is-focused'}}"
+                                    data-import-row={{line.record.row}}
+                                    data-test-bulk-import-row={{line.record.row}}
+                                >
+                                    <td>
+                                        {{#if line.first}}
+                                            <span class="bi-tag is-{{line.result.status}}" data-test-bulk-import-status>
+                                                {{#if (eq line.result.status "duplicate")}}
+                                                    {{t "order-entry.import.status.duplicate-of" row=line.result.duplicateOf}}
+                                                {{else}}
+                                                    {{t (concat "order-entry.import.status." line.result.status)}}
+                                                {{/if}}
+                                            </span>
+                                            {{#if (eq line.result.status "check")}}
+                                                <button type="button" class="oe-link bi-accept" {{on "click" (fn this.acceptOrder line.orderKey)}} data-test-bulk-import-accept>{{t
+                                                        "order-entry.import.accept"
+                                                    }}</button>
+                                            {{/if}}
+                                            {{#if line.result.failed}}
+                                                <div class="bi-reason">{{line.result.failed}}</div>
+                                            {{/if}}
+                                        {{/if}}
+                                    </td>
+                                    <td class="ig-col-line">{{line.record.row}}</td>
+                                    <td>{{if line.first line.result.order.reference}}</td>
+                                    {{#each this.reviewColumns as |c|}}
+                                        {{#let (get line.issues c.key) as |problem|}}
+                                            <td class="bi-cell {{if problem (concat 'has-' problem.level)}}" data-test-bulk-import-cell={{c.key}}>
+                                                {{#if (and (eq this.editing.row line.record.row) (eq this.editing.field c.key))}}
+                                                    <input
+                                                        type="text"
+                                                        class="form-input form-input-sm w-full"
+                                                        aria-label={{c.label}}
+                                                        value={{get line.record.values c.key}}
+                                                        {{did-insert this.focusEditor}}
+                                                        {{on "keydown" (fn this.onEditKeydown line.record.row c.key)}}
+                                                        {{on "blur" (fn this.onEditBlur line.record.row c.key)}}
+                                                    />
+                                                {{else}}
+                                                    <button type="button" class="ig-cell-btn" {{on "click" (fn this.startEdit line.record.row c.key)}}>
+                                                        <span class="ig-cell-text">{{get line.record.values c.key}}</span>
+                                                        <PhIcon @name="pencil-simple" @size="12" class="ig-pencil" />
+                                                    </button>
+                                                {{/if}}
+                                                {{#if problem}}
+                                                    <div class="bi-reason">{{problem.text}}</div>
+                                                    {{#if problem.fixLabel}}
+                                                        <button
+                                                            type="button"
+                                                            class="bi-fix"
+                                                            {{on "click" (fn this.applyFix line.orderKey line.record.row problem)}}
+                                                            data-test-bulk-import-fix
+                                                        >
+                                                            {{problem.fixLabel}}
+                                                        </button>
+                                                    {{/if}}
+                                                {{/if}}
+                                            </td>
+                                        {{/let}}
+                                    {{/each}}
+                                </tr>
+                            {{else}}
+                                <tr><td colspan="20" class="ig-empty">{{t "order-entry.import.nothing"}}</td></tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+                {{#if (gt this.view.pages 1)}}
+                    <div class="ig-pager">
+                        <button
+                            type="button"
+                            class="oe-icon-btn"
+                            aria-label={{t "order-entry.grid.prev-page"}}
+                            disabled={{eq this.view.page 1}}
+                            {{on "click" (fn this.setPage this.view.prev)}}
+                        ><PhIcon @name="caret-left" @size="14" /></button>
+                        <span class="ig-page">{{this.view.page}} / {{this.view.pages}}</span>
+                        <button
+                            type="button"
+                            class="oe-icon-btn"
+                            aria-label={{t "order-entry.grid.next-page"}}
+                            disabled={{eq this.view.page this.view.pages}}
+                            {{on "click" (fn this.setPage this.view.next)}}
+                        ><PhIcon @name="caret-right" @size="14" /></button>
+                    </div>
+                {{/if}}
+            </div>
+
+            {{! summary card: counts, totals, options, create }}
+            <aside class="bi-card sc-card bi-summary" data-test-bulk-import-summary>
+                <h2 class="bi-title">{{t "order-entry.import.summary"}}</h2>
+                <dl class="bi-counts">
+                    <div class="is-ready"><dt>{{t "order-entry.import.status.ready"}}</dt><dd data-test-bulk-import-ready>{{this.summary.ready}}</dd></div>
+                    <div class="is-fix"><dt>{{t "order-entry.import.status.fix"}}</dt><dd>{{this.summary.fix}}</dd></div>
+                    <div class="is-check"><dt>{{t "order-entry.import.check-and-duplicate"}}</dt><dd>{{add this.summary.check this.summary.duplicate}}</dd></div>
+                </dl>
+                <div class="bi-totals">
+                    <span>{{t "order-entry.import.total-orders" count=this.summary.total}}</span>
+                    <span>{{t "order-entry.grid.total-lines" count=this.summary.lines}}</span>
+                    <span class="ig-strong">{{t "order-entry.grid.total-weight" weight=(format-number this.summary.weight)}}</span>
+                    <span class="ig-muted">{{t "order-entry.import.freight-later"}}</span>
+                </div>
+                <div class="bi-options">
+                    <label class="bi-check">
+                        <input type="checkbox" checked={{this.skipDuplicates}} {{on "change" this.toggleSkipDuplicates}} />
+                        {{t "order-entry.import.skip-duplicates"}}
+                    </label>
+                    <label class="bi-capacity">
+                        <span>{{t "order-entry.import.capacity"}}</span>
+                        <input type="text" inputmode="decimal" class="form-input form-input-sm" value={{this.capacityKg}} placeholder="–" {{on "change" this.setCapacity}} />
+                    </label>
+                </div>
+                {{#if (eq this.step "done")}}
+                    <div class="bi-done" role="status" data-test-bulk-import-done>
+                        <PhIcon @name="check" @size="16" />
+                        {{t "order-entry.import.created" count=this.created.size}}
+                    </div>
+                    <Button @size="sm" @type="default" @text={{t "order-entry.import.open-orders"}} @onClick={{this.openOrders}} />
+                {{/if}}
+                <Button
+                    @size="md"
+                    @type="primary"
+                    @icon="check"
+                    @text={{t "order-entry.import.create" count=this.createCount}}
+                    @disabled={{eq this.createCount 0}}
+                    @isLoading={{this.createOrders.isRunning}}
+                    @onClick={{perform this.createOrders}}
+                    @wrapperClass="w-full"
+                    class="w-full"
+                    data-test-bulk-import-create
+                />
+                <span class="ig-muted">{{t "order-entry.import.create-help"}}</span>
+                {{#if this.leftoverCount}}
+                    <Button @size="sm" @type="default" @icon="download" @text={{t "order-entry.import.download-leftovers" count=this.leftoverCount}} @onClick={{this.downloadLeftovers}} />
+                {{/if}}
+                <Button @size="sm" @type="default" @text={{t "order-entry.import.back-to-mapping"}} @onClick={{this.back}} />
+            </aside>
+        </div>
+    {{/if}}
+</div>
