@@ -2150,6 +2150,9 @@ live-map-drawer:
     warning-message: หาตำแหน่งรถไม่พบ
     message: กรองรถด้วยคำค้น...
 scheduler:
+  load-tooltip: '{name} · {assigned} จาก {capacity} งาน · ว่าง {free}'
+  resource-header: คนขับ
+  resource-header-unit: งาน/วัน
   success-message: กำหนดเวลาออเดอร์ {orderId} เป็น {orderAt} แล้ว
   info-message: ยกเลิกกำหนดเวลาออเดอร์ {orderId} แล้ว
   title: ตารางงาน
@@ -2415,6 +2418,8 @@ modals:
   order-event:
     schedule: กำหนดเวลา
     unschedule: ยกเลิกกำหนดเวลา
+    unschedule-confirm: ยกเลิกกำหนดเวลาของออเดอร์นี้?
+    keep-schedule: ไม่ยกเลิก
   order-form:
     id-text: ใช้ช่องนี้ตั้งรหัสอ้างอิงหรือรหัสภายในของออเดอร์ (ไม่บังคับ)
     schedule-text: วันและเวลาที่จะ Dispatch ออเดอร์ ถ้าถึงเวลาแล้วยังไม่มีคนขับ การ Dispatch จะล้มเหลว ถ้าเป็นออเดอร์ Ad-hoc ระบบจะแจ้งคนขับที่อยู่ใกล้จุดรับ
@@ -2611,6 +2616,9 @@ modals:
     description-zone: คำอธิบายโซน
 radar:
   title: Radar
+  page-title: Radar งานค้าง
+  breadcrumb-label: ตำแหน่งหน้า
+  search-placeholder-dots: กรองรายการ…
   eyebrow: ทรัพยากร
   subtitle: ทุกเรื่องในทรัพยากร การซ่อมบำรุง การตรวจสภาพ และกำลังคนที่ต้องตัดสินใจ หนึ่งแถวต่อหนึ่งรายการ
   summary: เปิดอยู่ {open} · เลื่อนไว้ {snoozed} · ซิงก์ล่าสุด {time}
@@ -2620,6 +2628,12 @@ radar:
   showing: แสดง {count} จาก {total} · จัดกลุ่มตามวันครบกำหนด
   sources-warning: 'โหลดข้อมูลบางแหล่งไม่ได้: {sources}'
   briefing:
+    score-today: สุขภาพ Fleet วันนี้
+    of-100-short: จาก 100
+    healthy: ปกติ
+    previous: ก่อนหน้า
+    next: ถัดไป
+    view-details: ดูรายละเอียด
     title: สรุปเช้านี้
     score: คะแนนสุขภาพ Fleet
     of-100: / 100
@@ -2797,6 +2811,8 @@ radar:
     resolved-title: ไม่มีรายการที่แก้ไขใน 7 วันที่ผ่านมา
     resolved-hint: รายการจะปิดที่นี่เมื่อข้อมูลที่เกี่ยวข้องเปลี่ยน หรือเมื่อประกาศถูกแก้ไข
   saved-views:
+    current: 'มุมมอง: {name}'
+    all: ทั้งหมด
     title: มุมมอง
     save-current: บันทึกมุมมองนี้
     name-prompt: ตั้งชื่อมุมมองนี้
@@ -2873,6 +2889,70 @@ radar:
     links-revoked: '{count, plural, one {เพิกถอน # ลิงก์แล้ว} other {เพิกถอน # ลิงก์แล้ว}}'
     links-revoke-failed: '{count, plural, one {เพิกถอนไม่ได้ # ลิงก์} other {เพิกถอนไม่ได้ # ลิงก์}}'
     bulk-done: อัปเดต {count} รายการแล้ว
+  categories:
+    maintenance: ซ่อมบำรุง
+    inspections: ตรวจสภาพ
+    staffing: กำลังคน
+    compliance: กฎระเบียบ
+    fuel: น้ำมัน
+    parts: อะไหล่
+    connectivity: การเชื่อมต่อ
+    issues: ปัญหา
+    notices: ประกาศ
+  gaps:
+    maintenance_overdue: เลยกำหนด {count}
+    maintenance_due_soon: ครบกำหนดสัปดาห์นี้ {count}
+    inspection_due: ถึงรอบตรวจ {count}
+    inspection_failed: 'ไม่ผ่าน {count} · ยังไม่ติดตาม'
+    inspection_unresolved: รอติดตาม {count}
+    inspection_draft: ร่างไม่ได้ส่ง {count}
+    inspection_link_pending: ลิงก์ใกล้หมดอายุ {count}
+    vehicle_inspection_failed: รถตรวจไม่ผ่าน {count}
+    work_order_overdue: ใบสั่งงานเลยกำหนด {count}
+    work_order_blocked: ใบสั่งงานติดขัด {count}
+    issue_open: เปิดอยู่ {count}
+    shift_late_start: เข้ากะสาย {count}
+    shift_no_vehicle: เข้ากะแต่ไม่มีรถ {count}
+    shift_handover: ส่งต่องาน {count}
+    driver_without_vehicle: คนขับยังไม่มีรถ {count}
+    vehicle_without_driver: รถว่าง {count}
+    vehicle_without_device: รถไม่มีอุปกรณ์ติดตาม {count}
+    device_unattached: อุปกรณ์สำรอง {count}
+    license_expiring: ใบขับขี่ใกล้หมดอายุ {count}
+    lease_expiring: สัญญาเช่าใกล้หมด {count}
+    fuel_unmatched: รายการน้ำมันไม่ตรง {count}
+    part_low_stock: ต่ำกว่าจุดสั่งซื้อ {count}
+    notice: ประกาศ {count}
+  titles:
+    driver_without_vehicle: '{name} ยังไม่มีรถ'
+    vehicle_without_driver: '{name} ไม่มีคนขับ'
+    vehicle_without_device: '{name} ไม่มีอุปกรณ์ติดตาม'
+    vehicle_inspection_failed: '{name} ตรวจสภาพไม่ผ่าน ห้ามจ่ายงาน'
+    device_unattached: '{name} ยังไม่ได้ติดกับรถ'
+  decision-titles:
+    create_work_order_from_inspection: เปิดใบสั่งซ่อมให้ {name}
+    create_issue_from_inspection: แจ้งปัญหาให้ {name}
+    create_work_order: เปิดใบสั่งงานให้ {name}
+    match_vehicle: จับคู่รายการน้ำมันกับ {name}
+  decision-descriptions:
+    create_work_order_from_inspection: ตรวจสภาพก่อนออกงานไม่ผ่าน และยังไม่มีใบสั่งซ่อม แนะนำให้จองซ่อมตอนนี้เพื่อให้รถกลับมาวิ่งได้
+    create_issue_from_inspection: ตรวจสภาพไม่ผ่าน และยังไม่มีการแจ้งปัญหา แจ้งไว้เพื่อให้ทีมติดตามต่อ
+    create_work_order: งานซ่อมบำรุงถึงกำหนดแล้ว เปิดใบสั่งงานเพื่อจองช่างและอะไหล่
+    match_vehicle: รายการน้ำมันนี้ยังไม่ได้ผูกกับรถ ระบบแนะนำรถคันนี้จากเวลาและสถานี
+  decision-actions:
+    create_work_order_from_inspection: เปิดใบสั่งซ่อม
+    create_issue_from_inspection: แจ้งปัญหาอย่างเดียว
+    create_work_order: เปิดใบสั่งงาน
+    match_vehicle: ยืนยันการจับคู่
+    ignore_transaction: ไม่สนใจ
+    unassign_vehicle: เลิกทำ
+  summary-parts:
+    overdue: เลยกำหนด {count}
+    due_week: ครบกำหนดสัปดาห์นี้ {count}
+    unassigned: ยังไม่มอบหมาย {count}
+    issues: ปัญหาเปิด {count}
+    inspections: ตรวจสภาพ {count}
+    nothing: ไม่มีเรื่องค้าง
 widget:
   refresh: รีเฟรช
   overview:
@@ -4165,6 +4245,11 @@ tracking-page:
     placeholder-email: support@example.com
     placeholder-website: https://example.com
     placeholder-select: เลือกตัวเลือก
+    contrast-tag-low: อ่านยาก {ratio}:1
+    contrast-tag-ok: อ่านง่าย {ratio}:1
+    url-copied: คัดลอกลิงก์แล้ว
+    copy-url: คัดลอก
+    slug-help: ที่อยู่หน้าติดตามของบริษัท ลูกค้าเปิดลิงก์นี้เพื่อดูสถานะงาน
     contrast-ok: ข้อความบนสีนี้อ่านง่าย ({ratio}:1)
     contrast-low: ข้อความบนสีนี้อ่านยาก ({ratio}:1) เลือกสีที่เข้มขึ้นหรืออ่อนลง
     accent-help: ใช้กับปุ่ม แถบความคืบหน้า และจุดเน้น ระบบเลือกสีตัวอักษรบนสีนี้ให้อัตโนมัติ
@@ -4781,6 +4866,10 @@ fleetops-ui:
                 hierarchy: ลำดับชั้น
                 of-online: ออนไลน์ {driversOnlineCount} จาก {driversCount}
             hierarchy-tree:
+                no-vehicle: ไม่มีรถ
+                no-driver: ไม่มีคนขับ
+                online: ออนไลน์
+                offline: ออฟไลน์
                 assign-driver: มอบหมายคนขับ
                 assign-vehicle: มอบหมายรถ
                 clear-filters: ล้างตัวกรอง
@@ -4911,6 +5000,13 @@ fleetops-ui:
         layout:
             fleet-ops-sidebar:
                 operations-monitor:
+                    duplicate-name: ชื่อซ้ำ
+                    duplicate-name-hint: มีทีมชื่อนี้มากกว่า 1 ทีม
+                    pairs-online-hint: คู่ที่ออนไลน์ / คู่ทั้งหมดในทีม
+                    no-driver: ไม่มีคนขับ
+                    no-vehicle: ไม่มีรถ
+                    pair-action: จับคู่
+                    pair-action-hint: เลือกคนขับให้รถคันนี้
                     assign-driver: มอบหมายคนขับ
                     assign-order: มอบหมายออเดอร์
                     assign-vehicle: มอบหมายรถ
@@ -5457,6 +5553,15 @@ fleetops-ui:
             activity-list:
                 dispatch-or-update-the-order-to: จ่ายงานหรืออัปเดตออเดอร์เพื่อสร้างกิจกรรม
                 no-order-activity: ยังไม่มีกิจกรรมของออเดอร์
+            activity-flow:
+                in-progress: กำลังทำ
+                needs-pod: ต้องมี POD
+                if-problem: ถ้ามีปัญหา
+                not-taken: ไม่ได้ใช้
+                state-done: เสร็จแล้ว
+                state-current: กำลังทำ
+                state-pending: ยังไม่ถึง
+                state-skipped: ทางเลือกที่ไม่ได้ใช้
             activity-timeline:
                 dispatch-or-update-the-order-to: จ่ายงานหรืออัปเดตออเดอร์เพื่อสร้างกิจกรรม
                 no-order-activity: ยังไม่มีกิจกรรมของออเดอร์
@@ -6207,6 +6312,7 @@ fleetops-ui:
                 phone: โทรศัพท์
                 remove: ลบ
                 role: บทบาท
+                select-existing-contact: เลือกผู้ติดต่อที่มีอยู่
                 select-existing-customer-contact: เลือกผู้ติดต่อลูกค้าที่มีอยู่
                 select-role: เลือกบทบาท
                 status: สถานะ
@@ -7037,6 +7143,16 @@ fleetops-ui:
                     unknown: ไม่ทราบ
             fleet:
                 hierarchy-tree:
+                    subfleet-count: "Fleet ย่อย {count}"
+                    pair-badge: "{online}/{total} คู่"
+                    no-vehicle: ไม่มีรถ
+                    driver-status:
+                        available: ว่าง
+                        active: พร้อมงาน
+                        inactive: ไม่ใช้งาน
+                        busy: ไม่ว่าง
+                        on_break: พัก
+                        offline: ออฟไลน์
                     all: ทั้งหมด
                     drivers: คนขับ
                     online: ออนไลน์
@@ -7047,7 +7163,7 @@ fleetops-ui:
                     no-fleet-resources-assigned: ไม่มีทรัพยากรใน Fleet
                     clear-the-current-search-or-filter: ล้างการค้นหาหรือตัวกรองเพื่อดูโครงสร้าง Fleet ทั้งหมด
                     assign-drivers-or-vehicles-to-make: มอบหมายคนขับหรือรถให้ Fleet นี้เพื่อใช้งานจริง
-                    value-value2-drivers-online-value3-value4: คนขับออนไลน์ {value}/{value2} - รถออนไลน์ {value3}/{value4}
+                    value-value2-drivers-online-value3-value4: "คนขับออนไลน์ {value}/{value2} · รถออนไลน์ {value3}/{value4}"
                     offline: ออฟไลน์
             fuel-integration:
                 form:
@@ -7083,6 +7199,11 @@ fleetops-ui:
             layout:
                 fleet-ops-sidebar:
                     operations-monitor:
+                        pairs-count: "{count} คู่"
+                        drivers-without-vehicle: "{count} คนขับไม่มีรถ"
+                        vehicles-without-driver: "{count} รถไม่มีคนขับ"
+                        no-members: ยังไม่มีสมาชิก
+                        pair-badge: "{online}/{total} คู่"
                         add-vehicles-to-power-live-map: เพิ่มรถเพื่อใช้แผนที่สด การมอบหมายคนขับ และการติดตาม Fleet
                         create-drivers-so-dispatchers-can-assign: สร้างคนขับเพื่อให้ Dispatcher มอบหมายออเดอร์และติดตามงานบนแผนที่สด
                         create-fleets-to-organize-drivers-and: สร้าง Fleet เพื่อจัดคนขับและรถเป็นกลุ่มปฏิบัติงาน

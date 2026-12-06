@@ -32,6 +32,10 @@ module('Integration | Component | radar/view-bar', function (hooks) {
         assert.dom('[data-test-radar-tab="open"] .fleet-ops-radar-tab-count').hasText('32');
         assert.dom('[data-test-radar-tab="snoozed"] .fleet-ops-radar-tab-count').hasText('6');
         assert.dom('[data-test-radar-tab="resolved"] .fleet-ops-radar-tab-count').doesNotExist();
+        // 9b-2: saved views live in one dropdown named after the active view
+        assert.dom('[data-test-radar-views-trigger]').hasText('View: Unmatched fuel');
+        assert.dom('[data-test-radar-views-menu]').doesNotExist();
+        await click('[data-test-radar-views-trigger]');
         assert.dom('[data-test-radar-view-item="view-1"]').hasClass('is-active');
         assert.dom('[data-test-radar-view-delete="my-assignments"]').doesNotExist('default views cannot be deleted');
         assert.dom('[data-test-radar-view-delete="view-1"]').exists();
@@ -39,13 +43,17 @@ module('Integration | Component | radar/view-bar', function (hooks) {
         await click('[data-test-radar-tab="snoozed"]');
         assert.deepEqual(this.statuses, ['snoozed']);
 
+        await click('[data-test-radar-views-trigger]');
         await click('[data-test-radar-view-apply="my-assignments"]');
         assert.deepEqual(this.applied, ['my-assignments']);
+        assert.dom('[data-test-radar-views-menu]').doesNotExist('choosing a view closes the menu');
+        await click('[data-test-radar-views-trigger]');
 
         await click('[data-test-radar-view-delete="view-1"]');
         assert.deepEqual(this.deleted, ['view-1']);
         assert.deepEqual(this.applied, ['my-assignments'], 'deleting does not also apply the view');
 
+        assert.dom('[data-test-radar-views-menu]').exists('deleting keeps the menu open');
         await click('[data-test-radar-view-save]');
         assert.strictEqual(this.saves, 1);
     });

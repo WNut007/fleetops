@@ -1,0 +1,35 @@
+{{! 9b-2 order progress as a flow (docs/ui-mockups/flow.png): one card per step column (alternatives stacked in one card),
+    ✓ done (time) · spinning = in progress · ○ pending · ⊘ alternative not taken; straight grey connectors with hollow dots }}
+<div class="sc-flow" data-test-order-flow {{did-insert this.load}}>
+    {{#if this.columns.length}}
+        <div class="sc-flow-canvas">
+            <div class="sc-flow-track">
+                {{#each this.columns as |column index|}}
+                    {{#if index}}
+                        <span class="sc-flow-link" aria-hidden="true"></span>
+                    {{/if}}
+                    <div class="sc-flow-card" data-test-order-flow-card>
+                        {{#each column.steps as |step|}}
+                            <div class="sc-flow-step is-{{step.state}}" data-test-order-flow-step={{step.code}} data-state={{step.state}}>
+                                <span class="sc-flow-icon is-{{step.state}}" aria-hidden="true">
+                                    {{#if (eq step.state "done")}}
+                                        <PhIcon @name="check" @size="11" />
+                                    {{else if (eq step.state "skipped")}}
+                                        <PhIcon @name="prohibit" @size="14" />
+                                    {{/if}}
+                                </span>
+                                <span class="sc-flow-name" data-sc-tooltip={{step.tooltip}}>{{step.label}}</span>
+                                <span class="sc-flow-hint">{{step.hint}}</span>
+                                <span class="sr-only">{{step.stateText}}</span>
+                            </div>
+                        {{/each}}
+                    </div>
+                {{/each}}
+            </div>
+        </div>
+    {{else if this.loadOrderConfig.isRunning}}
+        <div class="sc-flow-loading"><Spinner /></div>
+    {{else}}
+        {{yield}}
+    {{/if}}
+</div>

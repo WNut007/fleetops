@@ -16,6 +16,7 @@
             </div>
         {{else}}
             <FullCalendar
+                @locale={{(calendar-locale)}}
                 @events={{this.events}}
                 @resources={{this.calendarResources}}
                 @initialView="resourceTimelineWeek"

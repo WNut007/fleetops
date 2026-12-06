@@ -17378,3 +17378,1841 @@ body[data-theme] main.next-view-container .sc-ops-toolbar .sc-view-switch > butt
     font-weight: 400;
     font-size: 12px;
 }
+
+/* ── 9b-2 Scheduler (docs/cc-9b-layout-c.md "Scheduler page", mockups sched.png + capacity-d.png) ─────────────── */
+.sc-sched-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 16px 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: var(--radius);
+    color: var(--pending);
+    background: var(--pending-bg);
+    border: 1px solid var(--pending-border);
+}
+
+#fleet-ops-scheduler-container {
+    min-height: 0;
+}
+
+.sc-sched-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    min-width: 320px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transition: width 0.2s, min-width 0.2s;
+}
+
+.sc-sched-sidebar.is-collapsed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-right: 0;
+}
+
+.sc-sched-search {
+    padding: 16px 16px 10px;
+}
+
+.sc-sched-search .form-input {
+    height: 36px;
+    padding-left: 34px;
+    padding-right: 32px;
+}
+
+.sc-sched-search-icon {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.sc-sched-search-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 36px;
+    width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+}
+
+.sc-sched-search-clear:hover {
+    color: var(--text);
+}
+
+.sc-sched-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 16px 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.sc-sched-count .sc-count-badge {
+    margin-left: 4px;
+}
+
+.sc-sched-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+
+.sc-sched-link:hover {
+    text-decoration: underline;
+}
+
+.sc-sched-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 16px 16px;
+}
+
+.sc-sched-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 40px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.sc-sched-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 0;
+    border-right: 1px solid var(--border);
+}
+
+.sc-sched-collapse:hover {
+    color: var(--text);
+    background: var(--surface-3);
+}
+
+/* Order card */
+.sc-sched-card {
+    padding: 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.sc-sched-card.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.sc-sched-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sc-sched-card-check {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.sc-sched-card-id {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-sched-card-id:hover {
+    color: var(--accent);
+}
+
+/* fixed-width status tag: the same width on every card */
+.sc-sched-card-status .status-badge,
+.sc-sched-card-status .status-badge-inner-wrap {
+    width: 104px;
+    justify-content: center;
+}
+
+.sc-sched-card-status .status-badge-inner-wrap {
+    border-radius: 2px;
+}
+
+.sc-sched-card-rows {
+    margin: 0;
+    padding: 8px 0 10px;
+}
+
+.sc-sched-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 26px;
+    font-size: 13px;
+}
+
+.sc-sched-card-row dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.sc-sched-card-row dt svg {
+    width: 15px;
+    height: 15px;
+}
+
+.sc-sched-card-row dd {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+}
+
+.sc-sched-card-row dd a {
+    color: inherit;
+}
+
+.sc-sched-card-row dd a:hover {
+    color: var(--accent);
+}
+
+.sc-sched-card-row dd.is-empty {
+    color: var(--text-muted);
+}
+
+.sc-sched-card-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+}
+
+.sc-sched-card-edit:hover {
+    color: var(--accent);
+    background: var(--surface-2);
+}
+
+/* Timeline: top-left corner "คนขับ  งาน/วัน", hours 12.5px muted, faint grid lines */
+.sc-sched-timeline .ec {
+    --ec-border-color: color-mix(in srgb, var(--border) 70%, transparent);
+    --ec-bg-color: var(--surface);
+    --ec-text-color: var(--text);
+}
+
+.sc-sched-timeline .ec-header .ec-sidebar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px 6px 16px;
+    font-size: 12.5px;
+    background: var(--surface-2);
+}
+
+.sc-sched-timeline .ec-header .ec-sidebar::before {
+    content: var(--sc-res-head);
+    font-weight: 600;
+    color: var(--text-dim);
+}
+
+.sc-sched-timeline .ec-header .ec-sidebar::after {
+    content: var(--sc-res-head-end);
+    color: var(--text-muted);
+}
+
+.sc-sched-timeline .ec-header .ec-grid,
+.sc-sched-timeline .ec-header .ec-col-head,
+.sc-sched-timeline .ec-header .ec-slots {
+    background: var(--surface-2);
+}
+
+.sc-sched-timeline .ec-header .ec-slot,
+.sc-sched-timeline .ec-header .ec-slot time {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.sc-sched-timeline .ec-header .ec-col-head time {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+}
+
+.sc-sched-timeline .ec-toolbar .ec-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Driver column, load style D: the whole cell is the meter */
+.sc-load-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 0 12px 0 16px;
+    box-sizing: border-box;
+    --sc-load-colour: var(--border);
+    background: linear-gradient(to right, color-mix(in srgb, var(--sc-load-colour) 8%, transparent) var(--sc-load, 0%), transparent var(--sc-load, 0%));
+    box-shadow: inset 3px 0 0 var(--sc-load-colour);
+}
+
+.sc-load-cell.sc-load--ok {
+    --sc-load-colour: var(--complete);
+}
+
+.sc-load-cell.sc-load--high {
+    --sc-load-colour: var(--pending);
+}
+
+.sc-load-cell.sc-load--over {
+    --sc-load-colour: var(--over);
+}
+
+html[data-theme='midnight'] .sc-load-cell {
+    background: linear-gradient(to right, color-mix(in srgb, var(--sc-load-colour) 12%, transparent) var(--sc-load, 0%), transparent var(--sc-load, 0%));
+}
+
+.sc-load-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-load-count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+}
+
+.sc-load-count b {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sc-load-count small {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.sc-load--high .sc-load-count b {
+    color: var(--pending);
+}
+
+.sc-load--over .sc-load-count b {
+    color: var(--over);
+}
+
+/* "กำหนดเวลาให้ <order>" modal */
+.flb--modal .sc-order-event-body {
+    padding: 0;
+}
+
+.sc-order-event {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.sc-order-event-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sc-order-event-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+}
+
+.sc-order-event-field .form-input,
+.sc-order-event-field input {
+    width: 260px;
+    max-width: 100%;
+}
+
+.sc-order-event-summary.sc-sched-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+}
+
+.sc-order-event-summary .sc-sched-card-rows {
+    padding: 6px 0;
+}
+
+.sc-order-event-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.sc-order-event-footer-left,
+.sc-order-event-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sc-order-event-confirm-text {
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.sc-btn-danger-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--over);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+
+.sc-btn-danger-ghost:hover {
+    background: color-mix(in srgb, var(--over) 8%, transparent);
+    border-color: color-mix(in srgb, var(--over) 30%, transparent);
+}
+
+/* ── 9b-2 Fleet tree: driver + vehicle pairs (docs/ui-mockups/fleetpair.png) ────────────────────────────────── */
+.sc-ops-team-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sc-ops-dup-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 3px;
+    padding: 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--pending);
+    background: var(--pending-bg);
+    border-radius: 2px;
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    margin: 0 0 6px 22px;
+    padding: 7px 10px !important;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-2 {
+    margin-left: 36px;
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-3,
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-4,
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-5 {
+    margin-left: 50px;
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair:hover {
+    background: var(--surface-3);
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair.is-lone {
+    background: transparent;
+    border: 1px dashed var(--border-bright);
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair.is-lone:hover {
+    background: var(--surface-2);
+}
+
+.sc-ops-pair-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    background: transparent;
+    border: 0;
+}
+
+.sc-ops-pair-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sc-ops-pair-line.is-driver .sc-ops-name {
+    font-weight: 600;
+}
+
+.sc-ops-pair-sub {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 1.1rem;
+    color: var(--text-dim);
+}
+
+.sc-ops-pair-line.is-missing,
+.sc-ops-pair-line.is-missing .sc-ops-item-icon,
+.sc-ops-pair-line.is-missing .sc-ops-pair-sub {
+    color: var(--pending);
+}
+
+.sc-ops-pair-action {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 0;
+    border-radius: var(--radius);
+}
+
+.sc-ops-pair-action:hover {
+    filter: brightness(0.97);
+}
+
+/* ── 9b-2 Fleet drawer: details 170px + ลำดับชั้น pairs (docs/ui-mockups/hier.png) ───────────────────────────── */
+body .sc-detail-list--wide .sc-detail-row {
+    grid-template-columns: 170px minmax(0, 1fr);
+}
+
+body .sc-detail-list--wide .sc-detail-value {
+    font-weight: 600;
+}
+
+.sc-hier {
+    padding: 14px 20px 16px;
+}
+
+.sc-hier-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.sc-hier-search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.sc-hier-search > svg,
+.sc-hier-search > .svg-inline--fa,
+.sc-hier-search > .ph-icon {
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.sc-hier-search .form-input {
+    width: 100%;
+    height: 34px;
+    padding-left: 32px;
+}
+
+.sc-hier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: transparent;
+}
+
+.sc-hier-team {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 4px 0;
+    margin-top: 4px;
+}
+
+.sc-hier-team:first-child {
+    margin-top: 0;
+}
+
+.sc-hier-team-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    background: transparent;
+    border: 0;
+}
+
+.sc-hier-caret {
+    display: inline-flex;
+    flex: 0 0 18px;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+.sc-hier-team-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sc-hier-team-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-hier-team-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.sc-hier-pair {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    min-width: 0;
+    margin-left: 26px;
+    padding: 8px 12px !important;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+
+.sc-hier-pair:hover {
+    background: var(--surface-3);
+}
+
+.sc-hier-pair.is-lone {
+    background: transparent;
+    border: 1px dashed var(--border-bright);
+}
+
+.sc-hier-pair.fleet-hierarchy-tree-row-depth-2 {
+    margin-left: 44px;
+}
+
+.sc-hier-pair.fleet-hierarchy-tree-row-depth-3,
+.sc-hier-pair.fleet-hierarchy-tree-row-depth-4,
+.sc-hier-pair.fleet-hierarchy-tree-row-depth-5 {
+    margin-left: 62px;
+}
+
+.sc-hier-team.fleet-hierarchy-tree-row-depth-1 {
+    padding-left: 18px !important;
+}
+
+.sc-hier-team.fleet-hierarchy-tree-row-depth-2,
+.sc-hier-team.fleet-hierarchy-tree-row-depth-3,
+.sc-hier-team.fleet-hierarchy-tree-row-depth-4,
+.sc-hier-team.fleet-hierarchy-tree-row-depth-5 {
+    padding-left: 36px !important;
+}
+
+.sc-hier-team.fleet-hierarchy-tree-row-depth-0 {
+    padding-left: 0 !important;
+}
+
+.sc-hier-pair-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sc-hier-pair-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--text-muted);
+}
+
+.sc-hier-pair-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-hier-pair-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    color: var(--text-dim);
+}
+
+.sc-hier-pair-line.is-missing,
+.sc-hier-pair-line.is-missing .sc-hier-pair-sub {
+    color: var(--pending);
+}
+
+.sc-hier-status-tag {
+    flex-shrink: 0;
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+}
+
+.sc-hier-status-tag.is-free {
+    color: var(--complete);
+    background: var(--complete-bg);
+    border-color: var(--complete-border);
+}
+
+/* ── 9b-2 Section spacing: a tab with one section has no section bar; 16px all round, 12px below a sub-header ── */
+.sc-tab-section {
+    padding: 16px;
+}
+
+.sc-tab-section > .space-y-3 > * + * {
+    margin-top: 12px;
+}
+
+.sc-tab-form {
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* ── 9b-2 Tracking page settings (shared settings form + sticky preview) ─────────────────────────────────────── */
+.sc-url-field {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+body .sc-unit-input.sc-url-input {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+body .sc-unit-input.sc-url-input .sc-unit-input-addon.is-prefix {
+    order: -1;
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-left: 1px solid var(--border-bright);
+    border-right: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+}
+
+body .sc-unit-input.sc-url-input .form-input {
+    flex: 1;
+    min-width: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.sc-url-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.sc-url-status {
+    min-height: 18px;
+    margin-top: 6px;
+    font-size: 12.5px;
+}
+
+.sc-url-status.is-ok {
+    color: var(--complete);
+}
+
+.sc-url-status.is-bad {
+    color: var(--over);
+}
+
+.sc-url-status .is-muted {
+    color: var(--text-muted);
+}
+
+.sc-color-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sc-color-swatch {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 34px;
+    padding: 2px;
+    cursor: pointer;
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+}
+
+body .form-input.sc-color-hex {
+    width: 110px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-transform: uppercase;
+}
+
+.sc-contrast-tag {
+    flex-shrink: 0;
+    padding: 0 7px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+
+.sc-contrast-tag.is-ok {
+    color: var(--complete);
+    background: var(--complete-bg);
+    border-color: var(--complete-border);
+}
+
+.sc-contrast-tag.is-low {
+    color: var(--pending);
+    background: var(--pending-bg);
+    border-color: var(--pending-border);
+}
+
+.sc-check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px 12px;
+}
+
+.sc-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text);
+}
+
+.sc-check input {
+    accent-color: var(--accent);
+}
+
+.sc-settings-note {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.sc-settings-aside-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+}
+
+/* ── 9b-2 Radar (docs/ui-mockups/radar.png): header, health card, tiles, decisions, chips, views, rows ───────── */
+body[data-theme] .fleet-ops-radar-body {
+    max-width: none;
+}
+
+.sc-radar-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 14px 20px;
+}
+
+.sc-radar-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.sc-radar-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-top: 2px;
+}
+
+.sc-radar-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.sc-radar-summary,
+.sc-radar-muted {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.sc-radar-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sc-radar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 260px;
+    margin: 0;
+}
+
+.sc-radar-search > .ph-icon,
+.sc-radar-search > svg {
+    position: absolute;
+    left: 10px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+body[data-theme] .sc-radar-search .form-input {
+    width: 100%;
+    height: 34px;
+    padding-left: 32px;
+    padding-right: 30px;
+}
+
+.sc-radar-search kbd {
+    position: absolute;
+    right: 8px;
+    padding: 0 5px;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 18px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+}
+
+.sc-header-btn.is-spinning .ph-icon,
+.sc-header-btn.is-spinning svg {
+    animation: sc-radar-spin 0.9s linear infinite;
+}
+
+@keyframes sc-radar-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* the briefing card: health | tiles | decisions */
+.sc-radar-brief {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) 380px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--sc-card-radius, 6px);
+}
+
+.sc-radar-brief.is-collapsed {
+    display: none;
+}
+
+.sc-radar-card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-radar-health {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border-right: 1px solid var(--border);
+}
+
+.sc-radar-ring {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 2px 0 0 6px;
+    --sc-ring: var(--complete);
+}
+
+.sc-radar-ring.is-warn {
+    --sc-ring: var(--pending);
+}
+
+.sc-radar-ring.is-bad {
+    --sc-ring: var(--over);
+}
+
+.sc-radar-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.sc-radar-ring circle {
+    fill: none;
+    stroke-width: 10;
+}
+
+.sc-radar-ring-track {
+    stroke: var(--surface-3);
+}
+
+.sc-radar-ring-value {
+    stroke: var(--sc-ring);
+    stroke-linecap: butt;
+}
+
+.sc-radar-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+body[data-theme] .sc-radar-ring-label .fleet-ops-radar-briefing-score-number {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+}
+
+.sc-radar-ring-of {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.sc-radar-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px;
+    border-right: 1px solid var(--border);
+}
+
+.sc-radar-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.sc-radar-tile.is-low {
+    border-color: var(--pending-border);
+    box-shadow: inset 3px 0 0 var(--pending);
+}
+
+.sc-radar-tile-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-dim);
+}
+
+body[data-theme] .sc-radar-tile-head .fleet-ops-radar-briefing-category-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.sc-radar-tile-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    min-width: 0;
+}
+
+body[data-theme] .sc-radar-tile-body .fleet-ops-radar-briefing-category-score {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+body[data-theme] .sc-radar-tile.is-low .fleet-ops-radar-briefing-category-score {
+    color: var(--pending);
+}
+
+.sc-radar-tile-link {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: left;
+    background: none;
+    border: 0;
+}
+
+.sc-radar-tile-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.sc-radar-decisions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px;
+}
+
+.sc-radar-decisions-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sc-radar-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+}
+
+.sc-radar-pager button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: var(--text-dim);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+}
+
+.sc-radar-pager button:hover:not(:disabled) {
+    background: var(--surface-2);
+}
+
+.sc-radar-pager button:disabled {
+    opacity: 0.35;
+}
+
+.sc-radar-decision {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.sc-radar-decision-tag {
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--text-dim);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+}
+
+.sc-radar-decision-tag::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 6px 1px 0;
+    vertical-align: middle;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.sc-radar-decision-tag.is-warning {
+    color: var(--pending);
+    background: var(--pending-bg);
+    border-color: var(--pending-border);
+}
+
+.sc-radar-decision-tag.is-critical {
+    color: var(--over);
+    background: color-mix(in srgb, var(--over) 10%, var(--surface));
+    border-color: color-mix(in srgb, var(--over) 35%, var(--surface));
+}
+
+.sc-radar-decision-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+}
+
+.sc-radar-decision-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-dim);
+}
+
+.sc-radar-decision-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.sc-radar-decision-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    padding: 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    background: none;
+    border: 0;
+}
+
+.sc-radar-decision-open:hover {
+    color: var(--accent);
+}
+
+@media (max-width: 1400px) {
+    .sc-radar-brief {
+        grid-template-columns: 200px minmax(0, 1fr);
+    }
+
+    .sc-radar-decisions {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--border);
+    }
+
+    .sc-radar-tiles {
+        border-right: 0;
+    }
+}
+
+/* quick filter chips: 30px, 4px corners; with items = --border-bright + orange count; zero = muted */
+body[data-theme] .fleet-ops-radar-pill {
+    height: 30px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+}
+
+body[data-theme] .fleet-ops-radar-pill .fleet-ops-radar-pill-count {
+    font-weight: 700;
+    color: var(--pending);
+}
+
+body[data-theme] .fleet-ops-radar-pill.is-empty:not(.is-active) {
+    color: var(--text-muted);
+    border-color: var(--border);
+}
+
+body[data-theme] .fleet-ops-radar-pill.is-empty:not(.is-active) .fleet-ops-radar-pill-count {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+body[data-theme] .fleet-ops-radar-pill.is-active {
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: var(--accent);
+}
+
+body[data-theme] .fleet-ops-radar-pill-dot {
+    background: var(--over);
+}
+
+/* saved views dropdown */
+.sc-radar-views {
+    position: relative;
+}
+
+.sc-radar-views-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+}
+
+.sc-radar-views-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 30;
+    min-width: 220px;
+    padding: 4px;
+}
+
+.sc-radar-view-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 !important;
+}
+
+.sc-radar-view-apply {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+}
+
+.sc-radar-view-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 4px;
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+}
+
+.sc-radar-view-delete:hover {
+    color: var(--over);
+    background: var(--surface-2);
+}
+
+.sc-radar-view-save {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+}
+
+/* rows */
+body[data-theme] .sc-radar-row {
+    grid-template-columns: 20px 96px 18px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+body[data-theme] .sc-radar-row:hover,
+body[data-theme] .sc-radar-row.is-focused {
+    background: var(--surface-2);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+body[data-theme] .sc-radar-row.is-selected {
+    background: var(--accent-bg);
+}
+
+body[data-theme] .sc-radar-row .fleet-ops-radar-row-chip {
+    width: 96px;
+}
+
+body[data-theme] .sc-radar-row .fleet-ops-radar-row-chip .status-badge,
+body[data-theme] .sc-radar-row .fleet-ops-radar-row-chip .status-badge > span {
+    width: 100%;
+}
+
+body[data-theme] .sc-radar-row .fleet-ops-radar-row-chip .status-badge > span {
+    justify-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* priority signal bars: 1 (info) / 2 (warning) / 3 (critical) */
+body[data-theme] .sc-radar-signal {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    width: 14px;
+    height: 14px;
+    background: none;
+    border-radius: 0;
+}
+
+.sc-radar-signal i {
+    display: block;
+    width: 3px;
+    background: var(--border-bright);
+    border-radius: 1px;
+}
+
+.sc-radar-signal i:nth-child(1) {
+    height: 5px;
+}
+
+.sc-radar-signal i:nth-child(2) {
+    height: 9px;
+}
+
+.sc-radar-signal i:nth-child(3) {
+    height: 13px;
+}
+
+.sc-radar-signal.is-info i:nth-child(1) {
+    background: var(--text-dim);
+}
+
+.sc-radar-signal.is-warning i:nth-child(-n + 2) {
+    background: var(--pending);
+}
+
+.sc-radar-signal.is-critical i {
+    background: var(--over);
+}
+
+body[data-theme] .sc-radar-row .fleet-ops-radar-row-main {
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 3px;
+    min-width: 0;
+}
+
+body[data-theme] .sc-radar-row .fleet-ops-radar-row-title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-radar-row-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+body[data-theme] .sc-radar-rail {
+    gap: 4px;
+}
+
+body[data-theme] .sc-radar-rail .sc-radar-rail-btn,
+body[data-theme] .sc-radar-rail .btn-wrapper > .btn.sc-radar-rail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+
+body[data-theme] .sc-radar-rail .btn-wrapper {
+    height: 30px;
+}
+
+body[data-theme] .sc-radar-rail .sc-radar-rail-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* ── 9b-2 one-section rule on pages: a tab whose only section is this panel drops the section bar (order-config) ─ */
+body[data-theme] .sc-panel-headless > .next-content-panel-container > .next-content-panel > .next-content-panel-header {
+    display: none;
+}
+
+body[data-theme] .sc-panel-headless > .next-content-panel-container > .next-content-panel > .next-content-panel-body {
+    border-top: 0;
+    padding-top: 16px;
+}
+
+/* ── 9b-2 Activity flow (docs/ui-mockups/flow.png, GitHub Actions style): white 6px cards with a 1px border on a light
+   dotted canvas, 2px light grey right-angle connectors with hollow end dots, no arrowheads, no coloured lines ───── */
+body[data-theme] .oc-flow-canvas {
+    background-color: var(--bg);
+    background-image: radial-gradient(color-mix(in srgb, var(--text-muted) 35%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border-color: var(--border);
+}
+
+body[data-theme] .flow-activity,
+body[data-theme] .flow-activity--start,
+body[data-theme] .flow-activity--complete,
+body[data-theme] .flow-activity--end {
+    fill: var(--surface);
+    stroke: var(--border-bright);
+    stroke-width: 1;
+    filter: none;
+}
+
+body[data-theme] .joint-type-fleetbase-activity:hover .flow-activity {
+    stroke: var(--accent);
+}
+
+body[data-theme] .flow-activity-status {
+    fill: var(--text);
+}
+
+body[data-theme] .flow-activity-meta {
+    fill: var(--text-muted);
+}
+
+/* the role shows in the tile only (no tinted cards): start = accent, complete = green, other ends = red */
+body[data-theme] .flow-activity-tile {
+    fill: var(--surface-2);
+}
+
+body[data-theme] .flow-activity-tile-icon {
+    stroke: var(--text-dim);
+}
+
+body[data-theme] .flow-activity-tile--start {
+    fill: var(--accent-bg);
+}
+
+body[data-theme] .flow-activity-tile-icon--start {
+    stroke: var(--accent);
+}
+
+body[data-theme] .flow-activity-tile--complete {
+    fill: var(--complete-bg);
+}
+
+body[data-theme] .flow-activity-tile-icon--complete {
+    stroke: var(--complete);
+}
+
+body[data-theme] .flow-activity-tile--end {
+    fill: color-mix(in srgb, var(--over) 10%, var(--surface));
+}
+
+body[data-theme] .flow-activity-tile-icon--end {
+    stroke: var(--over);
+}
+
+body[data-theme] .flow-activity-link {
+    stroke: color-mix(in srgb, var(--text-muted) 45%, var(--surface));
+}
+
+body[data-theme] .flow-activity-link-dot {
+    fill: var(--surface);
+    stroke: color-mix(in srgb, var(--text-muted) 70%, var(--surface));
+}
+
+body[data-theme] .flow-activity-link-label {
+    fill: var(--surface);
+    stroke: var(--border);
+}
+
+/* ── 9b-2 Order progress flow (order drawer → กิจกรรม; docs/ui-mockups/flow.png) ─────────────────────────────────── */
+.sc-flow-canvas {
+    overflow-x: auto;
+    padding: 28px 20px;
+    background-color: var(--bg);
+    background-image: radial-gradient(color-mix(in srgb, var(--text-muted) 35%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.sc-flow-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+}
+
+.sc-flow-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    max-width: 260px;
+    padding: 4px 0;
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+}
+
+.sc-flow-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+}
+
+.sc-flow-step + .sc-flow-step {
+    border-top: 1px solid var(--border);
+}
+
+.sc-flow-icon {
+    display: inline-flex;
+    flex: 0 0 16px;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 50%;
+}
+
+.sc-flow-icon.is-done {
+    color: #ffffff;
+    background: var(--complete);
+    border-color: var(--complete);
+}
+
+.sc-flow-icon.is-current {
+    border-color: var(--pending);
+    border-right-color: transparent;
+    animation: sc-radar-spin 0.9s linear infinite;
+}
+
+.sc-flow-icon.is-skipped {
+    border: 0;
+}
+
+.sc-flow-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.sc-flow-step.is-skipped .sc-flow-name,
+.sc-flow-step.is-pending .sc-flow-name {
+    color: var(--text-dim);
+}
+
+.sc-flow-hint {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* connector: 2px light grey line with a hollow dot at both ends, no arrowhead */
+.sc-flow-link {
+    position: relative;
+    flex: 0 0 34px;
+    height: 2px;
+    background: color-mix(in srgb, var(--text-muted) 45%, var(--surface));
+}
+
+.sc-flow-link::before,
+.sc-flow-link::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--surface);
+    border: 2px solid color-mix(in srgb, var(--text-muted) 70%, var(--surface));
+    border-radius: 50%;
+    transform: translateY(-50%);
+}
+
+.sc-flow-link::before {
+    left: -4px;
+}
+
+.sc-flow-link::after {
+    right: -4px;
+}
+
+.sc-flow-loading {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sc-flow-icon.is-current {
+        animation: none;
+    }
+}
+
+/* 9b-2 shot fix: pairs fit the 220px sidebar — indent-aware width, status as a dot (text in tooltip / sr-only),
+   team names wrap instead of "คลอ..." */
+.fleet-ops-operations-monitor-list .sc-ops-pair {
+    box-sizing: border-box;
+    width: calc(100% - 22px) !important;
+    min-width: 0;
+    margin-right: 0;
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-2 {
+    width: calc(100% - 36px) !important;
+}
+
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-3,
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-4,
+.fleet-ops-operations-monitor-list .sc-ops-pair.fleet-ops-operations-monitor-row-depth-5 {
+    width: calc(100% - 50px) !important;
+}
+
+.sc-ops-status--dot {
+    padding: 4px;
+}
+
+.sc-ops-team-title {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+
+.sc-ops-team-title .sc-ops-name.sc-ops-name-clamp {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    -webkit-line-clamp: unset;
+    display: inline;
+}
+
+/* order-config: the headless lone section has no box either */
+body[data-theme] .next-content-panel-wrapper.sc-panel-headless .next-content-panel-container,
+body[data-theme] .next-content-panel-wrapper.sc-panel-headless .next-content-panel {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent;
+}

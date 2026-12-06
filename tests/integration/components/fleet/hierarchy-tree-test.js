@@ -36,7 +36,7 @@ module('Integration | Component | fleet/hierarchy-tree', function (hooks) {
             vehicles_count: 2,
             vehicles_online_count: 1,
             drivers: [
-                { id: 'driver_1', name: 'Ari Driver', online: true, vehicle_name: 'Van 11' },
+                { id: 'driver_1', name: 'Ari Driver', online: true, status: 'available', vehicle_uuid: 'vehicle_1', vehicle_name: 'Van 11' },
                 { id: 'driver_2', name: 'Bo Driver', online: false, status: 'standby' },
             ],
             vehicles: [
@@ -64,8 +64,9 @@ module('Integration | Component | fleet/hierarchy-tree', function (hooks) {
 
         assert.dom('[data-test-fleet-hierarchy-tree]').exists();
         assert.dom('[data-test-fleet-hierarchy-row="fleet"]').exists({ count: 2 });
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').exists({ count: 3 });
-        assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').exists({ count: 3 });
+        // 9b-2: one block per driver (with the vehicle they drive) + team vehicles nobody drives
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 3 });
+        assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').exists({ count: 2 });
         assert.dom().includesText('Central Fleet');
         assert.dom().includesText('North Subfleet');
         assert.dom().includesText('Ari Driver');
@@ -75,16 +76,16 @@ module('Integration | Component | fleet/hierarchy-tree', function (hooks) {
     test('it collapses and expands fleet nodes', async function (assert) {
         await render(hbs`<Fleet::HierarchyTree @fleet={{this.fleet}} />`);
 
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').exists({ count: 3 });
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 3 });
 
         await click('[data-test-fleet-hierarchy-row="fleet"] button');
 
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').doesNotExist();
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').doesNotExist();
         assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').doesNotExist();
 
         await click('[data-test-fleet-hierarchy-row="fleet"] button');
 
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').exists({ count: 3 });
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 3 });
     });
 
     test('it uses a single icon-only control to expand and collapse all fleet nodes', async function (assert) {
@@ -121,13 +122,18 @@ module('Integration | Component | fleet/hierarchy-tree', function (hooks) {
 
         await click('[data-test-fleet-hierarchy-filter="drivers"]');
 
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').exists({ count: 3 });
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 3 });
         assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').doesNotExist();
+
+        await click('[data-test-fleet-hierarchy-filter="vehicles"]');
+
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 1 }, 'only the driver who has a vehicle');
+        assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').exists({ count: 2 });
 
         await click('[data-test-fleet-hierarchy-filter="online"]');
 
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').exists({ count: 2 });
-        assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').exists({ count: 1 });
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 2 });
+        assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').doesNotExist();
         assert.dom().doesNotIncludeText('Bo Driver');
         assert.dom().doesNotIncludeText('Truck 12');
     });
@@ -175,9 +181,25 @@ module('Integration | Component | fleet/hierarchy-tree', function (hooks) {
                 ['vehicle', { fleet: 'fleet_with_counts', limit: -1 }],
             ]
         );
-        assert.dom('[data-test-fleet-hierarchy-row="driver"]').exists({ count: 1 });
+        assert.dom('[data-test-fleet-hierarchy-row="pair"]').exists({ count: 1 });
         assert.dom('[data-test-fleet-hierarchy-row="vehicle"]').exists({ count: 1 });
         assert.dom().includesText('Loaded Driver');
         assert.dom().includesText('Loaded Vehicle');
+    });
+
+    test('9b-2: pairs, team sub-line + pair badge, readable status, no internal ids', async function (assert) {
+        await render(hbs`<Fleet::HierarchyTree @fleet={{this.fleet}} />`);
+
+        const ari = [...this.element.querySelectorAll('[data-test-fleet-hierarchy-row="pair"]')].find((row) => row.textContent.includes('Ari Driver'));
+        assert.dom(ari).includesText('Van 11', 'the driver and their vehicle share one block');
+        assert.dom(ari.querySelector('[data-test-fleet-hierarchy-status]')).hasText('Available', 'status tag, not the raw value');
+        const bo = [...this.element.querySelectorAll('[data-test-fleet-hierarchy-row="pair"]')].find((row) => row.textContent.includes('Bo Driver'));
+        assert.dom(bo).includesText('No vehicle');
+
+        const sub = this.element.querySelector('[data-test-fleet-hierarchy-team-sub]');
+        assert.dom(sub).includesText('1/2 drivers online · 1/2 vehicles online · 1 sub-fleet');
+        assert.dom(this.element.querySelector('[data-test-fleet-hierarchy-pair-badge]')).hasText('1/2 pairs');
+        assert.dom().doesNotIncludeText('driver_1', 'internal ids stay out of the UI');
+        assert.dom().doesNotIncludeText('vehicle_2');
     });
 });

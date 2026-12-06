@@ -1,73 +1,48 @@
 {{!
   Order::ScheduleCard
-  Compact sidebar card used in the Scheduler's unscheduled-orders panel.
-  Layout: header row (checkbox + tracking + badge), then a 2-column grid
-  of label/value pairs so everything fits without line-breaking.
+  Order card for the Scheduler's unscheduled-orders column and the "กำหนดเวลาให้ <order>" modal
+  (9b-2, docs/ui-mockups/sched.png): 14px padding, 1px --border, 4px radius; header = checkbox, order id, fixed-width
+  status tag; detail rows 26px with icon + muted label left, value right (ellipsis); empty values muted.
 }}
-<div
-    class="order-schedule-card rounded border border-gray-200 dark:border-gray-700 overflow-hidden {{if @selected 'ring-2 ring-blue-500 border-blue-400 dark:border-blue-500'}}"
-    ...attributes
->
+<div class="order-schedule-card sc-sched-card {{if @selected 'is-selected'}}" ...attributes>
     {{! ── Header ─────────────────────────────────────────────────────── }}
-    <div class="flex items-center gap-1.5 px-2 py-1.5 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+    <div class="sc-sched-card-head {{@titleClass}}">
         {{#if @selectable}}
-            <input
-                type="checkbox"
-                class="form-checkbox h-3.5 w-3.5 rounded text-blue-600 border-gray-300 dark:border-gray-600 cursor-pointer flex-shrink-0"
-                checked={{@selected}}
-                {{on "click" @onSelect}}
-            />
+            <input type="checkbox" class="form-checkbox sc-sched-card-check" aria-label={{@order.tracking}} checked={{@selected}} {{on "click" @onSelect}} />
         {{/if}}
-        <a
-            href="javascript:;"
-            class="flex-1 min-w-0 truncate text-xs font-semibold text-gray-800 dark:text-gray-100 hover:text-blue-500 dark:hover:text-blue-400 {{@titleClass}}"
-            {{on "click" (fn this.onTitleClick @order)}}
-        >
+        <a href="javascript:;" class="sc-sched-card-id" {{on "click" (fn this.onTitleClick @order)}}>
             {{@order.tracking}}
         </a>
-        <div class="flex-shrink-0">
+        <div class="sc-sched-card-status">
             <Badge @status={{@order.status}} />
         </div>
     </div>
 
-    {{! ── Body — 2-column grid ───────────────────────────────────────── }}
-    <div class="{{@contentClass}} card-content bg-white dark:bg-gray-900 px-2 py-1.5">
-        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-xs">
+    {{! ── Detail rows ────────────────────────────────────────────────── }}
+    <dl class="sc-sched-card-rows {{@contentClass}}">
+        {{! Scheduled date }}
+        <div class="sc-sched-card-row">
+            <dt><FaIcon @icon="clock" @size="sm" />{{t "order.schedule-card.date"}}</dt>
+            <dd class={{unless @order.scheduled_at "is-empty"}}>{{n-a @order.scheduledAt (t "scheduler.not-scheduled")}}</dd>
+        </div>
 
-            {{! Scheduled date }}
-            <dt class="flex items-center gap-1 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                <FaIcon @icon="clock" @size="xs" class="w-3 text-center" />
-                {{t "order.schedule-card.date"}}
-            </dt>
-            <dd class="truncate text-right {{unless @order.scheduled_at 'text-gray-400 dark:text-gray-600'}}">
-                {{n-a @order.scheduledAt (t "scheduler.not-scheduled")}}
-            </dd>
+        {{! Created date }}
+        <div class="sc-sched-card-row">
+            <dt><FaIcon @icon="calendar" @size="sm" />{{t "order.schedule-card.date-created"}}</dt>
+            <dd>{{n-a @order.createdAtWithTime}}</dd>
+        </div>
 
-            {{! Created date }}
-            <dt class="flex items-center gap-1 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                <FaIcon @icon="calendar" @size="xs" class="w-3 text-center" />
-                {{t "order.schedule-card.date-created"}}
-            </dt>
-            <dd class="truncate text-right">
-                {{n-a @order.createdAtWithTime}}
-            </dd>
-
-            {{! Driver }}
-            <dt class="flex items-center gap-1 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                <FaIcon @icon="id-card-alt" @size="xs" class="w-3 text-center" />
-                {{t "order.schedule-card.driver-assigned"}}
-                {{#let (cannot "fleet-ops assign-driver-for order") as |unauthorized|}}
-                    <a href="javascript:;" class="text-blue-400 hover:text-blue-300 {{if unauthorized 'opacity-40 pointer-events-none'}}" {{on "click" this.startAssignDriver}}>
+        {{! Driver }}
+        <div class="sc-sched-card-row">
+            <dt>
+                <FaIcon @icon="user" @size="sm" />{{t "order.schedule-card.driver-assigned"}}
+                {{#unless (cannot "fleet-ops assign-driver-for order")}}
+                    <button type="button" class="sc-sched-card-edit" aria-label={{t "order.schedule-card.select-driver"}} {{on "click" this.startAssignDriver}}>
                         <FaIcon @icon="pen" @size="xs" />
-                    </a>
-                    {{#if unauthorized}}
-                        <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                            <InputInfo @text={{t "common.unauthorized"}} />
-                        </Attach::Tooltip>
-                    {{/if}}
-                {{/let}}
+                    </button>
+                {{/unless}}
             </dt>
-            <dd class="truncate text-right">
+            <dd class={{unless @order.driver_assigned "is-empty"}}>
                 {{#if this.isAssigningDriver}}
                     <ModelSelect
                         @modelName="driver"
@@ -85,44 +60,32 @@
                     >
                         <SelectOption::Driver @option={{model}} />
                     </ModelSelect>
+                {{else if @order.driver_assigned}}
+                    <a href="javascript:;" {{on "click" (fn this.onClickDriver @order.driver_assigned)}}>{{@order.driver_assigned.name}}</a>
                 {{else}}
-                    <a
-                        href="javascript:;"
-                        disabled={{not @order.driver_assigned}}
-                        class="truncate {{unless @order.driver_assigned 'text-gray-400 dark:text-gray-600'}}"
-                        {{on "click" (fn this.onClickDriver @order.driver_assigned)}}
-                    >
-                        {{n-a @order.driver_assigned.name (t "order.schedule-card.no-driver")}}
-                    </a>
+                    {{t "order.schedule-card.no-driver"}}
                 {{/if}}
             </dd>
+        </div>
 
-            {{! Vehicle }}
-            <dt class="flex items-center gap-1 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                <FaIcon @icon="truck" @size="xs" class="w-3 text-center" />
-                {{t "order.schedule-card.vehicle-assigned"}}
-            </dt>
-            <dd class="truncate text-right">
-                {{#if @order.vehicle_assigned}}
-                    <a href="javascript:;" class="truncate" {{on "click" (fn this.onClickVehicle @order.vehicle_assigned)}}>{{@order.vehicle_assigned.display_name}}</a>
-                {{else if @order.driver_assigned.vehicle}}
-                    <a href="javascript:;" class="truncate" {{on "click" (fn this.onClickVehicle @order.driver_assigned.vehicle)}}>{{@order.driver_assigned.vehicle_name}}</a>
-                {{else}}
-                    <span class="text-gray-400 dark:text-gray-600">{{t "order.schedule-card.no-vehicle"}}</span>
-                {{/if}}
-            </dd>
+        {{! Vehicle }}
+        <div class="sc-sched-card-row">
+            <dt><FaIcon @icon="truck" @size="sm" />{{t "order.schedule-card.vehicle-assigned"}}</dt>
+            {{#if @order.vehicle_assigned}}
+                <dd><a href="javascript:;" {{on "click" (fn this.onClickVehicle @order.vehicle_assigned)}}>{{@order.vehicle_assigned.display_name}}</a></dd>
+            {{else if @order.driver_assigned.vehicle}}
+                <dd><a href="javascript:;" {{on "click" (fn this.onClickVehicle @order.driver_assigned.vehicle)}}>{{@order.driver_assigned.vehicle_name}}</a></dd>
+            {{else}}
+                <dd class="is-empty">{{t "order.schedule-card.no-vehicle"}}</dd>
+            {{/if}}
+        </div>
 
-            {{! Destination }}
-            <dt class="flex items-center gap-1 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                <FaIcon @icon="location-dot" @size="xs" class="w-3 text-center" />
-                {{t "order.schedule-card.destination"}}
-            </dt>
-            <dd class="truncate text-right">
-                {{n-a (or @order.dropoffName @order.pickupName)}}
-            </dd>
-
-        </dl>
-    </div>
+        {{! Destination }}
+        <div class="sc-sched-card-row">
+            <dt><FaIcon @icon="map-pin" @size="sm" />{{t "order.schedule-card.destination"}}</dt>
+            <dd class={{unless (or @order.dropoffName @order.pickupName) "is-empty"}}>{{n-a (or @order.dropoffName @order.pickupName)}}</dd>
+        </div>
+    </dl>
 
     {{yield}}
 </div>

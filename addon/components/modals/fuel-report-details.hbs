@@ -27,7 +27,7 @@
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "common.date-created"}}</div>
-                <div class="field-value">{{@options.fuelReport.createdAtShort}}</div>
+                <div class="field-value">{{format-table-date @options.fuelReport.created_at dateOnly=true}}</div>
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "common.coordinates"}}</div>

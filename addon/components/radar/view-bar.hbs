@@ -1,27 +1,63 @@
-<div class="fleet-ops-radar-view-bar" data-test-radar-view-bar>
+{{! 9b-2: status tabs left; saved views → one "มุมมอง: <name> ▾" dropdown with บันทึกมุมมอง inside }}
+<div class="fleet-ops-radar-view-bar sc-radar-view-bar" data-test-radar-view-bar>
     <div class="fleet-ops-radar-tabs" role="tablist">
         {{#each this.tabs as |tab|}}
-            <button type="button" role="tab" class="fleet-ops-radar-tab {{if (eq @status tab.key) 'is-active'}}" aria-selected={{if (eq @status tab.key) "true" "false"}} {{on "click" (fn @onSetStatus tab.key)}} data-test-radar-tab={{tab.key}}>
+            <button
+                type="button"
+                role="tab"
+                class="fleet-ops-radar-tab {{if (eq @status tab.key) 'is-active'}}"
+                aria-selected={{if (eq @status tab.key) "true" "false"}}
+                {{on "click" (fn @onSetStatus tab.key)}}
+                data-test-radar-tab={{tab.key}}
+            >
                 <span>{{tab.label}}</span>
                 {{#if tab.hasCount}}<span class="fleet-ops-radar-tab-count">{{tab.count}}</span>{{/if}}
             </button>
         {{/each}}
     </div>
-    <div class="fleet-ops-radar-view-bar-right">
-        <span class="fleet-ops-radar-view-bar-label">{{t "radar.saved-views.title"}}</span>
-        {{#each @views as |savedView|}}
-            <span class="fleet-ops-radar-saved-view {{if (eq @activeView.id savedView.id) 'is-active'}}" data-test-radar-view-item={{savedView.id}}>
-                <button type="button" class="fleet-ops-radar-saved-view-apply" {{on "click" (fn @onApplyView savedView)}} data-test-radar-view-apply={{savedView.id}}>{{savedView.label}}</button>
-                {{#unless savedView.isDefault}}
-                    <button type="button" class="fleet-ops-radar-saved-view-delete" title={{t "radar.saved-views.delete"}} aria-label={{t "radar.saved-views.delete"}} {{on "click" (fn @onDeleteView savedView)}} data-test-radar-view-delete={{savedView.id}}>
-                        <FaIcon @icon="xmark" />
-                    </button>
-                {{/unless}}
-            </span>
-        {{/each}}
-        <button type="button" class="fleet-ops-radar-saved-view fleet-ops-radar-saved-view-save" {{on "click" @onSaveView}} data-test-radar-view-save>
-            <FaIcon @icon="plus" class="fleet-ops-radar-pill-clear" />
-            <span>{{t "radar.saved-views.save-current"}}</span>
+    <div class="sc-radar-views" {{on "focusout" this.onFocusOut}} {{on "keydown" this.onKeyDown}}>
+        <button
+            type="button"
+            class="btn btn-default sc-radar-views-trigger"
+            aria-haspopup="menu"
+            aria-expanded={{if this.isOpen "true" "false"}}
+            {{on "click" this.toggle}}
+            data-test-radar-views-trigger
+        >
+            <span>{{t "radar.saved-views.current" name=this.currentLabel}}</span>
+            <PhIcon @name="caret-down" @size="14" />
         </button>
+        {{#if this.isOpen}}
+            <div class="next-dd-menu sc-radar-views-menu" role="menu" data-test-radar-views-menu>
+                {{#each @views as |savedView|}}
+                    <div role="group" class="next-dd-item sc-radar-view-item {{if (eq @activeView.id savedView.id) 'active is-active'}}" data-test-radar-view-item={{savedView.id}}>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            class="sc-radar-view-apply"
+                            {{on "click" (fn this.apply savedView)}}
+                            data-test-radar-view-apply={{savedView.id}}
+                        >{{savedView.label}}</button>
+                        {{#unless savedView.isDefault}}
+                            <button
+                                type="button"
+                                class="sc-radar-view-delete"
+                                data-sc-tooltip={{t "radar.saved-views.delete"}}
+                                aria-label={{t "radar.saved-views.delete"}}
+                                {{on "click" (fn this.remove savedView)}}
+                                data-test-radar-view-delete={{savedView.id}}
+                            >
+                                <PhIcon @name="x" @size="12" />
+                            </button>
+                        {{/unless}}
+                    </div>
+                {{/each}}
+                <div class="next-dd-menu-seperator"></div>
+                <button type="button" role="menuitem" class="next-dd-item sc-radar-view-save" {{on "click" this.save}} data-test-radar-view-save>
+                    <PhIcon @name="plus" @size="14" />
+                    <span>{{t "radar.saved-views.save-current"}}</span>
+                </button>
+            </div>
+        {{/if}}
     </div>
 </div>

@@ -1,11 +1,11 @@
-<div class="fleet-ops-radar-decision is-{{@decision.severity}}" data-test-radar-decision={{@decision.key}}>
-    <div class="fleet-ops-radar-decision-head">
-        <Badge @status={{this.severityStatus}} @text={{concat @decision.severity " · " @decision.category}} @hideStatusDot={{true}} @disableHumanize={{true}} />
-        <span class="fleet-ops-radar-decision-title">{{@decision.title}}</span>
-        {{#if @decision.subtitle}}<span class="fleet-ops-radar-row-meta">{{@decision.subtitle}}</span>{{/if}}
-    </div>
-    {{#if @decision.reasoning.length}}
-        <p class="fleet-ops-radar-decision-reasoning" data-test-radar-decision-reasoning>
+{{! 9b-2 radar.png: status tag, Thai title + description, primary action, ไว้ทีหลัง (secondary), ดูรายละเอียด link right; no tint }}
+<div class="sc-radar-decision is-{{@decision.severity}}" data-test-radar-decision={{@decision.key}}>
+    <span class="sc-radar-decision-tag is-{{@decision.severity}}" data-test-radar-decision-tag>{{this.tag}}</span>
+    <div class="sc-radar-decision-title" data-test-radar-decision-title>{{this.title}}</div>
+    {{#if this.description}}
+        <p class="sc-radar-decision-text" data-test-radar-decision-reasoning>{{this.description}}</p>
+    {{else if @decision.reasoning.length}}
+        <p class="sc-radar-decision-text" data-test-radar-decision-reasoning>
             {{#each @decision.reasoning as |segment|}}
                 {{#if segment.route}}
                     <button type="button" class="fleet-ops-radar-briefing-link" {{on "click" (fn @onOpenRecord segment)}}>{{segment.text}}</button>
@@ -15,14 +15,29 @@
             {{/each}}
         </p>
     {{/if}}
-    <div class="fleet-ops-radar-decision-actions">
-        <Button @type="primary" @size="xs" @text={{@decision.confirm.label}} @isLoading={{@isBusy}} @onClick={{fn @onConfirm @decision @decision.confirm}} data-test-radar-decision-confirm />
-        {{#each @decision.alternatives as |alternative|}}
-            <Button @size="xs" @text={{alternative.label}} @disabled={{@isBusy}} @onClick={{fn @onAlternative @decision alternative}} data-test-radar-decision-alternative={{alternative.action}} />
+    <div class="sc-radar-decision-actions">
+        <Button
+            @type="primary"
+            @icon={{this.confirmIcon}}
+            @text={{this.confirmLabel}}
+            @isLoading={{@isBusy}}
+            @onClick={{fn @onConfirm @decision @decision.confirm}}
+            data-test-radar-decision-confirm
+        />
+        {{#each this.alternatives as |alternative|}}
+            <Button
+                @text={{alternative.text}}
+                @disabled={{@isBusy}}
+                @onClick={{fn @onAlternative @decision alternative.call}}
+                data-test-radar-decision-alternative={{alternative.call.action}}
+            />
         {{/each}}
-        <button type="button" class="fleet-ops-radar-briefing-link" disabled={{@isBusy}} {{on "click" (fn @onDismiss @decision)}} data-test-radar-decision-dismiss>{{t "radar.briefing.not-now"}}</button>
+        <Button @text={{t "radar.briefing.not-now"}} @disabled={{@isBusy}} @onClick={{fn @onDismiss @decision}} data-test-radar-decision-dismiss />
         {{#if @decision.record}}
-            <button type="button" class="fleet-ops-radar-briefing-link ml-auto" {{on "click" (fn @onOpenRecord @decision.record)}} data-test-radar-decision-open>{{t "radar.briefing.open-record"}} <FaIcon @icon="arrow-up-right-from-square" /></button>
+            <button type="button" class="sc-radar-decision-open" {{on "click" (fn @onOpenRecord @decision.record)}} data-test-radar-decision-open>
+                {{t "radar.briefing.view-details"}}
+                <PhIcon @name="arrow-square-out" @size="14" />
+            </button>
         {{/if}}
     </div>
 </div>

@@ -248,6 +248,8 @@ export default class ManagementVehiclesIndexController extends Controller {
                 resizable: true,
                 sortable: true,
                 filterable: true,
+                // 9b round-A leftover: the system id (vehicle_…) is not shown by default; the column picker still has it
+                hidden: true,
                 filterComponent: 'filter/string',
             },
             {

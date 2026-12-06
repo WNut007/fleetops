@@ -453,8 +453,8 @@ export default class OrderConfigManagerActivityFlowComponent extends Component {
             'fleetbase.Activity',
             {
                 attrs: {
-                    body: { width: 'calc(w)', height: 'calc(h)', rx: 12, ry: 12 },
-                    tile: { x: 12, y: 'calc(0.5*h-16)', width: 32, height: 32, rx: 9, ry: 9 },
+                    body: { width: 'calc(w)', height: 'calc(h)', rx: 6, ry: 6 },
+                    tile: { x: 12, y: 'calc(0.5*h-16)', width: 32, height: 32, rx: 4, ry: 4 },
                     tileIcon: { transform: 'translate(20, 24) scale(0.67)' },
                     status: { x: 54, y: 'calc(0.5*h-4)', fontSize: 13, fontWeight: 600, textVerticalAnchor: 'middle' },
                     meta: { x: 54, y: 'calc(0.5*h+13)', fontSize: 11, textVerticalAnchor: 'middle' },
@@ -805,7 +805,8 @@ export default class OrderConfigManagerActivityFlowComponent extends Component {
     }
 
     /**
-     * A connector from a step to one it leads to: a smooth curve with an arrowhead, labelled "or"
+     * A connector from a step to one it leads to (9b-2 flow.png, GitHub Actions style): a 2px light grey line, right-angle
+     * routing with rounded bends, a small hollow dot at both ends and no arrowhead; labelled "or"
      * when it's the second (or later) way out of the step.
      */
     createLink(parentActivity, childActivity) {
@@ -814,13 +815,15 @@ export default class OrderConfigManagerActivityFlowComponent extends Component {
         return new joint.shapes.standard.Link({
             source: { id: parentActivity.get('id'), anchor: { name: 'right' } },
             target: { id: childActivity.get('id'), anchor: { name: 'left' } },
-            connector: { name: 'smooth' },
+            router: { name: 'rightAngle', args: { margin: 18 } },
+            connector: { name: 'rounded', args: { radius: 8 } },
             attrs: {
                 line: {
                     class: 'flow-activity-link',
-                    stroke: '#64748b',
-                    strokeWidth: 1.6,
-                    targetMarker: { type: 'path', d: 'M 9 -4.5 L 0 0 L 9 4.5', fill: 'none', 'stroke-width': 1.6 },
+                    stroke: '#c4cbd4',
+                    strokeWidth: 2,
+                    sourceMarker: { type: 'circle', r: 3.5, class: 'flow-activity-link-dot', 'stroke-width': 2 },
+                    targetMarker: { type: 'circle', r: 3.5, class: 'flow-activity-link-dot', 'stroke-width': 2 },
                 },
             },
             labels: isBranch

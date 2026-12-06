@@ -17,7 +17,7 @@
                                     </ClickToCopy>
                                     <div class="flex flex-row">
                                         <div class="text-sm font-semibold mr-1">{{t "fleetops-ui.components.order-tracking-lookup.date-created"}}</div>
-                                        <div class="text-sm">{{order.createdAtShort}}</div>
+                                        <div class="text-sm">{{format-table-date order.created_at dateOnly=true}}</div>
                                     </div>
                                 </div>
                                 <div>
@@ -151,7 +151,7 @@
                                         <div class="activity-detail">
                                             <div class="flex flex-row space-x-1">
                                                 <h3 class="font-semibold text-sm">{{trackingStatus.status}}</h3>
-                                                <div class="text-sm">{{trackingStatus.createdAtShortWithTime}}</div>
+                                                <div class="text-sm">{{format-table-date trackingStatus.created_at}}</div>
                                             </div>
                                             <div class="text-sm">{{n-a trackingStatus.details}}</div>
                                         </div>

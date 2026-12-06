@@ -262,22 +262,160 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
         return Number(fleet?.vehicles_count ?? fleet?.vehicle_count ?? this.fleetVehicles(fleet).length ?? 0);
     }
 
+    /**
+     * Team sub-line (9b-2 fleetpair.png): what the team has or misses — "1 คู่", or
+     * "1 คนขับไม่มีรถ · 1 รถไม่มีคนขับ". Counts come from the pairs below.
+     */
     @action fleetSubtitle(fleet) {
-        return this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.value-drivers-value2-vehicles', {
-            value: this.fleetDriverCount(fleet),
-            value2: this.fleetVehicleCount(fleet),
-        });
+        const { pairs, driversWithoutVehicle, vehiclesWithoutDriver } = this.fleetMembers(fleet);
+        const full = pairs.filter((member) => member.vehicle).length;
+        const parts = [];
+        if (full) parts.push(this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.pairs-count', { count: full }));
+        if (driversWithoutVehicle) parts.push(this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.drivers-without-vehicle', { count: driversWithoutVehicle }));
+        if (vehiclesWithoutDriver) parts.push(this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.vehicles-without-driver', { count: vehiclesWithoutDriver }));
+        if (!parts.length) parts.push(this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.no-members'));
+        return parts.join(' · ');
     }
 
-    /** Team online badge: online members (drivers + vehicles) out of all members, e.g. "2/2". */
+    /** Team badge: online pairs out of all pairs (one pair per driver), e.g. "1/1 คู่"; green only when all are online. */
     @action fleetOnlineBadge(fleet) {
-        const drivers = this.fleetDrivers(fleet);
-        const vehicles = this.fleetVehicles(fleet);
-        const total = this.fleetDriverCount(fleet) + this.fleetVehicleCount(fleet);
-        const online =
-            Number(fleet?.drivers_online_count ?? drivers.filter((driver) => driver.online).length) +
-            Number(fleet?.vehicles_online_count ?? vehicles.filter((vehicle) => vehicle.online).length);
-        return { online, total, label: `${online}/${total}`, anyOnline: online > 0 };
+        const { pairs } = this.fleetMembers(fleet);
+        const online = pairs.filter((member) => member.online).length;
+        const total = pairs.length;
+        return {
+            online,
+            total,
+            label: this.intl.t('fleetops-ui.js.components.layout.fleet-ops-sidebar.operations-monitor.pair-badge', { online, total }),
+            anyOnline: online > 0,
+            allOnline: total > 0 && online === total,
+        };
+    }
+
+    /** True when more than one team in the organisation has this name (shown as "ชื่อซ้ำ", nothing is renamed). */
+    @action isDuplicateFleetName(fleet) {
+        const name = this.fleetNameKey(fleet);
+        return Boolean(name) && (this.fleetNameCounts.get(name) ?? 0) > 1;
+    }
+
+    fleetNameKey(fleet) {
+        return String(fleet?.name ?? '')
+            .trim()
+            .toLowerCase();
+    }
+
+    @cached
+    get fleetNameCounts() {
+        const counts = new Map();
+        const walk = (fleets) =>
+            this.resourceArray(fleets).forEach((fleet) => {
+                const name = this.fleetNameKey(fleet);
+                if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+                walk(this.fleetSubfleets(fleet));
+            });
+        walk(this.fleets);
+        return counts;
+    }
+
+    /** The vehicle a driver drives: the driver's own vehicle_uuid (no DB change), else an embedded vehicle. */
+    driverVehicleId(driver) {
+        const read = (key) => (typeof driver?.get === 'function' ? driver.get(key) : driver?.[key]);
+        return read('vehicle_uuid') ?? read('vehicle_id') ?? read('vehicle')?.id ?? null;
+    }
+
+    /** vehicle id → the driver who drives it, over every loaded driver (a team vehicle may be driven from another team). */
+    @cached
+    get driverByVehicleId() {
+        const map = new Map();
+        this.resourceArray(this.fallbackDrivers).forEach((driver) => {
+            const vehicleId = this.driverVehicleId(driver);
+            if (!vehicleId) return;
+            const vehicle = this.vehicleById.get(String(vehicleId));
+            [String(vehicleId), ...(vehicle ? this.resourceIdentifiers(vehicle) : [])].forEach((id) => map.set(id, driver));
+        });
+        return map;
+    }
+
+    /**
+     * A team's members as driver + vehicle pairs, in display order: online pairs, offline pairs, drivers without a
+     * vehicle, then team vehicles nobody drives. Each pair: { driver, vehicle|null, online } (online = the driver app).
+     */
+    fleetMembers(fleet) {
+        const key = this.fleetKey(fleet);
+        const cache = this.fleetMemberCache;
+        if (key && cache.has(key)) return cache.get(key);
+        const members = this.computeFleetMembers(fleet);
+        if (key) cache.set(key, members);
+        return members;
+    }
+
+    /** Fresh per change of the loaded drivers / vehicles / fleets (the getter reads them, so @cached tracks them). */
+    @cached
+    get fleetMemberCache() {
+        void [this.fallbackDrivers, this.fallbackVehicles, this.fallbackFleets];
+        return new Map();
+    }
+
+    computeFleetMembers(fleet) {
+        const teamVehicles = this.fleetVehicles(fleet);
+        const seenVehicles = new Set();
+        const seenDrivers = new Set();
+        const byName = (a, b) => String(this.displayName(a.driver ?? a.vehicle) ?? '').localeCompare(String(this.displayName(b.driver ?? b.vehicle) ?? ''));
+        const pairs = [];
+        const addPair = (driver, vehicle) => {
+            this.resourceIdentifiers(driver).forEach((id) => seenDrivers.add(id));
+            if (vehicle) this.resourceIdentifiers(vehicle).forEach((id) => seenVehicles.add(id));
+            pairs.push({ driver, vehicle: vehicle ?? null, online: Boolean(driver?.online) });
+        };
+
+        this.fleetDrivers(fleet).forEach((driver) => {
+            const vehicleId = this.driverVehicleId(driver);
+            const vehicle = vehicleId ? (this.vehicleById.get(String(vehicleId)) ?? teamVehicles.find((v) => this.resourceIdentifiers(v).includes(String(vehicleId)))) : null;
+            addPair(driver, vehicle ?? null);
+        });
+
+        const lone = [];
+        teamVehicles.forEach((vehicle) => {
+            const ids = this.resourceIdentifiers(vehicle);
+            if (ids.some((id) => seenVehicles.has(id))) return;
+            const driver = ids.map((id) => this.driverByVehicleId.get(id)).find(Boolean);
+            if (driver && !this.resourceIdentifiers(driver).some((id) => seenDrivers.has(id))) {
+                addPair(driver, vehicle);
+            } else {
+                lone.push({ vehicle });
+            }
+        });
+
+        const ordered = [
+            ...pairs.filter((p) => p.vehicle && p.online).sort(byName),
+            ...pairs.filter((p) => p.vehicle && !p.online).sort(byName),
+            ...pairs.filter((p) => !p.vehicle).sort(byName),
+        ];
+
+        return {
+            pairs: ordered,
+            loneVehicles: lone.sort(byName),
+            driversWithoutVehicle: pairs.filter((p) => !p.vehicle).length,
+            vehiclesWithoutDriver: lone.length,
+        };
+    }
+
+    memberRows(fleet, depth, filter = null) {
+        const { pairs, loneVehicles } = this.fleetMembers(fleet);
+        const keep = (member) => !filter || filter(member);
+        return [
+            ...pairs.filter(keep).map((member) => ({ type: 'pair', driver: member.driver, vehicle: member.vehicle, online: member.online, depth })),
+            ...loneVehicles.filter(keep).map((member) => ({ type: 'lone-vehicle', vehicle: member.vehicle, depth })),
+        ];
+    }
+
+    memberMatches(member) {
+        return (member.driver && this.driverMatches(member.driver)) || (member.vehicle && this.vehicleMatches(member.vehicle));
+    }
+
+    /** "จับคู่": the existing vehicle edit panel, where the driver is picked (permission fleet-ops assign-driver-for vehicle). */
+    @action pairVehicle(vehicle, event) {
+        event?.stopPropagation?.();
+        this.vehicleActions.panel.edit(vehicle, { useDefaultSaveTask: true });
     }
 
     @action isFleetExpanded(fleet) {
@@ -302,13 +440,7 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
                 rows.push(...this.buildFleetRows([subfleet], childDepth));
             });
 
-            this.fleetDrivers(fleet).forEach((driver) => {
-                rows.push({ type: 'driver', driver, depth: childDepth });
-            });
-
-            this.fleetVehicles(fleet).forEach((vehicle) => {
-                rows.push({ type: 'vehicle', vehicle, depth: childDepth });
-            });
+            rows.push(...this.memberRows(fleet, childDepth));
 
             return rows;
         });
@@ -324,18 +456,14 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
 
             const childDepth = depth + 1;
             const matchingSubfleetRows = this.buildFilteredFleetRows(this.fleetSubfleets(fleet), childDepth);
-            const matchingDriverRows = this.fleetDrivers(fleet)
-                .filter((driver) => this.driverMatches(driver))
-                .map((driver) => ({ type: 'driver', driver, depth: childDepth }));
-            const matchingVehicleRows = this.fleetVehicles(fleet)
-                .filter((vehicle) => this.vehicleMatches(vehicle))
-                .map((vehicle) => ({ type: 'vehicle', vehicle, depth: childDepth }));
+            // a pair stays together: it matches on its driver or its vehicle
+            const matchingMemberRows = this.memberRows(fleet, childDepth, (member) => this.memberMatches(member));
 
-            if (!matchingSubfleetRows.length && !matchingDriverRows.length && !matchingVehicleRows.length) {
+            if (!matchingSubfleetRows.length && !matchingMemberRows.length) {
                 return [];
             }
 
-            return [{ type: 'fleet', fleet, depth }, ...matchingSubfleetRows, ...matchingDriverRows, ...matchingVehicleRows];
+            return [{ type: 'fleet', fleet, depth }, ...matchingSubfleetRows, ...matchingMemberRows];
         });
     }
 
@@ -347,23 +475,13 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
             rows.push(...this.buildExpandedFleetRows(subfleet, childDepth));
         });
 
-        this.fleetDrivers(fleet).forEach((driver) => {
-            rows.push({ type: 'driver', driver, depth: childDepth });
-        });
-
-        this.fleetVehicles(fleet).forEach((vehicle) => {
-            rows.push({ type: 'vehicle', vehicle, depth: childDepth });
-        });
+        rows.push(...this.memberRows(fleet, childDepth));
 
         return rows;
     }
 
     fleetMatches(fleet) {
-        return this.resourceMatches(
-            fleet,
-            ['name', 'public_id', 'status', 'slug'],
-            [this.fleetSubtitle(fleet), this.fleetDriverCount(fleet), this.fleetVehicleCount(fleet), fleet?.drivers_online_count, fleet?.vehicles_online_count]
-        );
+        return this.resourceMatches(fleet, ['name', 'public_id', 'slug']);
     }
 
     driverMatches(driver) {

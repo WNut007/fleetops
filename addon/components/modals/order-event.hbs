@@ -1,24 +1,38 @@
-<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}}>
-    <div class="modal-body-container">
-        <div class="px-3 mb-4">
-            <div class="flex justify-between items-start">
-                <div class="flex-1 flex items-center">
-                    <label class="dark:text-gray-100 mr-3">{{t "modals.order-event.schedule"}}</label>
-
-                    <DateTimeInput
-                        class="form-input"
-                        @value={{@options.order.scheduled_at}}
-                        @minDate={{format-date-fns (now) "yyyy-MM-d"}}
-                        @minTime={{format-date-fns (now) "HH:mm"}}
-                        @onUpdate={{@options.reschedule}}
-                    />
-                </div>
-                <div class="flex justify-end">
-                    <Button @type="danger" @text={{t "modals.order-event.unschedule"}} @onClick={{@options.unschedule}} @disabled={{not @options.order.scheduled_at}} />
-                </div>
-            </div>
+<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}} as |options modal|>
+    <div class="sc-order-event">
+        {{! Date / time: label above, 260px input, same left edge as the summary below }}
+        <div class="sc-order-event-field">
+            <label for="sc-order-event-when">{{t "modals.order-event.schedule"}}</label>
+            <DateTimeInput
+                id="sc-order-event-when"
+                class="form-input"
+                @value={{this.order.scheduled_at}}
+                @minDate={{format-date-fns (now) "yyyy-MM-d"}}
+                @minTime={{format-date-fns (now) "HH:mm"}}
+                @onUpdate={{options.reschedule}}
+            />
         </div>
 
-        <Order::ScheduleCard class="border border-night-905" @itemClass="bg-green-600" @contentClass="bg-transparent-i py-3" @titleClass="hidden-i" @order={{@options.order}} />
+        <Order::ScheduleCard class="sc-order-event-summary" @titleClass="hidden-i" @order={{this.order}} />
+    </div>
+
+    {{! Footer: destructive secondary action left, ยกเลิก + บันทึก right }}
+    <div class="sc-order-event-footer">
+        <div class="sc-order-event-footer-left">
+            {{#if this.confirmingUnschedule}}
+                <span class="sc-order-event-confirm-text">{{t "modals.order-event.unschedule-confirm"}}</span>
+                <Button @type="danger" @size="sm" @text={{t "modals.order-event.unschedule"}} @isLoading={{this.isUnscheduling}} @onClick={{fn this.unschedule modal.close}} />
+                <Button @type="default" @size="sm" @text={{t "modals.order-event.keep-schedule"}} @disabled={{this.isUnscheduling}} @onClick={{this.keepSchedule}} />
+            {{else if this.order.scheduled_at}}
+                <button type="button" class="btn sc-btn-danger-ghost" data-test-unschedule {{on "click" this.askUnschedule}}>
+                    <FaIcon @icon="calendar-xmark" @size="sm" />
+                    <span>{{t "modals.order-event.unschedule"}}</span>
+                </button>
+            {{/if}}
+        </div>
+        <div class="sc-order-event-footer-right">
+            <Button @type="default" @text={{t "common.cancel"}} @disabled={{options.isLoading}} @onClick={{modal.close}} />
+            <Button @type="primary" @icon="save" @text={{t "common.save"}} @isLoading={{options.isLoading}} @onClick={{modal.submit}} />
+        </div>
     </div>
 </Modal::Default>

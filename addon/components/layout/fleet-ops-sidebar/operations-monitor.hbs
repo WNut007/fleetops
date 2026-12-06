@@ -52,7 +52,10 @@
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateDriver driver)}}>
                         <PhIcon @name="user" @size="16" class="sc-ops-item-icon" />
                         <span class="min-w-0 flex-1">
-                            {{#let (or driver.displayName driver.display_name driver.name driver.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
+                            {{#let (or driver.displayName driver.display_name driver.name driver.public_id) as |name|}}<span
+                                    class="sc-ops-name sc-ops-name-clamp"
+                                    data-sc-tooltip={{name}}
+                                >{{name}}</span>{{/let}}
                             <span class="sc-ops-sub block truncate">{{or driver.vehicle_name driver.public_id driver.status}}</span>
                         </span>
                         <span class="sc-ops-status {{if driver.online 'is-online'}}" data-test-operations-monitor-status>
@@ -116,7 +119,10 @@
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateVehicle vehicle)}}>
                         <PhIcon @name="truck" @size="16" class="sc-ops-item-icon" />
                         <span class="min-w-0 flex-1">
-                            {{#let (or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
+                            {{#let (or vehicle.displayName vehicle.display_name vehicle.name vehicle.public_id) as |name|}}<span
+                                    class="sc-ops-name sc-ops-name-clamp"
+                                    data-sc-tooltip={{name}}
+                                >{{name}}</span>{{/let}}
                             <span class="sc-ops-sub block truncate">{{or vehicle.driver_name vehicle.public_id vehicle.status}}</span>
                         </span>
                         <span class="sc-ops-status {{if vehicle.online 'is-online'}}" data-test-operations-monitor-status>
@@ -186,13 +192,25 @@
                             </span>
                             <PhIcon @name="users" @size="16" class="sc-ops-item-icon" />
                             <span class="min-w-0 flex-1">
-                                {{#let (or row.fleet.displayName row.fleet.display_name row.fleet.name row.fleet.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
-                                <span class="sc-ops-sub block truncate">{{this.fleetSubtitle row.fleet}}</span>
+                                <span class="sc-ops-team-title">
+                                    {{#let (or row.fleet.displayName row.fleet.display_name row.fleet.name row.fleet.public_id) as |name|}}<span
+                                            class="sc-ops-name sc-ops-name-clamp"
+                                            data-sc-tooltip={{name}}
+                                        >{{name}}</span>{{/let}}
+                                    {{#if (this.isDuplicateFleetName row.fleet)}}
+                                        <span
+                                            class="sc-ops-dup-tag"
+                                            data-sc-tooltip={{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.duplicate-name-hint"}}
+                                            data-test-operations-monitor-duplicate
+                                        ><PhIcon @name="warning" @size="12" />{{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.duplicate-name"}}</span>
+                                    {{/if}}
+                                </span>
+                                <span class="sc-ops-sub block truncate" data-test-operations-monitor-team-sub>{{this.fleetSubtitle row.fleet}}</span>
                             </span>
                             {{#let (this.fleetOnlineBadge row.fleet) as |badge|}}
                                 <span
-                                    class="sc-ops-badge {{if badge.anyOnline 'is-online'}}"
-                                    data-sc-tooltip={{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online"}}
+                                    class="sc-ops-badge {{if badge.allOnline 'is-online'}}"
+                                    data-sc-tooltip={{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.pairs-online-hint"}}
                                     data-test-operations-monitor-online-badge
                                 >{{badge.label}}</span>
                             {{/let}}
@@ -221,42 +239,87 @@
                             </DropdownButton>
                         </div>
                     </div>
-                {{else if (eq row.type "driver")}}
+                {{else if (eq row.type "pair")}}
+                    {{! one block = one pair: driver on line 1, the vehicle they drive on line 2 (9b-2 fleetpair.png) }}
                     <button
                         type="button"
-                        class="fleet-ops-operations-monitor-child-row fleet-ops-operations-monitor-row-depth-{{row.depth}}
-                            sc-ops-child flex w-full min-w-0 items-center gap-1.5 px-2 py-1 text-left"
+                        class="fleet-ops-operations-monitor-child-row fleet-ops-operations-monitor-row-depth-{{row.depth}} sc-ops-child sc-ops-pair"
                         data-test-operations-monitor-row
+                        data-test-operations-monitor-pair
                         {{on "click" (fn this.locateDriver row.driver)}}
                     >
-                        <PhIcon @name="user" @size="16" class="sc-ops-item-icon" />
-                        {{#let (or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp min-w-0 flex-1" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
-                        <span class="sc-ops-status {{if row.driver.online 'is-online'}}" data-test-operations-monitor-status>
-                            <span class="sc-ops-dot"></span>{{if
-                                row.driver.online
+                        <span class="sc-ops-pair-lines">
+                            <span class="sc-ops-pair-line is-driver">
+                                <PhIcon @name="user" @size="15" class="sc-ops-item-icon" />
+                                {{#let (or row.driver.displayName row.driver.display_name row.driver.name row.driver.public_id) as |name|}}<span
+                                        class="sc-ops-name sc-ops-name-clamp"
+                                        data-sc-tooltip={{name}}
+                                    >{{name}}</span>{{/let}}
+                            </span>
+                            {{#if row.vehicle}}
+                                <span class="sc-ops-pair-line is-vehicle">
+                                    <PhIcon @name="truck" @size="15" class="sc-ops-item-icon" />
+                                    {{#let (or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.plate_number) as |name|}}<span
+                                            class="sc-ops-pair-sub"
+                                            data-sc-tooltip={{name}}
+                                        >{{name}}</span>{{/let}}
+                                </span>
+                            {{else}}
+                                <span class="sc-ops-pair-line is-missing" data-test-operations-monitor-no-vehicle>
+                                    <PhIcon @name="truck" @size="15" class="sc-ops-item-icon" />
+                                    <span class="sc-ops-pair-sub">{{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.no-vehicle"}}</span>
+                                </span>
+                            {{/if}}
+                        </span>
+                        <span
+                            class="sc-ops-status sc-ops-status--dot {{if row.online 'is-online'}}"
+                            data-sc-tooltip={{if
+                                row.online
                                 (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
                                 (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
                             }}
+                            data-test-operations-monitor-status
+                        >
+                            <span class="sc-ops-dot"></span><span class="sr-only">{{if
+                                    row.online
+                                    (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
+                                    (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
+                                }}</span>
                         </span>
                     </button>
                 {{else}}
-                    <button
-                        type="button"
-                        class="fleet-ops-operations-monitor-child-row fleet-ops-operations-monitor-row-depth-{{row.depth}}
-                            sc-ops-child flex w-full min-w-0 items-center gap-1.5 px-2 py-1 text-left"
+                    {{! a team vehicle nobody drives: dashed block + "จับคู่" (opens the vehicle form, where the driver is picked) }}
+                    <div
+                        class="fleet-ops-operations-monitor-child-row fleet-ops-operations-monitor-row-depth-{{row.depth}} sc-ops-child sc-ops-pair is-lone"
                         data-test-operations-monitor-row
-                        {{on "click" (fn this.locateVehicle row.vehicle)}}
+                        data-test-operations-monitor-lone-vehicle
                     >
-                        <PhIcon @name="truck" @size="16" class="sc-ops-item-icon" />
-                        {{#let (or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.public_id) as |name|}}<span class="sc-ops-name sc-ops-name-clamp min-w-0 flex-1" data-sc-tooltip={{name}}>{{name}}</span>{{/let}}
-                        <span class="sc-ops-status {{if row.vehicle.online 'is-online'}}" data-test-operations-monitor-status>
-                            <span class="sc-ops-dot"></span>{{if
-                                row.vehicle.online
-                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.online")
-                                (t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.offline")
-                            }}
-                        </span>
-                    </button>
+                        <button type="button" class="sc-ops-pair-lines" {{on "click" (fn this.locateVehicle row.vehicle)}}>
+                            <span class="sc-ops-pair-line is-driver">
+                                <PhIcon @name="truck" @size="15" class="sc-ops-item-icon" />
+                                {{#let (or row.vehicle.displayName row.vehicle.display_name row.vehicle.name row.vehicle.plate_number) as |name|}}<span
+                                        class="sc-ops-name sc-ops-name-clamp"
+                                        data-sc-tooltip={{name}}
+                                    >{{name}}</span>{{/let}}
+                            </span>
+                            <span class="sc-ops-pair-line is-missing">
+                                <PhIcon @name="user" @size="15" class="sc-ops-item-icon" />
+                                <span class="sc-ops-pair-sub">{{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.no-driver"}}</span>
+                            </span>
+                        </button>
+                        {{#if (can "fleet-ops assign-driver-for vehicle")}}
+                            <button
+                                type="button"
+                                class="sc-ops-pair-action"
+                                data-sc-tooltip={{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.pair-action-hint"}}
+                                data-test-operations-monitor-pair-action
+                                {{on "click" (fn this.pairVehicle row.vehicle)}}
+                            >
+                                <PhIcon @name="user-plus" @size="14" />
+                                <span>{{t "fleetops-ui.components.layout.fleet-ops-sidebar.operations-monitor.pair-action"}}</span>
+                            </button>
+                        {{/if}}
+                    </div>
                 {{/if}}
             {{else}}
                 {{#let this.emptyState as |emptyState|}}

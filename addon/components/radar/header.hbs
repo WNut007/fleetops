@@ -1,28 +1,43 @@
-<section class="fleet-ops-control-hub-header" data-test-radar-header>
-    <div class="fleet-ops-radar-header-row">
-        <div class="fleet-ops-control-hub-header-copy">
-            <div class="fleet-ops-control-hub-eyebrow">{{t "radar.eyebrow"}}</div>
-            <h1 class="fleet-ops-control-hub-title">{{t "radar.title"}}</h1>
+{{! 9b-2 radar.png header: breadcrumb, "Radar งานค้าง" + muted counts/sync line; filter (/), รายการ/กำหนดการ track switch, refresh, ประกาศใหม่ }}
+<section class="sc-radar-header" data-test-radar-header>
+    <div class="sc-radar-header-copy">
+        <nav class="sc-radar-crumbs" aria-label={{t "radar.breadcrumb-label"}}>
+            <span>{{t "radar.eyebrow"}}</span>
+            <PhIcon @name="caret-right" @size="12" />
+            <span>{{t "radar.title"}}</span>
+        </nav>
+        <div class="sc-radar-title-row">
+            <h1 class="sc-radar-title">{{t "radar.page-title"}}</h1>
+            <span class="sc-radar-summary" data-test-radar-summary>
+                {{t "radar.summary" open=(or @stats.open 0) snoozed=(or @stats.snoozed 0) time=(if @lastLoadedAt (format-date-fns @lastLoadedAt "HH:mm") "—")}}
+            </span>
         </div>
-        <div class="fleet-ops-radar-header-summary" data-test-radar-summary>
-            {{t "radar.summary" open=(or @stats.open 0) snoozed=(or @stats.snoozed 0) time=(if @lastLoadedAt (format-date-fns @lastLoadedAt "dd MMM yyyy, HH:mm") "—")}}
+    </div>
+    <div class="sc-radar-header-actions">
+        <label class="sc-radar-search">
+            <PhIcon @name="magnifying-glass" @size="16" />
+            <Input
+                @type="search"
+                @value={{this.query}}
+                placeholder={{t "radar.search-placeholder-dots"}}
+                aria-label={{t "radar.search-placeholder"}}
+                class="form-input"
+                {{on "input" this.onInput}}
+                data-test-radar-search
+            />
+            <kbd>/</kbd>
+        </label>
+        <div class="sc-seg sc-seg--track" role="group" data-test-radar-view-toggle>
+            <button type="button" class="sc-seg-btn" aria-pressed={{if (eq @view "list") "true" "false"}} {{on "click" (fn @onChangeView "list")}} data-test-radar-view="list">
+                <PhIcon @name="list" @size="16" />
+                {{t "radar.views.list"}}
+            </button>
+            <button type="button" class="sc-seg-btn" aria-pressed={{if (eq @view "agenda") "true" "false"}} {{on "click" (fn @onChangeView "agenda")}} data-test-radar-view="agenda">
+                <PhIcon @name="calendar-blank" @size="16" />
+                {{t "radar.views.agenda"}}
+            </button>
         </div>
-        <div class="fleet-ops-radar-header-actions">
-            <div class="fleet-ops-radar-search">
-                <FaIcon @icon="magnifying-glass" />
-                <Input @type="search" @value={{this.query}} placeholder={{t "radar.search-placeholder"}} class="form-input form-input-sm w-full" {{on "input" this.onInput}} data-test-radar-search />
-                <kbd>/</kbd>
-            </div>
-            <div class="fleet-ops-radar-view-toggle" role="group" data-test-radar-view-toggle>
-                <button type="button" class="fleet-ops-radar-view-toggle-button {{if (eq @view 'list') 'is-active'}}" {{on "click" (fn @onChangeView "list")}} data-test-radar-view="list">
-                    <FaIcon @icon="list" />{{t "radar.views.list"}}
-                </button>
-                <button type="button" class="fleet-ops-radar-view-toggle-button {{if (eq @view 'agenda') 'is-active'}}" {{on "click" (fn @onChangeView "agenda")}} data-test-radar-view="agenda">
-                    <FaIcon @icon="timeline" />{{t "radar.views.agenda"}}
-                </button>
-            </div>
-            <Button @icon="refresh" @size="sm" @helpText={{t "radar.reload"}} @isLoading={{@isLoading}} @onClick={{@onReload}} data-test-radar-reload />
-            <Button @type="primary" @icon="plus" @size="sm" @text={{t "radar.new-notice"}} @onClick={{@onNewNotice}} data-test-radar-new-notice />
-        </div>
+        <Layout::HeaderIconButton @icon="arrows-clockwise" @label={{t "radar.reload"}} @class={{if @isLoading "is-spinning"}} @onClick={{@onReload}} data-test-radar-reload />
+        <Button @type="primary" @icon="plus" @text={{t "radar.new-notice"}} @onClick={{@onNewNotice}} data-test-radar-new-notice />
     </div>
 </section>

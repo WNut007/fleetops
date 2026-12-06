@@ -236,22 +236,23 @@ export default class OperationsSchedulerIndexController extends Controller {
     /**
      * Renders the resource label cell for each driver row.
      * Returns an HTML string that EventCalendar injects into the label cell.
-     * Shows driver name and a full-width capacity bar.
+     * Shows the driver name and the load (capacity style D).
      */
     @action renderResourceLabel({ resource }) {
         const { driver, workload } = resource.extendedProps ?? {};
         if (!driver) return resource.title ?? '';
-        const { assigned = 0, capacity = 10, percentage = 0 } = workload ?? {};
-        const barColour = percentage >= 90 ? '#ef4444' : percentage >= 70 ? '#f59e0b' : 'var(--accent)';
+        // Load style D (docs/cc-9b-layout-c.md): the whole cell is the meter — a faint fill from the left (width = load),
+        // a 3px solid left bar, the name left and the count right. Capacity comes from the driver setting.
+        const { assigned = 0, capacity = 10 } = workload ?? {};
+        const ratio = capacity > 0 ? assigned / capacity : 0;
+        const level = assigned === 0 ? 'idle' : ratio >= 1 ? 'over' : ratio >= 0.8 ? 'high' : 'ok';
+        const fill = Math.min(100, Math.round(ratio * 100));
+        const free = Math.max(0, capacity - assigned);
+        const tip = this.intl.t('scheduler.load-tooltip', { name: driver.name ?? '', assigned, capacity, free });
         return {
-            html: `<div class="ec-resource-label-inner" style="width:100%;box-sizing:border-box;padding:4px 8px;">
-                <div style="font-size:0.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${escapeHtml(driver.name)}</div>
-                <div style="display:flex;align-items:center;gap:4px;margin-top:3px;width:100%;">
-                    <div style="flex:1;min-width:0;height:4px;background:#374151;border-radius:var(--radius-sm,3px);overflow:hidden;">
-                        <div style="height:100%;width:${percentage}%;background:${barColour};border-radius:var(--radius-sm,3px);transition:width 0.3s;"></div>
-                    </div>
-                    <span style="font-size:0.625rem;color:#9ca3af;white-space:nowrap;flex-shrink:0;">${assigned}/${capacity}</span>
-                </div>
+            html: `<div class="sc-load-cell sc-load--${level}" style="--sc-load:${fill}%" title="${escapeHtml(tip)}" data-sc-tooltip="${escapeHtml(tip)}">
+                <span class="sc-load-name">${escapeHtml(driver.name)}</span>
+                <span class="sc-load-count"><b>${assigned}</b><small>/${capacity}</small></span>
             </div>`,
         };
     }
@@ -526,18 +527,18 @@ export default class OperationsSchedulerIndexController extends Controller {
     @action viewEvent(order) {
         this.modalsManager.show('modals/order-event', {
             title: this.intl.t('scheduler.scheduling-for', { orderId: order.tracking ?? order.public_id }),
-            acceptButtonText: this.intl.t('common.save-changes'),
-            acceptButtonIcon: 'save',
-            hideDeclineButton: true,
+            // the modal draws its own footer (unschedule left, ยกเลิก + บันทึก right)
+            hideFooterActions: true,
+            modalFooterClass: 'hidden',
+            modalBodyClass: 'sc-order-event-body',
             order,
             reschedule: (date) => {
                 if (date && typeof date.toDate === 'function') date = date.toDate();
                 order.set('scheduled_at', date);
             },
-            unschedule: async (modalsManager, done) => {
-                modalsManager.startLoading();
+            // asked inline first (Modals::OrderEvent), then the modal closes
+            unschedule: async () => {
                 await this.scheduling.unscheduleOrder(order);
-                done();
             },
             confirm: async (modalsManager, done) => {
                 modalsManager.startLoading();

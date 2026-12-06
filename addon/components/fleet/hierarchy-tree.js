@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { debug } from '@ember/debug';
+import { enumLabel } from '../../helpers/enum-label';
 
 const FILTER_ALL = 'all';
 const FILTER_DRIVERS = 'drivers';
@@ -72,7 +73,7 @@ export default class FleetHierarchyTreeComponent extends Component {
     }
 
     get expandCollapseIcon() {
-        return this.allFleetNodesExpanded ? 'down-left-and-up-right-to-center' : 'up-right-and-down-left-from-center';
+        return this.allFleetNodesExpanded ? 'arrows-in' : 'arrows-out';
     }
 
     get expandCollapseHelpText() {
@@ -87,6 +88,11 @@ export default class FleetHierarchyTreeComponent extends Component {
         }
 
         return this.buildFleetRows(this.fleets);
+    }
+
+    /** A fleet with nothing in it shows the empty state, not a lone team row. */
+    get showRows() {
+        return this.visibleRows.length > 0 && (this.hasHierarchyResources || this.hasControlsApplied);
     }
 
     get emptyTitle() {
@@ -180,27 +186,98 @@ export default class FleetHierarchyTreeComponent extends Component {
         return Number(fleet?.vehicles_online_count ?? this.fleetVehicles(fleet).filter((vehicle) => vehicle?.online).length ?? 0);
     }
 
+    /** "คนขับออนไลน์ 0/1 · รถออนไลน์ 0/0 · Fleet ย่อย 0" (9b-2 hier.png: moved out of the right side). */
     @action fleetSubtitle(fleet) {
-        return this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.value-value2-drivers-online-value3-value4', {
-            value: this.fleetOnlineDriverCount(fleet),
-            value2: this.fleetDriverCount(fleet),
-            value3: this.fleetOnlineVehicleCount(fleet),
-            value4: this.fleetVehicleCount(fleet),
-        });
+        return [
+            this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.value-value2-drivers-online-value3-value4', {
+                value: this.fleetOnlineDriverCount(fleet),
+                value2: this.fleetDriverCount(fleet),
+                value3: this.fleetOnlineVehicleCount(fleet),
+                value4: this.fleetVehicleCount(fleet),
+            }),
+            this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.subfleet-count', { count: this.fleetSubfleetCount(fleet) }),
+        ].join(' · ');
+    }
+
+    /** Team badge "{online}/{pairs} คู่" (one pair per driver); green only when every pair is online. */
+    @action fleetPairBadge(fleet) {
+        const { pairs } = this.fleetMembers(fleet);
+        const online = pairs.filter((member) => member.online).length;
+        const total = pairs.length;
+        return { label: this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.pair-badge', { online, total }), allOnline: total > 0 && online === total };
+    }
+
+    /** Driver status as a readable tag ("ว่าง", not the raw "available"). */
+    @action driverStatusLabel(driver) {
+        const status = String(driver?.status ?? '').toLowerCase();
+        if (!status) return '';
+        const key = `fleetops-ui.js.components.fleet.hierarchy-tree.driver-status.${status}`;
+        return this.intl.exists(key) ? this.intl.t(key) : enumLabel(this.intl, 'status', status);
     }
 
     @action driverSubtitle(driver) {
-        return (
-            [driver?.vehicle_name, driver?.status, driver?.public_id].filter(Boolean).join(' - ') ||
-            (driver?.online ? this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.online') : this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.offline'))
-        );
+        return driver?.vehicle_name || this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.no-vehicle');
     }
 
     @action vehicleSubtitle(vehicle) {
-        return (
-            [vehicle?.driver_name, vehicle?.plate_number, vehicle?.vin, vehicle?.status, vehicle?.public_id].filter(Boolean).join(' - ') ||
-            (vehicle?.online ? this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.online') : this.intl.t('fleetops-ui.js.components.fleet.hierarchy-tree.offline'))
-        );
+        return [vehicle?.plate_number, vehicle?.driver_name].filter(Boolean).join(' · ');
+    }
+
+    /** The vehicle a driver drives (driver.vehicle_uuid, no DB change). */
+    driverVehicleId(driver) {
+        const read = (key) => (typeof driver?.get === 'function' ? driver.get(key) : driver?.[key]);
+        return read('vehicle_uuid') ?? read('vehicle')?.id ?? null;
+    }
+
+    resourceIds(resource) {
+        return [resource?.id, resource?.uuid, resource?.public_id].filter(Boolean).map(String);
+    }
+
+    /**
+     * A team's members as pairs (same rules as the live-map fleet tree): one per driver with the vehicle they drive
+     * (a team vehicle, else only the driver's vehicle name), then team vehicles nobody in the team drives.
+     */
+    fleetMembers(fleet) {
+        const vehicles = this.fleetVehicles(fleet);
+        const used = new Set();
+        const pairs = this.fleetDrivers(fleet).map((driver) => {
+            const vehicleId = this.driverVehicleId(driver);
+            const vehicle = vehicleId ? vehicles.find((v) => this.resourceIds(v).includes(String(vehicleId))) : null;
+            if (vehicle) this.resourceIds(vehicle).forEach((id) => used.add(id));
+            return { driver, vehicle: vehicle ?? null, vehicleName: vehicle ? this.displayName(vehicle) : driver?.vehicle_name || null, online: Boolean(driver?.online) };
+        });
+        const ordered = [...pairs.filter((p) => p.vehicleName && p.online), ...pairs.filter((p) => p.vehicleName && !p.online), ...pairs.filter((p) => !p.vehicleName)];
+        const loneVehicles = vehicles.filter((vehicle) => !this.resourceIds(vehicle).some((id) => used.has(id))).map((vehicle) => ({ vehicle }));
+        return { pairs: ordered, loneVehicles };
+    }
+
+    /** Member rows of a team for the active filter: ทั้งหมด / คนขับ (pairs) / รถ (members with a vehicle) / ออนไลน์. */
+    memberRows(fleet, depth, matches = null) {
+        const { pairs, loneVehicles } = this.fleetMembers(fleet);
+        const keep = (member) => {
+            if (this.activeFilter === FILTER_DRIVERS && !member.driver) return false;
+            if (this.activeFilter === FILTER_VEHICLES && !(member.vehicle || member.vehicleName)) return false;
+            if (this.activeFilter === FILTER_ONLINE && !member.online) return false;
+            return !matches || matches(member);
+        };
+        return [...pairs.filter(keep).map((member) => this.pairRow(member, depth)), ...loneVehicles.filter(keep).map((member) => this.vehicleRow(member.vehicle, depth))];
+    }
+
+    memberMatches(member) {
+        return (member.driver && this.driverMatches(member.driver)) || (member.vehicle && this.vehicleMatches(member.vehicle)) || this.resourceMatches({}, [], [member.vehicleName]);
+    }
+
+    pairRow(member, depth) {
+        return {
+            type: 'pair',
+            key: `pair:${member.driver?.id ?? member.driver?.uuid ?? member.driver?.public_id ?? this.displayName(member.driver)}`,
+            driver: member.driver,
+            vehicle: member.vehicle,
+            vehicleName: member.vehicleName,
+            online: member.online,
+            depth,
+            depthClass: this.depthClass(depth),
+        };
     }
 
     @action fleetHasChildren(fleet) {
@@ -230,22 +307,18 @@ export default class FleetHierarchyTreeComponent extends Component {
             const fleetMatches = this.fleetMatches(fleet);
             const childDepth = depth + 1;
             const subfleetRows = this.buildFilteredFleetRows(this.fleetSubfleets(fleet), childDepth);
-            const driverRows = this.fleetDrivers(fleet)
-                .filter((driver) => this.driverVisible(driver))
-                .map((driver) => this.driverRow(driver, childDepth));
-            const vehicleRows = this.fleetVehicles(fleet)
-                .filter((vehicle) => this.vehicleVisible(vehicle))
-                .map((vehicle) => this.vehicleRow(vehicle, childDepth));
+            // a pair stays together: it matches on its driver or its vehicle
+            const memberRows = this.memberRows(fleet, childDepth, this.hasQuery ? (member) => this.memberMatches(member) : null);
 
             if (fleetMatches) {
                 return [this.fleetRow(fleet, depth), ...this.childRows(fleet, childDepth, true)];
             }
 
-            if (!subfleetRows.length && !driverRows.length && !vehicleRows.length) {
+            if (!subfleetRows.length && !memberRows.length) {
                 return [];
             }
 
-            return [this.fleetRow(fleet, depth), ...subfleetRows, ...driverRows, ...vehicleRows];
+            return [this.fleetRow(fleet, depth), ...subfleetRows, ...memberRows];
         });
     }
 
@@ -260,17 +333,7 @@ export default class FleetHierarchyTreeComponent extends Component {
             }
         });
 
-        if (this.activeFilter !== FILTER_VEHICLES) {
-            this.fleetDrivers(fleet)
-                .filter((driver) => this.activeFilter !== FILTER_ONLINE || driver?.online)
-                .forEach((driver) => rows.push(this.driverRow(driver, depth)));
-        }
-
-        if (this.activeFilter !== FILTER_DRIVERS) {
-            this.fleetVehicles(fleet)
-                .filter((vehicle) => this.activeFilter !== FILTER_ONLINE || vehicle?.online)
-                .forEach((vehicle) => rows.push(this.vehicleRow(vehicle, depth)));
-        }
+        rows.push(...this.memberRows(fleet, depth));
 
         return rows;
     }
@@ -280,16 +343,6 @@ export default class FleetHierarchyTreeComponent extends Component {
             type: 'fleet',
             key: `fleet:${this.fleetKey(fleet)}`,
             fleet,
-            depth,
-            depthClass: this.depthClass(depth),
-        };
-    }
-
-    driverRow(driver, depth) {
-        return {
-            type: 'driver',
-            key: `driver:${driver?.id ?? driver?.uuid ?? driver?.public_id ?? this.displayName(driver)}`,
-            driver,
             depth,
             depthClass: this.depthClass(depth),
         };
@@ -310,39 +363,15 @@ export default class FleetHierarchyTreeComponent extends Component {
     }
 
     fleetMatches(fleet) {
-        return this.resourceMatches(fleet, ['name', 'public_id', 'status', 'slug'], [this.fleetSubtitle(fleet)]);
+        return this.resourceMatches(fleet, ['name', 'public_id', 'slug']);
     }
 
     driverMatches(driver) {
-        return this.resourceMatches(driver, ['displayName', 'display_name', 'name', 'public_id', 'status', 'vehicle_name'], [this.driverSubtitle(driver)]);
+        return this.resourceMatches(driver, ['displayName', 'display_name', 'name', 'public_id', 'phone', 'vehicle_name'], [this.driverStatusLabel(driver)]);
     }
 
     vehicleMatches(vehicle) {
-        return this.resourceMatches(vehicle, ['displayName', 'display_name', 'name', 'public_id', 'status', 'driver_name', 'plate_number', 'vin'], [this.vehicleSubtitle(vehicle)]);
-    }
-
-    driverVisible(driver) {
-        if (this.activeFilter === FILTER_VEHICLES) {
-            return false;
-        }
-
-        if (this.activeFilter === FILTER_ONLINE && !driver?.online) {
-            return false;
-        }
-
-        return !this.hasQuery || this.driverMatches(driver);
-    }
-
-    vehicleVisible(vehicle) {
-        if (this.activeFilter === FILTER_DRIVERS) {
-            return false;
-        }
-
-        if (this.activeFilter === FILTER_ONLINE && !vehicle?.online) {
-            return false;
-        }
-
-        return !this.hasQuery || this.vehicleMatches(vehicle);
+        return this.resourceMatches(vehicle, ['displayName', 'display_name', 'name', 'public_id', 'driver_name', 'plate_number', 'vin']);
     }
 
     resourceMatches(resource, fields = [], extraValues = []) {

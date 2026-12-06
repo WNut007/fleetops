@@ -7,7 +7,10 @@
 >
     <div {{did-update this.onStatusChanged @resource.status}}>
         {{#if (eq this.layout "timeline")}}
-            <Order::ActivityTimeline @resource={{@resource}} @activity={{this.parentOrderActivity}} />
+            {{! 9b-2: the order's progress through its order config flow; the plain timeline when there is no flow }}
+            <Order::ActivityFlow @resource={{@resource}} @activity={{this.parentOrderActivity}}>
+                <Order::ActivityTimeline @resource={{@resource}} @activity={{this.parentOrderActivity}} />
+            </Order::ActivityFlow>
         {{else}}
             <Order::ActivityList @resource={{@resource}} @activity={{this.parentOrderActivity}} />
         {{/if}}

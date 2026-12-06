@@ -28,6 +28,20 @@ export const TRACKING_PAGE_LOCALES = [
  */
 const READ_ONLY_KEYS = ['slug_validation', 'accent_ink', 'accent_contrast', 'sms_available', 'customer_portal_installed', 'admin'];
 
+/** { a: { b: 1, c: [x] } } → { 'a.b': 1, 'a.c': [x] }: one key per field, so the save bar counts fields, not sections. */
+export function flattenSettings(value, prefix = '', out = {}) {
+    Object.keys(value ?? {}).forEach((key) => {
+        const path = prefix ? `${prefix}.${key}` : key;
+        const item = value[key];
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+            flattenSettings(item, path, out);
+        } else {
+            out[path] = item;
+        }
+    });
+    return out;
+}
+
 /**
  * Settings::TrackingPageController
  *
@@ -45,6 +59,8 @@ export default class SettingsTrackingPageController extends Controller {
     @tracked smsAvailable = false;
     @tracked customerPortalInstalled = false;
     @tracked loadFailed = false;
+    /** The settings as last loaded / saved; Cancel in the save bar goes back to these. */
+    loaded = null;
 
     /**
      * Take the settings as the server returns them.
@@ -59,6 +75,7 @@ export default class SettingsTrackingPageController extends Controller {
         READ_ONLY_KEYS.forEach((key) => delete config[key]);
 
         this.config = config;
+        this.loaded = JSON.parse(JSON.stringify(config));
         this.slugValidation = settings.slug_validation ?? null;
         this.smsAvailable = settings.sms_available === true;
         this.customerPortalInstalled = settings.customer_portal_installed === true;
@@ -83,6 +100,20 @@ export default class SettingsTrackingPageController extends Controller {
 
     get accentContrast() {
         return contrastRatio(this.accent, this.accentInk);
+    }
+
+    /** "6.4" for the contrast tag */
+    get accentContrastShort() {
+        const ratio = Number(this.accentContrast);
+        return Number.isFinite(ratio) ? ratio.toFixed(1) : '–';
+    }
+
+    get formValues() {
+        return flattenSettings(this.config);
+    }
+
+    get isReady() {
+        return this.config !== null && !this.loadFailed;
     }
 
     get accentReadable() {
@@ -206,6 +237,26 @@ export default class SettingsTrackingPageController extends Controller {
             this.slugValidation = yield this.fetch.post('fleet-ops/settings/tracking-page-settings/validate-slug', { slug });
         } catch (error) {
             this.notifications.serverError(error);
+        }
+    }
+
+    /** Settings::Form @onSave: errors propagate so the form shows them and keeps the save bar. */
+    @action async save() {
+        const settings = await this.fetch.post('fleet-ops/settings/tracking-page-settings', { trackingPage: this.config });
+        this.load(settings);
+    }
+
+    /** Settings::Form @onReset (ยกเลิก in the save bar) */
+    @action reset() {
+        if (this.loaded) this.config = JSON.parse(JSON.stringify(this.loaded));
+    }
+
+    @action async copyOrgPageUrl() {
+        try {
+            await navigator.clipboard.writeText(this.orgPageUrl);
+            this.notifications.success(this.intl.t('tracking-page.settings.url-copied'));
+        } catch {
+            this.notifications.warning(this.orgPageUrl);
         }
     }
 

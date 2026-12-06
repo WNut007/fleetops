@@ -21,6 +21,7 @@
 
         <Radar::Briefing
             @briefing={{this.briefing}}
+            @counts={{this.counts}}
             @strips={{this.strips}}
             @isLoading={{this.loadBriefing.isRunning}}
             @collapsed={{this.briefingCollapsed}}
@@ -61,7 +62,13 @@
             />
 
             {{#if this.hasSelection}}
-                <Radar::BulkBar @items={{this.selectedItems}} @snoozePresets={{this.snoozePresets}} @isBusy={{this.bulkAct.isRunning}} @onAct={{perform this.bulkAct}} @onClear={{this.clearSelection}} />
+                <Radar::BulkBar
+                    @items={{this.selectedItems}}
+                    @snoozePresets={{this.snoozePresets}}
+                    @isBusy={{this.bulkAct.isRunning}}
+                    @onAct={{perform this.bulkAct}}
+                    @onClear={{this.clearSelection}}
+                />
             {{/if}}
 
             <div class="fleet-ops-radar-list" data-test-radar-list>

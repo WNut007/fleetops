@@ -251,6 +251,7 @@
         <div id="fleet-ops-orchestrator-plan-timeline" class="flex-1 overflow-hidden">
             {{#if this.calendarEvents.length}}
                 <EventCalendar
+                    @locale={{(calendar-locale)}}
                     @view="resourceTimelineWeek"
                     @date={{this.timelineDate}}
                     @events={{this.calendarEvents}}

@@ -1,138 +1,139 @@
-<div class="fleet-hierarchy-tree" data-test-fleet-hierarchy-tree {{did-insert this.loadVisibleFleetResources}} ...attributes>
-    <div class="flex flex-col gap-2 border-b border-gray-200 bg-gray-50 px-2.5 pb-2 dark:border-gray-700 dark:bg-gray-800">
-        <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <div class="flex min-w-0 flex-1 items-center gap-1.5 rounded border border-gray-200 bg-white px-2 py-1 text-gray-400 dark:border-gray-700 dark:bg-gray-900">
-                <FaIcon @icon="magnifying-glass" @size="xs" />
-                <input
-                    type="search"
-                    value={{this.query}}
-                    placeholder={{t "fleetops-ui.components.fleet.hierarchy-tree.search-hierarchy"}}
-                    class="min-w-0 flex-1 appearance-none rounded-md border-0 bg-transparent p-0 text-xs leading-5 text-gray-700 outline-none shadow-none ring-0 focus:border-transparent focus:outline-none focus:ring-0 dark:text-gray-100"
-                    data-test-fleet-hierarchy-search
-                    {{on "input" this.updateQuery}}
-                />
-            </div>
-            <div class="flex shrink-0 items-center gap-1 rounded bg-gray-100 p-1 dark:bg-gray-900" data-test-fleet-hierarchy-filters>
-                {{#each this.filters as |filter|}}
-                    <button
-                        type="button"
-                        class="rounded px-2 py-1 text-xs font-medium
-                            {{if
-                                (eq this.activeFilter filter.id)
-                                'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
-                                'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                            }}"
-                        data-test-fleet-hierarchy-filter={{filter.id}}
-                        {{on "click" (fn this.setFilter filter.id)}}
-                    >
-                        {{filter.label}}
-                    </button>
-                {{/each}}
-            </div>
-            <div class="flex shrink-0 items-center gap-1">
-                <Button
-                    @type="default"
-                    @size="xs"
-                    @icon={{this.expandCollapseIcon}}
-                    @helpText={{this.expandCollapseHelpText}}
-                    @onClick={{this.toggleExpandCollapseAll}}
-                    data-test-fleet-hierarchy-expand-toggle
-                />
-            </div>
+<div class="fleet-hierarchy-tree sc-hier" data-test-fleet-hierarchy-tree {{did-insert this.loadVisibleFleetResources}} ...attributes>
+    {{! Toolbar: search (flex 1) · ทั้งหมด/คนขับ/รถ/ออนไลน์ · collapse-all, all 34px (9b-2 hier.png) }}
+    <div class="sc-hier-toolbar">
+        <div class="sc-hier-search">
+            <FaIcon @icon="magnifying-glass" @size="sm" />
+            <input
+                type="search"
+                value={{this.query}}
+                placeholder={{t "fleetops-ui.components.fleet.hierarchy-tree.search-hierarchy"}}
+                class="form-input"
+                data-test-fleet-hierarchy-search
+                {{on "input" this.updateQuery}}
+            />
         </div>
+        <div class="sc-seg sc-seg--track" role="group" data-test-fleet-hierarchy-filters>
+            {{#each this.filters as |filter|}}
+                <button
+                    type="button"
+                    class="sc-seg-btn"
+                    aria-pressed={{if (eq this.activeFilter filter.id) "true" "false"}}
+                    data-test-fleet-hierarchy-filter={{filter.id}}
+                    {{on "click" (fn this.setFilter filter.id)}}
+                >
+                    {{filter.label}}
+                </button>
+            {{/each}}
+        </div>
+        <Layout::HeaderIconButton
+            @icon={{this.expandCollapseIcon}}
+            @label={{this.expandCollapseHelpText}}
+            @onClick={{this.toggleExpandCollapseAll}}
+            data-test-fleet-hierarchy-expand-toggle
+        />
     </div>
 
-    <div class="fleet-hierarchy-tree-list bg-white dark:bg-gray-900" aria-label={{t "fleetops-ui.components.fleet.hierarchy-tree.fleet-hierarchy"}}>
-        {{#if this.visibleRows.length}}
+    <div class="fleet-hierarchy-tree-list sc-hier-list" aria-label={{t "fleetops-ui.components.fleet.hierarchy-tree.fleet-hierarchy"}}>
+        {{#if this.showRows}}
             {{#each this.visibleRows as |row|}}
                 {{#if (eq row.type "fleet")}}
-                    <div
-                        class="fleet-hierarchy-tree-row
-                            {{row.depthClass}}
-                            group flex min-w-0 items-start gap-2 border-b border-gray-100 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
-                        data-test-fleet-hierarchy-row="fleet"
-                    >
+                    <div class="fleet-hierarchy-tree-row sc-hier-team {{row.depthClass}}" data-test-fleet-hierarchy-row="fleet">
                         <button
                             type="button"
-                            class="flex min-w-0 flex-1 items-start gap-2 text-left"
+                            class="sc-hier-team-main"
                             aria-expanded={{if (this.fleetHasChildren row.fleet) (if (this.isFleetExpanded row.fleet) "true" "false")}}
                             {{on "click" (fn this.toggleFleet row.fleet)}}
                         >
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gray-100 text-gray-400 dark:bg-gray-800" aria-hidden="true">
+                            <span class="sc-hier-caret {{unless (this.fleetHasChildren row.fleet) 'is-empty'}}" aria-hidden="true">
                                 {{#if (this.fleetHasChildren row.fleet)}}
-                                    <FaIcon @icon={{if (this.isFleetExpanded row.fleet) "chevron-down" "chevron-right"}} @size="xs" />
-                                {{else}}
-                                    <FaIcon @icon="user-group" @size="xs" />
+                                    <PhIcon @name={{if (this.isFleetExpanded row.fleet) "caret-down-bold" "caret-right-bold"}} @size="14" />
                                 {{/if}}
                             </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate font-semibold leading-5" title={{this.displayName row.fleet}}>{{this.displayName row.fleet}}</span>
-                                <span class="block truncate text-xs leading-4 text-gray-400">{{this.fleetSubtitle row.fleet}}</span>
+                            <span class="sc-hier-team-text">
+                                <span class="sc-hier-team-name" data-sc-tooltip={{this.displayName row.fleet}}>{{this.displayName row.fleet}}</span>
+                                <span class="sc-hier-team-sub" data-test-fleet-hierarchy-team-sub>{{this.fleetSubtitle row.fleet}}</span>
                             </span>
                         </button>
-                        <div class="flex shrink-0 items-center gap-1">
-                            <span class="hidden rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400 md:inline-flex">
-                                {{t "fleetops-ui.components.fleet.hierarchy-tree.subfleets" fleet=(this.fleetSubfleetCount row.fleet)}}
-                            </span>
-                            <DropdownButton
-                                @icon="ellipsis-h"
-                                @iconPrefix="fas"
-                                @size="xs"
-                                @buttonClass="fleetops-btn-xxs"
-                                @contentClass="dropdown-menu"
-                                @horizontalPosition="left"
-                                @calculatePosition={{this.calculateDropdownLeftPosition}}
-                                as |dd|
-                            >
-                                <div class="next-dd-menu mx-0 mt-1" role="menu">
-                                    <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.viewFleet row.fleet)}}>{{t
-                                            "fleetops-ui.components.fleet.hierarchy-tree.view-details"
-                                        }}</a>
-                                    <div class="next-dd-menu-seperator"></div>
-                                    <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignDriver row.fleet)}}>{{t
-                                            "fleetops-ui.components.fleet.hierarchy-tree.assign-driver"
-                                        }}</a>
-                                    <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignVehicle row.fleet)}}>{{t
-                                            "fleetops-ui.components.fleet.hierarchy-tree.assign-vehicle"
-                                        }}</a>
-                                </div>
-                            </DropdownButton>
-                        </div>
+                        {{#let (this.fleetPairBadge row.fleet) as |badge|}}
+                            <span class="sc-ops-badge {{if badge.allOnline 'is-online'}}" data-test-fleet-hierarchy-pair-badge>{{badge.label}}</span>
+                        {{/let}}
+                        <DropdownButton
+                            @buttonComponent={{component "layout/header-icon-button"}}
+                            @buttonComponentArgs={{hash icon="dots-three" size="sm"}}
+                            @contentClass="dropdown-menu"
+                            @horizontalPosition="left"
+                            @calculatePosition={{this.calculateDropdownLeftPosition}}
+                            as |dd|
+                        >
+                            <div class="next-dd-menu mx-0 mt-1" role="menu">
+                                <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.viewFleet row.fleet)}}>{{t
+                                        "fleetops-ui.components.fleet.hierarchy-tree.view-details"
+                                    }}</a>
+                                <div class="next-dd-menu-seperator"></div>
+                                <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignDriver row.fleet)}}>{{t
+                                        "fleetops-ui.components.fleet.hierarchy-tree.assign-driver"
+                                    }}</a>
+                                <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd this.assignVehicle row.fleet)}}>{{t
+                                        "fleetops-ui.components.fleet.hierarchy-tree.assign-vehicle"
+                                    }}</a>
+                            </div>
+                        </DropdownButton>
                     </div>
-                {{else if (eq row.type "driver")}}
+                {{else if (eq row.type "pair")}}
+                    {{! one block = driver line + vehicle line; status tag + online dot on the right; no internal ids }}
                     <button
                         type="button"
-                        class="fleet-hierarchy-tree-row
-                            {{row.depthClass}}
-                            flex w-full min-w-0 items-start gap-2 border-b border-gray-100 px-3 py-1.5 text-left text-xs text-gray-600 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"
-                        data-test-fleet-hierarchy-row="driver"
+                        class="fleet-hierarchy-tree-row sc-hier-pair {{row.depthClass}}"
+                        data-test-fleet-hierarchy-row="pair"
                         {{on "click" (fn this.viewDriver row.driver)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.driver.online 'bg-status-online' 'bg-status-offline'}}" aria-hidden="true"></span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate font-medium leading-4" title={{this.displayName row.driver}}>{{this.displayName row.driver}}</span>
-                            <span class="block truncate text-xs leading-4 text-gray-400">{{t
-                                    "fleetops-ui.components.fleet.hierarchy-tree.driver"
-                                    driver=(this.driverSubtitle row.driver)
-                                }}</span>
+                        <span class="sc-hier-pair-lines">
+                            <span class="sc-hier-pair-line is-driver">
+                                <PhIcon @name="user" @size="15" />
+                                <span class="sc-hier-pair-name" data-sc-tooltip={{this.displayName row.driver}}>{{this.displayName row.driver}}</span>
+                            </span>
+                            <span class="sc-hier-pair-line {{if row.vehicleName 'is-vehicle' 'is-missing'}}">
+                                <PhIcon @name="truck" @size="15" />
+                                <span class="sc-hier-pair-sub">{{or row.vehicleName (t "fleetops-ui.components.fleet.hierarchy-tree.no-vehicle")}}</span>
+                            </span>
+                        </span>
+                        {{#let (this.driverStatusLabel row.driver) as |status|}}
+                            {{#if status}}
+                                <span class="sc-hier-status-tag {{if (eq row.driver.status 'available') 'is-free'}}" data-test-fleet-hierarchy-status>{{status}}</span>
+                            {{/if}}
+                        {{/let}}
+                        <span class="sc-ops-status {{if row.online 'is-online'}}">
+                            <span class="sc-ops-dot"></span>{{if
+                                row.online
+                                (t "fleetops-ui.components.fleet.hierarchy-tree.online")
+                                (t "fleetops-ui.components.fleet.hierarchy-tree.offline")
+                            }}
                         </span>
                     </button>
                 {{else}}
+                    {{! a team vehicle nobody in the team drives }}
                     <button
                         type="button"
-                        class="fleet-hierarchy-tree-row
-                            {{row.depthClass}}
-                            flex w-full min-w-0 items-start gap-2 border-b border-gray-100 px-3 py-1.5 text-left text-xs text-gray-600 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"
+                        class="fleet-hierarchy-tree-row sc-hier-pair is-lone {{row.depthClass}}"
                         data-test-fleet-hierarchy-row="vehicle"
                         {{on "click" (fn this.viewVehicle row.vehicle)}}
                     >
-                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full {{if row.vehicle.online 'bg-status-online' 'bg-status-offline'}}" aria-hidden="true"></span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate font-medium leading-4" title={{this.displayName row.vehicle}}>{{this.displayName row.vehicle}}</span>
-                            <span class="block truncate text-xs leading-4 text-gray-400">{{t
-                                    "fleetops-ui.components.fleet.hierarchy-tree.vehicle"
-                                    vehicle=(this.vehicleSubtitle row.vehicle)
-                                }}</span>
+                        <span class="sc-hier-pair-lines">
+                            <span class="sc-hier-pair-line is-driver">
+                                <PhIcon @name="truck" @size="15" />
+                                <span class="sc-hier-pair-name" data-sc-tooltip={{this.displayName row.vehicle}}>{{this.displayName row.vehicle}}</span>
+                            </span>
+                            <span class="sc-hier-pair-line is-missing">
+                                <PhIcon @name="user" @size="15" />
+                                <span class="sc-hier-pair-sub">{{t "fleetops-ui.components.fleet.hierarchy-tree.no-driver"}}</span>
+                            </span>
+                        </span>
+                        <span class="sc-ops-status {{if row.vehicle.online 'is-online'}}">
+                            <span class="sc-ops-dot"></span>{{if
+                                row.vehicle.online
+                                (t "fleetops-ui.components.fleet.hierarchy-tree.online")
+                                (t "fleetops-ui.components.fleet.hierarchy-tree.offline")
+                            }}
                         </span>
                     </button>
                 {{/if}}

@@ -1,35 +1,32 @@
 <div class="details-wrapper" ...attributes>
     <ContentPanel @title={{t "common.details"}} @open={{true}} @wrapperClass="bordered-top">
-        <div class="grid grid-cols-2 gap-2 text-xs dark:text-gray-100">
-            <div class="field-info-container">
-                <div class="field-name">{{t "common.name"}}</div>
-                <div class="field-value">{{n-a this.resource.name}}</div>
+        {{! 9b-2 hier.png: label column 170px, values 600, created date "23 พ.ย. 2026" }}
+        <dl class="sc-detail-list sc-detail-list--wide">
+            <div class="sc-detail-row" data-test-detail-row="name">
+                <dt class="sc-detail-label">{{t "common.name"}}</dt>
+                <dd class="sc-detail-value">{{n-a this.resource.name}}</dd>
             </div>
-            <div class="field-info-container">
-                <div class="field-name">{{t "resource.service-area"}}</div>
-                <div class="field-value">
-                    <ServiceArea::Pill @serviceArea={{resource-relation this.resource "service_area"}} @titleFallback={{n-a this.resource.service_area.name}} />
-                </div>
+            <div class="sc-detail-row" data-test-detail-row="service-area">
+                <dt class="sc-detail-label">{{t "resource.service-area"}}</dt>
+                <dd class="sc-detail-value"><ServiceArea::Pill @serviceArea={{resource-relation this.resource "service_area"}} @titleFallback={{n-a this.resource.service_area.name}} /></dd>
             </div>
-            <div class="field-info-container">
-                <div class="field-name">{{t "resource.zone"}}</div>
-                <div class="field-value">
-                    <Zone::Pill @zone={{resource-relation this.resource "zone"}} @titleFallback={{n-a this.resource.zone.name}} />
-                </div>
+            <div class="sc-detail-row" data-test-detail-row="zone">
+                <dt class="sc-detail-label">{{t "resource.zone"}}</dt>
+                <dd class="sc-detail-value"><Zone::Pill @zone={{resource-relation this.resource "zone"}} @titleFallback={{n-a this.resource.zone.name}} /></dd>
             </div>
-            <div class="field-info-container">
-                <div class="field-name">{{t "fleet.fields.task"}}</div>
-                <div class="field-value">{{n-a this.resource.task}}</div>
+            <div class="sc-detail-row" data-test-detail-row="task">
+                <dt class="sc-detail-label">{{t "fleet.fields.task"}}</dt>
+                <dd class="sc-detail-value">{{n-a this.resource.task}}</dd>
             </div>
-            <div class="field-info-container">
-                <div class="field-name">{{t "fleet.fields.active-manpower"}}</div>
-                <div class="field-value">{{t "fleetops-ui.components.fleet.details.of-online" driversOnlineCount=this.driversOnlineCount driversCount=this.driversCount}}</div>
+            <div class="sc-detail-row" data-test-detail-row="manpower">
+                <dt class="sc-detail-label">{{t "fleet.fields.active-manpower"}}</dt>
+                <dd class="sc-detail-value">{{t "fleetops-ui.components.fleet.details.of-online" driversOnlineCount=this.driversOnlineCount driversCount=this.driversCount}}</dd>
             </div>
-            <div class="field-info-container">
-                <div class="field-name">{{t "common.date-created"}}</div>
-                <div class="field-value">{{this.resource.createdAtShort}}</div>
+            <div class="sc-detail-row" data-test-detail-row="created">
+                <dt class="sc-detail-label">{{t "common.date-created"}}</dt>
+                <dd class="sc-detail-value">{{n-a (format-table-date this.resource.created_at dateOnly=true)}}</dd>
             </div>
-        </div>
+        </dl>
     </ContentPanel>
 
     <ContentPanel @title={{t "fleetops-ui.components.fleet.details.hierarchy"}} @open={{true}} @wrapperClass="bordered-top" @panelBodyWrapperClass="p-0i">

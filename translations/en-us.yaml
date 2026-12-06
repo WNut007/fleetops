@@ -2208,6 +2208,9 @@ live-map-drawer:
         message: Filter vehicles by keyword...
 
 scheduler:
+    load-tooltip: '{name} · {assigned} of {capacity} jobs · {free} free'
+    resource-header: Driver
+    resource-header-unit: jobs/day
     success-message: Order {orderId} has been scheduled at {orderAt}.
     info-message: Order {orderId} has been unscheduled.
     title: Scheduler
@@ -2496,6 +2499,8 @@ modals:
     order-event:
         schedule: Schedule
         unschedule: Unschedule
+        unschedule-confirm: "Remove this order's schedule?"
+        keep-schedule: Keep it
 
     order-form:
         id-text: Use this field to optionally set a custom identifier or internal identifier for the order.
@@ -2710,6 +2715,9 @@ modals:
 
 radar:
     title: Radar
+    page-title: Radar backlog
+    breadcrumb-label: Breadcrumb
+    search-placeholder-dots: Filter items…
     eyebrow: Resources
     subtitle: Everything across resources, maintenance, inspections and staffing that needs a decision, one row per record.
     summary: "{open} open · {snoozed} snoozed · last sync {time}"
@@ -2719,6 +2727,12 @@ radar:
     showing: "Showing {count} of {total} · grouped by due"
     sources-warning: "Some sources could not be loaded: {sources}"
     briefing:
+        score-today: Fleet health today
+        of-100-short: of 100
+        healthy: OK
+        previous: Previous
+        next: Next
+        view-details: View details
         title: Morning brief
         score: Fleet health score
         of-100: "/ 100"
@@ -2896,6 +2910,8 @@ radar:
         resolved-title: Nothing resolved in the last 7 days.
         resolved-hint: Items close here when the record they describe changes, or when a notice is resolved.
     saved-views:
+        current: 'View: {name}'
+        all: All
         title: Views
         save-current: Save current
         name-prompt: Name this view
@@ -2972,6 +2988,70 @@ radar:
         links-revoked: "{count, plural, one {# link revoked} other {# links revoked}}."
         links-revoke-failed: "{count, plural, one {# link could not be revoked} other {# links could not be revoked}}."
         bulk-done: "{count} items updated."
+    categories:
+        maintenance: Maintenance
+        inspections: Inspections
+        staffing: Staffing
+        compliance: Compliance
+        fuel: Fuel
+        parts: Parts
+        connectivity: Connectivity
+        issues: Issues
+        notices: Notices
+    gaps:
+        maintenance_overdue: '{count} overdue'
+        maintenance_due_soon: '{count} due this week'
+        inspection_due: '{count} inspections due'
+        inspection_failed: '{count} failed · no follow-up'
+        inspection_unresolved: '{count} follow-ups open'
+        inspection_draft: '{count} drafts never filed'
+        inspection_link_pending: '{count} links expiring unused'
+        vehicle_inspection_failed: '{count} vehicles failed inspection'
+        work_order_overdue: '{count} work orders overdue'
+        work_order_blocked: '{count} work orders blocked'
+        issue_open: '{count} open'
+        shift_late_start: '{count} late starts'
+        shift_no_vehicle: '{count} on shift, no vehicle'
+        shift_handover: '{count} handovers'
+        driver_without_vehicle: '{count} drivers without a vehicle'
+        vehicle_without_driver: '{count} vehicles idle'
+        vehicle_without_device: '{count} vehicles untracked'
+        device_unattached: '{count} spare devices'
+        license_expiring: '{count} licences expiring'
+        lease_expiring: '{count} leases expiring'
+        fuel_unmatched: '{count} unmatched transactions'
+        part_low_stock: '{count} below reorder point'
+        notice: '{count} notices'
+    titles:
+        driver_without_vehicle: '{name} has no vehicle assigned'
+        vehicle_without_driver: '{name} has no driver'
+        vehicle_without_device: '{name} has no tracking device'
+        vehicle_inspection_failed: '{name} failed inspection, cannot dispatch'
+        device_unattached: '{name} not attached to a vehicle'
+    decision-titles:
+        create_work_order_from_inspection: Raise a work order for {name}
+        create_issue_from_inspection: Raise an issue for {name}
+        create_work_order: Open a work order for {name}
+        match_vehicle: Match the fuel transaction to {name}
+    decision-descriptions:
+        create_work_order_from_inspection: The pre-trip inspection failed and there is no work order yet. Book the repair now to get the vehicle back on the road.
+        create_issue_from_inspection: The inspection failed and no issue was raised. Raise one so the team follows it up.
+        create_work_order: The maintenance is due. Open a work order to book a technician and parts.
+        match_vehicle: This fuel transaction is not linked to a vehicle yet. The suggestion comes from the time and station.
+    decision-actions:
+        create_work_order_from_inspection: Raise work order
+        create_issue_from_inspection: Issue only
+        create_work_order: Open work order
+        match_vehicle: Confirm match
+        ignore_transaction: Ignore
+        unassign_vehicle: Undo
+    summary-parts:
+        overdue: '{count} overdue'
+        due_week: '{count} due this week'
+        unassigned: '{count} unassigned'
+        issues: '{count} open issues'
+        inspections: '{count} inspection items'
+        nothing: nothing open
 widget:
     refresh: Refresh
     overview:
@@ -4294,6 +4374,11 @@ tracking-page:
     placeholder-email: "support@example.com"
     placeholder-website: "https://example.com"
     placeholder-select: "Select an option"
+    contrast-tag-low: Hard to read {ratio}:1
+    contrast-tag-ok: Readable {ratio}:1
+    url-copied: Link copied
+    copy-url: Copy
+    slug-help: The company tracking page address. Customers open this link to follow their job.
     contrast-ok: "Text on this colour is readable ({ratio}:1)."
     contrast-low: "Text on this colour is hard to read ({ratio}:1). Choose a darker or lighter colour."
     accent-help: "Used for buttons, progress and highlights. The text colour on it is chosen automatically."
@@ -4910,6 +4995,10 @@ fleetops-ui:
                 hierarchy: Hierarchy
                 of-online: '{driversOnlineCount} of {driversCount} Online'
             hierarchy-tree:
+                no-vehicle: No vehicle
+                no-driver: No driver
+                online: Online
+                offline: Offline
                 assign-driver: Assign driver
                 assign-vehicle: Assign vehicle
                 clear-filters: Clear filters
@@ -5040,6 +5129,13 @@ fleetops-ui:
         layout:
             fleet-ops-sidebar:
                 operations-monitor:
+                    duplicate-name: Duplicate name
+                    duplicate-name-hint: More than one team has this name
+                    pairs-online-hint: Pairs online / all pairs in the team
+                    no-driver: No driver
+                    no-vehicle: No vehicle
+                    pair-action: Pair
+                    pair-action-hint: Pick a driver for this vehicle
                     assign-driver: Assign driver
                     assign-order: Assign order
                     assign-vehicle: Assign vehicle
@@ -5586,6 +5682,15 @@ fleetops-ui:
             activity-list:
                 dispatch-or-update-the-order-to: Dispatch or update the order to create activity
                 no-order-activity: No order activity
+            activity-flow:
+                in-progress: In progress
+                needs-pod: Needs POD
+                if-problem: If there is a problem
+                not-taken: Not taken
+                state-done: Done
+                state-current: In progress
+                state-pending: Not reached yet
+                state-skipped: Alternative not taken
             activity-timeline:
                 dispatch-or-update-the-order-to: Dispatch or update the order to create activity
                 no-order-activity: No order activity
@@ -6336,6 +6441,7 @@ fleetops-ui:
                 phone: Phone
                 remove: Remove
                 role: Role
+                select-existing-contact: Select an existing contact
                 select-existing-customer-contact: Select existing customer contact
                 select-role: Select role
                 status: Status
@@ -7166,6 +7272,16 @@ fleetops-ui:
                     unknown: Unknown
             fleet:
                 hierarchy-tree:
+                    subfleet-count: '{count, plural, one {# sub-fleet} other {# sub-fleets}}'
+                    pair-badge: '{online}/{total} pairs'
+                    no-vehicle: No vehicle
+                    driver-status:
+                        available: Available
+                        active: Active
+                        inactive: Inactive
+                        busy: Busy
+                        on_break: On break
+                        offline: Offline
                     all: All
                     drivers: Drivers
                     online: Online
@@ -7176,7 +7292,7 @@ fleetops-ui:
                     no-fleet-resources-assigned: No fleet resources assigned
                     clear-the-current-search-or-filter: Clear the current search or filter to show the full fleet hierarchy.
                     assign-drivers-or-vehicles-to-make: Assign drivers or vehicles to make this fleet operationally useful.
-                    value-value2-drivers-online-value3-value4: '{value}/{value2} drivers online - {value3}/{value4} vehicles online'
+                    value-value2-drivers-online-value3-value4: '{value}/{value2} drivers online · {value3}/{value4} vehicles online'
                     offline: Offline
             fuel-integration:
                 form:
@@ -7212,6 +7328,11 @@ fleetops-ui:
             layout:
                 fleet-ops-sidebar:
                     operations-monitor:
+                        pairs-count: '{count, plural, one {# pair} other {# pairs}}'
+                        drivers-without-vehicle: '{count, plural, one {# driver without a vehicle} other {# drivers without a vehicle}}'
+                        vehicles-without-driver: '{count, plural, one {# vehicle without a driver} other {# vehicles without a driver}}'
+                        no-members: No members yet
+                        pair-badge: '{online}/{total} pairs'
                         add-vehicles-to-power-live-map: Add vehicles to power live map visibility, driver assignments, and fleet tracking.
                         create-drivers-so-dispatchers-can-assign: Create drivers so dispatchers can assign orders and track active work on the live map.
                         create-fleets-to-organize-drivers-and: Create fleets to organize drivers and vehicles into operational groups.

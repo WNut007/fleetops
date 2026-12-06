@@ -30,7 +30,7 @@ class FetchStubService extends Service {
         return Promise.resolve({
             drivers: [
                 { id: 'driver_2', name: 'Offline Driver', public_id: 'driver_2', online: false, status: 'inactive' },
-                { id: 'driver_1', name: 'Online Driver', public_id: 'driver_1', online: true, status: 'active' },
+                { id: 'driver_1', name: 'Online Driver', public_id: 'driver_1', online: true, status: 'active', vehicle_uuid: 'vehicle_1' },
             ],
             vehicles: [
                 { id: 'vehicle_2', display_name: 'Offline Van', public_id: 'vehicle_2', online: false, status: 'inactive' },
@@ -43,9 +43,9 @@ class FetchStubService extends Service {
                     name: 'North Fleet',
                     public_id: 'fleet_1',
                     driver_ids: ['driver_1', 'missing_driver'],
-                    vehicle_ids: ['vehicle_1'],
+                    vehicle_ids: ['vehicle_1', 'vehicle_3'],
                     drivers_count: 1,
-                    vehicles_count: 1,
+                    vehicles_count: 2,
                     subfleets: [
                         {
                             id: 'fleet_2',
@@ -59,6 +59,7 @@ class FetchStubService extends Service {
                         },
                     ],
                 },
+                { id: 'fleet_3', name: 'North Fleet', public_id: 'fleet_3', driver_ids: [], vehicle_ids: [], subfleets: [] },
             ],
         });
     }
@@ -103,6 +104,18 @@ class VehicleActionsStubService extends Service {
     delete() {}
 }
 
+class AbilitiesStubService extends Service {
+    denied = new Set();
+
+    can(permission) {
+        return !this.denied.has(permission);
+    }
+
+    cannot(permission) {
+        return !this.can(permission);
+    }
+}
+
 class FleetActionsStubService extends Service {
     panel = { view() {} };
     assignDriver() {}
@@ -123,6 +136,7 @@ module('Integration | Component | layout/fleet-ops-sidebar/operations-monitor', 
         this.owner.register('service:driver-actions', DriverActionsStubService);
         this.owner.register('service:vehicle-actions', VehicleActionsStubService);
         this.owner.register('service:fleet-actions', FleetActionsStubService);
+        this.owner.register('service:abilities', AbilitiesStubService);
     });
 
     test('it sorts online resources first and shows online counts', async function (assert) {
@@ -172,7 +186,11 @@ module('Integration | Component | layout/fleet-ops-sidebar/operations-monitor', 
         assert.dom('[data-test-operations-monitor-list]').includesText('Offline Driver');
     });
 
-    test('fleet tree: team header with counts and online badge, items with type icon and status on the right', async function (assert) {
+    test('fleet tree (9b-2): driver + vehicle pairs, team sub-line and pair badge, duplicate names, lone vehicle with จับคู่', async function (assert) {
+        const vehicleActions = this.owner.lookup('service:vehicle-actions');
+        const edited = [];
+        vehicleActions.panel = { view() {}, edit: (vehicle) => edited.push(vehicle.id) };
+
         await render(hbs`<Layout::FleetOpsSidebar::OperationsMonitor />`);
         await waitUntil(() => this.element.textContent.includes('Online Truck'));
 
@@ -180,16 +198,43 @@ module('Integration | Component | layout/fleet-ops-sidebar/operations-monitor', 
         assert.ok(team.querySelector('.ph-users'), 'team header has the users icon');
         assert.ok(team.querySelector('.sc-ops-caret svg'), 'team header has a caret');
         assert.dom(team).includesText('North Fleet');
-        assert.dom(team).includesText('1 drivers · 1 vehicles');
-        assert.dom(team.querySelector('[data-test-operations-monitor-online-badge]')).hasText(/^\d+\/2$/);
+        assert.dom(team.querySelector('[data-test-operations-monitor-team-sub]')).hasText('1 pair · 1 vehicle without a driver', 'the sub-line says what the team misses');
+        assert.dom(team.querySelector('[data-test-operations-monitor-online-badge]')).hasText('1/1 pairs');
+        assert.dom(team.querySelector('[data-test-operations-monitor-online-badge]')).hasClass('is-online', 'green when every pair is online');
+        assert.strictEqual(this.element.querySelectorAll('[data-test-operations-monitor-duplicate]').length, 2, 'both teams named North Fleet carry the duplicate tag');
         assert.dom('.sc-ops-team-actions .sc-header-btn.sc-header-btn--sm').exists('the team ⋯ is a small icon button');
 
-        const children = [...this.element.querySelectorAll('.sc-ops-child')];
-        const driverRow = children.find((row) => row.textContent.includes('Online Driver'));
-        const vehicleRow = children.find((row) => row.textContent.includes('Online Truck'));
-        assert.ok(driverRow.firstElementChild.classList.contains('ph-user'), 'a driver row starts with the user icon, no dot');
-        assert.ok(vehicleRow.firstElementChild.classList.contains('ph-truck'), 'a vehicle row starts with the truck icon, no dot');
-        assert.ok(driverRow.lastElementChild.matches('[data-test-operations-monitor-status]'), 'status sits on the right');
-        assert.ok(driverRow.lastElementChild.querySelector('.sc-ops-dot'), 'status has its dot');
+        const pairs = [...this.element.querySelectorAll('[data-test-operations-monitor-pair]')];
+        const pair = pairs.find((row) => row.textContent.includes('Online Driver'));
+        assert.dom(pair).includesText('Online Truck', 'the driver and the vehicle they drive share one block');
+        assert.ok(pair.querySelector('.sc-ops-pair-line.is-driver .ph-user'), 'line 1 = the driver (user icon)');
+        assert.ok(pair.querySelector('.sc-ops-pair-line.is-vehicle .ph-truck'), 'line 2 = the vehicle (truck icon)');
+        assert.ok(pair.lastElementChild.matches('[data-test-operations-monitor-status]'), 'status sits on the right');
+        assert.ok(pair.lastElementChild.classList.contains('is-online'), 'online = the driver app status');
+
+        const subfleetPair = pairs.find((row) => row.textContent.includes('Offline Driver'));
+        assert.dom(subfleetPair.querySelector('[data-test-operations-monitor-no-vehicle]')).hasText('No vehicle', 'a driver without a vehicle says so');
+
+        const lone = this.element.querySelector('[data-test-operations-monitor-lone-vehicle]');
+        assert.dom(lone).includesText('Standby Car');
+        assert.dom(lone).includesText('No driver');
+        assert.ok(pairs.includes(pair) && pairs.includes(subfleetPair), 'each team lists its own pairs (online first within a team)');
+
+        await click('[data-test-operations-monitor-pair-action]');
+        assert.deepEqual(edited, ['vehicle_3'], 'จับคู่ opens the vehicle form for that vehicle');
+
+        // the search keeps a pair together: a plate/vehicle match still shows its driver
+        await fillIn('[data-test-operations-monitor-filter]', 'truck');
+        assert.dom('[data-test-operations-monitor-list]').includesText('Online Driver');
+        assert.dom('[data-test-operations-monitor-list]').doesNotIncludeText('Standby Car');
+    });
+
+    test('fleet tree (9b-2): no จับคู่ for a role without fleet-ops assign-driver-for vehicle', async function (assert) {
+        this.owner.lookup('service:abilities').denied.add('fleet-ops assign-driver-for vehicle');
+        await render(hbs`<Layout::FleetOpsSidebar::OperationsMonitor />`);
+        await waitUntil(() => this.element.textContent.includes('Standby Car'));
+
+        assert.dom('[data-test-operations-monitor-lone-vehicle]').exists();
+        assert.dom('[data-test-operations-monitor-pair-action]').doesNotExist();
     });
 });
