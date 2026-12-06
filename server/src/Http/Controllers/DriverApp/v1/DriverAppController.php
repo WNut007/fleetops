@@ -336,6 +336,87 @@ class DriverAppController extends Controller
         return $response;
     }
 
+    /**
+     * GET orders/{id}/proofs/{subjectId?} — the proofs taken on the driver's own order, oldest first.
+     * Each names what it proves: `subject_uuid` as stored, and `stop` = the stop's place id
+     * (`place_…`, as in payload.waypoints[].id) or null for a proof of the whole order. With a
+     * stop's place id, only that stop's proofs.
+     */
+    public function proofs(Request $request, string $id, ?string $subjectId = null)
+    {
+        $locale = $this->requestLocale($request);
+        if (!$order = $this->ownOrder($request, $id)) {
+            return $this->notFound($request);
+        }
+
+        $stopOf = static::proofStopIds($order);
+        $only   = null;
+        if ($subjectId !== null) {
+            $only = array_keys(array_filter($stopOf, fn ($placeId) => $placeId === $subjectId));
+            if (!$only) {
+                return $this->error('stop_unknown', 422, $locale);
+            }
+        }
+
+        $proofs = Proof::where('order_uuid', $order->uuid)
+            ->when($only !== null, fn ($query) => $query->whereIn('subject_uuid', $only))
+            ->with('file')
+            ->orderBy('created_at')
+            ->get();
+
+        return response()->json($proofs->map(fn (Proof $proof) => static::presentProof($order, $proof, $stopOf))->values());
+    }
+
+    /**
+     * subject uuid => the stop's place id, for the order's stops: a pickup/dropoff place, and each
+     * waypoint by its marker and by its place (a stop proof is stored against either).
+     *
+     * @return array<string, string>
+     */
+    public static function proofStopIds(Order $order): array
+    {
+        $payload = $order->payload;
+        $stopOf  = [];
+        if (!$payload) {
+            return $stopOf;
+        }
+
+        foreach (['pickup', 'dropoff'] as $endpoint) {
+            $place = $payload->{$endpoint};
+            if ($place && $place->uuid) {
+                $stopOf[$place->uuid] = $place->public_id;
+            }
+        }
+
+        foreach ($payload->waypointMarkers()->with('place')->get() as $marker) {
+            if ($marker->place) {
+                $stopOf[$marker->uuid]       = $marker->place->public_id;
+                $stopOf[$marker->place_uuid] = $marker->place->public_id;
+            }
+        }
+
+        return $stopOf;
+    }
+
+    public static function presentProof(Order $order, Proof $proof, array $stopOf): array
+    {
+        $fileType = $proof->file ? (string) $proof->file->type : null;
+
+        return [
+            'id'           => $proof->public_id,
+            'order_id'     => $order->public_id,
+            'subject_uuid' => $proof->subject_uuid,
+            'subject_type' => $proof->subject_uuid === $order->uuid ? 'order' : (isset($stopOf[$proof->subject_uuid]) ? 'stop' : 'other'),
+            'stop'         => $stopOf[$proof->subject_uuid] ?? null,
+            // as pod_method: signature, photo or scan (a QR/barcode scan has no file)
+            'method'       => $fileType === 'signature' ? 'signature' : ($fileType !== null ? 'photo' : 'scan'),
+            'url'          => $proof->file_url,
+            'remarks'      => $proof->remarks,
+            'data'         => $proof->data,
+            'created_at'   => $proof->created_at?->toIso8601String(),
+        ];
+    }
+
     public function signature(Request $request, string $id, ?string $subjectId = null)
     {
         if (!$order = $this->ownOrder($request, $id)) {
