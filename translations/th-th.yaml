@@ -5014,7 +5014,7 @@ fleetops-ui:
                     delete-vehicle: ลบรถ
                     driver: คนขับ - {value}
                     edit-details: แก้ไขรายละเอียด
-                    filter-resources: กรองทรัพยากร...
+                    filter-resources: กรองกลุ่มรถ คนขับ รถ...
                     live-operations: ปฏิบัติการสด
                     locate-on-map: ดูบนแผนที่
                     offline: ออฟไลน์
@@ -7208,7 +7208,7 @@ fleetops-ui:
                         create-drivers-so-dispatchers-can-assign: สร้างคนขับเพื่อให้ Dispatcher มอบหมายออเดอร์และติดตามงานบนแผนที่สด
                         create-fleets-to-organize-drivers-and: สร้าง Fleet เพื่อจัดคนขับและรถเป็นกลุ่มปฏิบัติงาน
                         drivers: คนขับ
-                        fleets: Fleet
+                        fleets: กลุ่มรถ
                         no-drivers-yet: ยังไม่มีคนขับ
                         no-fleets-yet: ยังไม่มี Fleet
                         no-resources-match-this-search: ไม่มีทรัพยากรที่ตรงกับการค้นหา
