@@ -163,7 +163,7 @@ class RecipientTracking
         $status = 'sent';
         if (!static::smsConfigured()) {
             // no provider: say what would go out, without the phone number
-            Log::info('Recipient tracking SMS would send (no SMS provider configured)', [
+            Log::warning('Recipient tracking SMS would send (no SMS provider configured)', [
                 'order' => $order->public_id, 'stop' => $room['stop']['place']->public_id, 'link' => static::link($token),
             ]);
             $status = 'logged';
@@ -171,7 +171,7 @@ class RecipientTracking
             try {
                 SmsService::sendSms($phone, $text, ['purpose' => 'recipient_tracking', 'company_uuid' => $order->company_uuid, 'source' => 'fleetops']);
             } catch (\Throwable $e) {
-                Log::warning('Recipient tracking SMS failed', ['order' => $order->public_id, 'stop' => $room['stop']['place']->public_id, 'error' => $e->getMessage()]);
+                Log::warning('Recipient tracking SMS failed', ['order' => $order->public_id, 'stop' => $room['stop']['place']->public_id, 'error' => static::maskNumbers($e->getMessage())]);
                 $status = 'failed';
             }
         }
@@ -179,6 +179,12 @@ class RecipientTracking
         static::saveMeta($channel, ['sms' => ['token' => $token, 'status' => $status, 'at' => Carbon::now()->toIso8601String()]]);
 
         return $status;
+    }
+
+    /** A provider's error can quote the number it was sent to: keep phone numbers out of the log. */
+    public static function maskNumbers(string $text): string
+    {
+        return preg_replace('/\+?\d[\d\s\-]{5,}\d/', '<number>', $text);
     }
 
     /** Whether the configured default SMS provider has its credentials. */

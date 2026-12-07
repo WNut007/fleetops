@@ -48,6 +48,12 @@ test('the SMS text is the agreed Thai sentence with the tracking number and link
         ->toBe('ShipCode: พัสดุ DSV4662029274TH กำลังจัดส่ง ติดตามและแชทกับคนขับ: http://host/track/abc');
 });
 
+test('phone numbers in a provider error are masked before logging', function () {
+    expect(RecipientTracking::maskNumbers("The 'To' number +66 81-234-5678 is not valid (21211)"))
+        ->toBe("The 'To' number <number> is not valid (21211)")
+        ->and(RecipientTracking::maskNumbers('Authenticate'))->toBe('Authenticate');
+});
+
 test('times read as "7 ธ.ค. 2026 14:05" in Bangkok time, 24 h, Christian year', function () {
     $at = Carbon::parse('2026-12-07T07:05:00Z');
 
