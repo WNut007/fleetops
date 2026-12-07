@@ -155,6 +155,12 @@ class FleetOpsServiceProvider extends CoreServiceProvider
 
         $this->registerMorphMap();
         $this->registerObservers();
+        // The job started: text each recipient stop its tracking link (request 9), after the commit.
+        \Fleetbase\FleetOps\Models\Order::updated(function ($order) {
+            if ($order->wasChanged('status') && $order->status === 'started') {
+                \Fleetbase\FleetOps\Jobs\SendRecipientTrackingLinks::dispatch($order->uuid)->afterCommit();
+            }
+        });
         $this->registerCommands();
         $this->scheduleCommands(function ($schedule) {
             $schedule->command('fleetops:dispatch-orders')->everyMinute()->withoutOverlapping()->storeOutputInDb();

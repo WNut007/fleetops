@@ -159,34 +159,59 @@ class DriverChat
             ->get()
             ->keyBy(fn (ChatChannel $channel) => data_get($channel->meta, 'order_uuid') . '|' . data_get($channel->meta, 'stop_place_uuid'));
 
-        $rooms = collect();
-        foreach ($orders as $order) {
-            foreach ($this->recipientStops($order) as $stop) {
-                $channel = $existing->get($order->uuid . '|' . $stop['place']->uuid);
-                $created = false;
-                if (!$channel) {
-                    $doneAt = $this->stopDoneAt($order, $stop);
-                    if (static::isHidden($doneAt, Carbon::now())) {
-                        continue;
-                    }
-                    $channel = $this->asDriver(fn () => $this->createChannel(static::recipientName($stop) ?? $stop['place']->name ?? 'ผู้รับ', [
-                        'driver_chat'     => static::KIND_RECIPIENT,
-                        'driver_uuid'     => $this->driver->uuid,
-                        'order_uuid'      => $order->uuid,
-                        'stop_place_uuid' => $stop['place']->uuid,
-                    ]));
-                    $created = true;
-                }
+        return $orders->flatMap(fn (Order $order) => $this->recipientRoomsFor($order, $existing))->values();
+    }
 
-                $room = $this->recipientContext($channel, $order, $stop);
-                if ($created || !$room['closed']) {
-                    $this->syncJobEvents($room);
+    /**
+     * The recipient rooms of one of the driver's orders, opened on first sight (the console and the
+     * tracking SMS use it for a single order).
+     */
+    public function recipientRoomsFor(Order $order, ?Collection $existing = null): Collection
+    {
+        if (!static::isDispatched($order) || $order->driver_assigned_uuid !== $this->driver->uuid) {
+            return collect();
+        }
+        $existing ??= ChatChannel::where('company_uuid', $this->driver->company_uuid)
+            ->where('meta->driver_chat', static::KIND_RECIPIENT)
+            ->where('meta->driver_uuid', $this->driver->uuid)
+            ->where('meta->order_uuid', $order->uuid)
+            ->get()
+            ->keyBy(fn (ChatChannel $channel) => data_get($channel->meta, 'order_uuid') . '|' . data_get($channel->meta, 'stop_place_uuid'));
+
+        $rooms = collect();
+        foreach ($this->recipientStops($order) as $stop) {
+            $channel = $existing->get($order->uuid . '|' . $stop['place']->uuid);
+            $created = false;
+            if (!$channel) {
+                $doneAt = $this->stopDoneAt($order, $stop);
+                if (static::isHidden($doneAt, Carbon::now())) {
+                    continue;
                 }
-                $rooms->push($room);
+                $channel = $this->asDriver(fn () => $this->createChannel(static::recipientName($stop) ?? $stop['place']->name ?? 'ผู้รับ', [
+                    'driver_chat'     => static::KIND_RECIPIENT,
+                    'driver_uuid'     => $this->driver->uuid,
+                    'order_uuid'      => $order->uuid,
+                    'stop_place_uuid' => $stop['place']->uuid,
+                ]));
+                $created = true;
             }
+
+            $room = $this->recipientContext($channel, $order, $stop);
+            if ($created || !$room['closed']) {
+                $this->syncJobEvents($room);
+            }
+            $rooms->push($room);
         }
 
         return $rooms;
+    }
+
+    /** Posts new job events into an open recipient room (the tracking page polls without the app). */
+    public function syncRoomEvents(array $room): void
+    {
+        if ($room['kind'] === static::KIND_RECIPIENT) {
+            $this->syncJobEvents($room);
+        }
     }
 
     /**
@@ -497,7 +522,7 @@ class DriverChat
                 'active'     => $active,
                 'expires_at' => $live['expires_at'] ?? null,
                 'until_stop' => $live['until_stop'] ?? null,
-                'viewers'    => count((array) ($live['viewers'] ?? [])),
+                'viewers'    => static::viewerCount($live['viewers'] ?? []),
             ];
             $body['location'] = $active ? (static::pointOf($this->driver->location) ?? static::locationOf($live['last_location'] ?? null)) : static::locationOf($live['last_location'] ?? null);
         }
@@ -678,6 +703,18 @@ class DriverChat
         }
 
         return true;
+    }
+
+    /** People watching a live share on the tracking page: viewer id => last seen (unix), within 60 s. */
+    public static function viewerCount($viewers, ?int $now = null): int
+    {
+        $viewers = (array) $viewers;
+        if (array_is_list($viewers)) {
+            return 0;
+        }
+        $now ??= Carbon::now()->getTimestamp();
+
+        return count(array_filter($viewers, fn ($seen) => is_numeric($seen) && $now - (int) $seen < 60));
     }
 
     public static function mapsLink(float $lat, float $lng): string

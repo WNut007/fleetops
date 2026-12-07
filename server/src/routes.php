@@ -41,6 +41,16 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
             $router->post('{number}/share', 'TrackingController@redeemShare');
         });
 
+        // The recipient's tracking page (mobile request 9): the token in the link is the credential,
+        // tied to one stop. Limited per address here and per token in the controller; file links use
+        // the address the phone reached (as on /driver/v1).
+        $router->prefix('track')->namespace('Public')->middleware([FleetbaseFleetOpsHttpMiddlewareDriverAppPublicUrls::class])->group(function ($router) {
+            $router->get('{token}', 'RecipientTrackingController@page')->middleware('throttle:60,1,track-page');
+            $router->get('{token}/state', 'RecipientTrackingController@state')->middleware('throttle:120,1,track-read');
+            $router->get('{token}/messages', 'RecipientTrackingController@messages')->middleware('throttle:120,1,track-read');
+            $router->post('{token}/messages', 'RecipientTrackingController@send')->middleware('throttle:30,1,track-send');
+        });
+
         // The ShipCode driver app. A driver signs in with their own login (no company API key) and
         // gets a driver-app token that only reaches these routes, scoped to their own jobs; the
         // company-wide APIs refuse it (RejectDriverAppTokens). See DriverAppController.
@@ -619,6 +629,10 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                 $router->get('label/{id}', $controller('label'));
                                 $router->get('next-activity/{id}', $controller('nextActivity'));
                                 $router->get('{id}/tracker', 'OrderController@trackerInfo');
+                                // recipient tracking links + read-only recipient rooms (request 9)
+                                $router->get('{id}/recipient-links', 'RecipientLinkController@index');
+                                $router->post('{id}/recipient-links/{stopId}/sms', 'RecipientLinkController@resend');
+                                $router->get('{id}/recipient-rooms/{roomId}/messages', 'RecipientLinkController@messages');
                                 $router->get('{id}/eta', 'OrderController@waypointEtas');
                                 $router->post('{id}/ping-driver', $controller('pingDriver'));
                                 $router->post('{id}/capture-photo/{subjectId?}', $controller('capturePhoto'));
