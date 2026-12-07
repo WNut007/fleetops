@@ -44,7 +44,7 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
         // The recipient's tracking page (mobile request 9): the token in the link is the credential,
         // tied to one stop. Limited per address here and per token in the controller; file links use
         // the address the phone reached (as on /driver/v1).
-        $router->prefix('track')->namespace('Public')->middleware([FleetbaseFleetOpsHttpMiddlewareDriverAppPublicUrls::class])->group(function ($router) {
+        $router->prefix('track')->namespace('Public')->middleware([Fleetbase\FleetOps\Http\Middleware\DriverAppPublicUrls::class])->group(function ($router) {
             $router->get('{token}', 'RecipientTrackingController@page')->middleware('throttle:60,1,track-page');
             $router->get('{token}/state', 'RecipientTrackingController@state')->middleware('throttle:120,1,track-read');
             $router->get('{token}/messages', 'RecipientTrackingController@messages')->middleware('throttle:120,1,track-read');

@@ -179,3 +179,11 @@ test('every page message has Thai and English text', function () {
 
     expect(array_keys($messages['th']))->toEqual(array_keys($messages['en']));
 });
+
+test('every class the routes file names exists', function () {
+    preg_match_all('/([\w\x5C]+)::class/', file_get_contents(__DIR__ . '/../../../src/routes.php'), $matches);
+
+    $missing = array_values(array_filter(array_unique($matches[1]), fn ($class) => !class_exists($class)));
+
+    expect($matches[1])->not->toBeEmpty()->and($missing)->toBe([]);
+});
