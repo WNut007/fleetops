@@ -1,160 +1,254 @@
-<Layout::Section::Header @title={{t "fleetops-ui.templates.settings.routing.fleet-ops-routing-tracking"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "common.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-    />
-</Layout::Section::Header>
-
+{{! cc-review-1 §9: shared settings form — toolbar card with a muted line, no header save button; sticky bar when changed.
+    Advanced tracking options sit in a collapsed "ขั้นสูง" section at the end. Registry extensions (e.g. Valhalla, VROOM)
+    render inside the form and save with it (registerSaveTask). }}
+<Layout::Section::Header
+    @title={{t "fleetops-ui.templates.settings.routing.fleet-ops-routing-tracking"}}
+    @subtitle={{t "fleetops-ui.templates.settings.routing.subtitle"}}
+    @subtitleClass="sc-page-subtitle"
+/>
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
-            <ContentPanel @title={{t "settings.routing.configure-routing"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "settings.routing.routing-service"}} @helpText={{t "settings.routing.routing-service-help-text"}}>
-                    <Select
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form @values={{this.formValues}} @ready={{not this.getSettings.isRunning}} @onSave={{this.save}} @onReset={{this.reset}} data-test-routing-settings>
+            <Layout::Settings::Section @icon="path" @title={{t "settings.routing.configure-routing"}} @description={{t "fleetops-ui.templates.settings.routing.configure-routing-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.routing.routing-service"}} @help={{t "settings.routing.routing-service-help-text"}}>
+                    <Layout::Settings::Select
                         @value={{this.displayEngine}}
                         @options={{this.routeEngine.availableServices}}
                         @optionLabel="name"
                         @optionValue="key"
                         @onSelect={{fn (mut this.displayEngine)}}
                         @placeholder={{t "settings.routing.select-routing-service"}}
-                        class="w-full"
+                        @ariaLabel={{t "settings.routing.routing-service"}}
+                        @name="routing-service"
                     />
-                </InputGroup>
-                <InputGroup
-                    @name={{t "fleetops-ui.templates.settings.routing.routing-optimization-engine"}}
-                    @helpText={{t "fleetops-ui.templates.settings.routing.choose-which-engine-should-optimize-stop"}}
+                </Layout::Settings::Row>
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.routing-optimization-engine"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.choose-which-engine-should-optimize-stop"}}
                 >
-                    <Select
+                    <Layout::Settings::Select
                         @value={{this.optimizationEngine}}
                         @options={{this.routeOptimization.availableServices}}
                         @optionLabel="name"
                         @optionValue="key"
                         @onSelect={{fn (mut this.optimizationEngine)}}
                         @placeholder={{t "fleetops-ui.templates.settings.routing.select-route-optimization-engine"}}
-                        class="w-full"
+                        @ariaLabel={{t "fleetops-ui.templates.settings.routing.routing-optimization-engine"}}
+                        @name="optimization-engine"
                     />
-                </InputGroup>
-                <InputGroup @name={{t "settings.routing.routing-distance-unit"}} @helpText={{t "settings.routing.routing-distance-unit-help-text"}}>
-                    <Select
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.routing.routing-distance-unit"}} @help={{t "settings.routing.routing-distance-unit-help-text"}}>
+                    <Layout::Settings::Select
                         @value={{this.routingUnit}}
                         @options={{this.routingUnitOptions}}
                         @optionLabel="label"
                         @optionValue="value"
                         @onSelect={{fn (mut this.routingUnit)}}
                         @placeholder={{t "settings.routing.select-routing-distance-unit"}}
-                        class="w-full"
+                        @ariaLabel={{t "settings.routing.routing-distance-unit"}}
+                        @name="routing-unit"
                     />
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
             {{#if this.usesOsrm}}
-                <ContentPanel @title={{t "fleetops-ui.templates.settings.routing.osrm-server"}} @open={{true}} @wrapperClass="bordered-classic">
-                    <InputGroup @name={{t "fleetops-ui.templates.settings.routing.use-my-own-osrm-server"}} @helpText={{this.osrmSystemHelpText}}>
-                        <Toggle @isToggled={{this.osrmUseOwnServer}} @onToggle={{fn (mut this.osrmUseOwnServer)}} data-test-osrm-use-own />
-                    </InputGroup>
+                <Layout::Settings::Section
+                    @icon="hard-drives"
+                    @title={{t "fleetops-ui.templates.settings.routing.osrm-server"}}
+                    @description={{t "fleetops-ui.templates.settings.routing.osrm-server-desc"}}
+                >
+                    <Layout::Settings::Row @label={{t "fleetops-ui.templates.settings.routing.use-my-own-osrm-server"}} @help={{this.osrmSystemHelpText}}>
+                        <Toggle
+                            @isToggled={{this.osrmUseOwnServer}}
+                            @onToggle={{fn (mut this.osrmUseOwnServer)}}
+                            aria-label={{t "fleetops-ui.templates.settings.routing.use-my-own-osrm-server"}}
+                            data-test-osrm-use-own
+                        />
+                    </Layout::Settings::Row>
                     {{#if this.osrmUseOwnServer}}
-                        <InputGroup
-                            @name={{t "fleetops-ui.templates.settings.routing.osrm-host"}}
-                            @helpText={{t "fleetops-ui.templates.settings.routing.a-public-osrm-server-this-organization"}}
+                        <Layout::Settings::Row
+                            @label={{t "fleetops-ui.templates.settings.routing.osrm-host"}}
+                            @help={{t "fleetops-ui.templates.settings.routing.a-public-osrm-server-this-organization"}}
+                            @wide={{true}}
                         >
-                            <Input @value={{this.osrmHost}} placeholder="https://osrm.example.com" class="w-full form-input" data-test-osrm-host />
-                        </InputGroup>
+                            <Input
+                                @value={{this.osrmHost}}
+                                placeholder="https://osrm.example.com"
+                                class="w-full form-input"
+                                aria-label={{t "fleetops-ui.templates.settings.routing.osrm-host"}}
+                                data-test-osrm-host
+                            />
+                        </Layout::Settings::Row>
                     {{/if}}
-                </ContentPanel>
+                </Layout::Settings::Section>
             {{/if}}
-            <ContentPanel @title={{t "fleetops-ui.templates.settings.routing.tracking-intelligence"}} @open={{true}} @wrapperClass="bordered-classic">
-                <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
-                    {{t "fleetops-ui.templates.settings.routing.live-etas-remaining-distance-and-route"}}
-                </p>
-                <div class="flex justify-end">
-                    <Button
-                        @type="default"
-                        @size="xs"
-                        @icon={{if this.showTrackingAdvancedSettings "chevron-up" "chevron-down"}}
-                        @text={{t "fleetops-ui.templates.settings.routing.advanced-settings"}}
-                        @onClick={{this.toggleTrackingAdvancedSettings}}
+            <Layout::Settings::Section
+                @icon="warning"
+                @title={{t "fleetops-ui.templates.settings.routing.operational-alerts"}}
+                @description={{t "fleetops-ui.templates.settings.routing.operational-alerts-desc"}}
+            >
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.late-departures"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.notify-when-an-order-has-not"}}
+                >
+                    <Toggle
+                        @isToggled={{this.lateDepartureAlertsEnabled}}
+                        @onToggle={{fn (mut this.lateDepartureAlertsEnabled)}}
+                        aria-label={{t "fleetops-ui.templates.settings.routing.late-departures"}}
                     />
-                </div>
-                {{#if this.showTrackingAdvancedSettings}}
-                    <div class="mt-2 space-y-4 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
-                        <InputGroup
-                            @name={{t "fleetops-ui.templates.settings.routing.traffic-aware-eta"}}
-                            @helpText={{t "fleetops-ui.templates.settings.routing.use-provider-traffic-data-when-supported"}}
-                        >
-                            <Toggle @isToggled={{this.trackingTrafficEnabled}} @onToggle={{fn (mut this.trackingTrafficEnabled)}} />
-                        </InputGroup>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <InputGroup
-                                @name={{t "fleetops-ui.templates.settings.routing.summary-cache-ttl"}}
-                                @helpText={{t "fleetops-ui.templates.settings.routing.seconds-to-cache-the-final-tracking"}}
-                            >
-                                <Input @type="number" @value={{this.trackingCacheTtlSeconds}} min="15" max="300" class="form-input w-full" />
-                            </InputGroup>
-                            <InputGroup
-                                @name={{t "fleetops-ui.templates.settings.routing.route-cache-ttl"}}
-                                @helpText={{t "fleetops-ui.templates.settings.routing.seconds-to-cache-provider-route-responses"}}
-                            >
-                                <Input @type="number" @value={{this.trackingRouteCacheTtlSeconds}} min="60" max="1800" class="form-input w-full" />
-                            </InputGroup>
-                            <InputGroup
-                                @name={{t "fleetops-ui.templates.settings.routing.stale-location-threshold"}}
-                                @helpText={{t "fleetops-ui.templates.settings.routing.seconds-before-driver-location-is-marked"}}
-                            >
-                                <Input @type="number" @value={{this.trackingStaleLocationThresholdSeconds}} min="30" max="3600" class="form-input w-full" />
-                            </InputGroup>
-                            <InputGroup
-                                @name={{t "fleetops-ui.templates.settings.routing.fallback-speed"}}
-                                @helpText={{t "fleetops-ui.templates.settings.routing.kilometers-per-hour-used-by-the"}}
-                            >
-                                <Input @type="number" @value={{this.trackingDefaultVehicleSpeedKph}} min="1" max="160" class="form-input w-full" />
-                            </InputGroup>
-                        </div>
-                    </div>
-                {{/if}}
-            </ContentPanel>
-            <ContentPanel @title={{t "fleetops-ui.templates.settings.routing.operational-alerts"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "fleetops-ui.templates.settings.routing.late-departures"}} @helpText={{t "fleetops-ui.templates.settings.routing.notify-when-an-order-has-not"}}>
-                    <Toggle @isToggled={{this.lateDepartureAlertsEnabled}} @onToggle={{fn (mut this.lateDepartureAlertsEnabled)}} />
-                </InputGroup>
-                <InputGroup
-                    @name={{t "fleetops-ui.templates.settings.routing.late-departure-grace-period"}}
-                    @helpText={{t "fleetops-ui.templates.settings.routing.minutes-after-scheduled-pickup-before-the"}}
+                </Layout::Settings::Row>
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.late-departure-grace-period"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.minutes-after-scheduled-pickup-before-the"}}
                 >
-                    <Input @type="number" @value={{this.lateDepartureGracePeriodMinutes}} min="0" max="1440" class="form-input w-full" />
-                </InputGroup>
-                <InputGroup
-                    @name={{t "fleetops-ui.templates.settings.routing.route-deviations"}}
-                    @helpText={{t "fleetops-ui.templates.settings.routing.notify-when-tracked-vehicle-location-drifts"}}
+                    <Layout::Settings::UnitInput
+                        @value={{this.lateDepartureGracePeriodMinutes}}
+                        @min="0"
+                        @max="1440"
+                        @unit={{t "fleetops-ui.templates.settings.routing.unit-minutes"}}
+                        @ariaLabel={{t "fleetops-ui.templates.settings.routing.late-departure-grace-period"}}
+                        @onChange={{fn (mut this.lateDepartureGracePeriodMinutes)}}
+                        @disabled={{not this.lateDepartureAlertsEnabled}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.route-deviations"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.notify-when-tracked-vehicle-location-drifts"}}
                 >
-                    <Toggle @isToggled={{this.routeDeviationAlertsEnabled}} @onToggle={{fn (mut this.routeDeviationAlertsEnabled)}} />
-                </InputGroup>
-                <InputGroup
-                    @name={{t "fleetops-ui.templates.settings.routing.route-deviation-threshold"}}
-                    @helpText={{t "fleetops-ui.templates.settings.routing.meters-from-the-active-route-before"}}
+                    <Toggle
+                        @isToggled={{this.routeDeviationAlertsEnabled}}
+                        @onToggle={{fn (mut this.routeDeviationAlertsEnabled)}}
+                        aria-label={{t "fleetops-ui.templates.settings.routing.route-deviations"}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.route-deviation-threshold"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.meters-from-the-active-route-before"}}
                 >
-                    <Input @type="number" @value={{this.routeDeviationDistanceThresholdMeters}} min="0" max="100000" class="form-input w-full" />
-                </InputGroup>
-                <InputGroup
-                    @name={{t "fleetops-ui.templates.settings.routing.prolonged-stoppages"}}
-                    @helpText={{t "fleetops-ui.templates.settings.routing.notify-when-a-vehicle-remains-stopped"}}
+                    <Layout::Settings::UnitInput
+                        @value={{this.routeDeviationDistanceThresholdMeters}}
+                        @min="0"
+                        @max="100000"
+                        @step="50"
+                        @unit={{t "fleetops-ui.templates.settings.routing.unit-meters"}}
+                        @ariaLabel={{t "fleetops-ui.templates.settings.routing.route-deviation-threshold"}}
+                        @onChange={{fn (mut this.routeDeviationDistanceThresholdMeters)}}
+                        @disabled={{not this.routeDeviationAlertsEnabled}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.prolonged-stoppages"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.notify-when-a-vehicle-remains-stopped"}}
                 >
-                    <Toggle @isToggled={{this.prolongedStoppageAlertsEnabled}} @onToggle={{fn (mut this.prolongedStoppageAlertsEnabled)}} />
-                </InputGroup>
-                <InputGroup
-                    @name={{t "fleetops-ui.templates.settings.routing.prolonged-stoppage-duration"}}
-                    @helpText={{t "fleetops-ui.templates.settings.routing.minutes-stopped-before-a-stoppage-alert"}}
+                    <Toggle
+                        @isToggled={{this.prolongedStoppageAlertsEnabled}}
+                        @onToggle={{fn (mut this.prolongedStoppageAlertsEnabled)}}
+                        aria-label={{t "fleetops-ui.templates.settings.routing.prolonged-stoppages"}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row
+                    @label={{t "fleetops-ui.templates.settings.routing.prolonged-stoppage-duration"}}
+                    @help={{t "fleetops-ui.templates.settings.routing.minutes-stopped-before-a-stoppage-alert"}}
                 >
-                    <Input @type="number" @value={{this.prolongedStoppageDurationThresholdMinutes}} min="0" max="1440" class="form-input w-full" />
-                </InputGroup>
-            </ContentPanel>
+                    <Layout::Settings::UnitInput
+                        @value={{this.prolongedStoppageDurationThresholdMinutes}}
+                        @min="0"
+                        @max="1440"
+                        @unit={{t "fleetops-ui.templates.settings.routing.unit-minutes"}}
+                        @ariaLabel={{t "fleetops-ui.templates.settings.routing.prolonged-stoppage-duration"}}
+                        @onChange={{fn (mut this.prolongedStoppageDurationThresholdMinutes)}}
+                        @disabled={{not this.prolongedStoppageAlertsEnabled}}
+                    />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
             <RegistryYield @registry="fleet-ops:template:settings:routing" as |RegistryComponent|>
                 <RegistryComponent @controller={{this}} />
             </RegistryYield>
+            <Layout::Settings::Section
+                @icon="gauge"
+                @title={{t "fleetops-ui.templates.settings.routing.advanced-settings"}}
+                @description={{t "fleetops-ui.templates.settings.routing.advanced-desc"}}
+                data-test-routing-advanced
+            >
+                <button
+                    type="button"
+                    class="sc-btn sc-btn--ghost sc-btn--34"
+                    aria-expanded={{if this.showTrackingAdvancedSettings "true" "false"}}
+                    {{on "click" this.toggleTrackingAdvancedSettings}}
+                    data-test-routing-advanced-toggle
+                >
+                    <PhIcon @name={{if this.showTrackingAdvancedSettings "caret-up" "caret-down"}} />
+                    {{if this.showTrackingAdvancedSettings (t "fleetops-ui.templates.settings.routing.hide-advanced") (t "fleetops-ui.templates.settings.routing.show-advanced")}}
+                </button>
+                {{#if this.showTrackingAdvancedSettings}}
+                    <Layout::Settings::Row
+                        @label={{t "fleetops-ui.templates.settings.routing.traffic-aware-eta"}}
+                        @help={{t "fleetops-ui.templates.settings.routing.use-provider-traffic-data-when-supported"}}
+                    >
+                        <Toggle
+                            @isToggled={{this.trackingTrafficEnabled}}
+                            @onToggle={{fn (mut this.trackingTrafficEnabled)}}
+                            aria-label={{t "fleetops-ui.templates.settings.routing.traffic-aware-eta"}}
+                        />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row
+                        @label={{t "fleetops-ui.templates.settings.routing.summary-cache-ttl"}}
+                        @help={{t "fleetops-ui.templates.settings.routing.seconds-to-cache-the-final-tracking"}}
+                    >
+                        <Layout::Settings::UnitInput
+                            @value={{this.trackingCacheTtlSeconds}}
+                            @min="15"
+                            @max="300"
+                            @unit={{t "fleetops-ui.templates.settings.routing.unit-seconds"}}
+                            @ariaLabel={{t "fleetops-ui.templates.settings.routing.summary-cache-ttl"}}
+                            @onChange={{fn (mut this.trackingCacheTtlSeconds)}}
+                        />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row
+                        @label={{t "fleetops-ui.templates.settings.routing.route-cache-ttl"}}
+                        @help={{t "fleetops-ui.templates.settings.routing.seconds-to-cache-provider-route-responses"}}
+                    >
+                        <Layout::Settings::UnitInput
+                            @value={{this.trackingRouteCacheTtlSeconds}}
+                            @min="60"
+                            @max="1800"
+                            @unit={{t "fleetops-ui.templates.settings.routing.unit-seconds"}}
+                            @ariaLabel={{t "fleetops-ui.templates.settings.routing.route-cache-ttl"}}
+                            @onChange={{fn (mut this.trackingRouteCacheTtlSeconds)}}
+                        />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row
+                        @label={{t "fleetops-ui.templates.settings.routing.stale-location-threshold"}}
+                        @help={{t "fleetops-ui.templates.settings.routing.seconds-before-driver-location-is-marked"}}
+                    >
+                        <Layout::Settings::UnitInput
+                            @value={{this.trackingStaleLocationThresholdSeconds}}
+                            @min="30"
+                            @max="3600"
+                            @unit={{t "fleetops-ui.templates.settings.routing.unit-seconds"}}
+                            @ariaLabel={{t "fleetops-ui.templates.settings.routing.stale-location-threshold"}}
+                            @onChange={{fn (mut this.trackingStaleLocationThresholdSeconds)}}
+                        />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row
+                        @label={{t "fleetops-ui.templates.settings.routing.fallback-speed"}}
+                        @help={{t "fleetops-ui.templates.settings.routing.kilometers-per-hour-used-by-the"}}
+                    >
+                        <Layout::Settings::UnitInput
+                            @value={{this.trackingDefaultVehicleSpeedKph}}
+                            @min="1"
+                            @max="160"
+                            @unit={{t "fleetops-ui.templates.settings.routing.unit-kph"}}
+                            @ariaLabel={{t "fleetops-ui.templates.settings.routing.fallback-speed"}}
+                            @onChange={{fn (mut this.trackingDefaultVehicleSpeedKph)}}
+                        />
+                    </Layout::Settings::Row>
+                {{/if}}
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
         </div>
-        <Spacer @height="600px" />
-    </div>
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

@@ -1,70 +1,67 @@
-<Layout::Section::Header @title={{t "settings.telematics.telematics-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "common.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{or this.saveSettings.isRunning this.getSettings.isRunning (not this.settingsLoaded)}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-        @permission="fleet-ops update telematics-settings"
-    />
-</Layout::Section::Header>
+{{! cc-review-1 §9: shared settings form (docs/ui-mockups/settingsform.png) — toolbar card with a muted line, no header
+    save button; the sticky bar appears when something changed. }}
+<Layout::Section::Header @title={{t "settings.telematics.telematics-settings"}} @subtitle={{t "settings.telematics.subtitle"}} @subtitleClass="sc-page-subtitle" />
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
-    <div class="container mx-auto">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
-            <InfoBlock @type="info" @icon="circle-info">
-                {{t "settings.telematics.intro"}}
-            </InfoBlock>
-
-            <ContentPanel @title={{t "settings.telematics.device-events"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup>
+    {{#if (and this.getSettings.isRunning (not this.settingsLoaded))}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
+        </div>
+    {{else}}
+        <Layout::Settings::Form
+            @values={{hash
+                useDefaultEventRetention=this.useDefaultEventRetention
+                eventRetentionDays=this.eventRetentionDays
+                useDefaultPositionRetention=this.useDefaultPositionRetention
+                positionRetentionDays=this.positionRetentionDays
+            }}
+            @ready={{this.settingsLoaded}}
+            @onSave={{this.save}}
+            @onReset={{this.reset}}
+            data-test-telematics-settings
+        >
+            <Layout::Settings::Section @icon="broadcast" @title={{t "settings.telematics.device-events"}} @description={{t "settings.telematics.device-events-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.telematics.use-system-default"}} @help={{t "settings.telematics.use-system-default-help"}}>
                     <Toggle
-                        @label={{t "settings.telematics.use-system-default"}}
                         @isToggled={{this.useDefaultEventRetention}}
                         @onToggle={{this.setUseDefaultEventRetention}}
-                        @disabled={{not this.settingsLoaded}}
+                        @disabled={{this.cannotUpdate}}
+                        aria-label={{t "settings.telematics.use-system-default"}}
                     />
-                </InputGroup>
-                <InputGroup @name={{t "settings.telematics.event-retention-days"}} @helpText={{t "settings.telematics.event-retention-days-help"}}>
-                    <Input
-                        @type="number"
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.telematics.event-retention-days"}} @help={{this.eventRetentionHelp}}>
+                    <Layout::Settings::UnitInput
                         @value={{this.eventRetentionDays}}
-                        min={{this.eventRetentionMinimum}}
-                        max={{this.eventRetentionMaximum}}
-                        disabled={{or this.useDefaultEventRetention (not this.settingsLoaded)}}
-                        class="w-full form-input"
+                        @min={{this.eventRetentionMinimum}}
+                        @max={{this.eventRetentionMaximum}}
+                        @unit={{t "settings.telematics.unit-days"}}
+                        @ariaLabel={{t "settings.telematics.event-retention-days"}}
+                        @onChange={{fn (mut this.eventRetentionDays)}}
+                        @disabled={{or this.useDefaultEventRetention this.cannotUpdate}}
                     />
-                </InputGroup>
-                {{#if this.settingsLoaded}}
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{this.eventRetentionPolicyHelp}}</p>
-                {{/if}}
-            </ContentPanel>
-
-            <ContentPanel @title={{t "settings.telematics.positions"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+            <Layout::Settings::Section @icon="map-pin" @title={{t "settings.telematics.positions"}} @description={{t "settings.telematics.positions-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.telematics.use-system-default"}} @help={{t "settings.telematics.use-system-default-help"}}>
                     <Toggle
-                        @label={{t "settings.telematics.use-system-default"}}
                         @isToggled={{this.useDefaultPositionRetention}}
                         @onToggle={{this.setUseDefaultPositionRetention}}
-                        @disabled={{not this.settingsLoaded}}
+                        @disabled={{this.cannotUpdate}}
+                        aria-label={{t "settings.telematics.use-system-default"}}
                     />
-                </InputGroup>
-                <InputGroup @name={{t "settings.telematics.position-retention-days"}} @helpText={{t "settings.telematics.position-retention-days-help"}}>
-                    <Input
-                        @type="number"
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.telematics.position-retention-days"}} @help={{this.positionRetentionHelp}}>
+                    <Layout::Settings::UnitInput
                         @value={{this.positionRetentionDays}}
-                        min={{this.positionRetentionMinimum}}
-                        max={{this.positionRetentionMaximum}}
-                        disabled={{or this.useDefaultPositionRetention (not this.settingsLoaded)}}
-                        class="w-full form-input"
+                        @min={{this.positionRetentionMinimum}}
+                        @max={{this.positionRetentionMaximum}}
+                        @unit={{t "settings.telematics.unit-days"}}
+                        @ariaLabel={{t "settings.telematics.position-retention-days"}}
+                        @onChange={{fn (mut this.positionRetentionDays)}}
+                        @disabled={{or this.useDefaultPositionRetention this.cannotUpdate}}
                     />
-                </InputGroup>
-                {{#if this.settingsLoaded}}
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{this.positionRetentionPolicyHelp}}</p>
-                {{/if}}
-            </ContentPanel>
-        </div>
-    </div>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+    {{/if}}
     <Spacer @height="200px" />
 </Layout::Section::Body>

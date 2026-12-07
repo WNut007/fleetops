@@ -97,4 +97,22 @@ module('Unit | Controller | settings/dispatch', function (hooks) {
         controller.adhocOfferTimeout = 30;
         assert.false(controller.timeoutInvalid);
     });
+    // cc-review-1 §9: the page uses Layout::Settings::Form
+    test('the settings form saves through save(), which refuses an invalid offer time', async function (assert) {
+        const controller = this.owner.lookup('controller:settings/dispatch');
+        await controller.getSettings.last;
+        assert.true(controller.settingsLoaded);
+
+        controller.adhocOfferTimeout = 500;
+        assert.false(await controller.save(), 'invalid: the bar stays');
+
+        controller.adhocOfferTimeout = 40;
+        assert.true(await controller.save());
+        assert.deepEqual(this.calls[this.calls.length - 1], [
+            'post',
+            'fleet-ops/settings/adhoc-dispatch-settings',
+            { adhoc_distance: 5000, adhoc_strategy: 'sequential', adhoc_offer_timeout: 40 },
+        ]);
+        assert.strictEqual(this.notified.length, 0, 'the form shows the toast, not the controller');
+    });
 });

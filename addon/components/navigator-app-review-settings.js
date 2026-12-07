@@ -37,7 +37,7 @@ export default class NavigatorAppReviewSettingsComponent extends Component {
 
     get codeCreatedAt() {
         const at = this.status?.code_generated_at;
-        return at ? new Date(at).toLocaleString() : null;
+        return at ? this.intl.formatDate(at, { dateStyle: 'medium', timeStyle: 'short' }) : null;
     }
 
     @task *load() {

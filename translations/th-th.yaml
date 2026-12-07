@@ -3358,6 +3358,8 @@ settings:
         label: 'ส่งให้ทีละคน'
         description: 'เสนองานให้คนขับที่ใกล้ที่สุดตามเวลาที่กำหนด ถ้าไม่รับจะส่งต่อให้คนถัดไปจนมีคนรับ'
     title: Dispatch ของ Fleet-Ops
+    subtitle: วิธีเสนอออเดอร์ที่ยังไม่มีคนขับให้คนขับที่อยู่ใกล้ ใช้เป็นค่าเริ่มต้นของทุก Order Config
+    section-configs-desc: Order Config ที่ใช้ค่าเหล่านี้ หรือกำหนดค่าเอง (ดูได้อย่างเดียว)
     adhoc-orders: ค่าเริ่มต้นการ Dispatch แบบ Ad-hoc
     intro: ค่าเริ่มต้นทั้งบริษัทสำหรับการเสนอออเดอร์ให้คนขับที่อยู่ใกล้
     override-banner: ใช้กับทุก Order Config ที่เสนอออเดอร์ให้คนขับใกล้เคียงและเว้นค่าเหล่านี้ว่างไว้ Order Config ตั้งค่าของตัวเองได้ที่แท็บ นโยบาย
@@ -3383,6 +3385,11 @@ settings:
     saved: บันทึกการตั้งค่า Dispatch แล้ว
   telematics:
     telematics-settings: ตั้งค่า Telematics
+    unit-days: วัน
+    subtitle: ระยะเวลาเก็บเหตุการณ์อุปกรณ์และประวัติตำแหน่งขององค์กร ภายในขีดจำกัดที่ผู้ดูแลระบบกำหนด
+    device-events-desc: เหตุการณ์จากอุปกรณ์ เช่น การแจ้งเตือนและการอัปเดต Telemetry
+    positions-desc: ประวัติตำแหน่งรถและหางพ่วงที่ใช้เล่นเส้นทางย้อนหลัง
+    use-system-default-help: ใช้ระยะเก็บที่ผู้ดูแลระบบตั้งไว้ ปิดเพื่อกำหนดเอง
     intro: เลือกระยะเวลาเก็บเหตุการณ์อุปกรณ์และประวัติตำแหน่งขององค์กร ภายในขีดจำกัดที่ผู้ดูแลระบบกำหนด
     use-system-default: ใช้ค่าเริ่มต้นของระบบ
     history-policy-maximum: ผู้ดูแลระบบอนุญาตให้เก็บประวัติได้สูงสุด {days} วัน เก็บไม่จำกัดไม่ได้
@@ -3432,6 +3439,71 @@ settings:
   custom-fields: ฟิลด์กำหนดเอง
   notifications:
     fleet-ops-notification-settings: ตั้งค่าการแจ้งเตือน Fleet-Ops
+    subtitle: ใครได้รับแจ้งเมื่อเกิดเหตุการณ์กับออเดอร์และระหว่างขนส่ง
+    add-recipient: + เพิ่ม
+    remove-recipient: ลบ
+    search-recipients: ค้นหาผู้รับ
+    no-recipients: ไม่พบผู้รับ
+    groups:
+      orders:
+        title: ออเดอร์
+        description: เหตุการณ์ตั้งแต่มอบหมายจนส่งเสร็จ
+      transit:
+        title: ระหว่างขนส่ง
+        description: การแจ้งเตือนจากการติดตามรถระหว่างวิ่งงาน
+      other:
+        title: อื่น ๆ
+        description: การแจ้งเตือนอื่นของ Fleet-Ops
+    events:
+      order-assigned:
+        name: มอบหมายออเดอร์
+        help: เมื่อออเดอร์ถูกมอบหมายให้คนขับ
+      order-unassigned:
+        name: ยกเลิกการมอบหมาย
+        help: เมื่อคนขับถูกถอดออกจากออเดอร์
+      order-dispatched:
+        name: จ่ายงาน
+        help: เมื่อส่งออเดอร์ให้คนขับเริ่มงาน
+      order-dispatch-failed:
+        name: จ่ายงานไม่สำเร็จ
+        help: เมื่อจ่ายงานไม่ได้ เช่น ยังไม่มีคนขับ
+      order-ping:
+        name: เรียกคนขับ (Ping)
+        help: เมื่อเสนอออเดอร์ให้คนขับที่อยู่ใกล้
+      order-changed:
+        name: ออเดอร์มีการแก้ไข
+        help: เมื่อมีการเปลี่ยนรายละเอียดของออเดอร์
+      order-canceled:
+        name: ยกเลิกออเดอร์
+        help: เมื่อออเดอร์ถูกยกเลิก
+      order-completed:
+        name: ส่งสำเร็จ
+        help: เมื่อคนขับปิดงานส่งสำเร็จ
+      order-failed:
+        name: ส่งไม่สำเร็จ
+        help: เมื่อคนขับปิดงานว่าส่งไม่สำเร็จ
+      late-departure:
+        name: ออกรถช้า
+        help: เมื่อยังไม่ออกรถหลังเวลารับที่นัดเกินระยะผ่อนผัน
+      route-deviation:
+        name: ออกนอกเส้นทาง
+        help: เมื่อรถห่างจากเส้นทางเกินเกณฑ์ที่ตั้งไว้
+      prolonged-stoppage:
+        name: จอดนานผิดปกติ
+        help: เมื่อรถจอดนิ่งนานเกินเวลาที่ตั้งไว้
+      driver-arrived-at-geofence:
+        name: ถึงพื้นที่ที่กำหนด
+        help: เมื่อคนขับเข้าพื้นที่บริการหรือโซน
+    recipients:
+      customer: ลูกค้าของออเดอร์
+      driver: คนขับของออเดอร์
+      facilitator: ผู้ประสานงานของออเดอร์
+    recipient-types:
+      dynamic: ตามออเดอร์
+      driver: คนขับ
+      contact: ผู้ติดต่อ
+      vendor: ผู้ให้บริการ
+      fleet: Fleet
     fleet-ops-notifications: การแจ้งเตือน Fleet-Ops
     configure-notifications: ตั้งค่าการแจ้งเตือน
     select-notifiables: เลือกผู้รับการแจ้งเตือน
@@ -3447,6 +3519,9 @@ settings:
     routing-distance-unit-help-text: หน่วยที่ใช้คำนวณระยะทางและเส้นทาง
   map:
     fleet-ops-map-settings: ตั้งค่าแผนที่ Fleet-Ops
+    subtitle: ระบบแผนที่ที่ใช้ทั้ง Fleet-Ops และตำแหน่งที่แผนที่เปิดขึ้นครั้งแรก
+    configure-map-desc: ระบบแผนที่และชั้นแผนที่ที่ใช้แสดงผล
+    default-view-desc: ตำแหน่งและระดับซูมเมื่อเปิดแผนที่สดและวิดเจ็ตแผนที่
     fleet-ops-map: แผนที่ Fleet-Ops
     configure-map: ตั้งค่าแผนที่
     map-provider: ผู้ให้บริการแผนที่
@@ -3476,6 +3551,24 @@ settings:
     fit-to-vehicles-help-text: เมื่อเปิดแผนที่ ให้แสดงรถทุกคันที่มีตำแหน่ง ถ้ายังไม่มีรถคันไหนมีตำแหน่ง จะใช้จุดกึ่งกลางเริ่มต้น
   navigator-app:
     navigator-app-settings: ตั้งค่าแอป Navigator
+    navigator-app-subtitle: การสมัครของคนขับ สิ่งที่คนขับแก้ได้ในแอป และการตรวจแอปของสโตร์
+    onboard-desc: คนขับสร้างบัญชีเองผ่านแอปได้หรือไม่ และต้องส่งเอกสารอะไร
+    entity-editing-desc: ฟิลด์ของรายการสินค้าที่คนขับแก้ไขได้ในแอป แยกตาม Order Config
+    review-desc: บัญชีทดสอบสำหรับผู้ตรวจของ App Store และ Google Play — บันทึกทันทีเมื่อกดปุ่ม
+    onboard-method-invite: เชิญทางอีเมลเท่านั้น
+    onboard-method-button: ปุ่มสมัครในแอป
+    editable-fields: ฟิลด์ที่คนขับแก้ได้
+    entity-fields:
+      name: ชื่อ
+      description: รายละเอียด
+      sku: SKU
+      height: สูง
+      width: กว้าง
+      length: ยาว
+      weight: น้ำหนัก
+      declared_value: มูลค่าที่แจ้ง
+      sale_price: ราคาขาย
+    status: สถานะ
   payments:
     payments: การชำระเงิน
     payment-settings: ตั้งค่าการชำระเงิน
@@ -3494,6 +3587,15 @@ settings:
       button-in-progress: กำลังลงทะเบียน
   scheduling:
     scheduling-settings: ตั้งค่าตารางงาน
+    subtitle: ค่าเริ่มต้นของตารางงานและกะของคนขับ และแม่แบบตารางที่ใช้ซ้ำได้
+    materialisation-desc: การสร้างกะจากแม่แบบตาราง
+    hours-of-service-desc: ชั่วโมงขับสูงสุดของคนขับ
+    behaviour-desc: สิ่งที่ระบบทำให้อัตโนมัติเมื่อมีกะใหม่หรือกะเปลี่ยน
+    schedule-templates-desc: แม่แบบตารางที่ใช้ได้กับคนขับและรถทุกคัน
+    unit-days: วัน
+    unit-hours: ชั่วโมง
+    edit-template-label: แก้ไขแม่แบบ
+    delete-template-label: ลบแม่แบบ
     materialisation: การสร้างกะ
     horizon-days: สร้างล่วงหน้า (วัน)
     horizon-days-help: จำนวนวันล่วงหน้าที่จะสร้างกะเมื่อใช้แม่แบบตาราง
@@ -7016,6 +7118,17 @@ fleetops-ui:
                 choose-which-engine-should-optimize-stop: เลือก engine ที่ใช้จัดลำดับจุดก่อนแสดงเส้นทาง
                 fallback-speed: ความเร็วสำรอง
                 fleet-ops-routing-tracking: เส้นทางและการติดตามของ Fleet-Ops
+                subtitle: บริการที่วาดและจัดลำดับเส้นทาง การแจ้งเตือนระหว่างขนส่ง และการคำนวณ ETA
+                configure-routing-desc: บริการที่ใช้วาดเส้นทาง จัดลำดับจุด และหน่วยระยะทาง
+                osrm-server-desc: เซิร์ฟเวอร์ OSRM ที่องค์กรนี้ใช้
+                operational-alerts-desc: แจ้งเตือนเมื่อรถออกช้า ออกนอกเส้นทาง หรือจอดนิ่งนาน
+                advanced-desc: การคำนวณ ETA และ Cache — ปกติไม่ต้องเปลี่ยน
+                show-advanced: แสดงตั้งค่าขั้นสูง
+                hide-advanced: ซ่อนตั้งค่าขั้นสูง
+                unit-seconds: วินาที
+                unit-minutes: นาที
+                unit-meters: เมตร
+                unit-kph: กม./ชม.
                 kilometers-per-hour-used-by-the: กิโลเมตรต่อชั่วโมงที่ใช้ในการคำนวณของผู้ให้บริการ
                 late-departure-grace-period: ระยะผ่อนผันออกช้า
                 late-departures: ออกช้า
@@ -7999,7 +8112,7 @@ fleetops-ui:
                     visual-assets-for-driver-vehicle-and: ภาพสำหรับคนขับ รถ และการแสดงบนแผนที่
                 map:
                     hybrid: ไฮบริด
-                    roadmap: Roadmap
+                    roadmap: แผนที่ถนน
                     satellite: ดาวเทียม
                     terrain: ภูมิประเทศ
                 notifications:

@@ -43,6 +43,9 @@ export default class SettingsSchedulingController extends Controller {
     /** Reusable (library) schedule templates */
     @tracked scheduleTemplates = [];
 
+    /** True once the stored settings (or the defaults, when none are stored) are in place. */
+    @tracked settingsLoaded = false;
+
     get templateActionButtons() {
         return [
             {
@@ -78,6 +81,34 @@ export default class SettingsSchedulingController extends Controller {
         } catch {
             // Settings may not exist yet — use defaults silently
         }
+        this.settingsLoaded = true;
+    }
+
+    get payload() {
+        return {
+            horizon_days: this.horizonDays,
+            default_shift_duration: this.defaultShiftDuration,
+            hos_daily_limit: this.hosDailyLimit,
+            hos_weekly_limit: this.hosWeeklyLimit,
+            auto_activate_schedule: this.autoActivateSchedule,
+            notify_drivers_on_shift_change: this.notifyDriversOnShiftChange,
+        };
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
+        try {
+            await this.fetch.post('fleet-ops/settings/scheduling-settings', this.payload);
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    /** ยกเลิก in the unsaved bar: back to the stored settings. */
+    @action reset() {
+        return this.getSettings.perform();
     }
 
     /**

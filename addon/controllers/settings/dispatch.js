@@ -1,6 +1,7 @@
 import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
+import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
 
 /**
@@ -17,6 +18,7 @@ export default class SettingsDispatchController extends Controller {
     @tracked adhocOfferTimeout = 20;
     @tracked strategies = [];
     @tracked orderConfigs = [];
+    @tracked settingsLoaded = false;
 
     constructor() {
         super(...arguments);
@@ -81,9 +83,35 @@ export default class SettingsDispatchController extends Controller {
                     description: this.intl.exists(`${base}.description`) ? this.intl.t(`${base}.description`) : strategy.description,
                 };
             });
+            this.settingsLoaded = true;
         } catch (error) {
             this.notifications.serverError(error);
         }
+    }
+
+    get payload() {
+        return {
+            adhoc_distance: Number(this.adhocDistance),
+            adhoc_strategy: this.adhocStrategy,
+            adhoc_offer_timeout: Number(this.adhocOfferTimeout),
+        };
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
+        if (this.timeoutInvalid) return false;
+        try {
+            await this.fetch.post('fleet-ops/settings/adhoc-dispatch-settings', this.payload);
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    /** ยกเลิก in the unsaved bar: back to the stored settings. */
+    @action reset() {
+        return this.getSettings.perform();
     }
 
     @task *saveSettings() {

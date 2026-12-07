@@ -1,82 +1,108 @@
-<Layout::Section::Header @title={{t "settings.scheduling.scheduling-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "common.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-    />
-</Layout::Section::Header>
+{{! cc-review-1 §9: shared settings form — toolbar card with a muted line, no header save button; sticky bar when changed.
+    The template library is a list (not dirty-tracked): its changes save from their own modal. }}
+<Layout::Section::Header @title={{t "settings.scheduling.scheduling-settings"}} @subtitle={{t "settings.scheduling.subtitle"}} @subtitleClass="sc-page-subtitle" />
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
-
-            {{! ── Materialisation ──────────────────────────────────────────── }}
-            <ContentPanel @title={{t "settings.scheduling.materialisation"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "settings.scheduling.horizon-days"}} @helpText={{t "settings.scheduling.horizon-days-help"}}>
-                    <Input @type="number" @value={{this.horizonDays}} min="7" max="365" class="w-full form-input" />
-                </InputGroup>
-                <InputGroup @name={{t "settings.scheduling.default-shift-duration"}} @helpText={{t "settings.scheduling.default-shift-duration-help"}}>
-                    <Input @type="number" @value={{this.defaultShiftDuration}} min="1" max="24" class="w-full form-input" />
-                </InputGroup>
-            </ContentPanel>
-
-            {{! ── Hours of Service Limits ──────────────────────────────────── }}
-            <ContentPanel @title={{t "settings.scheduling.hours-of-service"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "settings.scheduling.hos-daily-limit"}} @helpText={{t "settings.scheduling.hos-daily-limit-help"}}>
-                    <Input @type="number" @value={{this.hosDailyLimit}} min="1" max="24" class="w-full form-input" />
-                </InputGroup>
-                <InputGroup @name={{t "settings.scheduling.hos-weekly-limit"}} @helpText={{t "settings.scheduling.hos-weekly-limit-help"}}>
-                    <Input @type="number" @value={{this.hosWeeklyLimit}} min="1" max="168" class="w-full form-input" />
-                </InputGroup>
-            </ContentPanel>
-
-            {{! ── Behaviour ────────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "settings.scheduling.behaviour"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "settings.scheduling.auto-activate-schedule"}} @helpText={{t "settings.scheduling.auto-activate-schedule-help"}}>
-                    <Toggle @isToggled={{this.autoActivateSchedule}} @onToggle={{fn (mut this.autoActivateSchedule)}} />
-                </InputGroup>
-                <InputGroup @name={{t "settings.scheduling.notify-drivers"}} @helpText={{t "settings.scheduling.notify-drivers-help"}}>
-                    <Toggle @isToggled={{this.notifyDriversOnShiftChange}} @onToggle={{fn (mut this.notifyDriversOnShiftChange)}} />
-                </InputGroup>
-            </ContentPanel>
-
-            {{! ── Reusable Schedule Templates ─────────────────────────────── }}
-            <ContentPanel @title={{t "settings.scheduling.schedule-templates"}} @open={{true}} @wrapperClass="bordered-classic" @actionButtons={{this.templateActionButtons}}>
+    {{#if (and this.getSettings.isRunning (not this.settingsLoaded))}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
+        </div>
+    {{else}}
+        <Layout::Settings::Form
+            @values={{hash
+                horizonDays=this.horizonDays
+                defaultShiftDuration=this.defaultShiftDuration
+                hosDailyLimit=this.hosDailyLimit
+                hosWeeklyLimit=this.hosWeeklyLimit
+                autoActivateSchedule=this.autoActivateSchedule
+                notifyDriversOnShiftChange=this.notifyDriversOnShiftChange
+            }}
+            @ready={{this.settingsLoaded}}
+            @onSave={{this.save}}
+            @onReset={{this.reset}}
+            data-test-scheduling-settings
+        >
+            <Layout::Settings::Section @icon="calendar-plus" @title={{t "settings.scheduling.materialisation"}} @description={{t "settings.scheduling.materialisation-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.scheduling.horizon-days"}} @help={{t "settings.scheduling.horizon-days-help"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.horizonDays}}
+                        @min="7"
+                        @max="365"
+                        @unit={{t "settings.scheduling.unit-days"}}
+                        @ariaLabel={{t "settings.scheduling.horizon-days"}}
+                        @onChange={{fn (mut this.horizonDays)}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.scheduling.default-shift-duration"}} @help={{t "settings.scheduling.default-shift-duration-help"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.defaultShiftDuration}}
+                        @min="1"
+                        @max="24"
+                        @unit={{t "settings.scheduling.unit-hours"}}
+                        @ariaLabel={{t "settings.scheduling.default-shift-duration"}}
+                        @onChange={{fn (mut this.defaultShiftDuration)}}
+                    />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+            <Layout::Settings::Section @icon="clock" @title={{t "settings.scheduling.hours-of-service"}} @description={{t "settings.scheduling.hours-of-service-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.scheduling.hos-daily-limit"}} @help={{t "settings.scheduling.hos-daily-limit-help"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.hosDailyLimit}}
+                        @min="1"
+                        @max="24"
+                        @unit={{t "settings.scheduling.unit-hours"}}
+                        @ariaLabel={{t "settings.scheduling.hos-daily-limit"}}
+                        @onChange={{fn (mut this.hosDailyLimit)}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.scheduling.hos-weekly-limit"}} @help={{t "settings.scheduling.hos-weekly-limit-help"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.hosWeeklyLimit}}
+                        @min="1"
+                        @max="168"
+                        @unit={{t "settings.scheduling.unit-hours"}}
+                        @ariaLabel={{t "settings.scheduling.hos-weekly-limit"}}
+                        @onChange={{fn (mut this.hosWeeklyLimit)}}
+                    />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+            <Layout::Settings::Section @icon="gear-six" @title={{t "settings.scheduling.behaviour"}} @description={{t "settings.scheduling.behaviour-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.scheduling.auto-activate-schedule"}} @help={{t "settings.scheduling.auto-activate-schedule-help"}}>
+                    <Toggle @isToggled={{this.autoActivateSchedule}} @onToggle={{fn (mut this.autoActivateSchedule)}} aria-label={{t "settings.scheduling.auto-activate-schedule"}} />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.scheduling.notify-drivers"}} @help={{t "settings.scheduling.notify-drivers-help"}}>
+                    <Toggle @isToggled={{this.notifyDriversOnShiftChange}} @onToggle={{fn (mut this.notifyDriversOnShiftChange)}} aria-label={{t "settings.scheduling.notify-drivers"}} />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+            <Layout::Settings::Section @icon="copy" @title={{t "settings.scheduling.schedule-templates"}} @description={{t "settings.scheduling.schedule-templates-desc"}}>
                 {{#if this.loadTemplates.isRunning}}
                     <div class="flex items-center justify-center py-8">
                         <Spinner />
                     </div>
-                {{else if this.scheduleTemplates.length}}
-                    <div class="divide-y divide-gray-100 dark:divide-gray-700">
-                        {{#each this.scheduleTemplates as |template|}}
-                            <div class="flex items-center justify-between py-2.5 px-1">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0" style={{html-safe (concat "background-color: " template.color)}}></span>
-                                    <span class="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">
-                                        {{template.name}}
-                                    </span>
-                                    <span class="text-xs text-gray-400 dark:text-gray-500 truncate hidden sm:block">
-                                        {{template.rrule}}
-                                    </span>
-                                </div>
-                                <div class="flex items-center gap-1 flex-shrink-0">
-                                    <Button @icon="pencil" @size="xs" @type="link" @onClick={{fn this.editTemplate template}} />
-                                    <Button @icon="trash" @size="xs" @type="link" class="text-red-400 hover:text-red-600" @onClick={{fn this.deleteTemplate template}} />
-                                </div>
-                            </div>
-                        {{/each}}
-                    </div>
                 {{else}}
-                    <div class="text-center py-8 text-sm text-gray-400 dark:text-gray-500">
-                        {{t "settings.scheduling.no-templates"}}
+                    {{#each this.scheduleTemplates as |template|}}
+                        <Layout::Settings::Row @label={{template.name}} @help={{template.rrule}} data-test-schedule-template={{template.id}}>
+                            <div class="flex items-center justify-end gap-1">
+                                <IconButton
+                                    @icon="pencil-simple"
+                                    @size="sm"
+                                    @variant="ghost"
+                                    @label={{t "settings.scheduling.edit-template-label"}}
+                                    @onClick={{fn this.editTemplate template}}
+                                />
+                                <IconButton @icon="trash" @size="sm" @variant="ghost" @label={{t "settings.scheduling.delete-template-label"}} @onClick={{fn this.deleteTemplate template}} />
+                            </div>
+                        </Layout::Settings::Row>
+                    {{else}}
+                        <p class="sc-settings-row-help py-2">{{t "settings.scheduling.no-templates"}}</p>
+                    {{/each}}
+                    <div class="pt-2">
+                        <button type="button" class="sc-btn sc-btn--ghost sc-btn--34" {{on "click" this.createTemplate}} data-test-new-schedule-template>
+                            <PhIcon @name="plus" />{{t "settings.scheduling.new-template"}}
+                        </button>
                     </div>
                 {{/if}}
-            </ContentPanel>
-
-        </div>
-    </div>
-    <Spacer @height="600px" />
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

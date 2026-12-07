@@ -29,6 +29,7 @@ export default class SettingsRoutingController extends Controller {
     @tracked osrmUseOwnServer = false;
     @tracked osrmHost = '';
     @tracked osrmSystemHost = null;
+    @tracked settingsLoaded = false;
     @tracked routingUnitOptions = [
         { label: this.intl.t('fleetops-ui.js.controllers.settings.routing.kilometers'), value: 'km' },
         { label: this.intl.t('fleetops-ui.js.controllers.settings.routing.miles'), value: 'mi' },
@@ -55,6 +56,53 @@ export default class SettingsRoutingController extends Controller {
         this.getSettings.perform();
     }
 
+    /** Everything the page edits, for the settings form's unsaved-changes bar. */
+    get formValues() {
+        return {
+            displayEngine: this.displayEngine,
+            optimizationEngine: this.optimizationEngine,
+            routingUnit: this.routingUnit,
+            osrmUseOwnServer: this.osrmUseOwnServer,
+            osrmHost: this.osrmHost,
+            ...this.trackingSettingsPayload,
+        };
+    }
+
+    /** Store routing, tracking, OSRM and extension settings. Throws on a server error. */
+    async persist() {
+        await this.fetch.post('fleet-ops/settings/routing-settings', {
+            display_engine: this.displayEngine,
+            optimization_engine: this.optimizationEngine,
+            unit: this.routingUnit,
+        });
+        const trackingSettings = this.trackingSettingsPayload;
+        await this.fetch.post('fleet-ops/settings/tracking-settings', trackingSettings);
+        if (this.usesOsrm) {
+            await this.fetch.post('fleet-ops/settings/osrm-settings', { api_host: this.osrmUseOwnServer ? this.osrmHost : null });
+        }
+        await this.performAdditionalSaveTasks();
+        // Refresh the routing settings in memory: they carry the resolved OSRM server the map uses
+        const routingSettings = await this.fetch.get('fleet-ops/settings/routing-settings');
+        this.currentUser.setOption('routing', routingSettings);
+        this.currentUser.setOption('tracking', trackingSettings);
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
+        try {
+            await this.persist();
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    /** ยกเลิก in the unsaved bar: back to the stored settings. */
+    @action reset() {
+        return this.getSettings.perform();
+    }
+
     /**
      * Save routing settings.
      *
@@ -62,21 +110,7 @@ export default class SettingsRoutingController extends Controller {
      */
     @task *saveSettings() {
         try {
-            yield this.fetch.post('fleet-ops/settings/routing-settings', {
-                display_engine: this.displayEngine,
-                optimization_engine: this.optimizationEngine,
-                unit: this.routingUnit,
-            });
-            const trackingSettings = this.trackingSettingsPayload;
-            yield this.fetch.post('fleet-ops/settings/tracking-settings', trackingSettings);
-            if (this.usesOsrm) {
-                yield this.fetch.post('fleet-ops/settings/osrm-settings', { api_host: this.osrmUseOwnServer ? this.osrmHost : null });
-            }
-            yield this.performAdditionalSaveTasks();
-            // Refresh the routing settings in memory: they carry the resolved OSRM server the map uses
-            const routingSettings = yield this.fetch.get('fleet-ops/settings/routing-settings');
-            this.currentUser.setOption('routing', routingSettings);
-            this.currentUser.setOption('tracking', trackingSettings);
+            yield this.persist();
             this.notifications.success(this.intl.t('fleetops-ui.js.controllers.settings.routing.routing-and-tracking-settings-saved'));
         } catch (error) {
             this.notifications.serverError(error);
@@ -110,6 +144,7 @@ export default class SettingsRoutingController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+        this.settingsLoaded = true;
     }
 
     @task *loadOsrmSettings() {

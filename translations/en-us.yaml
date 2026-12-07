@@ -3468,6 +3468,8 @@ settings:
                 label: 'One driver at a time'
                 description: 'The nearest driver is offered the order for a set time, then the next, until one accepts.'
         title: Fleet-Ops Dispatch
+        subtitle: How orders without a driver are offered to nearby drivers; the default for every order config
+        section-configs-desc: Order configs using these values or their own (read-only)
         adhoc-orders: Adhoc dispatch defaults
         intro: Company-wide defaults for offering orders to nearby drivers.
         override-banner: These apply to every order config that offers orders to nearby drivers and leaves these settings empty. An order config can set its own values on its Policies tab.
@@ -3493,6 +3495,11 @@ settings:
         saved: Dispatch settings saved.
     telematics:
         telematics-settings: Telematics Settings
+        unit-days: days
+        subtitle: 'How long device events and position history are kept, within the limits set by the system administrator'
+        device-events-desc: Events from devices such as alerts and telemetry updates
+        positions-desc: Vehicle and trailer position history used for route playback
+        use-system-default-help: Use the retention set by the administrator; turn off to set your own
         intro: Choose how long your organization keeps device events and position history within the limits set by your system administrator.
         use-system-default: Use system default
         history-policy-maximum: "Your administrator allows up to {days} days of history. Unlimited retention is not available."
@@ -3542,6 +3549,71 @@ settings:
     custom-fields: Custom Fields
     notifications:
         fleet-ops-notification-settings: Fleet-Ops Notification Settings
+        subtitle: Who is notified about order and in-transit events
+        add-recipient: + Add
+        remove-recipient: Remove
+        search-recipients: Search recipients
+        no-recipients: No recipients found
+        groups:
+            orders:
+                title: Orders
+                description: From assignment to delivery
+            transit:
+                title: In transit
+                description: Alerts from tracking vehicles on the road
+            other:
+                title: Other
+                description: Other Fleet-Ops notifications
+        events:
+            order-assigned:
+                name: Order assigned
+                help: When an order is assigned to a driver
+            order-unassigned:
+                name: Order unassigned
+                help: When a driver is taken off an order
+            order-dispatched:
+                name: Order dispatched
+                help: When an order is sent to the driver to start
+            order-dispatch-failed:
+                name: Dispatch failed
+                help: 'When an order cannot be dispatched, e.g. no driver yet'
+            order-ping:
+                name: Driver ping
+                help: When an order is offered to nearby drivers
+            order-changed:
+                name: Order changed
+                help: 'When an order''s details change'
+            order-canceled:
+                name: Order canceled
+                help: When an order is canceled
+            order-completed:
+                name: Delivered
+                help: When the driver completes the delivery
+            order-failed:
+                name: Delivery failed
+                help: When the driver closes the order as failed
+            late-departure:
+                name: Late departure
+                help: When a vehicle has not left past the grace period
+            route-deviation:
+                name: Route deviation
+                help: When a vehicle drifts beyond the threshold from its route
+            prolonged-stoppage:
+                name: Prolonged stop
+                help: When a vehicle stays stopped longer than the threshold
+            driver-arrived-at-geofence:
+                name: Arrived in area
+                help: When a driver enters a service area or zone
+        recipients:
+            customer: 'The order''s customer'
+            driver: 'The order''s driver'
+            facilitator: 'The order''s facilitator'
+        recipient-types:
+            dynamic: From the order
+            driver: Driver
+            contact: Contact
+            vendor: Vendor
+            fleet: Fleet
         fleet-ops-notifications: Fleet-Ops Notifications
         configure-notifications: Configure Notifications
         select-notifiables: Select Notifiables
@@ -3557,6 +3629,9 @@ settings:
         routing-distance-unit-help-text: The unit used for calculating distance and routes.
     map:
         fleet-ops-map-settings: Fleet-Ops Map Settings
+        subtitle: The map service used across Fleet-Ops and where maps open first
+        configure-map-desc: The map service and map layers shown
+        default-view-desc: 'Where the live map and map widgets open, and how far zoomed in'
         fleet-ops-map: Fleet-Ops Map
         configure-map: Configure Map
         map-provider: Map Provider
@@ -3586,6 +3661,24 @@ settings:
         fit-to-vehicles-help-text: When the map opens, frame every vehicle that has a position. If no vehicle has a position yet, the default center is used.
     navigator-app:
         navigator-app-settings: Navigator App Settings
+        navigator-app-subtitle: 'Driver sign-up, what drivers can edit in the app, and store app review'
+        onboard-desc: 'Whether drivers create their own account in the app, and which documents they send'
+        entity-editing-desc: 'The item fields a driver can edit in the app, per order config'
+        review-desc: A test account for App Store and Google Play reviewers — saved as soon as you press a button
+        onboard-method-invite: Email invitation only
+        onboard-method-button: Sign-up button in the app
+        editable-fields: Fields drivers can edit
+        entity-fields:
+            name: Name
+            description: Description
+            sku: SKU
+            height: Height
+            width: Width
+            length: Length
+            weight: Weight
+            declared_value: Declared value
+            sale_price: Sale price
+        status: Status
     payments:
         payments: Payments
         payment-settings: Payment Settings
@@ -3604,6 +3697,15 @@ settings:
             button-in-progress: Onboard in progress
     scheduling:
         scheduling-settings: Scheduling Settings
+        subtitle: 'Defaults for driver schedules and shifts, and reusable schedule templates'
+        materialisation-desc: How shifts are created from schedule templates
+        hours-of-service-desc: Maximum driving hours per driver
+        behaviour-desc: What happens automatically when shifts are added or changed
+        schedule-templates-desc: Schedule templates any driver or vehicle can use
+        unit-days: days
+        unit-hours: hours
+        edit-template-label: Edit template
+        delete-template-label: Delete template
         materialisation: Materialisation
         horizon-days: Schedule Horizon (Days)
         horizon-days-help: How many days ahead to generate shift items when a schedule template is applied.
@@ -7144,6 +7246,17 @@ fleetops-ui:
                 choose-which-engine-should-optimize-stop: Choose which engine should optimize stop order before the route is rendered.
                 fallback-speed: Fallback Speed
                 fleet-ops-routing-tracking: Fleet-Ops Routing & Tracking
+                subtitle: 'The services that draw and order routes, in-transit alerts and ETA calculation'
+                configure-routing-desc: 'The services used to draw routes and order stops, and the distance unit'
+                osrm-server-desc: The OSRM server this organization uses
+                operational-alerts-desc: 'Alerts when a vehicle leaves late, leaves its route or stops for long'
+                advanced-desc: ETA calculation and caching — usually left as is
+                show-advanced: Show advanced settings
+                hide-advanced: Hide advanced settings
+                unit-seconds: seconds
+                unit-minutes: minutes
+                unit-meters: meters
+                unit-kph: km/h
                 kilometers-per-hour-used-by-the: Kilometers per hour used by the calculated provider.
                 late-departure-grace-period: Late Departure Grace Period
                 late-departures: Late Departures

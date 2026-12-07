@@ -21,14 +21,13 @@
         >
             <Layout::Settings::Section @icon="cpu" @title={{t "orchestrator.engine-settings"}} @description={{t "orchestrator.engine-settings-desc"}}>
                 <Layout::Settings::Row @label={{t "orchestrator.active-engine"}} @help={{t "orchestrator.active-engine-hint"}}>
-                    <Select
+                    <Layout::Settings::Select
                         @value={{this.allocationEngine}}
                         @options={{this.engineOptions}}
                         @optionLabel="name"
                         @optionValue="id"
                         @onSelect={{fn (mut this.allocationEngine)}}
                         @placeholder={{t "orchestrator.active-engine"}}
-                        class="sc-settings-select"
                     />
                 </Layout::Settings::Row>
                 <Layout::Settings::Row @label={{t "orchestrator.auto-allocate-on-create"}} @help={{t "orchestrator.auto-allocate-on-create-hint"}}>

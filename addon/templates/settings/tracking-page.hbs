@@ -59,8 +59,7 @@
                     </Layout::Settings::Row>
 
                     <Layout::Settings::Row @label={{t "tracking-page.settings.links-target"}} @help={{t "tracking-page.settings.links-target-help"}}>
-                        <Select
-                            class="w-full"
+                        <Layout::Settings::Select
                             @placeholder={{t "tracking-page.settings.placeholder-select"}}
                             @value={{this.config.links.target}}
                             @options={{this.linkTargetOptions}}
@@ -160,8 +159,7 @@
                     </Layout::Settings::Row>
 
                     <Layout::Settings::Row @label={{t "tracking-page.settings.theme"}}>
-                        <Select
-                            class="w-full"
+                        <Layout::Settings::Select
                             @placeholder={{t "tracking-page.settings.placeholder-select"}}
                             @value={{this.config.branding.theme}}
                             @options={{this.themeOptions}}
@@ -171,8 +169,7 @@
                         />
                     </Layout::Settings::Row>
                     <Layout::Settings::Row @label={{t "tracking-page.settings.default-language"}}>
-                        <Select
-                            class="w-full"
+                        <Layout::Settings::Select
                             @placeholder={{t "tracking-page.settings.placeholder-select"}}
                             @value={{this.config.branding.default_locale}}
                             @options={{this.defaultLocaleOptions}}
@@ -240,8 +237,7 @@
                         </Layout::Settings::Row>
                     {{/each}}
                     <Layout::Settings::Row @label={{t "tracking-page.settings.driver-contact"}} @help={{t "tracking-page.settings.driver-contact-help"}}>
-                        <Select
-                            class="w-full"
+                        <Layout::Settings::Select
                             @placeholder={{t "tracking-page.settings.placeholder-select"}}
                             @value={{this.config.visibility.driver_contact}}
                             @options={{this.driverContactOptions}}

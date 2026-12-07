@@ -1,12 +1,104 @@
-<Layout::Section::Header @title={{t "settings.navigator-app.navigator-app-settings"}} />
-
+{{! cc-review-1 §9: one settings form (driver onboarding + driver item editing, saved together); store review access is
+    its own section after the form — its buttons act at once, so it is not part of the unsaved-changes count. }}
+<Layout::Section::Header @title={{t "settings.navigator-app.navigator-app-settings"}} @subtitle={{t "settings.navigator-app.navigator-app-subtitle"}} @subtitleClass="sc-page-subtitle" />
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
-            <EntityFieldEditingSettings />
-            <DriverOnboardSettings />
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form @values={{this.formValues}} @ready={{not this.load.isRunning}} @onSave={{this.save}} @onReset={{this.reset}} data-test-navigator-settings>
+            <Layout::Settings::Section @icon="device-mobile" @title={{t "driver-onboard-settings.driver-onboard-settings"}} @description={{t "settings.navigator-app.onboard-desc"}}>
+                <Layout::Settings::Row @label={{t "driver-onboard-settings.enable-driver-onboard-from-app"}} @help={{t "driver-onboard-settings.enable-driver-onboard-from-app-help-text"}}>
+                    <Toggle
+                        @isToggled={{this.onboard.enableDriverOnboardFromApp}}
+                        @onToggle={{this.toggleOnboard}}
+                        aria-label={{t "driver-onboard-settings.enable-driver-onboard-from-app"}}
+                        data-test-onboard-enable
+                    />
+                </Layout::Settings::Row>
+                {{#if this.onboard.enableDriverOnboardFromApp}}
+                    <Layout::Settings::Row @label={{t "driver-onboard-settings.select-onboard-method"}} @help={{t "driver-onboard-settings.select-onboard-method-help-text"}}>
+                        <Layout::Settings::Select
+                            @value={{this.onboard.driverOnboardAppMethod}}
+                            @options={{this.onboardMethodOptions}}
+                            @optionLabel="label"
+                            @optionValue="value"
+                            @onSelect={{this.selectOnboardMethod}}
+                            @ariaLabel={{t "driver-onboard-settings.select-onboard-method"}}
+                            @name="onboard-method"
+                        />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row
+                        @label={{t "driver-onboard-settings.require-driver-to-upload-onboard-documents"}}
+                        @help={{t "driver-onboard-settings.require-driver-to-upload-onboard-documents-help-text"}}
+                    >
+                        <Toggle
+                            @isToggled={{this.onboard.driverMustProvideOnboardDocuments}}
+                            @onToggle={{this.toggleOnboardDocuments}}
+                            aria-label={{t "driver-onboard-settings.require-driver-to-upload-onboard-documents"}}
+                        />
+                    </Layout::Settings::Row>
+                    {{#if this.onboard.driverMustProvideOnboardDocuments}}
+                        <Layout::Settings::Row
+                            @label={{t "driver-onboard-settings.required-onboard-documents"}}
+                            @help={{t "driver-onboard-settings.required-onboard-documents-help-text"}}
+                            @wide={{true}}
+                        >
+                            <ArrayInput
+                                @data={{this.onboard.requiredOnboardDocuments}}
+                                @placeholder={{t "driver-onboard-settings.enter-document-name"}}
+                                @onDataChanged={{this.onOnboardDocumentsChanged}}
+                                @addButtonText={{t "driver-onboard-settings.add-onboard-document"}}
+                            />
+                        </Layout::Settings::Row>
+                    {{/if}}
+                {{/if}}
+            </Layout::Settings::Section>
+            <Layout::Settings::Section
+                @icon="package"
+                @title={{t "entity-field-editing-settings.entitiy-field-editing-settings"}}
+                @description={{t "settings.navigator-app.entity-editing-desc"}}
+            >
+                <Layout::Settings::Row @label={{t "entity-field-editing-settings.select-order-config"}} @help={{t "entity-field-editing-settings.select-order-config-help-text"}}>
+                    <Layout::Settings::Select
+                        @value={{this.selectedOrderConfigId}}
+                        @options={{this.orderConfigs}}
+                        @optionLabel="name"
+                        @optionValue="id"
+                        @onSelect={{this.selectOrderConfig}}
+                        @placeholder={{t "entity-field-editing-settings.select-order-config"}}
+                        @ariaLabel={{t "entity-field-editing-settings.select-order-config"}}
+                        @name="order-config"
+                    />
+                </Layout::Settings::Row>
+                {{#if this.selectedOrderConfigId}}
+                    <Layout::Settings::Row
+                        @label={{t "entity-field-editing-settings.enable-driver-to-edit-entity-fields"}}
+                        @help={{t "entity-field-editing-settings.enable-driver-to-edit-entity-fields-help-text"}}
+                    >
+                        <Toggle
+                            @isToggled={{this.selectedEditing.is_editable}}
+                            @onToggle={{this.toggleEditable}}
+                            aria-label={{t "entity-field-editing-settings.enable-driver-to-edit-entity-fields"}}
+                            data-test-entity-editable
+                        />
+                    </Layout::Settings::Row>
+                    {{#if this.selectedEditing.is_editable}}
+                        <Layout::Settings::Row @label={{t "settings.navigator-app.editable-fields"}} @wide={{true}}>
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3" data-test-entity-fields>
+                                {{#each this.entityFieldRows as |row|}}
+                                    <Checkbox @value={{row.checked}} @label={{row.label}} @onToggle={{fn this.toggleField row.field}} />
+                                {{/each}}
+                            </div>
+                        </Layout::Settings::Row>
+                    {{/if}}
+                {{/if}}
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+        <div class="sc-settings-after-form">
             <NavigatorAppReviewSettings />
         </div>
-    </div>
-    <Spacer @height="600px" />
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
+        </div>
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

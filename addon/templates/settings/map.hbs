@@ -1,138 +1,119 @@
-<Layout::Section::Header @title={{t "settings.map.fleet-ops-map-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "common.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-        @permission="fleet-ops update map-settings"
-    />
-</Layout::Section::Header>
+{{! cc-review-1 §9: shared settings form — toolbar card with a muted line, no header save button; sticky bar when changed. }}
+<Layout::Section::Header @title={{t "settings.map.fleet-ops-map-settings"}} @subtitle={{t "settings.map.subtitle"}} @subtitleClass="sc-page-subtitle" />
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
-
-            {{! ─── Map Provider Panel ──────────────────────────────────────────── }}
-            <ContentPanel @title={{t "settings.map.configure-map"}} @open={{true}} @wrapperClass="bordered-classic">
-                {{#if this.settingsLoaded}}
-
-                    {{! Provider selector }}
-                    <InputGroup @name={{t "settings.map.map-provider"}} @helpText={{t "settings.map.map-provider-help-text"}}>
-                        <Select
-                            class="w-full flex-1"
-                            @value={{this.mapProvider}}
-                            @options={{this.mapProviderOptions}}
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form
+            @values={{hash
+                mapProvider=this.mapProvider
+                leafletTileUrl=this.leafletTileUrl
+                leafletDarkTileUrl=this.leafletDarkTileUrl
+                googleMapsMapType=this.googleMapsMapType
+                showGoogleMapsTrafficLayer=this.showGoogleMapsTrafficLayer
+                showGoogleMapsTransitLayer=this.showGoogleMapsTransitLayer
+                defaultMapLatitude=this.defaultMapLatitude
+                defaultMapLongitude=this.defaultMapLongitude
+                defaultMapZoom=this.defaultMapZoom
+                fitMapToVehicles=this.fitMapToVehicles
+            }}
+            @ready={{not this.getSettings.isRunning}}
+            @onSave={{this.save}}
+            @onReset={{this.reset}}
+            data-test-map-settings
+        >
+            <Layout::Settings::Section @icon="map-trifold" @title={{t "settings.map.configure-map"}} @description={{t "settings.map.configure-map-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.map.map-provider"}} @help={{t "settings.map.map-provider-help-text"}}>
+                    <Layout::Settings::Select
+                        @value={{this.mapProvider}}
+                        @options={{this.mapProviderOptions}}
+                        @optionLabel="label"
+                        @optionValue="value"
+                        @placeholder={{t "settings.map.select-map-provider"}}
+                        @onSelect={{this.selectMapProvider}}
+                        @ariaLabel={{t "settings.map.map-provider"}}
+                        @name="map-provider"
+                    />
+                </Layout::Settings::Row>
+                {{#if this.isLeafletSelected}}
+                    <Layout::Settings::Row @label={{t "settings.map.leaflet-tile-url"}} @help={{t "settings.map.leaflet-tile-url-help-text"}} @wide={{true}}>
+                        <Input
+                            @type="text"
+                            @value={{this.leafletTileUrl}}
+                            placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                            class="w-full form-input"
+                            aria-label={{t "settings.map.leaflet-tile-url"}}
+                        />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row @label={{t "settings.map.leaflet-dark-tile-url"}} @help={{t "settings.map.leaflet-dark-tile-url-help-text"}} @wide={{true}}>
+                        <Input
+                            @type="text"
+                            @value={{this.leafletDarkTileUrl}}
+                            placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                            class="w-full form-input"
+                            aria-label={{t "settings.map.leaflet-dark-tile-url"}}
+                        />
+                    </Layout::Settings::Row>
+                {{/if}}
+                {{#if this.isGoogleMapsSelected}}
+                    <Layout::Settings::Row @label={{t "settings.map.google-maps-map-type"}} @help={{t "settings.map.google-maps-map-type-help-text"}}>
+                        <Layout::Settings::Select
+                            @value={{this.googleMapsMapType}}
+                            @options={{this.googleMapsMapTypeOptions}}
                             @optionLabel="label"
                             @optionValue="value"
-                            @placeholder={{t "settings.map.select-map-provider"}}
-                            @onSelect={{this.selectMapProvider}}
+                            @placeholder={{t "settings.map.select-map-type"}}
+                            @onSelect={{fn (mut this.googleMapsMapType)}}
+                            @ariaLabel={{t "settings.map.google-maps-map-type"}}
+                            @name="map-type"
                         />
-                    </InputGroup>
-
-                    {{#if this.isLeafletSelected}}
-                        <InputGroup @name={{t "settings.map.leaflet-tile-url"}} @helpText={{t "settings.map.leaflet-tile-url-help-text"}}>
-                            <Input @type="text" @value={{this.leafletTileUrl}} placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png" class="w-full form-input" />
-                        </InputGroup>
-
-                        <InputGroup @name={{t "settings.map.leaflet-dark-tile-url"}} @helpText={{t "settings.map.leaflet-dark-tile-url-help-text"}}>
-                            <Input @type="text" @value={{this.leafletDarkTileUrl}} placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png" class="w-full form-input" />
-                        </InputGroup>
-                    {{/if}}
-
-                    {{#if this.isGoogleMapsSelected}}
-                        <InputGroup @name={{t "settings.map.google-maps-map-type"}} @helpText={{t "settings.map.google-maps-map-type-help-text"}}>
-                            <Select
-                                class="w-full flex-1"
-                                @value={{this.googleMapsMapType}}
-                                @options={{this.googleMapsMapTypeOptions}}
-                                @optionLabel="label"
-                                @optionValue="value"
-                                @placeholder={{t "settings.map.select-map-type"}}
-                                @onSelect={{fn (mut this.googleMapsMapType)}}
-                            />
-                        </InputGroup>
-
-                        <InputGroup>
-                            <Toggle
-                                @label={{t "settings.map.show-traffic-layer"}}
-                                @isToggled={{this.showGoogleMapsTrafficLayer}}
-                                @onToggle={{fn (mut this.showGoogleMapsTrafficLayer)}}
-                                @helpText={{t "settings.map.show-traffic-layer-help-text"}}
-                            />
-                        </InputGroup>
-
-                        <InputGroup>
-                            <Toggle
-                                @label={{t "settings.map.show-transit-layer"}}
-                                @isToggled={{this.showGoogleMapsTransitLayer}}
-                                @onToggle={{fn (mut this.showGoogleMapsTransitLayer)}}
-                                @helpText={{t "settings.map.show-transit-layer-help-text"}}
-                            />
-                        </InputGroup>
-                    {{/if}}
-
-                {{else}}
-                    {{! Loading state }}
-                    <div class="flex items-center justify-center py-8">
-                        <Spinner />
-                    </div>
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row @label={{t "settings.map.show-traffic-layer"}} @help={{t "settings.map.show-traffic-layer-help-text"}}>
+                        <Toggle @isToggled={{this.showGoogleMapsTrafficLayer}} @onToggle={{fn (mut this.showGoogleMapsTrafficLayer)}} aria-label={{t "settings.map.show-traffic-layer"}} />
+                    </Layout::Settings::Row>
+                    <Layout::Settings::Row @label={{t "settings.map.show-transit-layer"}} @help={{t "settings.map.show-transit-layer-help-text"}}>
+                        <Toggle @isToggled={{this.showGoogleMapsTransitLayer}} @onToggle={{fn (mut this.showGoogleMapsTransitLayer)}} aria-label={{t "settings.map.show-transit-layer"}} />
+                    </Layout::Settings::Row>
                 {{/if}}
-            </ContentPanel>
-
-            {{! ─── Default Map View Panel ──────────────────────────────────────── }}
-            <ContentPanel @title={{t "settings.map.default-view"}} @open={{true}} @wrapperClass="bordered-classic">
-                {{#if this.settingsLoaded}}
-                    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{t "settings.map.default-view-help-text"}}</p>
-
-                    <InputGroup @name={{t "settings.map.default-center"}} @helpText={{t "settings.map.default-center-help-text"}}>
-                        {{#each (array this.defaultCenterInputKey) as |inputKey|}}
-                            <CoordinatesInput
-                                data-input-key={{inputKey}}
-                                @value={{this.defaultMapCenterPoint}}
-                                @onChange={{this.setDefaultMapCenter}}
-                                @onUpdatedFromMap={{this.setDefaultMapCenter}}
-                                @disabled={{cannot "fleet-ops update map-settings"}}
-                            />
-                        {{/each}}
-                        {{#if this.hasDefaultMapCenter}}
-                            <Button
-                                @type="link"
-                                @size="xs"
-                                @icon="times"
-                                @text={{t "settings.map.clear-default-center"}}
-                                @onClick={{this.clearDefaultMapCenter}}
-                                @permission="fleet-ops update map-settings"
-                            />
-                        {{/if}}
-                    </InputGroup>
-
-                    <InputGroup @name={{t "settings.map.default-zoom"}} @helpText={{t "settings.map.default-zoom-help-text"}}>
-                        <Input @type="number" @value={{this.defaultMapZoom}} min="1" max="20" step="1" placeholder="12" class="w-full form-input" />
-                    </InputGroup>
-
-                    <InputGroup>
-                        <Toggle
-                            @label={{t "settings.map.fit-to-vehicles"}}
-                            @isToggled={{this.fitMapToVehicles}}
-                            @onToggle={{fn (mut this.fitMapToVehicles)}}
-                            @helpText={{t "settings.map.fit-to-vehicles-help-text"}}
+            </Layout::Settings::Section>
+            <Layout::Settings::Section @icon="crosshair" @title={{t "settings.map.default-view"}} @description={{t "settings.map.default-view-desc"}}>
+                <Layout::Settings::Row @label={{t "settings.map.default-center"}} @help={{t "settings.map.default-center-help-text"}} @wide={{true}}>
+                    {{#each (array this.defaultCenterInputKey) as |inputKey|}}
+                        <CoordinatesInput
+                            data-input-key={{inputKey}}
+                            @value={{this.defaultMapCenterPoint}}
+                            @onChange={{this.setDefaultMapCenter}}
+                            @onUpdatedFromMap={{this.setDefaultMapCenter}}
+                            @disabled={{cannot "fleet-ops update map-settings"}}
                         />
-                    </InputGroup>
-                {{else}}
-                    <div class="flex items-center justify-center py-8">
-                        <Spinner />
-                    </div>
-                {{/if}}
-            </ContentPanel>
-
+                    {{/each}}
+                    {{#if this.hasDefaultMapCenter}}
+                        <button type="button" class="sc-btn sc-btn--ghost sc-btn--34 mt-2" {{on "click" this.clearDefaultMapCenter}} data-test-clear-default-center>
+                            <PhIcon @name="x" />{{t "settings.map.clear-default-center"}}
+                        </button>
+                    {{/if}}
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.map.default-zoom"}} @help={{t "settings.map.default-zoom-help-text"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.defaultMapZoom}}
+                        @min="1"
+                        @max="20"
+                        @placeholder="12"
+                        @ariaLabel={{t "settings.map.default-zoom"}}
+                        @onChange={{fn (mut this.defaultMapZoom)}}
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "settings.map.fit-to-vehicles"}} @help={{t "settings.map.fit-to-vehicles-help-text"}}>
+                    <Toggle @isToggled={{this.fitMapToVehicles}} @onToggle={{fn (mut this.fitMapToVehicles)}} aria-label={{t "settings.map.fit-to-vehicles"}} />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
             {{! Extension point for third-party panels }}
             <RegistryYield @registry="fleet-ops:template:settings:map" as |RegistryComponent|>
                 <RegistryComponent @controller={{this}} />
             </RegistryYield>
-
+        </Layout::Settings::Form>
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
         </div>
-    </div>
-    <Spacer @height="600px" />
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

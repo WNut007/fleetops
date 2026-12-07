@@ -9,6 +9,7 @@ export default class SettingsTelematicsController extends Controller {
     @service fetch;
     @service notifications;
     @service intl;
+    @service abilities;
 
     @tracked eventRetentionDays = 30;
     @tracked positionRetentionDays = 90;
@@ -42,6 +43,24 @@ export default class SettingsTelematicsController extends Controller {
         return this.retentionPolicyHelp(this.policy.max_position_retention_days);
     }
 
+    /** The row helper: what the setting does, then the administrator's limit. */
+    get eventRetentionHelp() {
+        return `${this.intl.t('settings.telematics.event-retention-days-help')} ${this.settingsLoaded ? this.eventRetentionPolicyHelp : ''}`.trim();
+    }
+
+    get positionRetentionHelp() {
+        return `${this.intl.t('settings.telematics.position-retention-days-help')} ${this.settingsLoaded ? this.positionRetentionPolicyHelp : ''}`.trim();
+    }
+
+    /** Read-only users see the values without being able to change them (no sticky save bar appears). */
+    get cannotUpdate() {
+        try {
+            return this.abilities.cannot('fleet-ops update telematics-settings');
+        } catch {
+            return false;
+        }
+    }
+
     get settingsPayload() {
         return {
             event_retention_days: this.useDefaultEventRetention ? null : this.eventRetentionDays,
@@ -73,6 +92,24 @@ export default class SettingsTelematicsController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: save; the form re-baselines and shows "บันทึกแล้ว"; false keeps the bar. */
+    @action async save() {
+        if (!this.settingsLoaded || this.cannotUpdate) return false;
+        try {
+            const settings = await this.fetch.post('fleet-ops/settings/telematics-settings', this.settingsPayload);
+            this.applySettings(settings);
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    /** ยกเลิก in the unsaved bar: back to the stored settings. */
+    @action reset() {
+        return this.getSettings.perform();
     }
 
     @action setUseDefaultEventRetention(enabled) {

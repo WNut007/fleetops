@@ -1,39 +1,41 @@
-<Layout::Section::Header @title={{t "settings.notifications.fleet-ops-notification-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "common.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-    />
-</Layout::Section::Header>
-
+{{! cc-review-1 §9 (docs/ui-mockups/notify.png): events grouped ออเดอร์ / ระหว่างขนส่ง, Thai name + helper, recipients as
+    chips. Per-event channels (แอป / อีเมล / SMS) are NOT offered: the server sends each event over the channels fixed in
+    its notification class and ignores a per-recipient choice (see docs/progress.md §9). }}
+<Layout::Section::Header @title={{t "settings.notifications.fleet-ops-notification-settings"}} @subtitle={{t "settings.notifications.subtitle"}} @subtitleClass="sc-page-subtitle" />
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
-            <ContentPanel @title={{t "settings.notifications.configure-notifications"}} @open={{true}} @wrapperClass="bordered-classic">
-                {{#each this.registry as |notification|}}
-                    <InputGroup @name={{titleize notification.name}} @helpText={{notification.description}}>
-                        <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
-                            <PowerSelectMultiple
-                                @searchEnabled={{true}}
-                                @searchField="label"
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form
+            @values={{hash notificationSettings=this.notificationSettings}}
+            @ready={{not this.getSettings.isRunning}}
+            @onSave={{this.save}}
+            @onReset={{this.reset}}
+            data-test-notification-settings
+        >
+            {{#each this.groups as |group|}}
+                <Layout::Settings::Section @icon={{group.icon}} @title={{group.title}} @description={{group.description}} data-test-notification-group={{group.key}}>
+                    {{#each group.events as |event|}}
+                        <Layout::Settings::Row @label={{event.name}} @help={{event.help}} @wide={{true}} data-test-notification-event={{event.key}}>
+                            <Layout::Settings::RecipientSelect
                                 @options={{this.notifiables}}
-                                @selected={{get this.notificationSettings (concat (get-notification-key notification.definition notification.name) ".notifiables")}}
-                                @onChange={{fn this.onSelectNotifiable notification}}
-                                @placeholder={{t "settings.notifications.select-notifiables"}}
-                                @triggerClass="form-select form-input form-input-sm flex-1"
-                                as |notifiable|
-                            >
-                                {{notifiable.label}}
-                            </PowerSelectMultiple>
-                        </div>
-                    </InputGroup>
-                {{/each}}
-            </ContentPanel>
+                                @selected={{this.recipientsOf event.key}}
+                                @onChange={{fn this.onSelectNotifiable event.notification}}
+                                @labelFor={{this.recipientLabel}}
+                                @hintFor={{this.recipientHint}}
+                                @addLabel={{t "settings.notifications.add-recipient"}}
+                                @removeLabel={{t "settings.notifications.remove-recipient"}}
+                                @searchPlaceholder={{t "settings.notifications.search-recipients"}}
+                                @noMatchesMessage={{t "settings.notifications.no-recipients"}}
+                                @name={{event.key}}
+                            />
+                        </Layout::Settings::Row>
+                    {{/each}}
+                </Layout::Settings::Section>
+            {{/each}}
+        </Layout::Settings::Form>
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
         </div>
-    </div>
-    <Spacer @height="600px" />
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

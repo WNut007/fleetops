@@ -151,8 +151,8 @@ export default class SettingsMapController extends Controller {
         this.defaultCenterInputKey++;
     }
 
-    @task *saveSettings() {
-        const settings = {
+    get settingsPayload() {
+        return {
             mapProvider: this.mapProvider,
             leafletTileUrl: (this.leafletTileUrl ?? '').trim(),
             leafletDarkTileUrl: (this.leafletDarkTileUrl ?? '').trim(),
@@ -164,22 +164,45 @@ export default class SettingsMapController extends Controller {
             defaultMapZoom: this.normalizedDefaultMapZoom,
             fitMapToVehicles: this.fitMapToVehicles,
         };
+    }
 
+    /** Store the settings and apply them to the open maps. Throws on a server error. */
+    async persist() {
+        const response = await this.fetch.post('fleet-ops/settings/map', { settings: this.settingsPayload });
+        this.mapSettings.applySettings(response);
+
+        // Re-resolve where maps open so an open live map moves to the new default.
+        this.location.relocate();
+
+        if (this.mapManager && typeof this.mapManager.setActiveProvider === 'function') {
+            this.mapManager.setActiveProvider(this.mapProvider);
+        }
+
+        if (this.mapProvider === 'google' && typeof this.mapManager?.applyViewSettingsFromSettings === 'function') {
+            await this.mapManager.applyViewSettingsFromSettings();
+        }
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
         try {
-            const response = yield this.fetch.post('fleet-ops/settings/map', { settings });
-            this.mapSettings.applySettings(response);
+            await this.persist();
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
 
-            // Re-resolve where maps open so an open live map moves to the new default.
-            this.location.relocate();
+    /** ยกเลิก in the unsaved bar: back to the stored settings (the coordinates field is rebuilt too). */
+    @action async reset() {
+        await this.getSettings.perform();
+        this.defaultCenterInputKey++;
+    }
 
-            if (this.mapManager && typeof this.mapManager.setActiveProvider === 'function') {
-                this.mapManager.setActiveProvider(this.mapProvider);
-            }
-
-            if (this.mapProvider === 'google' && typeof this.mapManager?.applyViewSettingsFromSettings === 'function') {
-                yield this.mapManager.applyViewSettingsFromSettings();
-            }
-
+    @task *saveSettings() {
+        try {
+            yield this.persist();
             this.notifications.success(this.intl.t('settings.map.settings-saved'));
         } catch (error) {
             this.notifications.serverError(error);
