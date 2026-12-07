@@ -76,8 +76,8 @@
 </main>
 <div class="composer" id="composer" hidden>
   <div class="row" id="composer-row">
-    <button class="btn icon" id="btn-photo" type="button" aria-label="photo">📷</button>
-    <button class="btn icon" id="btn-loc" type="button" aria-label="location">📍</button>
+    <button class="btn icon" id="btn-photo" type="button" aria-label="photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+    <button class="btn icon" id="btn-loc" type="button" aria-label="location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
     <textarea id="text" rows="1" maxlength="1000"></textarea>
     <button class="btn primary" id="btn-send" type="button"></button>
   </div>
@@ -232,19 +232,19 @@
       var cls = m.type === 'system' ? 'msg system' : (m.from_me ? 'msg me' : 'msg');
       var b = el('div', cls);
       if (m.type !== 'system' && !m.from_me) b.appendChild(el('div', 'who', m.sender_name || t('driver')));
-      if (m.type === 'photo' && m.photo_url) { var img = el('img'); img.src = m.photo_url; img.alt = t('photo'); img.loading = 'lazy'; b.appendChild(img); }
+      if (m.type === 'photo' && m.photo_url) { var img = el('img'); img.src = m.photo_url; img.alt = t('photo'); img.addEventListener('load', function () { if (list.scrollHeight - list.scrollTop - list.clientHeight < 400) list.scrollTop = list.scrollHeight; }); b.appendChild(img); }
       if (m.type === 'location' && m.location) {
-        var a = el('a', null, '📍 ' + (m.from_me ? t('my_location') : t('driver_location')));
+        var a = el('a', null, (m.from_me ? t('my_location') : t('driver_location')));
         a.href = 'https://www.google.com/maps/search/?api=1&query=' + m.location.lat + ',' + m.location.lng; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.appendChild(a);
       }
-      if (m.type === 'live_location') b.appendChild(el('div', null, '📍 ' + (m.live && m.live.active ? t('live_msg') : t('live_ended'))));
+      if (m.type === 'live_location') b.appendChild(el('div', null, (m.live && m.live.active ? t('live_msg') : t('live_ended'))));
       if (m.text) b.appendChild(el('div', null, m.text));
       var time = (m.time_text && m.time_text[lang]) || '';
       if (m.from_me && m.read_at) time += ' · ' + t('read');
       if (m.type !== 'system' || time) b.appendChild(el('div', 'time', time));
       list.appendChild(b);
     });
-    if (atBottom || !renderMessages.done) { list.scrollTop = list.scrollHeight; renderMessages.done = true; }
+    if (atBottom || !renderMessages.done) { list.scrollTop = list.scrollHeight; renderMessages.done = messages.length > 0; }
   }
 
   function loadState() {
