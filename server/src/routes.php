@@ -74,6 +74,14 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                 $router->get('issues', 'DriverAppController@issues');
                 // up to 3 photos of 10 MB each: a tighter limit than the group's
                 $router->post('issues', 'DriverAppController@reportIssue')->middleware('throttle:20,1,driver-app-issues');
+                // chat (mobile request 8): the app polls the list every 20 s and an open room every 5 s
+                $router->get('chats', 'DriverChatController@index');
+                $router->get('chats/{id}/messages', 'DriverChatController@messages');
+                // a photo can be 10 MB: a tighter limit than the group's
+                $router->post('chats/{id}/messages', 'DriverChatController@send')->middleware('throttle:60,1,driver-app-chat-send');
+                $router->post('chats/{id}/live-location', 'DriverChatController@startLive');
+                $router->delete('chats/{id}/live-location', 'DriverChatController@stopLive');
+                $router->post('chats/{id}/read', 'DriverChatController@read');
             });
         });
 
