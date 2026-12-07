@@ -3209,7 +3209,7 @@ integrated-order-details:
   driver-id: ID คนขับ
   link: ลิงก์สำหรับแชร์
   price-breakdown: รายละเอียดราคา
-  metadata: Metadata
+  metadata: ข้อมูลเพิ่มเติม
 geofence:
   prompts:
     use-draw-controls-create-service-area: ใช้เครื่องมือวาดด้านขวาเพื่อวาดพื้นที่ให้บริการ เชื่อมจุดให้ครบเพื่อบันทึก
@@ -3946,7 +3946,7 @@ inspection:
     form-has-no-fields: แบบฟอร์มนี้ยังไม่มีฟิลด์ สร้างฟิลด์ที่หน้าแบบฟอร์มตรวจสภาพก่อนกรอก
     summary: สรุป
     failed-of: ไม่ผ่าน {failed} จาก {total} ข้อที่ตรวจผ่าน/ไม่ผ่าน
-    metadata: Metadata
+    metadata: ข้อมูลเพิ่มเติม
     submitted: ส่งแล้ว
     submitted-by: ส่งโดย
     submission-title: การส่ง {form}
@@ -4857,7 +4857,7 @@ fleetops-ui:
                 manufacturer: ผู้ผลิต
                 manufacturer-name: ชื่อผู้ผลิต
                 manufacturer-serial-number: หมายเลขซีเรียลจากผู้ผลิต
-                metadata: Metadata
+                metadata: ข้อมูลเพิ่มเติม
                 model: รุ่น
                 model-designation: ชื่อรุ่น
                 name: ชื่อ
@@ -5207,7 +5207,7 @@ fleetops-ui:
                 linked-work-order: ใบสั่งงานที่เชื่อมโยง
                 maintainable-asset: ทรัพย์สินที่ซ่อมบำรุง
                 maintenance-details: รายละเอียดการซ่อมบำรุง
-                metadata: Metadata
+                metadata: ข้อมูลเพิ่มเติม
                 notes: หมายเหตุ
                 odometer-km: เลขไมล์ (กม.)
                 odometer-reading-at-service: เลขไมล์เมื่อเข้ารับบริการ
@@ -5602,7 +5602,7 @@ fleetops-ui:
                     no-customer: ไม่มีลูกค้า
                     no-facilitator: ไม่มีผู้ประสานงาน
                 metadata:
-                    metadata: Metadata
+                    metadata: ข้อมูลเพิ่มเติม
                 notes:
                     click-edit-above-to-add-a: กดแก้ไขด้านบนเพื่อเพิ่มหมายเหตุให้ออเดอร์นี้
                     no-notes: ไม่มีหมายเหตุ
@@ -5736,7 +5736,7 @@ fleetops-ui:
                 inventory: สินค้าคงคลัง
                 manufacturer: ผู้ผลิต
                 manufacturer-name: ชื่อผู้ผลิต
-                metadata: Metadata
+                metadata: ข้อมูลเพิ่มเติม
                 model: รุ่น
                 model-designation: ชื่อรุ่น
                 name: ชื่อ
@@ -6471,7 +6471,7 @@ fleetops-ui:
                 identification: การระบุตัวตน
                 instructions: คำแนะนำ
                 labour-cost: ค่าแรง
-                metadata: Metadata
+                metadata: ข้อมูลเพิ่มเติม
                 notes-on-what-was-done-parts: บันทึกงานที่ทำ อะไหล่ที่เปลี่ยน ข้อสังเกต...
                 odometer-at-completion-km: เลขไมล์เมื่องานเสร็จ (กม.)
                 opened-at: เปิดเมื่อ

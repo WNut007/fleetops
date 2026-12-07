@@ -93,7 +93,8 @@
             <span class="sc-lm-chip-count">{{chip.count}}</span>
         </button>
     {{/each}}
-    <BasicDropdown @horizontalPosition="right" @renderInPlace={{true}} as |dd|>
+    {{! cc-review-1 §7: the layers menu opens in the shared top layer (was rendered in place and clipped by the toolbar) }}
+    <BasicDropdown @horizontalPosition="right" as |dd|>
         <dd.Trigger class="sc-lm-chip" data-test-live-map-layers>
             <PhIcon @name="stack" @size="16" />{{t "fleetops-ui.components.map.search.layers"}}
         </dd.Trigger>

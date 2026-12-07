@@ -17,18 +17,13 @@
                     </div>
                     <div>
                         <p class="font-semibold text-sm text-gray-800 dark:text-gray-100">{{n-a @resource.name}}</p>
-                        <p class="text-[11px] text-gray-400 dark:text-gray-500 font-mono">{{n-a @resource.public_id}}</p>
                     </div>
                 </div>
             {{/if}}
 
             {{! — Identity & Classification — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-1">
                 {{t "fleetops-ui.components.equipment.details.identity-classification"}}
-            </div>
-            <div class="field-info-container">
-                <div class="field-name">ID</div>
-                <ClickToCopy @value={{@resource.public_id}} class="field-value font-mono">{{n-a @resource.public_id}}</ClickToCopy>
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "fleetops-ui.components.equipment.details.code"}}</div>
@@ -54,7 +49,7 @@
             </div>
 
             {{! — Make & Model — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-3">
                 {{t "fleetops-ui.components.equipment.details.make-model"}}
             </div>
             <div class="field-info-container">
@@ -67,7 +62,7 @@
             </div>
 
             {{! — Assignment — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-3">
                 {{t "fleetops-ui.components.equipment.details.assignment"}}
             </div>
             <div class="field-info-container">

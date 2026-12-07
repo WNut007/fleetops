@@ -5,16 +5,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs dark:text-gray-100">
 
             {{! — Identity — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-1">
                 {{t "fleetops-ui.components.work-order.details.identity"}}
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "fleetops-ui.components.work-order.details.code"}}</div>
                 <ClickToCopy @value={{@resource.code}} class="field-value font-mono">{{n-a @resource.code}}</ClickToCopy>
-            </div>
-            <div class="field-info-container">
-                <div class="field-name">ID</div>
-                <ClickToCopy @value={{@resource.public_id}} class="field-value font-mono">{{n-a @resource.public_id}}</ClickToCopy>
             </div>
             <div class="field-info-container col-span-2">
                 <div class="field-name">{{t "fleetops-ui.components.work-order.details.subject"}}</div>
@@ -26,7 +22,7 @@
             </div>
 
             {{! — Status & Priority — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-3">
                 {{t "fleetops-ui.components.work-order.details.status-priority"}}
             </div>
             <div class="field-info-container">
@@ -51,7 +47,7 @@
             </div>
 
             {{! — Assignment — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-3">
                 {{t "fleetops-ui.components.work-order.details.assignment"}}
             </div>
             <div class="field-info-container">
@@ -86,7 +82,7 @@
             {{/if}}
 
             {{! — Scheduling — }}
-            <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
+            <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-3">
                 {{t "fleetops-ui.components.work-order.details.scheduling"}}
             </div>
             <div class="field-info-container">
@@ -152,7 +148,7 @@
         <ContentPanel @title={{t "fleetops-ui.components.work-order.details.completion-cost-breakdown"}} @open={{true}} @wrapperClass="bordered-top">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs dark:text-gray-100">
 
-                <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1">
+                <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-1">
                     {{t "fleetops-ui.components.work-order.details.asset-readings-at-completion"}}
                 </div>
                 <div class="field-info-container">
@@ -170,7 +166,7 @@
                     <div class="field-value">{{n-a @resource.meta.completion_data.engine_hours}}</div>
                 </div>
 
-                <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
+                <div class="col-span-2 text-[11px] text-gray-500 font-semibold mt-3">
                     {{t "fleetops-ui.components.work-order.details.cost-breakdown"}}
                 </div>
                 <div class="field-info-container">

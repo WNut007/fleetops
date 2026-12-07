@@ -8,31 +8,20 @@
     @fullHeight={{true}}
     {{set-width this.overlay.width}}
 >
+    {{! cc-review-1 §6: row 1 = title + muted count | ghost "+ สร้าง" + ghost ✕ (no separator); row 2 = full-width search }}
     <Overlay::Header @onPressCancel={{this.overlay.close}} class="order-list-overlay-panel-header sc-orders-header">
         <:default>
-            <label class="sc-orders-search">
-                <span class="sc-orders-search-icon" aria-hidden="true">
-                    {{#if (or this.overlay.load.isRunning this.overlay.searchTask.isRunning)}}
-                        <Spinner />
-                    {{else}}
-                        <PhIcon @name="magnifying-glass" />
-                    {{/if}}
+            <div class="sc-orders-titlebar">
+                <h2 class="sc-orders-title">{{t "fleetops-ui.components.map.order-list-overlay.title"}}</h2>
+                <span class="sc-orders-count" data-test-order-panel-count>
+                    {{t "fleetops-ui.components.map.order-list-overlay.count" count=(format-number this.overlay.total allowEmpty=true)}}
                 </span>
-                <input
-                    type="search"
-                    value={{this.overlay.searchQuery}}
-                    placeholder={{t "fleetops-ui.components.map.order-list-overlay.search"}}
-                    aria-label={{t "fleetops-ui.components.map.order-list-overlay.search"}}
-                    class="order-list-overlay-search"
-                    {{on "input" this.onSearchInput}}
-                    data-test-order-panel-search
-                />
-            </label>
+            </div>
         </:default>
         <:actions>
             <BasicDropdown @renderInPlace={{true}} @horizontalPosition="right" as |dd|>
                 <dd.Trigger class="sc-orders-create-trigger">
-                    <span class="sc-btn sc-btn--primary sc-btn--34" data-test-order-panel-create>
+                    <span class="sc-btn sc-btn--ghost sc-btn--34" data-test-order-panel-create>
                         <PhIcon @name="plus" />{{t "fleetops-ui.components.map.order-list-overlay.create"}}
                     </span>
                 </dd.Trigger>
@@ -54,12 +43,24 @@
     <Overlay::Body class="fleetops-order-list-overlay sc-orders-body" @wrapperClass="fleetops-order-list-overlay-inner-wrapper">
         <div class="fleetops-order-list-overlay-list">
             <div class="sc-orders-top">
-                <div class="sc-orders-titlebar">
-                    <h2 class="sc-orders-title">{{t "fleetops-ui.components.map.order-list-overlay.title"}}</h2>
-                    <span class="sc-orders-count" data-test-order-panel-count>
-                        {{t "fleetops-ui.components.map.order-list-overlay.count" count=(format-number this.overlay.total allowEmpty=true)}}
+                <label class="sc-orders-search">
+                    <span class="sc-orders-search-icon" aria-hidden="true">
+                        {{#if (or this.overlay.load.isRunning this.overlay.searchTask.isRunning)}}
+                            <Spinner />
+                        {{else}}
+                            <PhIcon @name="magnifying-glass" />
+                        {{/if}}
                     </span>
-                </div>
+                    <input
+                        type="search"
+                        value={{this.overlay.searchQuery}}
+                        placeholder={{t "fleetops-ui.components.map.order-list-overlay.search"}}
+                        aria-label={{t "fleetops-ui.components.map.order-list-overlay.search"}}
+                        class="order-list-overlay-search"
+                        {{on "input" this.onSearchInput}}
+                        data-test-order-panel-search
+                    />
+                </label>
                 <div class="sc-pills" role="group" aria-label={{t "fleetops-ui.components.map.order-list-overlay.filters"}}>
                     {{#each this.filterPills as |pill|}}
                         <button
@@ -116,7 +117,13 @@
                         <div class="sc-orders-loading"><Spinner /></div>
                     {{else if this.overlay.hasMore}}
                         <div class="sc-orders-more">
-                            <button type="button" class="sc-btn sc-btn--secondary" disabled={{this.overlay.loadMore.isRunning}} {{on "click" (perform this.overlay.loadMore)}} data-test-order-panel-load-more>
+                            <button
+                                type="button"
+                                class="sc-btn sc-btn--secondary"
+                                disabled={{this.overlay.loadMore.isRunning}}
+                                {{on "click" (perform this.overlay.loadMore)}}
+                                data-test-order-panel-load-more
+                            >
                                 {{#if this.overlay.loadMore.isRunning}}<Spinner />{{else}}<PhIcon @name="caret-down" />{{/if}}
                                 {{t "fleetops-ui.components.map.order-list-overlay.load-more"}}
                             </button>

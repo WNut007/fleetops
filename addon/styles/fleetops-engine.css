@@ -16432,7 +16432,9 @@ body[data-theme] .sc-ops-toolbar .sc-view-switch > button .sc-count-badge {
 
 .sc-lm-layers {
     margin-top: 4px;
-    z-index: 1001;
+    /* cc-review-1 §7: opens in the top layer (z-index from ember-ui theme-overrides); never taller than the window */
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
 }
 
 /* ── Ship Code: live map order panel (docs/ui-mockups/orders.png) ──────────────────────────────────────────
@@ -16499,6 +16501,21 @@ body[data-theme] .sc-ops-toolbar .sc-view-switch > button .sc-count-badge {
 .sc-orders-create-trigger {
     display: inline-flex;
     outline: 0;
+}
+
+/* cc-review-1 §6: title + muted count on the left of the header row ("ออเดอร์ที่กำลังวิ่ง · 4,113") */
+.sc-orders-header .sc-orders-titlebar {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+}
+
+.sc-orders-header .sc-orders-count::before {
+    content: '· ';
+}
+
+.sc-orders-top .sc-orders-search {
+    width: 100%;
 }
 
 .sc-orders-body {
@@ -17226,7 +17243,9 @@ body .sc-wb-check {
 
 body .sc-wb-icon-btn {
     color: var(--text-muted);
-    transition: color 0.12s ease, background-color 0.12s ease;
+    transition:
+        color 0.12s ease,
+        background-color 0.12s ease;
 }
 
 body .sc-wb-icon-btn:hover {
@@ -17404,7 +17423,9 @@ body[data-theme] main.next-view-container .sc-ops-toolbar .sc-view-switch > butt
     min-width: 320px;
     background: var(--surface);
     border-right: 1px solid var(--border);
-    transition: width 0.2s, min-width 0.2s;
+    transition:
+        width 0.2s,
+        min-width 0.2s;
 }
 
 .sc-sched-sidebar.is-collapsed {
@@ -20982,4 +21003,59 @@ body[data-theme] .issue-timeline-event.tone-purple .issue-timeline-marker,
 body[data-theme] .issue-timeline-event.tone-indigo .issue-timeline-marker {
     color: var(--accent);
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* cc-review-1 §5: maintenance "อะไหล่และบริการ" line items fit the panel — no horizontal scroll. Description takes the
+   rest, qty 64px, unit price 120px, total right-aligned, ghost icon actions; under 460px each row wraps onto two lines
+   (description on the first, qty / price / total / actions on the second). */
+.sc-line-items-wrap {
+    container-type: inline-size;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.sc-line-items .sc-line-items-qty {
+    width: 64px;
+}
+
+.sc-line-items .sc-line-items-price {
+    width: 120px;
+}
+
+.sc-line-items .sc-line-items-total {
+    width: 96px;
+}
+
+.sc-line-items .sc-line-items-actions {
+    width: 64px;
+}
+
+.sc-line-items-btns {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+@container (max-width: 460px) {
+    .sc-line-items colgroup,
+    .sc-line-items thead {
+        display: none;
+    }
+
+    .sc-line-items tr {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr) auto auto;
+        gap: 4px 8px;
+        align-items: center;
+        padding: 6px 0;
+    }
+
+    .sc-line-items tr > td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .sc-line-items tr > td {
+        padding: 0;
+    }
 }
