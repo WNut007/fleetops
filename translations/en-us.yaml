@@ -5563,6 +5563,31 @@ fleetops-ui:
                 notes:
                     click-edit-above-to-add-a: Click edit above to add a note to this order
                     no-notes: No notes
+                recipient-links:
+                    title: "Recipient tracking links"
+                    intro: "Each recipient gets a link to follow the delivery and chat with the driver. It is texted when the job starts."
+                    stop: "Stop {n}"
+                    no-driver: "Assign a driver to make the links."
+                    none: "No stop of this order has a recipient."
+                    copy: "Copy"
+                    copied: "Link copied"
+                    resend: "Resend SMS"
+                    resent: "SMS sent again"
+                    sms-sent: "SMS sent {at}"
+                    sms-logged: "No SMS provider: link logged {at}"
+                    sms-failed: "SMS failed {at}"
+                    sms-no-phone: "No phone number for the recipient"
+                    sms-none: "SMS not sent yet"
+                    expires: "Link works until {at}"
+                    closed: "Chat closed"
+                    show-chat: "Chat ({n})"
+                    hide-chat: "Hide chat"
+                    chat-empty: "No messages yet"
+                    driver: "Driver"
+                    recipient: "Recipient"
+                    system: "System"
+                    read-only: "Read-only: the driver answers from the app."
+                    error: "Could not load the links"
                 proof:
                     manual-code: Verified by a code typed by hand (no scan)
                     manual-photo: Photo for the code typed by hand

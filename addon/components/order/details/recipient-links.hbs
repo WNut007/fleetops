@@ -1,0 +1,86 @@
+<div class="order-recipient-links" {{did-update this.reload @resource.id}}>
+    <ContentPanel @title={{t "fleetops-ui.components.order.details.recipient-links.title"}} @isLoading={{or @isLoading this.load.isRunning}} @open={{true}} @wrapperClass="bordered-top">
+        <div class="px-1 pb-1">
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">{{t "fleetops-ui.components.order.details.recipient-links.intro"}}</p>
+            {{#if this.failed}}
+                <div class="text-sm text-red-600">{{t "fleetops-ui.components.order.details.recipient-links.error"}}</div>
+            {{else if (eq this.reason "no_driver")}}
+                <div class="text-sm text-gray-600 dark:text-gray-400">{{t "fleetops-ui.components.order.details.recipient-links.no-driver"}}</div>
+            {{else if this.stops}}
+                <div class="space-y-3">
+                    {{#each this.stops as |stop|}}
+                        <div class="border border-gray-200 dark:border-gray-700 rounded p-3" data-test-recipient-link={{stop.stop_id}}>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="text-sm">
+                                    <span class="font-semibold">{{t "fleetops-ui.components.order.details.recipient-links.stop" n=stop.stop_number}}</span>
+                                    · {{stop.place_name}}
+                                    {{#if stop.recipient_name}}· {{stop.recipient_name}}{{/if}}
+                                </div>
+                                {{#if stop.closed}}
+                                    <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">{{t "fleetops-ui.components.order.details.recipient-links.closed"}}</span>
+                                {{/if}}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" class="form-input form-input-sm flex-1 text-xs font-mono" value={{stop.link}} readonly aria-label={{t "fleetops-ui.components.order.details.recipient-links.title"}} />
+                                <Button @size="xs" @icon="copy" @text={{t "fleetops-ui.components.order.details.recipient-links.copy"}} @onClick={{fn this.copy stop}} />
+                                <Button
+                                    @size="xs"
+                                    @icon="paper-plane"
+                                    @text={{t "fleetops-ui.components.order.details.recipient-links.resend"}}
+                                    @isLoading={{this.resend.isRunning}}
+                                    @disabled={{not stop.has_phone}}
+                                    @onClick={{perform this.resend stop}}
+                                />
+                            </div>
+                            <div class="flex items-center justify-between gap-2 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                <div>
+                                    {{stop.smsText}}
+                                    {{#if stop.expiresText}}· {{t "fleetops-ui.components.order.details.recipient-links.expires" at=stop.expiresText}}{{/if}}
+                                </div>
+                                <button type="button" class="text-blue-600 dark:text-blue-400 hover:underline" {{on "click" (fn this.toggleChat stop)}}>
+                                    {{#if (eq this.openRoom stop.room_id)}}
+                                        {{t "fleetops-ui.components.order.details.recipient-links.hide-chat"}}
+                                    {{else}}
+                                        {{t "fleetops-ui.components.order.details.recipient-links.show-chat" n=stop.messages}}
+                                    {{/if}}
+                                </button>
+                            </div>
+                            {{#if (eq this.openRoom stop.room_id)}}
+                                <div class="mt-2 border-t border-gray-200 dark:border-gray-700 pt-2">
+                                    <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">{{t "fleetops-ui.components.order.details.recipient-links.read-only"}}</div>
+                                    {{#if this.loadMessages.isRunning}}
+                                        <Spinner />
+                                    {{else if this.messages}}
+                                        <div class="space-y-1.5 max-h-80 overflow-y-auto">
+                                            {{#each this.messages as |message|}}
+                                                <div class="text-sm {{if (eq message.from 'system') 'text-center text-xs text-gray-500 dark:text-gray-400'}}">
+                                                    {{#unless (eq message.from "system")}}
+                                                        <span class="font-semibold {{if (eq message.from 'driver') 'text-blue-700 dark:text-blue-300' 'text-orange-600 dark:text-orange-400'}}">
+                                                            {{#if (eq message.from "driver")}}{{t "fleetops-ui.components.order.details.recipient-links.driver"}}{{else}}{{t "fleetops-ui.components.order.details.recipient-links.recipient"}}{{/if}}:
+                                                        </span>
+                                                    {{/unless}}
+                                                    {{#if message.photo_url}}
+                                                        <a href={{message.photo_url}} target="_blank" rel="noopener noreferrer"><img src={{message.photo_url}} alt="" class="inline-block w-24 h-24 object-cover rounded align-middle" /></a>
+                                                    {{/if}}
+                                                    {{#if message.location}}
+                                                        <a href="https://www.google.com/maps/search/?api=1&query={{message.location.lat}},{{message.location.lng}}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400">📍 {{message.location.lat}}, {{message.location.lng}}</a>
+                                                    {{/if}}
+                                                    {{#if message.text}}<span class="whitespace-pre-wrap">{{message.text}}</span>{{/if}}
+                                                    <span class="text-xs text-gray-400 ml-1">{{message.timeText}}</span>
+                                                </div>
+                                            {{/each}}
+                                        </div>
+                                    {{else}}
+                                        <div class="text-xs text-gray-500">{{t "fleetops-ui.components.order.details.recipient-links.chat-empty"}}</div>
+                                    {{/if}}
+                                </div>
+                            {{/if}}
+                        </div>
+                    {{/each}}
+                </div>
+            {{else if (not this.load.isRunning)}}
+                <div class="text-sm text-gray-600 dark:text-gray-400">{{t "fleetops-ui.components.order.details.recipient-links.none"}}</div>
+            {{/if}}
+        </div>
+    </ContentPanel>
+</div>
