@@ -51,7 +51,6 @@
                     @placeholder={{t "inspection.record.select-vehicle"}}
                     @triggerClass="form-select form-input"
                     @infiniteScroll={{false}}
-                    @renderInPlace={{true}}
                     @onChange={{this.assignVehicle}}
                     @disabled={{cannot-write @resource}}
                     as |vehicle|
@@ -76,10 +75,26 @@
                 </ModelSelect>
             </InputGroup>
             <InputGroup @name={{t "inspection.record.odometer"}}>
-                <input type="number" inputmode="decimal" class="w-full form-input" placeholder={{t "inspection.record.odometer-placeholder"}} disabled={{cannot-write @resource}} {{sync-value @resource.odometer}} {{on "input" this.setOdometer}} />
+                <input
+                    type="number"
+                    inputmode="decimal"
+                    class="w-full form-input"
+                    placeholder={{t "inspection.record.odometer-placeholder"}}
+                    disabled={{cannot-write @resource}}
+                    {{sync-value @resource.odometer}}
+                    {{on "input" this.setOdometer}}
+                />
             </InputGroup>
             <InputGroup @name={{t "inspection.record.engine-hours"}}>
-                <input type="number" inputmode="decimal" class="w-full form-input" placeholder={{t "inspection.record.engine-hours-placeholder"}} disabled={{cannot-write @resource}} {{sync-value @resource.engine_hours}} {{on "input" this.setEngineHours}} />
+                <input
+                    type="number"
+                    inputmode="decimal"
+                    class="w-full form-input"
+                    placeholder={{t "inspection.record.engine-hours-placeholder"}}
+                    disabled={{cannot-write @resource}}
+                    {{sync-value @resource.engine_hours}}
+                    {{on "input" this.setEngineHours}}
+                />
             </InputGroup>
         </div>
     </ContentPanel>

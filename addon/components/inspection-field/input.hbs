@@ -133,7 +133,6 @@
                         @allowClear={{true}}
                         @onChange={{this.setChoice}}
                         @triggerClass="form-select form-input"
-                        @renderInPlace={{true}}
                         @disabled={{@disabled}}
                         as |option|
                     >
@@ -250,7 +249,13 @@
                         {{/each}}
 
                         {{#if this.canUpload}}
-                            <FileUpload @name={{concat this.field.uuid "-photos"}} @for={{concat this.field.uuid "-photos"}} @accept="image/*" @multiple={{true}} @onFileAdded={{this.addPhoto}}>
+                            <FileUpload
+                                @name={{concat this.field.uuid "-photos"}}
+                                @for={{concat this.field.uuid "-photos"}}
+                                @accept="image/*"
+                                @multiple={{true}}
+                                @onFileAdded={{this.addPhoto}}
+                            >
                                 <a tabindex={{0}} class="inspection-slot inspection-slot--add" title={{t "inspection.answer.add-photo"}} aria-label={{t "inspection.answer.add-photo"}}>+</a>
                             </FileUpload>
                         {{/if}}

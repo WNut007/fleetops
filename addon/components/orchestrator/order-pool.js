@@ -7,6 +7,10 @@ import { task, timeout } from 'ember-concurrency';
 import DelayedFlag from '@fleetbase/ember-ui/utils/delayed-flag';
 
 /** Quick filter chips (server-side, review fix 7.1). */
+// cc-review-1: the advanced filter lists every status, not only the ones in the current pool (an empty pool gave an
+// empty list: "No results found").
+const ORDER_STATUSES = ['created', 'dispatched', 'started', 'completed', 'canceled'];
+
 const CHIPS = ['all', 'scheduled', 'today', 'urgent', 'unassigned', 'imported'];
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -64,6 +68,19 @@ const FIELD_META = {
 
 export default class OrchestratorOrderPoolComponent extends Component {
     @service intl;
+    @service store;
+
+    /** Order types (order configs) of the company, loaded once for the advanced filter. */
+    @tracked orderConfigs = [];
+
+    @task *loadOrderConfigs() {
+        try {
+            const configs = yield this.store.findAll('order-config');
+            this.orderConfigs = configs.toArray();
+        } catch {
+            this.orderConfigs = [];
+        }
+    }
 
     // ── Search / quick filter chip (mirrors @query; the server does the filtering) ──
     @tracked orderSearch = this.args.query?.q ?? '';
@@ -277,6 +294,7 @@ export default class OrchestratorOrderPoolComponent extends Component {
 
     @action toggleAdvanced() {
         this.showAdvanced = !this.showAdvanced;
+        if (this.showAdvanced && !this.orderConfigs.length && !this.loadOrderConfigs.isRunning) this.loadOrderConfigs.perform();
     }
 
     @action setAdvancedCountry(value) {
@@ -295,8 +313,8 @@ export default class OrchestratorOrderPoolComponent extends Component {
         this._change('advanced', { date: event.target.value || null });
     }
 
-    @action selectAdvancedType(type) {
-        this._change('advanced', { type: type || null });
+    @action selectAdvancedType(option) {
+        this._change('advanced', { type: option?.value || null });
     }
 
     @action selectAdvancedStatus(option) {
@@ -331,14 +349,19 @@ export default class OrchestratorOrderPoolComponent extends Component {
     /** Unique order types derived from the current order pool. */
     get availableTypes() {
         const orders = this.args.orders ?? [];
-        const types = [...new Set([...orders.map((o) => o.type), this.advancedType].filter(Boolean))].sort();
-        return types;
+        const names = new Map(this.orderConfigs.map((c) => [c.key, c.name]));
+        const keys = [...new Set([...this.orderConfigs.map((c) => c.key), ...orders.map((o) => o.type), this.advancedType].filter(Boolean))];
+        return keys.map((value) => ({ value, label: names.get(value) || value })).sort((a, b) => String(a.label).localeCompare(String(b.label), 'th'));
+    }
+
+    get selectedTypeOption() {
+        return this.availableTypes.find((option) => option.value === this.advancedType) ?? null;
     }
 
     /** Unique order statuses derived from the current order pool. */
     get availableStatuses() {
         const orders = this.args.orders ?? [];
-        const statuses = [...new Set([...orders.map((o) => o.status), this.advancedStatus].filter(Boolean))].sort();
+        const statuses = [...new Set([...ORDER_STATUSES, ...orders.map((o) => o.status), this.advancedStatus].filter(Boolean))];
         return statuses;
     }
 

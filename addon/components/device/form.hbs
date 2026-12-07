@@ -186,7 +186,6 @@
                     @placeholder={{t "device.fields.warranty-placeholder"}}
                     @triggerClass="form-select form-input"
                     @infiniteScroll={{false}}
-                    @renderInPlace={{true}}
                     @onChange={{fn (mut @resource.warranty)}}
                     @onChangeId={{fn (mut @resource.warranty_uuid)}}
                     @disabled={{cannot-write @resource}}

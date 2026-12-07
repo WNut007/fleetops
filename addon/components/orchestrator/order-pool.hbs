@@ -87,17 +87,16 @@
                     {{! cc-review-1 §1: shared select (not a native <select>) }}
                     <PowerSelect
                         @options={{this.availableTypes}}
-                        @selected={{this.advancedType}}
+                        @selected={{this.selectedTypeOption}}
                         @placeholder={{t "orchestrator.filter-type-placeholder"}}
                         @onChange={{this.selectAdvancedType}}
                         @allowClear={{true}}
                         @searchEnabled={{false}}
-                        @renderInPlace={{true}}
                         @triggerClass="form-select form-input form-input-sm w-full"
                         data-test-advanced-type
                         as |type|
                     >
-                        {{type}}
+                        {{type.label}}
                     </PowerSelect>
                 </div>
                 {{! Status }}
@@ -110,7 +109,6 @@
                         @onChange={{this.selectAdvancedStatus}}
                         @allowClear={{true}}
                         @searchEnabled={{false}}
-                        @renderInPlace={{true}}
                         @triggerClass="form-select form-input form-input-sm w-full"
                         data-test-advanced-status
                         as |option|
