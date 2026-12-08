@@ -307,9 +307,14 @@ class DriverChat
         $sender  = $this->driverParticipant($channel);
         $disk    = config('filesystems.default');
         $bucket  = config("filesystems.disks.{$disk}.bucket", config('filesystems.disks.s3.bucket'));
+        // a photo is tied to a stop (the console captions it): the room's stop, else the stop the driver is heading to
+        $stopMeta = $input['type'] === 'photo' ? $this->photoStopMeta($room) : null;
 
-        $message = DB::transaction(function () use ($channel, $sender, $input, $disk, $bucket) {
+        $message = DB::transaction(function () use ($channel, $sender, $input, $disk, $bucket, $stopMeta) {
             $meta    = ['type' => $input['type']];
+            if ($stopMeta) {
+                $meta['stop'] = $stopMeta;
+            }
             $content = $input['text'] ?? '';
             if ($input['type'] === 'location') {
                 $meta['location'] = ['lat' => $input['lat'], 'lng' => $input['lng']];
@@ -855,6 +860,29 @@ class DriverChat
         }
 
         return null;
+    }
+
+    /** {id, number, name, order} of the stop a photo belongs to, or null (never fails the send). */
+    protected function photoStopMeta(array $room): ?array
+    {
+        try {
+            $stop = $room['kind'] === static::KIND_RECIPIENT ? $room['stop'] : $this->headingStop();
+            if (!$stop || empty($stop['place'])) {
+                return null;
+            }
+            $order = $stop['order'] ?? $room['order'] ?? null;
+
+            return [
+                'id'     => $stop['place']->public_id,
+                'number' => $stop['sequence'] ?? null,
+                'name'   => $stop['place']->name ?: $stop['place']->street1,
+                'order'  => $order?->public_id,
+            ];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /** The stop the driver is heading to on their current order (office room "until arrival"). */

@@ -901,6 +901,18 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                         $router->get('search', 'LiveController@search');
                                     }
                                 );
+                                // console driver chat panel (cc-web-chat.md): office rooms, messages, replies, read marks
+                                $router->group(
+                                    ['prefix' => 'driver-chats'],
+                                    function ($router) {
+                                        $router->get('/', 'DriverChatOfficeController@index');
+                                        $router->get('recipient-rooms', 'DriverChatOfficeController@recipientRooms');
+                                        $router->get('{id}', 'DriverChatOfficeController@show');
+                                        $router->get('{id}/messages', 'DriverChatOfficeController@messages');
+                                        $router->post('{id}/messages', 'DriverChatOfficeController@send')->middleware('throttle:60,1,console-driver-chat-send');
+                                        $router->post('{id}/read', 'DriverChatOfficeController@read');
+                                    }
+                                );
                                 $router->group(
                                     ['prefix' => 'settings', 'middleware' => []],
                                     function ($router) {
