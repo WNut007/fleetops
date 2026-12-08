@@ -211,11 +211,12 @@ class OfficeDriverChat extends DriverChat
             return null;
         }
 
-        $stops   = $this->payloadServiceStops($order->payload);
+        // each stop's done state read once (it is a tracking-status query per stop)
+        $stops   = $this->payloadServiceStops($order->payload)->map(fn ($stop) => $stop + ['done' => $this->stopDoneAt(null, $stop) !== null])->values();
         $current = $order->payload?->current_waypoint_uuid;
-        $done    = $stops->filter(fn ($stop) => $this->stopDoneAt(null, $stop) !== null)->count();
+        $done    = $stops->where('done', true)->count();
         $stop    = ($current ? $stops->first(fn ($stop) => $stop['place']->uuid === $current) : null)
-            ?? $stops->first(fn ($stop) => $this->stopDoneAt(null, $stop) === null);
+            ?? $stops->first(fn ($stop) => !$stop['done']);
 
         return [
             'id'          => $order->public_id,
@@ -226,6 +227,15 @@ class OfficeDriverChat extends DriverChat
             'stops_done'  => $done,
             'stop_id'     => $stop ? $stop['place']->public_id : null,
             'stop_name'   => $stop ? ($stop['place']->name ?: $stop['place']->street1) : null,
+            // the composer's "send a stop's location" list
+            'stops'       => $stops->map(fn ($item) => [
+                'id'       => $item['place']->public_id,
+                'number'   => $item['sequence'],
+                'name'     => $item['place']->name ?: $item['place']->street1,
+                'role'     => $item['role'] ?? $item['type'] ?? null,
+                'location' => static::pointOf($item['place']->location),
+                'done'     => $item['done'],
+            ])->values()->all(),
         ];
     }
 
