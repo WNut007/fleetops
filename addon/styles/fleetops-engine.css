@@ -20668,11 +20668,6 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
-.bi-field-combo .ig-combo-trigger {
-    height: 36px;
-    border-color: var(--border);
-    background-color: var(--surface);
-}
 .bi-upload {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

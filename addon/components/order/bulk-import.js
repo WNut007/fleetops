@@ -86,9 +86,9 @@ export default class OrderBulkImportComponent extends Component {
         return order.map((key, index) => ({ key, number: index + 1, label: this.intl.t(`order-entry.import.steps.${key}`), active: index === current, done: index < current }));
     }
 
-    get orderConfigOptions() {
+    get orderConfigs() {
         const configs = this.orderConfigActions.loadAll.lastSuccessful?.value ?? this.store.peekAll('order-config');
-        return (configs?.toArray?.() ?? [...(configs ?? [])]).map((config) => ({ value: config.id, label: config.name, config }));
+        return configs?.toArray?.() ?? [...(configs ?? [])];
     }
 
     get canRead() {
@@ -100,8 +100,8 @@ export default class OrderBulkImportComponent extends Component {
         this.customerOrderHistory.load.perform(customer?.id ?? null);
     }
 
-    @action selectOrderConfig(id, option) {
-        this.orderConfig = option?.config ?? null;
+    @action selectOrderConfig(orderConfig) {
+        this.orderConfig = orderConfig ?? null;
     }
 
     @action selectPickup(place) {

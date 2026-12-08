@@ -31,16 +31,23 @@
                     </ModelSelect>
                 </InputGroup>
                 <InputGroup @name={{t "order-entry.import.order-type"}} @required={{true}}>
-                    <Order::ItemGrid::Combo
-                        @label={{t "order-entry.import.order-type"}}
-                        @placeholder={{t "order.fields.order-type-placeholder"}}
-                        @options={{this.orderConfigOptions}}
-                        @value={{this.orderConfig.id}}
-                        @emptyText={{t "order-entry.grid.no-match"}}
-                        @onSelect={{this.selectOrderConfig}}
-                        class="bi-field-combo"
-                        data-test-bulk-import-order-type
-                    />
+                    {{! the shared select, as the order form's ประเภทออเดอร์ (not the item grid's typeahead combo) }}
+                    <div class="fleetbase-model-select fleetbase-power-select ember-model-select" data-test-bulk-import-order-type>
+                        <PowerSelect
+                            @options={{this.orderConfigs}}
+                            @selected={{this.orderConfig}}
+                            @selectedItemComponent={{component "select-option/order-config" compact=true}}
+                            @onChange={{this.selectOrderConfig}}
+                            @placeholder={{t "order.fields.order-type-placeholder"}}
+                            @triggerClass="form-select form-input"
+                            @searchEnabled={{true}}
+                            @searchField="name"
+                            @noMatchesMessage={{t "order-entry.grid.no-match"}}
+                            as |orderConfig|
+                        >
+                            <SelectOption::OrderConfig @option={{orderConfig}} />
+                        </PowerSelect>
+                    </div>
                 </InputGroup>
                 <InputGroup @name={{t "order-entry.import.pickup"}} @helpText={{t "order-entry.import.pickup-help"}} @required={{true}}>
                     <ModelSelect
