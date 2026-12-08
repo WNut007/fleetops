@@ -26,7 +26,7 @@
                         {{/if}}
                         <div class="font-semibold text-sm mb-0.5">{{#if proof.labelKey}}{{t proof.labelKey}}{{else}}{{proof.remarks}}{{/if}}</div>
                         <div class="text-xs">{{proof.public_id}}</div>
-                        <div class="text-xs">{{format-date-fns proof.created_at}}</div>
+                        <div class="text-xs">{{n-a (format-table-date proof.created_at)}}</div>
                     </div>
                 {{/each}}
             </div>

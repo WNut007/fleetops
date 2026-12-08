@@ -532,8 +532,8 @@ resource:
   orders: ออเดอร์
   part: อะไหล่
   parts: อะไหล่
-  payload: Payload
-  payloads: Payload
+  payload: สินค้าในออเดอร์
+  payloads: สินค้าในออเดอร์
   place: สถานที่
   places: สถานที่
   purchase-rate: อัตราที่ซื้อ
@@ -632,7 +632,9 @@ column:
   dropoff: จุดส่ง
   facilitator: ผู้ประสานงาน
   items: รายการ
-  payload: Payload
+  payload: สินค้าในออเดอร์
+  payload-id: รหัสสินค้าในออเดอร์
+  without-driver-assigned: ยังไม่มอบหมายคนขับ
   pickup: จุดรับ
   scheduled-at: กำหนดเวลา
   tracking: การติดตาม
@@ -1143,7 +1145,7 @@ order:
     no-driver-assigned: ยังไม่ได้มอบหมายคนขับ
     get-label: พิมพ์ฉลาก
     order-notes-updated: อัปเดตหมายเหตุออเดอร์แล้ว
-    payload: Payload
+    payload: สินค้าในออเดอร์
     proof-of-delivery: หลักฐานการส่งมอบ
     purchase-rate-panel-title: อัตราที่ซื้อ
     route-panel-title: เส้นทาง
@@ -5120,6 +5122,22 @@ fleetops-ui:
             timeline:
                 loading-timeline: กำลังโหลดไทม์ไลน์...
                 no-issue-activity-yet: ยังไม่มีกิจกรรมของปัญหา
+                someone: "ไม่ทราบผู้ทำ"
+                download-file: "ดาวน์โหลดไฟล์"
+                event:
+                    issue_opened: "เปิดปัญหา"
+                    issue_updated: "แก้ไขปัญหา"
+                    issue_closed: "ปิดปัญหา"
+                    issue_reopened: "เปิดปัญหาอีกครั้ง"
+                    status_changed: "เปลี่ยนสถานะ"
+                    priority_changed: "เปลี่ยนความสำคัญ"
+                    assignee_changed: "เปลี่ยนผู้รับผิดชอบ"
+                    vehicle_changed: "ผูกกับรถ"
+                    driver_changed: "ผูกกับคนขับ"
+                    order_changed: "ผูกกับออเดอร์"
+                    correspondence_added: "เพิ่มการติดต่อ"
+                    document_uploaded: "อัปโหลดเอกสาร"
+                    document_removed: "ลบเอกสาร"
         layout:
             fleet-ops-sidebar:
                 operations-monitor:
@@ -7384,7 +7402,7 @@ fleetops-ui:
                         state: จังหวัด/รัฐ
                     drivers: คนขับ
                     events: เหตุการณ์
-                    geofences: Geofence
+                    geofences: เขตพื้นที่ (Geofence)
                     places: สถานที่
                     position-listing:
                         altitude-m: ความสูง (ม.)
@@ -8030,6 +8048,7 @@ fleetops-ui:
                             edit-details: แก้ไขรายละเอียด
                             listen-to-socket-channel: ติดตาม Socket channel
                             overview: ภาพรวม
+                            tab-invoice: "ใบแจ้งหนี้"
                             update-activity: อัปเดตกิจกรรม
                             view-metadata: ดู Metadata
                             view-order-label: ดูฉลากออเดอร์
@@ -9378,7 +9397,7 @@ fleetops-ui:
                             order:
                                 label: รายละเอียดออเดอร์
                             payload:
-                                label: Payload
+                                label: สินค้าในออเดอร์
                             pickup:
                                 label: จุดรับ / ต้นทาง
                             vehicle:

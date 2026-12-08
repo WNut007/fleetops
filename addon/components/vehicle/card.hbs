@@ -61,7 +61,7 @@
                     {{/each}}
                 </span>
             </div>
-            <div class="fleetops-card-meta">{{t "common.last-modified"}}: {{@resource.updatedAt}}</div>
+            <div class="fleetops-card-meta">{{t "common.last-modified"}}: {{n-a (format-table-date @resource.updated_at)}}</div>
         </div>
     </Card.footer>
 </Layout::Resource::Card>

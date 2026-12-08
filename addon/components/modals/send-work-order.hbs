@@ -32,7 +32,7 @@
                     <div class="flex items-start justify-between gap-4">
                         <span class="text-xs text-gray-500 dark:text-gray-400 shrink-0 w-20">{{t "fleetops-ui.components.modals.send-work-order.due"}}</span>
                         <span class="text-xs text-gray-600 dark:text-gray-300 text-right">
-                            {{format-date-fns @options.workOrder.due_at}}
+                            {{n-a (format-table-date @options.workOrder.due_at)}}
                         </span>
                     </div>
                 {{/if}}

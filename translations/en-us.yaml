@@ -641,6 +641,8 @@ column:
     facilitator: Facilitator
     items: Items
     payload: Payload
+    payload-id: Payload ID
+    without-driver-assigned: Without driver assigned
     pickup: Pickup
     scheduled-at: Scheduled At
     tracking: Tracking
@@ -5248,6 +5250,22 @@ fleetops-ui:
             timeline:
                 loading-timeline: Loading timeline...
                 no-issue-activity-yet: No issue activity yet.
+                someone: "Someone"
+                download-file: "Download file"
+                event:
+                    issue_opened: "Issue opened"
+                    issue_updated: "Issue updated"
+                    issue_closed: "Issue closed"
+                    issue_reopened: "Issue re-opened"
+                    status_changed: "Status changed"
+                    priority_changed: "Priority changed"
+                    assignee_changed: "Assignee changed"
+                    vehicle_changed: "Vehicle linked"
+                    driver_changed: "Driver linked"
+                    order_changed: "Order linked"
+                    correspondence_added: "Correspondence added"
+                    document_uploaded: "Document uploaded"
+                    document_removed: "Document removed"
         layout:
             fleet-ops-sidebar:
                 operations-monitor:
@@ -8158,6 +8176,7 @@ fleetops-ui:
                             edit-details: Edit details
                             listen-to-socket-channel: Listen to socket channel
                             overview: Overview
+                            tab-invoice: "Invoice"
                             update-activity: Update activity
                             view-metadata: View metadata
                             view-order-label: View order label

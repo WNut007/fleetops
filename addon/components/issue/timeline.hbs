@@ -13,10 +13,10 @@
                     <div class="issue-timeline-card">
                         <div class="issue-timeline-card-header">
                             <div>
-                                <div class="issue-timeline-label">{{event.label}}</div>
-                                <div class="issue-timeline-actor">{{n-a event.actor_name "Someone"}}</div>
+                                <div class="issue-timeline-label">{{this.eventLabel event}}</div>
+                                <div class="issue-timeline-actor">{{n-a event.actor_name (t "fleetops-ui.components.issue.timeline.someone")}}</div>
                             </div>
-                            <time>{{n-a (format-date-fns event.created_at "dd MMM yyyy HH:mm")}}</time>
+                            <time>{{n-a (format-table-date event.created_at)}}</time>
                         </div>
                         {{#if event.description}}
                             <p>{{event.description}}</p>
@@ -24,7 +24,7 @@
                         {{#if event.meta.file_url}}
                             <a href={{event.meta.file_url}} target="_blank" rel="noopener noreferrer" class="issue-timeline-link">
                                 <FaIcon @icon="download" />
-                                <span>{{n-a event.meta.file_name "Download file"}}</span>
+                                <span>{{n-a event.meta.file_name (t "fleetops-ui.components.issue.timeline.download-file")}}</span>
                             </a>
                         {{/if}}
                     </div>

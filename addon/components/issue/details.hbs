@@ -25,7 +25,7 @@
             </div>
             <div class="issue-detail-summary-item">
                 <dt>{{t "fleetops-ui.components.issue.details.date-reported"}}</dt>
-                <dd>{{n-a @resource.createdAt}}</dd>
+                <dd>{{n-a (format-table-date @resource.created_at)}}</dd>
             </div>
         </dl>
     </section>
@@ -40,7 +40,7 @@
                             <div class="issue-detail-message-author">{{this.reporterName}}</div>
                             <div class="issue-detail-message-subtitle">{{t "fleetops-ui.components.issue.details.original-report"}}</div>
                         </div>
-                        <time>{{n-a @resource.createdAt}}</time>
+                        <time>{{n-a (format-table-date @resource.created_at)}}</time>
                     </div>
                     <div class="issue-detail-report">{{n-a @resource.report (t "fleetops-ui.components.issue.details.no-report")}}</div>
 
@@ -84,7 +84,7 @@
                     {{#if this.resolutionDate}}
                         <div>
                             <dt>{{if this.isReopened (t "fleetops-ui.components.issue.details.previous-close-date") (t "fleetops-ui.components.issue.details.closed-date")}}</dt>
-                            <dd>{{this.resolutionDate}}</dd>
+                            <dd>{{n-a (format-table-date this.resolutionDate)}}</dd>
                         </div>
                     {{/if}}
                     {{#if this.resolutionActor}}

@@ -58,7 +58,7 @@
                 <FaIcon @icon="satellite-dish" @prefix="fas" />
                 <span class="fleetops-card-meta-value">{{t (concat "trailer.connectivity." (or @resource.connectivity_status "never_connected"))}}</span>
             </div>
-            <div class="fleetops-card-meta">{{t "common.last-modified"}}: {{@resource.updatedAt}}</div>
+            <div class="fleetops-card-meta">{{t "common.last-modified"}}: {{n-a (format-table-date (or @resource.updated_at @resource.updatedAt))}}</div>
         </div>
     </Card.footer>
 </Layout::Resource::Card>

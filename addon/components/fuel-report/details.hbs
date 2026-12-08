@@ -7,7 +7,7 @@
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "common.status"}}</div>
-                <div class="field-value"><Badge @status={{@resource.status}} /></div>
+                <div class="field-value">{{#if @resource.status}}<Badge @status={{@resource.status}} />{{else}}{{n-a null}}{{/if}}</div>
             </div>
             {{#if @resource.source}}
                 <div class="field-info-container">
@@ -53,7 +53,7 @@
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "common.date-created"}}</div>
-                <div class="field-value">{{@resource.createdAt}}</div>
+                <div class="field-value">{{n-a (format-table-date @resource.created_at)}}</div>
             </div>
             <div class="field-info-container">
                 <div class="field-name">{{t "common.coordinates"}}</div>

@@ -86,8 +86,22 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                 label: this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.overview'),
                 icon: 'folder-open',
             },
-            ...(isArray(registeredTabs) ? registeredTabs : []),
+            ...(isArray(registeredTabs) ? registeredTabs : []).map((tab) => this.translatedTab(tab)),
         ];
+    }
+
+    /**
+     * Tabs other engines register (Ledger "Invoice") carry an English title fixed at boot, before the user's
+     * locale is known: a known slug is labelled from this engine's translations at render time instead.
+     */
+    translatedTab(tab) {
+        const key = `fleetops-ui.js.controllers.operations.orders.index.details.tab-${tab?.slug}`;
+        if (!tab?.slug || !this.intl.exists(key)) {
+            return tab;
+        }
+        const copy = Object.assign(Object.create(Object.getPrototypeOf(tab)), tab);
+        copy.label = this.intl.t(key);
+        return copy;
     }
 
     /** True when the order reached a terminal activity (default or configured lifecycle). */

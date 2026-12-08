@@ -8,6 +8,7 @@ import { task } from 'ember-concurrency';
 export default class IssueTimelineComponent extends Component {
     @service fetch;
     @service notifications;
+    @service intl;
 
     @tracked events = [];
 
@@ -38,6 +39,12 @@ export default class IssueTimelineComponent extends Component {
             this.notifications.serverError(err);
         }
     }
+
+    /** server labels are English: known event types use the translation, others keep the server label */
+    eventLabel = (event) => {
+        const key = `fleetops-ui.components.issue.timeline.event.${event?.type}`;
+        return event?.type && this.intl.exists(key) ? this.intl.t(key) : event?.label;
+    };
 
     @action reload() {
         this.loadTimeline.perform();
