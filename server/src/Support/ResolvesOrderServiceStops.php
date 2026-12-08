@@ -134,7 +134,38 @@ trait ResolvesOrderServiceStops
             ]);
         }
 
-        return $stops->values();
+        // What the driver does at each stop: collect at a pickup, hand over at a drop-off. A
+        // console-style multi-drop order (waypoints only, no pickup/dropoff) starts at its first
+        // waypoint, as the console and the driver app read it; a waypoint typed `pickup` is one too.
+        $waypointsOnly = !($payload->pickup instanceof Place) && !($payload->dropoff instanceof Place);
+
+        return $stops->values()->map(function (array $stop, int $index) use ($waypointsOnly) {
+            $stop['role'] = match (true) {
+                $stop['type'] === 'pickup'                                                                         => 'pickup',
+                $stop['type'] === 'waypoint' && strtolower((string) data_get($stop, 'waypoint.type')) === 'pickup' => 'pickup',
+                $stop['type'] === 'waypoint' && $waypointsOnly && $index === 0                                     => 'pickup',
+                default                                                                                            => 'dropoff',
+            };
+
+            return $stop;
+        });
+    }
+
+    /**
+     * The facts a flow condition can test about a stop (`stop.role`, `stop.type`, `stop.sequence`),
+     * so one order flow can take different steps at the pickup and at the drops.
+     */
+    protected function serviceStopFlowFacts(?array $stop): array
+    {
+        if (!$stop) {
+            return [];
+        }
+
+        return ['stop' => [
+            'role'     => $stop['role'] ?? ($stop['type'] === 'pickup' ? 'pickup' : 'dropoff'),
+            'type'     => $stop['type'] ?? null,
+            'sequence' => $stop['sequence'] ?? null,
+        ]];
     }
 
     protected function payloadCurrentServiceStop(?Payload $payload): ?array
@@ -211,14 +242,62 @@ trait ResolvesOrderServiceStops
         });
     }
 
+    /**
+     * The next unfinished stop after the current one, else the first unfinished stop before it
+     * (the driver may finish drops out of order), never the current stop itself.
+     */
     protected function nextIncompleteServiceStop(Order $order, Payload $payload): ?array
     {
         $current         = $this->payloadCurrentServiceStop($payload);
         $currentSequence = (int) data_get($current, 'sequence', 0);
+        $open            = $this->payloadServiceStops($payload)
+            ->filter(fn (array $stop) => (int) data_get($stop, 'sequence', 0) !== $currentSequence)
+            ->filter(fn (array $stop) => !$this->serviceStopIsComplete($order, $payload, $stop));
 
-        return $this->payloadServiceStops($payload)
-            ->filter(fn (array $stop) => (int) data_get($stop, 'sequence', 0) > $currentSequence)
-            ->first(fn (array $stop) => !$this->serviceStopIsComplete($order, $payload, $stop));
+        $later = $open->first(fn (array $stop) => (int) data_get($stop, 'sequence', 0) > $currentSequence);
+        if ($later) {
+            return $later;
+        }
+
+        // Back to an earlier open stop only once the current stop is recorded as done. If its step
+        // could not be recorded (no location), going back would send the driver round in circles
+        // and the order could never complete: keep the forward-only rule then.
+        return $current && $this->serviceStopIsComplete($order, $payload, $current) ? $open->first() : null;
+    }
+
+    /**
+     * Proof of delivery the stop itself asks for (waypoints.pod_required / pod_method), on top of
+     * what the order config's activity asks for. Pickup/drop-off endpoints have no stop record.
+     *
+     * @return array{0: bool, 1: ?string} [required, method]
+     */
+    protected function serviceStopProofRequirement(?array $stop): array
+    {
+        $waypoint = $stop['waypoint'] ?? null;
+        if ($waypoint instanceof Waypoint && Utils::isTrue($waypoint->pod_required)) {
+            return [true, $waypoint->pod_method ?: null];
+        }
+
+        return [false, null];
+    }
+
+    /**
+     * Why a proof can't be used for this order/stop, or null: it must exist, be this order's, and
+     * (for a stop with its own record) be taken for that stop or for the whole order.
+     */
+    protected function serviceStopProofRefusal(Order $order, $proof, ?array $stop = null): ?string
+    {
+        $proof = $this->resolveProof($proof);
+        if (!$proof || $proof->order_uuid !== $order->uuid) {
+            return 'Proof does not belong to this order.';
+        }
+
+        $waypoint = $stop['waypoint'] ?? null;
+        if ($waypoint instanceof Waypoint && $proof->subject_uuid && !in_array($proof->subject_uuid, [$order->uuid, $waypoint->uuid, $waypoint->place_uuid], true)) {
+            return 'Proof does not belong to this stop.';
+        }
+
+        return null;
     }
 
     protected function serviceStopIsComplete(Order $order, Payload $payload, array $stop): bool
@@ -469,9 +548,10 @@ trait ResolvesOrderServiceStops
             return collect();
         }
 
+        $facts    = $this->serviceStopFlowFacts($stop);
         $waypoint = $stop['waypoint'] ?? null;
         if ($waypoint instanceof Waypoint) {
-            return $orderConfig->nextActivity($waypoint);
+            return $orderConfig->currentActivity($waypoint)?->getNext($waypoint, $facts) ?? collect();
         }
 
         $trackingNumberUuid = $this->serviceStopTrackingNumberUuid($payload, $stop);
@@ -485,7 +565,7 @@ trait ResolvesOrderServiceStops
             return collect();
         }
 
-        return $currentActivity->getNext($this->serviceStopActivityContext($order, $payload, $stop));
+        return $currentActivity->getNext($this->serviceStopActivityContext($order, $payload, $stop), $facts);
     }
 
     protected function trackingNumberStatus(string $trackingNumberUuid): ?TrackingStatus
@@ -499,7 +579,7 @@ trait ResolvesOrderServiceStops
             return TrackingStatus::where('uuid', $trackingNumber->status_uuid)->first();
         }
 
-        return TrackingStatus::where('tracking_number_uuid', $trackingNumberUuid)->latest()->first();
+        return TrackingStatus::where('tracking_number_uuid', $trackingNumberUuid)->latest()->orderByDesc('id')->first();
     }
 
     protected function serviceStopLocationPoint(Place $place): Point

@@ -362,4 +362,16 @@ return [
     | language (see Support\ServerText). 'th' or 'en'.
     */
     'server_text_locale' => env('FLEETOPS_SERVER_TEXT_LOCALE', 'th'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Recipient tracking links (mobile request 9)
+    |--------------------------------------------------------------------------
+    |
+    | The address in the link texted to a stop's recipient: /track/{token} on it must
+    | reach this API from the recipient's phone. Falls back to APP_URL.
+    */
+    'recipient_tracking' => [
+        'base_url' => env('SHIPCODE_TRACK_URL'),
+    ],
 ];

@@ -9,21 +9,26 @@ use Fleetbase\FleetOps\Http\Resources\v1\Driver as DriverResource;
 use Fleetbase\FleetOps\Http\Resources\v1\Order as OrderResource;
 use Fleetbase\FleetOps\Http\Resources\v1\Proof as ProofResource;
 use Fleetbase\FleetOps\Models\Driver;
+use Fleetbase\FleetOps\Models\Issue;
 use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Models\Position;
 use Fleetbase\FleetOps\Models\Proof;
 use Fleetbase\FleetOps\Support\DriverAppToken;
+use Fleetbase\FleetOps\Support\DriverRoute;
 use Fleetbase\FleetOps\Support\MailText;
 use Fleetbase\FleetOps\Support\SocketChannels;
 use Fleetbase\Support\SocketCluster\SocketToken;
 use Fleetbase\LaravelMysqlSpatial\Types\Point;
+use Fleetbase\Models\File;
 use Fleetbase\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
@@ -53,6 +58,26 @@ class DriverAppController extends Controller
             'manual_photo_required' => 'Take a photo of the label or the goods when entering the code by hand.',
             'step_not_allowed' => 'This step is not a permitted next step for the order.',
             'order_finished'   => 'This order has already finished.',
+            'stop_unknown'     => 'This stop is not part of the order.',
+            'stop_done'        => 'This stop is already done.',
+            'proof_mismatch'   => 'This proof belongs to another order or stop.',
+            'waypoint_required' => 'Choose the stop (waypoint).',
+            'route_unavailable' => 'No route can be worked out for this order right now.',
+            'issue_report_required'  => 'Describe the problem.',
+            'issue_report_too_long'  => 'The description can be at most :max characters.',
+            'issue_type_unknown'     => 'Choose the kind of problem.',
+            'issue_category_unknown' => 'This problem category is not available.',
+            'issue_priority_unknown' => 'Choose how urgent the problem is.',
+            'issue_order_forbidden'  => 'This order is not assigned to you.',
+            'issue_too_many_photos'  => 'Attach at most :max photos.',
+            'issue_photo_invalid'    => 'Photos must be JPEG images.',
+            'issue_photo_too_large'  => 'Each photo can be at most :max MB.',
+            'issue_type.vehicle_breakdown' => 'Vehicle breakdown',
+            'issue_type.accident'          => 'Accident',
+            'issue_type.damaged_goods'     => 'Damaged goods',
+            'issue_type.failed_delivery'   => 'Delivery failed',
+            'issue_type.traffic'           => 'Traffic',
+            'issue_type.other'             => 'Other problem',
         ],
         'th' => [
             'login_failed'     => 'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง',
@@ -66,10 +91,38 @@ class DriverAppController extends Controller
             'manual_photo_required' => 'เมื่อพิมพ์รหัสเอง ต้องถ่ายรูปป้ายหรือสินค้าแนบด้วย',
             'step_not_allowed' => 'ขั้นตอนนี้ไม่ใช่ขั้นถัดไปที่ทำได้ของออเดอร์',
             'order_finished'   => 'ออเดอร์นี้เสร็จสิ้นไปแล้ว',
+            'stop_unknown'     => 'จุดนี้ไม่ได้อยู่ในออเดอร์นี้',
+            'stop_done'        => 'จุดนี้ทำเสร็จแล้ว',
+            'proof_mismatch'   => 'หลักฐานนี้เป็นของออเดอร์หรือจุดอื่น',
+            'waypoint_required' => 'กรุณาเลือกจุดส่ง',
+            'route_unavailable' => 'ยังหาเส้นทางของออเดอร์นี้ไม่ได้',
+            'issue_report_required'  => 'กรุณาระบุรายละเอียดปัญหา',
+            'issue_report_too_long'  => 'รายละเอียดปัญหายาวได้ไม่เกิน :max ตัวอักษร',
+            'issue_type_unknown'     => 'กรุณาเลือกประเภทปัญหา',
+            'issue_category_unknown' => 'ไม่มีหมวดปัญหานี้',
+            'issue_priority_unknown' => 'กรุณาเลือกระดับความเร่งด่วน',
+            'issue_order_forbidden'  => 'ออเดอร์นี้ไม่ได้มอบหมายให้คุณ',
+            'issue_too_many_photos'  => 'แนบรูปได้ไม่เกิน :max รูป',
+            'issue_photo_invalid'    => 'รูปต้องเป็นไฟล์ JPEG',
+            'issue_photo_too_large'  => 'รูปแต่ละรูปต้องไม่เกิน :max MB',
+            'issue_type.vehicle_breakdown' => 'รถเสีย',
+            'issue_type.accident'          => 'อุบัติเหตุ',
+            'issue_type.damaged_goods'     => 'สินค้าเสียหาย',
+            'issue_type.failed_delivery'   => 'ส่งของไม่สำเร็จ',
+            'issue_type.traffic'           => 'การจราจร',
+            'issue_type.other'             => 'ปัญหาอื่น ๆ',
         ],
     ];
 
     public const MAX_BATCH_LOCATIONS = 500;
+
+    /** Problem reports (POST issues): what the app may send. */
+    public const ISSUE_CATEGORIES   = ['driver'];
+    public const ISSUE_TYPES        = ['vehicle_breakdown', 'accident', 'damaged_goods', 'failed_delivery', 'traffic', 'other'];
+    public const ISSUE_PRIORITIES   = ['low', 'medium', 'high', 'critical'];
+    public const ISSUE_MAX_PHOTOS   = 3;
+    public const ISSUE_MAX_PHOTO_MB = 10;
+    public const ISSUE_MAX_REPORT   = 5000;
 
     // -----------------------------------------------------------------------------------------
     // Authentication
@@ -188,7 +241,7 @@ class DriverAppController extends Controller
         $query = Order::where('company_uuid', $driver->company_uuid)
             ->where('driver_assigned_uuid', $driver->uuid)
             ->whereNotNull('payload_uuid')
-            ->with(['trackingNumber', 'trackingStatuses', 'driverAssigned', 'vehicleAssigned', 'customer', 'facilitator']);
+            ->with(['trackingNumber', 'trackingStatuses', 'driverAssigned', 'vehicleAssigned', 'customer', 'facilitator', 'payload.entities.destination']);
 
         if ($scope === 'history') {
             $query->whereIn('status', static::FINISHED_STATUSES)->orderByDesc('updated_at')->orderByDesc('id');
@@ -225,6 +278,64 @@ class DriverAppController extends Controller
     }
 
     /**
+     * GET orders/{id}/route?from=lat,lng&remaining=1 — the road route through the order's stops
+     * in order (pickup, waypoints, dropoff), from the driver's position when `from` is given and
+     * through the unfinished stops only with `remaining`. Worked out on the server with the
+     * organization's routing engine and cached per order (see DriverRoute).
+     */
+    public function route(Request $request, string $id)
+    {
+        $locale = $this->requestLocale($request);
+        if (!$order = $this->ownOrder($request, $id)) {
+            return $this->notFound($request);
+        }
+
+        $from = null;
+        if (filled($request->query('from'))) {
+            if (!$from = DriverRoute::parseFrom((string) $request->query('from'))) {
+                return $this->error('bad_location', 422, $locale);
+            }
+        }
+
+        $route = app(DriverRoute::class)->forOrder($order, $from, $request->boolean('remaining'));
+        if ($route === null) {
+            return $this->error('route_unavailable', 422, $locale);
+        }
+        if ($route['provider'] === 'none') {
+            return $this->error('route_unavailable', 503, $locale);
+        }
+
+        return response()->json($route);
+    }
+
+    /**
+     * POST orders/{id}/destination {waypoint} — the driver picks the stop they are heading to
+     * (a multi-drop order). It becomes payload.current_waypoint, so the office sees the choice
+     * before the first step there. A finished stop can't be chosen.
+     */
+    public function destination(Request $request, string $id)
+    {
+        $locale = $this->requestLocale($request);
+        if (!$order = $this->ownOrder($request, $id)) {
+            return $this->notFound($request);
+        }
+
+        $waypoint = trim((string) $request->input('waypoint'));
+        if ($waypoint === '') {
+            return $this->error('waypoint_required', 422, $locale);
+        }
+
+        $response = app(ApiOrderController::class)->setDestination($order->public_id, $waypoint);
+        if ($response instanceof JsonResponse && $response->getStatusCode() >= 400) {
+            $text = json_encode($response->getData(true), JSON_UNESCAPED_UNICODE);
+
+            return $this->error(str_contains((string) $text, 'already done') ? 'stop_done' : 'stop_unknown', $response->getStatusCode(), $locale);
+        }
+
+        return $response;
+    }
+
+    /**
      * POST orders/{id}/activity {code, proof_id?, waypoint?} — moves the order to the next step
      * named by its code. The step's definition comes from the order config (the next-step list),
      * never from the client, so the app cannot invent statuses or skip proof of delivery.
@@ -257,7 +368,7 @@ class DriverAppController extends Controller
         // The order config's refusals are English sentences: answer them in the driver's language
         if ($response instanceof JsonResponse && $response->getStatusCode() >= 400) {
             $text = json_encode($response->getData(true), JSON_UNESCAPED_UNICODE);
-            foreach (['Proof of delivery is required' => 'proof_required', 'not a permitted next step' => 'step_not_allowed', 'already finished' => 'order_finished', 'already completed' => 'order_finished'] as $needle => $key) {
+            foreach (['not a stop of this order' => 'stop_unknown', 'stop is already done' => 'stop_done', 'Proof does not belong' => 'proof_mismatch', 'Proof of delivery is required' => 'proof_required','not a permitted next step' => 'step_not_allowed', 'already finished' => 'order_finished', 'already completed' => 'order_finished'] as $needle => $key) {
                 if (str_contains((string) $text, $needle)) {
                     return $this->error($key, $response->getStatusCode(), $locale);
                 }
@@ -265,6 +376,87 @@ class DriverAppController extends Controller
         }
 
         return $response;
+    }
+
+    /**
+     * GET orders/{id}/proofs/{subjectId?} — the proofs taken on the driver's own order, oldest first.
+     * Each names what it proves: `subject_uuid` as stored, and `stop` = the stop's place id
+     * (`place_…`, as in payload.waypoints[].id) or null for a proof of the whole order. With a
+     * stop's place id, only that stop's proofs.
+     */
+    public function proofs(Request $request, string $id, ?string $subjectId = null)
+    {
+        $locale = $this->requestLocale($request);
+        if (!$order = $this->ownOrder($request, $id)) {
+            return $this->notFound($request);
+        }
+
+        $stopOf = static::proofStopIds($order);
+        $only   = null;
+        if ($subjectId !== null) {
+            $only = array_keys(array_filter($stopOf, fn ($placeId) => $placeId === $subjectId));
+            if (!$only) {
+                return $this->error('stop_unknown', 422, $locale);
+            }
+        }
+
+        $proofs = Proof::where('order_uuid', $order->uuid)
+            ->when($only !== null, fn ($query) => $query->whereIn('subject_uuid', $only))
+            ->with('file')
+            ->orderBy('created_at')
+            ->get();
+
+        return response()->json($proofs->map(fn (Proof $proof) => static::presentProof($order, $proof, $stopOf))->values());
+    }
+
+    /**
+     * subject uuid => the stop's place id, for the order's stops: a pickup/dropoff place, and each
+     * waypoint by its marker and by its place (a stop proof is stored against either).
+     *
+     * @return array<string, string>
+     */
+    public static function proofStopIds(Order $order): array
+    {
+        $payload = $order->payload;
+        $stopOf  = [];
+        if (!$payload) {
+            return $stopOf;
+        }
+
+        foreach (['pickup', 'dropoff'] as $endpoint) {
+            $place = $payload->{$endpoint};
+            if ($place && $place->uuid) {
+                $stopOf[$place->uuid] = $place->public_id;
+            }
+        }
+
+        foreach ($payload->waypointMarkers()->with('place')->get() as $marker) {
+            if ($marker->place) {
+                $stopOf[$marker->uuid]       = $marker->place->public_id;
+                $stopOf[$marker->place_uuid] = $marker->place->public_id;
+            }
+        }
+
+        return $stopOf;
+    }
+
+    public static function presentProof(Order $order, Proof $proof, array $stopOf): array
+    {
+        $fileType = $proof->file ? (string) $proof->file->type : null;
+
+        return [
+            'id'           => $proof->public_id,
+            'order_id'     => $order->public_id,
+            'subject_uuid' => $proof->subject_uuid,
+            'subject_type' => $proof->subject_uuid === $order->uuid ? 'order' : (isset($stopOf[$proof->subject_uuid]) ? 'stop' : 'other'),
+            'stop'         => $stopOf[$proof->subject_uuid] ?? null,
+            // as pod_method: signature, photo or scan (a QR/barcode scan has no file)
+            'method'       => $fileType === 'signature' ? 'signature' : ($fileType !== null ? 'photo' : 'scan'),
+            'url'          => $proof->file_url,
+            'remarks'      => $proof->remarks,
+            'data'         => $proof->data,
+            'created_at'   => $proof->created_at?->toIso8601String(),
+        ];
     }
 
     public function signature(Request $request, string $id, ?string $subjectId = null)
@@ -352,6 +544,206 @@ class DriverAppController extends Controller
         }
 
         return new ProofResource($codeProof->refresh());
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // Problem reports
+    // -----------------------------------------------------------------------------------------
+
+    /**
+     * POST issues {category: driver, type, priority, report, order_id?, photos?: [JPEG data URL]} → 201.
+     * Stored as a Fleetbase issue (the office's Issues list) with the driver as reporter, the driver's
+     * vehicle and last position, and the order when given. The console calls the group `type` and
+     * the kind `category`; the app names them the other way round, so they are swapped on the way
+     * in and out (issues.type = driver, issues.category = vehicle_breakdown…).
+     */
+    public function reportIssue(Request $request)
+    {
+        $driver = $this->driver($request);
+        $locale = $this->requestLocale($request);
+
+        [$input, $errorKey, $replace] = static::issueInput($request->all());
+        if ($errorKey) {
+            return $this->error($errorKey, 422, $locale, $replace);
+        }
+
+        // an order that is not one of the driver's (or doesn't exist) is refused alike
+        $order = null;
+        if ($input['order_id'] !== null && !($order = $this->ownOrder($request, $input['order_id']))) {
+            return $this->error('issue_order_forbidden', 403, $locale);
+        }
+
+        $location = $driver->location instanceof Point ? $driver->location : new Point(0, 0);
+        $label    = static::MESSAGES[$locale]['issue_type.' . $input['type']] ?? static::MESSAGES['en']['issue_type.' . $input['type']];
+        $title    = $order ? $label . ' · ' . ($order->trackingNumber?->tracking_number ?? $order->public_id) : $label;
+        $disk     = config('filesystems.default');
+        $bucket   = config("filesystems.disks.{$disk}.bucket", config('filesystems.disks.s3.bucket'));
+
+        // One unit: an issue whose photos could not be stored is not kept
+        $issue = DB::transaction(function () use ($driver, $order, $input, $location, $title, $disk, $bucket) {
+            $issue = Issue::create([
+                'company_uuid'     => $driver->company_uuid,
+                'reported_by_uuid' => $driver->user_uuid,
+                'driver_uuid'      => $driver->uuid,
+                'vehicle_uuid'     => $driver->vehicle_uuid,
+                'order_uuid'       => $order?->uuid,
+                'type'             => $input['category'],
+                'category'         => $input['type'],
+                'priority'         => $input['priority'],
+                'report'           => $input['report'],
+                'title'            => $title,
+                'status'           => 'pending',
+                'location'         => $location,
+                'meta'             => ['source' => 'driver_app', 'order_id' => $order?->public_id],
+            ]);
+
+            foreach ($input['photos'] as $index => $contents) {
+                $path = "uploads/{$driver->company_uuid}/issues/{$issue->public_id}-" . ($index + 1) . '.jpg';
+                Storage::disk($disk)->put($path, $contents);
+                File::create([
+                    'company_uuid'      => $driver->company_uuid,
+                    'uploader_uuid'     => $driver->user_uuid,
+                    'name'              => basename($path),
+                    'original_filename' => basename($path),
+                    'extension'         => 'jpg',
+                    'content_type'      => 'image/jpeg',
+                    'path'              => $path,
+                    'bucket'            => $bucket,
+                    'type'              => 'issue_file',
+                    'size'              => strlen($contents),
+                ])->setKey($issue);
+            }
+
+            return $issue;
+        });
+
+        $issue->load(['files', 'order']);
+
+        return response()->json(static::presentIssue($issue), 201);
+    }
+
+    /**
+     * GET issues?page=&limit= — the problems the signed-in driver reported, newest first.
+     */
+    public function issues(Request $request)
+    {
+        $driver = $this->driver($request);
+        $limit  = max(1, min(50, (int) $request->input('limit', 20)));
+
+        $issues = Issue::where('company_uuid', $driver->company_uuid)
+            ->where('driver_uuid', $driver->uuid)
+            ->with(['files', 'order'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($limit);
+
+        return JsonResource::collection($issues->through(fn (Issue $issue) => static::presentIssue($issue)));
+    }
+
+    /**
+     * The checked problem report: [input, null, []] or [[], error key, replacements]. The input has
+     * category/type/priority, the trimmed report, order_id (null when none) and the photos as JPEG bytes.
+     */
+    public static function issueInput(array $raw): array
+    {
+        $fail = fn (string $key, array $replace = []) => [[], $key, $replace];
+
+        $report = is_string($raw['report'] ?? null) ? trim($raw['report']) : '';
+        if ($report === '') {
+            return $fail('issue_report_required');
+        }
+        if (mb_strlen($report) > static::ISSUE_MAX_REPORT) {
+            return $fail('issue_report_too_long', ['max' => static::ISSUE_MAX_REPORT]);
+        }
+
+        $type = $raw['type'] ?? null;
+        if (!is_string($type) || !in_array($type, static::ISSUE_TYPES, true)) {
+            return $fail('issue_type_unknown');
+        }
+
+        $category = $raw['category'] ?? 'driver';
+        if (!is_string($category) || !in_array($category, static::ISSUE_CATEGORIES, true)) {
+            return $fail('issue_category_unknown');
+        }
+
+        $priority = $raw['priority'] ?? 'medium';
+        if (!is_string($priority) || !in_array($priority, static::ISSUE_PRIORITIES, true)) {
+            return $fail('issue_priority_unknown');
+        }
+
+        $orderId = $raw['order_id'] ?? null;
+        $orderId = is_string($orderId) && trim($orderId) !== '' ? trim($orderId) : null;
+
+        $photos = $raw['photos'] ?? [];
+        if (!is_array($photos)) {
+            return $fail('issue_photo_invalid');
+        }
+        if (count($photos) > static::ISSUE_MAX_PHOTOS) {
+            return $fail('issue_too_many_photos', ['max' => static::ISSUE_MAX_PHOTOS]);
+        }
+
+        $decoded = [];
+        foreach (array_values($photos) as $photo) {
+            $bytes = is_string($photo) ? static::jpegBytes($photo) : null;
+            if ($bytes === null) {
+                return $fail('issue_photo_invalid');
+            }
+            if (strlen($bytes) > static::ISSUE_MAX_PHOTO_MB * 1024 * 1024) {
+                return $fail('issue_photo_too_large', ['max' => static::ISSUE_MAX_PHOTO_MB]);
+            }
+            $decoded[] = $bytes;
+        }
+
+        return [[
+            'category' => $category,
+            'type'     => $type,
+            'priority' => $priority,
+            'report'   => $report,
+            'order_id' => $orderId,
+            'photos'   => $decoded,
+        ], null, []];
+    }
+
+    /**
+     * The bytes of a JPEG sent as a data URL (data:image/jpeg;base64,…) or bare Base64; else null.
+     */
+    public static function jpegBytes(string $photo): ?string
+    {
+        if (preg_match('#^data:([^;,]+);base64,#i', $photo, $match)) {
+            if (!in_array(strtolower($match[1]), ['image/jpeg', 'image/jpg'], true)) {
+                return null;
+            }
+            $photo = substr($photo, strlen($match[0]));
+        }
+
+        $bytes = base64_decode(preg_replace('/\s+/', '', $photo), true);
+
+        return is_string($bytes) && str_starts_with($bytes, "\xFF\xD8\xFF") ? $bytes : null;
+    }
+
+    /**
+     * A problem report as the app reads it (category/type in the app's sense, see reportIssue).
+     */
+    public static function presentIssue(Issue $issue): array
+    {
+        $files = $issue->relationLoaded('files') ? $issue->getRelation('files') : collect();
+        $order = $issue->relationLoaded('order') ? $issue->getRelation('order') : null;
+
+        return [
+            'id'         => $issue->public_id,
+            'category'   => $issue->type,
+            'type'       => $issue->category,
+            'priority'   => $issue->priority,
+            'status'     => $issue->status,
+            'title'      => $issue->title,
+            'report'     => $issue->report,
+            'order_id'   => $order?->public_id ?? data_get($issue, 'meta.order_id'),
+            'photos'     => collect($files)->sortBy('created_at')->map(fn ($file) => [
+                'id'  => $file->public_id ?? $file->uuid,
+                'url' => $file->url,
+            ])->values()->all(),
+            'created_at' => $issue->created_at?->toIso8601String(),
+        ];
     }
 
     // -----------------------------------------------------------------------------------------

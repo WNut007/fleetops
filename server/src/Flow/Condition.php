@@ -21,12 +21,13 @@ class Condition extends FlowResource
      *
      * @throws \Exception if the operator is unknown
      */
-    public function eval(Order $order)
+    public function eval(Order $order, array $facts = [])
     {
         $operator    = $this->operator;
         $value       = static::normalize($this->value);
         $field       = (string) $this->field;
-        $resolved    = $order->resolveDynamicValue($field);
+        // `stop.*` (role, type, sequence): the stop the step is for, when the step is for one stop
+        $resolved    = str_starts_with($field, 'stop.') ? data_get($facts, $field) : $order->resolveDynamicValue($field);
         // `resolveDynamicValue()` hands back the field name itself when the order has no such value.
         $actualValue = static::normalize($resolved === $field ? null : $resolved);
 

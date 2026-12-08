@@ -32,9 +32,10 @@ class Payload extends FleetbaseResource
             'dropoff_tracking_number_uuid' => $this->when(Http::isInternalRequest(), $this->dropoff_tracking_number_uuid),
             'return_uuid'                  => $this->when(Http::isInternalRequest(), $this->return_uuid),
             'return_tracking_number_uuid'  => $this->when(Http::isInternalRequest(), $this->return_tracking_number_uuid),
-            'current_waypoint'             => $this->when(Http::isPublicRequest() && $this->currentWaypoint, data_get($this, 'currentWaypoint.public_id')),
-            'pickup'                       => $this->getPlace($this->pickup),
-            'dropoff'                      => $this->getPlace($this->dropoff),
+            // every non-console API (v1 and driver/v1): the stop the driver is heading to (place id)
+            'current_waypoint'             => $this->when(!Http::isInternalRequest() && $this->currentWaypoint, data_get($this, 'currentWaypoint.public_id')),
+            'pickup'                       => $this->getPlace($this->pickup, false, 'pickup_tracking_number_uuid'),
+            'dropoff'                      => $this->getPlace($this->dropoff, false, 'dropoff_tracking_number_uuid'),
             'return'                       => new Place($this->return),
             'waypoints'                    => Waypoint::collection($this->getWaypoints($withRouteETA)),
             'entities'                     => Entity::collection($this->entities),
@@ -48,13 +49,22 @@ class Payload extends FleetbaseResource
         ];
     }
 
-    private function getPlace(?Model $place, bool $withRouteETA = false): Place
+    /**
+     * The place; outside the console a pickup/drop-off also carries its stop state (tracking,
+     * status, status_code, complete, completed_at) like the waypoints do, from its own tracking
+     * number. That number exists once the stop has had a step (multi-stop orders).
+     */
+    private function getPlace(?Model $place, bool $withRouteETA = false, ?string $trackingNumberColumn = null): Place
     {
         if ($place && $withRouteETA) {
             $place->eta = $this->tracker()->getWaypointETA($place);
         }
 
-        return new Place($place);
+        if (!$place || !$trackingNumberColumn || Http::isInternalRequest()) {
+            return new Place($place);
+        }
+
+        return new ServiceStopPlace($place, $this->{$trackingNumberColumn});
     }
 
     private function getWaypoints(bool $withRouteETA = false): Collection

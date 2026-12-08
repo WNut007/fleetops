@@ -1413,6 +1413,12 @@ class OrderController extends Controller
             return response()->apiError('Order is already completed.');
         }
 
+        // A proof sent with the step must be one taken for this order (any string used to pass
+        // the proof-of-delivery check)
+        if ($proof && ($refusal = $this->serviceStopProofRefusal($order, $proof))) {
+            return response()->apiError($refusal, 422);
+        }
+
         // Get the order config
         $orderConfig = $order->config();
         $activity    = $request->inputArray('activity');
@@ -1484,8 +1490,32 @@ class OrderController extends Controller
             return response()->apiError('Order must be started before waypoint activity can be updated.', 422);
         }
 
+        // The driver may pick the stop (multi-drop): the step applies to that stop, which becomes
+        // the current destination. Without `waypoint` it applies to the current stop as before.
+        $waypointKey = $request->input('waypoint');
+        if (is_string($waypointKey) && trim($waypointKey) !== '') {
+            $chosenStop = $this->resolveServiceStopFromKey($order->payload, trim($waypointKey));
+            if (!$chosenStop) {
+                return response()->apiError('This waypoint is not a stop of this order.', 422);
+            }
+            if ($this->serviceStopIsComplete($order, $order->payload, $chosenStop)) {
+                return response()->apiError('This stop is already done.', 422);
+            }
+            $this->setPayloadCurrentServiceStop($order->payload, $chosenStop);
+        }
+
         $currentStop               = $this->ensurePayloadCurrentServiceStop($order->payload);
         $isCompletingCurrentStop   = Utils::isActivity($activity) && $activity->complete();
+
+        // Proof per stop: a stop that asks for proof of delivery needs it to be finished, and a
+        // proof taken for another stop can't finish this one
+        [$stopNeedsProof] = $this->serviceStopProofRequirement($currentStop);
+        if ($isCompletingCurrentStop && $stopNeedsProof && !$proof) {
+            return response()->apiError('Proof of delivery is required for this stop.', 422);
+        }
+        if ($proof && ($refusal = $this->serviceStopProofRefusal($order, $proof, $currentStop))) {
+            return response()->apiError($refusal, 422);
+        }
 
         $this->updateCurrentServiceStopActivity($order, $activity, $location, $proof);
 
@@ -1552,10 +1582,17 @@ class OrderController extends Controller
 
         // If activity is to complete order add proof of delivery properties if required
         // This is a temporary fix until activity is updated to handle POD on it's own
-        $activities = $activities->map(function ($activity) use ($order) {
+        [$stopNeedsProof, $stopProofMethod] = $this->serviceStopProofRequirement($stop);
+        $activities                         = $activities->map(function ($activity) use ($order, $stopNeedsProof, $stopProofMethod) {
             if ($activity->completesOrder() && $order->pod_required) {
                 $activity->set('require_pod', true);
                 $activity->set('pod_method', $order->pod_method);
+            }
+
+            // A stop that asks for its own proof (multi-drop): the step that finishes the stop needs it
+            if ($activity->complete() && $stopNeedsProof) {
+                $activity->set('require_pod', true);
+                $activity->set('pod_method', $stopProofMethod ?: $activity->get('pod_method') ?: $order->pod_method);
             }
 
             // resolved status and details
@@ -1688,6 +1725,10 @@ class OrderController extends Controller
         $stop = $this->resolveServiceStopFromKey($payload, $placeId);
         if (!$stop) {
             return response()->apiError('Place resource is not a valid destination.', 422);
+        }
+
+        if ($order->status !== 'completed' && $this->serviceStopIsComplete($order, $payload, $stop)) {
+            return response()->apiError('This stop is already done.', 422);
         }
 
         // Persist destination choice

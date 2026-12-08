@@ -41,10 +41,21 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
             $router->post('{number}/share', 'TrackingController@redeemShare');
         });
 
+        // The recipient's tracking page (mobile request 9): the token in the link is the credential,
+        // tied to one stop. Limited per address here and per token in the controller; file links use
+        // the address the phone reached (as on /driver/v1).
+        $router->prefix('track')->namespace('Public')->middleware([Fleetbase\FleetOps\Http\Middleware\DriverAppPublicUrls::class])->group(function ($router) {
+            $router->get('{token}', 'RecipientTrackingController@page')->middleware('throttle:60,1,track-page');
+            $router->get('{token}/state', 'RecipientTrackingController@state')->middleware('throttle:120,1,track-read');
+            $router->get('{token}/messages', 'RecipientTrackingController@messages')->middleware('throttle:120,1,track-read');
+            $router->post('{token}/messages', 'RecipientTrackingController@send')->middleware('throttle:30,1,track-send');
+        });
+
         // The ShipCode driver app. A driver signs in with their own login (no company API key) and
         // gets a driver-app token that only reaches these routes, scoped to their own jobs; the
         // company-wide APIs refuse it (RejectDriverAppTokens). See DriverAppController.
-        $router->prefix('driver/v1')->namespace('DriverApp\v1')->middleware([Fleetbase\FleetOps\Http\Middleware\ForceJsonResponse::class])->group(function ($router) {
+        // DriverAppPublicUrls: file/photo links use the address the phone reached (not APP_URL's localhost)
+        $router->prefix('driver/v1')->namespace('DriverApp\v1')->middleware([Fleetbase\FleetOps\Http\Middleware\ForceJsonResponse::class, Fleetbase\FleetOps\Http\Middleware\DriverAppPublicUrls::class])->group(function ($router) {
             $router->post('auth/login', 'DriverAppController@login')->middleware('throttle:5,1,driver-app-login');
 
             $router->middleware([
@@ -60,12 +71,27 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                 $router->get('orders', 'DriverAppController@orders');
                 $router->get('orders/{id}', 'DriverAppController@order');
                 $router->get('orders/{id}/next', 'DriverAppController@next');
+                // a routing-engine call when not cached: a tighter limit than the group's
+                $router->get('orders/{id}/route', 'DriverAppController@route')->middleware('throttle:30,1,driver-app-route');
                 $router->post('orders/{id}/activity', 'DriverAppController@activity');
+                $router->post('orders/{id}/destination', 'DriverAppController@destination');
+                $router->get('orders/{id}/proofs/{subjectId?}', 'DriverAppController@proofs');
                 $router->post('orders/{id}/proofs/signature/{subjectId?}', 'DriverAppController@signature');
                 $router->post('orders/{id}/proofs/photo/{subjectId?}', 'DriverAppController@photo');
                 $router->post('orders/{id}/proofs/qr/{subjectId?}', 'DriverAppController@qr');
                 $router->post('location', 'DriverAppController@location');
                 $router->post('locations', 'DriverAppController@locations');
+                $router->get('issues', 'DriverAppController@issues');
+                // up to 3 photos of 10 MB each: a tighter limit than the group's
+                $router->post('issues', 'DriverAppController@reportIssue')->middleware('throttle:20,1,driver-app-issues');
+                // chat (mobile request 8): the app polls the list every 20 s and an open room every 5 s
+                $router->get('chats', 'DriverChatController@index');
+                $router->get('chats/{id}/messages', 'DriverChatController@messages');
+                // a photo can be 10 MB: a tighter limit than the group's
+                $router->post('chats/{id}/messages', 'DriverChatController@send')->middleware('throttle:60,1,driver-app-chat-send');
+                $router->post('chats/{id}/live-location', 'DriverChatController@startLive');
+                $router->delete('chats/{id}/live-location', 'DriverChatController@stopLive');
+                $router->post('chats/{id}/read', 'DriverChatController@read');
             });
         });
 
@@ -603,6 +629,10 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                 $router->get('label/{id}', $controller('label'));
                                 $router->get('next-activity/{id}', $controller('nextActivity'));
                                 $router->get('{id}/tracker', 'OrderController@trackerInfo');
+                                // recipient tracking links + read-only recipient rooms (request 9)
+                                $router->get('{id}/recipient-links', 'RecipientLinkController@index');
+                                $router->post('{id}/recipient-links/{stopId}/sms', 'RecipientLinkController@resend');
+                                $router->get('{id}/recipient-rooms/{roomId}/messages', 'RecipientLinkController@messages');
                                 $router->get('{id}/eta', 'OrderController@waypointEtas');
                                 $router->post('{id}/ping-driver', $controller('pingDriver'));
                                 $router->post('{id}/capture-photo/{subjectId?}', $controller('capturePhoto'));
