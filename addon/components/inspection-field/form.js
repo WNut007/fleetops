@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { inject as service } from '@ember/service';
 import { INSPECTION_FIELD_TYPES, INSPECTION_SEVERITIES, componentForFieldType, isOptionFieldType } from '../../utils/inspection-field-types';
 
 /**
@@ -18,6 +19,7 @@ import { INSPECTION_FIELD_TYPES, INSPECTION_SEVERITIES, componentForFieldType, i
  * happens during render.
  */
 export default class InspectionFieldFormComponent extends Component {
+    @service intl;
     @tracked newOption = '';
 
     fieldTypes = INSPECTION_FIELD_TYPES;
@@ -132,8 +134,13 @@ export default class InspectionFieldFormComponent extends Component {
         this.change({ help_text: event.target.value });
     }
 
-    @action setType(event) {
-        const type = event.target.value;
+    /** cc-review-1 leftovers: the type is picked on the shared select (Thai type names), not a native <select>. */
+    get typeOptions() {
+        return this.fieldTypes.map((value) => ({ value, label: this.intl.t(`inspection.field-type.${value}`) }));
+    }
+
+    @action setType(type) {
+        if (!type) return;
         const attributes = { type, component: componentForFieldType(type) };
 
         // A field that has just become pass-fail needs the defaults its rules

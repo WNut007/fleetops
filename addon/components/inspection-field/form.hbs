@@ -22,13 +22,14 @@
     </InputGroup>
 
     <InputGroup @name={{t "inspection.field.type"}}>
-        <select class="form-select w-full" disabled={{this.isDisabled}} {{on "change" this.setType}}>
-            {{#each this.fieldTypes as |fieldType|}}
-                <option value={{fieldType}} selected={{eq this.field.type fieldType}}>
-                    {{t (concat "inspection.field-type." fieldType)}}
-                </option>
-            {{/each}}
-        </select>
+        <Layout::Settings::Select
+            @options={{this.typeOptions}}
+            @value={{this.field.type}}
+            @onSelect={{this.setType}}
+            @disabled={{this.isDisabled}}
+            @ariaLabel={{t "inspection.field.type"}}
+            @name="field-type"
+        />
     </InputGroup>
 
     <InputGroup @name={{t "inspection.field.description"}}>

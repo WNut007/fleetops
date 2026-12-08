@@ -84,11 +84,13 @@
             </InputGroup>
 
             <InputGroup @name={{t "inspection.link.pin-delivery"}} @helpText={{this.deliveryHelp}}>
-                <select class="w-full form-select form-input" aria-label={{t "inspection.link.pin-delivery"}} {{on "change" this.setPinDelivery}}>
-                    <option value="none" selected={{eq this.formState.pin_delivery "none"}}>{{t "inspection.link.pin-delivery-none"}}</option>
-                    <option value="email" selected={{eq this.formState.pin_delivery "email"}} disabled={{not this.recipientName}}>{{t "inspection.link.pin-delivery-email"}}</option>
-                    <option value="sms" selected={{eq this.formState.pin_delivery "sms"}} disabled={{not this.recipientName}}>{{t "inspection.link.pin-delivery-sms"}}</option>
-                </select>
+                <Layout::Settings::Select
+                    @options={{this.pinDeliveryOptions}}
+                    @value={{this.pinDelivery}}
+                    @onSelect={{this.setPinDelivery}}
+                    @ariaLabel={{t "inspection.link.pin-delivery"}}
+                    @name="pin-delivery"
+                />
             </InputGroup>
         </div>
 

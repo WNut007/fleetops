@@ -70,8 +70,22 @@ export default class ModalsInspectionLinkComponent extends Component {
         set(this.formState, 'expires_at', dateTime ? dateTime.replace(' ', 'T') : null);
     }
 
-    @action setPinDelivery(event) {
-        set(this.formState, 'pin_delivery', event.target.value);
+    /** cc-review-1 leftovers: the PIN delivery choice is the shared select; email / SMS need someone to send it to. */
+    get pinDeliveryOptions() {
+        const noRecipient = !this.recipientName;
+        return [
+            { value: 'none', label: this.intl.t('inspection.link.pin-delivery-none') },
+            { value: 'email', label: this.intl.t('inspection.link.pin-delivery-email'), disabled: noRecipient },
+            { value: 'sms', label: this.intl.t('inspection.link.pin-delivery-sms'), disabled: noRecipient },
+        ];
+    }
+
+    get pinDelivery() {
+        return get(this.formState, 'pin_delivery') ?? 'none';
+    }
+
+    @action setPinDelivery(value) {
+        set(this.formState, 'pin_delivery', value ?? 'none');
     }
 
     @action copyLink() {

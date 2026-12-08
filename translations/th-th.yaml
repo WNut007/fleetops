@@ -8479,13 +8479,13 @@ fleetops-ui:
                 label: กล้องหน้ารถพร้อม Telematics
             gps_tracker:
                 description: อุปกรณ์ติดตาม GPS แบบแยกที่ติดตั้งในรถหรือทรัพย์สิน
-                label: GPS Tracker
+                label: อุปกรณ์ติดตาม GPS
             hardwired_black_box:
                 description: หน่วยควบคุม Telematics แบบติดตั้งถาวร ต่อกับระบบไฟฟ้าของรถสำหรับใช้ใน Fleet
                 label: กล่องดำแบบต่อสายถาวร
             mobile_edge_gateway:
                 description: Gateway หลายเซนเซอร์/IoT ติดตั้งในรถหรือทรัพย์สินเพื่อรวมข้อมูลเซนเซอร์และ Telematics
-                label: Mobile Edge / IoT Gateway
+                label: เกตเวย์ IoT / Mobile Edge ในรถ
             obd2_plugin:
                 description: เสียบที่พอร์ต OBD-II อ่านข้อมูลวินิจฉัยและเครื่องยนต์ แล้วส่งข้อมูล Telematics
                 label: อุปกรณ์เสียบ OBD-II
