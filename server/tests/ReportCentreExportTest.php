@@ -124,6 +124,7 @@ test('the pdf embeds a Thai font and has the header and page numbers', function 
     $html     = (new PdfExporter())->html($document);
 
     expect(PdfExporter::font())->not->toBeNull()
+        ->and(basename(PdfExporter::font()[0]))->toBe('Anuphan[wght].ttf')
         ->and($html)->toContain('<h1>สรุปการจัดส่งประจำวัน</h1>')
         ->and($html)->toContain('ช่วงวันที่: <b>1 ธ.ค. 2026 – 9 ธ.ค. 2026</b>')
         ->and(substr_count($html, 'DSV00'))->toBe(250)

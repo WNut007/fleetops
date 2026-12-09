@@ -12,7 +12,7 @@ use Fleetbase\FleetOps\Reporting\Support\ReportException;
  * PDF: A4 landscape, a header with report name, company, date range and exported-at on every page, a
  * repeated table header, group rows and subtotals, the totals row, and "หน้า n / N" in the footer.
  *
- * The Thai font is embedded: Anuphan (OFL) when its TTFs are bundled in `server/resources/fonts`,
+ * The Thai font is embedded: Anuphan (OFL, bundled in `server/resources/fonts` from google/fonts),
  * otherwise the Sarabun (OFL) the API image ships. dompdf lays out the whole document in memory, so a
  * PDF holds at most MAX_ROWS rows; larger reports go to Excel.
  */
@@ -22,13 +22,18 @@ class PdfExporter implements Exporter
 
     public const FAMILY = 'reportthai';
 
-    /** [regular, bold] TTF candidates, first existing pair wins. */
+    /**
+     * [regular, bold] TTF candidates, first existing pair wins: static Anuphan instances if added later, then the
+     * official variable Anuphan from google/fonts (dompdf draws its default instance, Regular 400; it cannot pick
+     * the Bold weight from it, so bold text uses Regular until a static Bold is bundled), then Sarabun.
+     */
     public static function fontCandidates(): array
     {
         $bundled = dirname(__DIR__, 3) . '/resources/fonts';
 
         return [
             [$bundled . '/Anuphan-Regular.ttf', $bundled . '/Anuphan-Bold.ttf'],
+            [$bundled . '/Anuphan[wght].ttf', $bundled . '/Anuphan[wght].ttf'],
             ['/usr/share/fonts/truetype/thai/Sarabun-Regular.ttf', '/usr/share/fonts/truetype/thai/Sarabun-Bold.ttf'],
         ];
     }
