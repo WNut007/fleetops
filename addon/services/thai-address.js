@@ -12,6 +12,24 @@ import { tracked } from '@glimmer/tracking';
  * จังหวัด -> province, postcode -> postal_code (see placeFields()).
  */
 export const DATA_URL = '/engines-dist/data/th-address.json';
+export const BANGKOK = 'กรุงเทพมหานคร';
+
+/** A name without its admin prefix: "แขวงสีกัน" -> "สีกัน", "อ.วังน้อย" -> "วังน้อย", "จังหวัดชลบุรี" -> "ชลบุรี". */
+export function bareName(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return '';
+    if (/^(กรุงเทพ|กทม)/.test(text)) return BANGKOK;
+    return text.replace(/^(ตำบล|แขวง|อำเภอ|เขต|จังหวัด|ต\.|อ\.|จ\.)\s*/, '').trim();
+}
+
+export function isBangkok(province) {
+    return bareName(province) === BANGKOK;
+}
+
+/** Thai place: country TH or not set. */
+export function isThai(country) {
+    return !country || String(country).toUpperCase() === 'TH';
+}
 
 export default class ThaiAddressService extends Service {
     @tracked loaded = false;
@@ -19,6 +37,7 @@ export default class ThaiAddressService extends Service {
     #data = null;
     #byPostcode = null;
     #loading = null;
+    #provinceList = null;
 
     /** Load the dataset (once). Resolves to true when it is there. */
     load(fetchImpl = (url) => fetch(url).then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))) {
@@ -47,6 +66,7 @@ export default class ThaiAddressService extends Service {
             list.push(row);
             this.#byPostcode.set(row[0], list);
         }
+        this.#provinceList = null;
         this.loaded = true;
         this.failed = false;
     }
@@ -108,6 +128,90 @@ export default class ThaiAddressService extends Service {
         if (matches.length === 1) return { fill: matches[0], choices: [] };
         const current = matches.find((entry) => entry.tambon === tambon);
         return current ? { fill: current, choices: [] } : { fill: null, choices: matches };
+    }
+
+    /* ── round 2 F: cascade (จังหวัด → อำเภอ → ตำบล) and checks ──────────── */
+
+    /** Every จังหวัด, Thai order: [{ name, en }] */
+    provinces() {
+        if (!this.loaded) return [];
+        this.#provinceList ??= this.#data.provinces.map(([name, en]) => ({ name, en })).sort((a, b) => a.name.localeCompare(b.name, 'th'));
+        return this.#provinceList;
+    }
+
+    /** อำเภอ / เขต of a จังหวัด: [{ name, en, prefix, province }] */
+    districts(province) {
+        const key = bareName(province);
+        if (!this.loaded || !key) return [];
+        const index = this.#data.provinces.findIndex(([name]) => name === key);
+        if (index < 0) return [];
+        return this.#data.districts
+            .filter((district) => district[2] === index)
+            .map(([name, en, , prefix]) => ({ name, en, prefix, province: key }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'th'));
+    }
+
+    /** ตำบล / แขวง entries, narrowed by any of postcode / จังหวัด / อำเภอ (all optional). */
+    tambons({ postcode = null, province = null, district = null } = {}) {
+        if (!this.loaded) return [];
+        const code = String(postcode ?? '').trim();
+        const p = bareName(province);
+        const d = bareName(district);
+        const rows = /^\d{5}$/.test(code) ? (this.#byPostcode.get(code) ?? []) : p || d ? this.#data.rows : [];
+        return rows
+            .map((row) => this.#entry(row))
+            .filter((entry) => (!p || entry.province === p) && (!d || entry.amphoe === d))
+            .sort((a, b) => a.tambon.localeCompare(b.tambon, 'th'));
+    }
+
+    /**
+     * Does a place's area match the dataset? null when there is nothing to check (not Thai, empty, or not loaded);
+     * true / false otherwise. Prefixes (แขวง / ต. / เขต / อ. / จ.) are ignored.
+     */
+    matches(place) {
+        if (!this.loaded || !isThai(place?.country)) return null;
+        const values = {
+            neighborhood: bareName(place?.neighborhood),
+            city: bareName(place?.city),
+            province: bareName(place?.province),
+            postal_code: String(place?.postal_code ?? '').trim(),
+        };
+        if (!Object.values(values).some(Boolean)) return null;
+        const pool = /^\d{5}$/.test(values.postal_code)
+            ? this.lookupPostcode(values.postal_code)
+            : values.postal_code
+              ? []
+              : this.tambons({ province: values.province, district: values.city });
+        if (!pool.length) return false;
+        return pool.some(
+            (entry) =>
+                (!values.neighborhood || entry.tambon === values.neighborhood) && (!values.city || entry.amphoe === values.city) && (!values.province || entry.province === values.province)
+        );
+    }
+
+    /** "30 ถนนวิภาวดีรังสิต แขวงสีกัน เขตดอนเมือง กรุงเทพมหานคร 10210" (Thai order, no country). */
+    addressLine(place) {
+        if (!place) return '';
+        const street = [place.street1, place.street2].map((part) => String(part ?? '').trim()).filter(Boolean);
+        if (!isThai(place.country)) {
+            return [...street, place.neighborhood, place.city, [place.province, place.postal_code].filter(Boolean).join(' ')]
+                .map((part) => String(part ?? '').trim())
+                .filter(Boolean)
+                .join(', ');
+        }
+        const province = bareName(place.province);
+        const bangkok = isBangkok(province);
+        const tambon = bareName(place.neighborhood);
+        const amphoe = bareName(place.city);
+        return [
+            ...street,
+            tambon ? `${bangkok ? 'แขวง' : 'ตำบล'}${tambon}` : null,
+            amphoe ? `${bangkok ? 'เขต' : 'อำเภอ'}${amphoe}` : null,
+            province ? (bangkok ? province : `จังหวัด${province}`) : null,
+            String(place.postal_code ?? '').trim() || null,
+        ]
+            .filter(Boolean)
+            .join(' ');
     }
 
     /** The place attributes an entry fills (existing columns only). */

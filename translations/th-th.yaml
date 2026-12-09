@@ -1805,6 +1805,35 @@ order-config-manager:
     glance-automatic: '{count, plural, =0 {ไม่มีอะไรทำงานอัตโนมัติ} one {มี # อย่างที่ทำงานอัตโนมัติ} other {มี # อย่างที่ทำงานอัตโนมัติ}}'
     glance-policies: '{count, plural, =0 {ทุกนโยบายเป็นค่าเริ่มต้น} one {เปลี่ยนนโยบายจากค่าเริ่มต้น # ค่า} other {เปลี่ยนนโยบายจากค่าเริ่มต้น # ค่า}}'
 place:
+  address-form:
+    section-name: ชื่อและประเทศ
+    section-area: พื้นที่
+    section-area-hint: เริ่มจากรหัสไปรษณีย์ หรือเลือกจังหวัดก่อนก็ได้
+    section-address: ที่อยู่
+    place-name: ชื่อสถานที่
+    tambon: ตำบล / แขวง
+    tambon-only: ตำบล
+    khwaeng: แขวง
+    amphoe: อำเภอ / เขต
+    amphoe-only: อำเภอ
+    khet: เขต
+    province: จังหวัด
+    postcode-other: Postcode
+    city-other: City
+    state-other: State
+    pick-or-search: เลือกหรือพิมพ์ค้นหา
+    search-tambon: พิมพ์ชื่อตำบล ค้นได้ทั้งประเทศ
+    no-matches: ไม่พบ
+    autofilled: เติมอัตโนมัติ
+    postcode-unknown: ไม่พบรหัสไปรษณีย์นี้
+    postcode-group: "รหัส {code} มี {count} ตำบล/แขวง"
+    mismatch: ข้อมูลพื้นที่ไม่ตรงกับรหัสไปรษณีย์
+    street: บ้านเลขที่ / ถนน / ซอย
+    street-placeholder: เช่น 30 ถนนวิภาวดีรังสิต
+    unit: อาคาร / ชั้น / ห้อง
+    unit-placeholder: เช่น อาคาร A ชั้น 3
+    preview: ที่อยู่เต็ม
+    edit-title: "แก้ไขสถานที่: {name}"
   fields:
     details: รายละเอียดสถานที่
     pick-tambon: "รหัสไปรษณีย์นี้มีหลายตำบล เลือกหนึ่ง:"

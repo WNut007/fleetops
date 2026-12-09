@@ -88,4 +88,48 @@ module('Unit | Service | thai-address', function (hooks) {
         assert.deepEqual(await this.service.resolvePostcode('10200', { country: 'US' }), { fill: null, choices: [] }, 'other countries untouched');
         assert.deepEqual(await this.service.resolvePostcode('102', { country: 'TH' }), { fill: null, choices: [] }, 'incomplete postcode');
     });
+    test('round 2 F: cascade lists (จังหวัด → อำเภอ → ตำบล), prefixes ignored', async function (assert) {
+        await this.service.load(() => Promise.resolve(DATA));
+        assert.deepEqual(
+            this.service.provinces().map((p) => p.name),
+            ['กรุงเทพมหานคร', 'พระนครศรีอยุธยา'],
+            'Thai order'
+        );
+        assert.deepEqual(
+            this.service.districts('จ.พระนครศรีอยุธยา').map((d) => d.name),
+            ['วังน้อย']
+        );
+        assert.deepEqual(
+            this.service.tambons({ province: 'พระนครศรีอยุธยา', district: 'อำเภอวังน้อย' }).map((e) => e.tambon),
+            ['ลำไทร', 'วังน้อย']
+        );
+        assert.deepEqual(
+            this.service.tambons({ postcode: '10200' }).map((e) => e.tambon),
+            ['พระบรมมหาราชวัง']
+        );
+        assert.deepEqual(this.service.tambons(), [], 'nothing to narrow by: empty (search covers the whole country)');
+    });
+
+    test('round 2 F: matches() checks saved values without changing them', async function (assert) {
+        assert.strictEqual(this.service.matches({ country: 'TH', postal_code: '13170' }), null, 'not loaded: nothing to say');
+        await this.service.load(() => Promise.resolve(DATA));
+        assert.true(this.service.matches({ country: 'TH', neighborhood: 'ต.ลำไทร', city: 'วังน้อย', province: 'พระนครศรีอยุธยา', postal_code: '13170' }));
+        assert.false(this.service.matches({ country: 'TH', neighborhood: 'พระบรมมหาราชวัง', city: 'พระนคร', province: 'กรุงเทพมหานคร', postal_code: '13170' }), 'ตำบล of another code');
+        assert.false(this.service.matches({ country: 'TH', postal_code: '99999' }), 'unknown code');
+        assert.strictEqual(this.service.matches({ country: 'TH' }), null, 'empty area');
+        assert.strictEqual(this.service.matches({ country: 'US', postal_code: '10001' }), null, 'other countries are not checked');
+    });
+
+    test('round 2 F: address line in Thai order, Bangkok แขวง / เขต, no country', function (assert) {
+        assert.strictEqual(
+            this.service.addressLine({ country: 'TH', street1: '30 ถนนวิภาวดีรังสิต', neighborhood: 'สีกัน', city: 'ดอนเมือง', province: 'กรุงเทพมหานคร', postal_code: '10210' }),
+            '30 ถนนวิภาวดีรังสิต แขวงสีกัน เขตดอนเมือง กรุงเทพมหานคร 10210'
+        );
+        assert.strictEqual(
+            this.service.addressLine({ country: 'TH', street1: '99/1', neighborhood: 'ต.ลำไทร', city: 'อ.วังน้อย', province: 'จ.พระนครศรีอยุธยา', postal_code: '13170' }),
+            '99/1 ตำบลลำไทร อำเภอวังน้อย จังหวัดพระนครศรีอยุธยา 13170',
+            'typed prefixes are not doubled'
+        );
+        assert.strictEqual(this.service.addressLine({ country: 'US', street1: '1 Main St', city: 'Springfield', province: 'IL', postal_code: '62701' }), '1 Main St, Springfield, IL 62701');
+    });
 });

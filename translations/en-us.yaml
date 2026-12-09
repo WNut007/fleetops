@@ -1838,6 +1838,35 @@ order-config-manager:
         glance-automatic: '{count, plural, =0 {Nothing happens automatically} one {# thing happens automatically} other {# things happen automatically}}'
         glance-policies: '{count, plural, =0 {Every policy at its default} one {# policy setting changed from the defaults} other {# policy settings changed from the defaults}}'
 place:
+  address-form:
+    section-name: Name and country
+    section-area: Area
+    section-area-hint: start with the postcode, or pick the province first
+    section-address: Address
+    place-name: Place name
+    tambon: Sub-district
+    tambon-only: Sub-district (tambon)
+    khwaeng: Sub-district (khwaeng)
+    amphoe: District
+    amphoe-only: District (amphoe)
+    khet: District (khet)
+    province: Province
+    postcode-other: Postcode
+    city-other: City
+    state-other: State
+    pick-or-search: Pick or type to search
+    search-tambon: Type a sub-district name to search the whole country
+    no-matches: No matches
+    autofilled: Filled automatically
+    postcode-unknown: Postcode not found
+    postcode-group: "Postcode {code} has {count, plural, one {# sub-district} other {# sub-districts}}"
+    mismatch: The area doesn't match the postcode
+    street: House no. / street / soi
+    street-placeholder: e.g. 30 Vibhavadi Rangsit Road
+    unit: Building / floor / room
+    unit-placeholder: e.g. Building A, 3rd floor
+    preview: Full address
+    edit-title: "Edit place: {name}"
     fields:
         pick-tambon: "This postcode covers several sub-districts, pick one:"
         details: Place Details

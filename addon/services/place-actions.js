@@ -6,11 +6,17 @@ import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/con
 
 export default class PlaceActionsService extends ResourceActionService {
     @service vendorActions;
+    @service thaiAddress;
     @service('universe/menu-service') menuService;
 
     constructor() {
         super(...arguments);
         this.initialize('place', { modelNamePath: 'address' });
+    }
+
+    /** The place's name, else its address in Thai order without the country (round 2 §F.26: no "THAILAND" in titles). */
+    titleOf(place) {
+        return place?.name || this.thaiAddress.addressLine(place) || place?.street1 || '';
     }
 
     transition = {
@@ -39,7 +45,7 @@ export default class PlaceActionsService extends ResourceActionService {
 
             return this.resourceContextPanel.open({
                 content: 'place/form',
-                title: this.intl.t('common.edit-resource-name', { resourceName: place.address }),
+                title: this.intl.t('place.address-form.edit-title', { name: this.titleOf(place) }),
                 useDefaultSaveTask: true,
                 headerLeftClass: 'w-1/2',
                 titleWrapperClass: 'w-1/2',
@@ -82,7 +88,7 @@ export default class PlaceActionsService extends ResourceActionService {
 
             return this.modalsManager.show('modals/resource', {
                 resource: place,
-                title: this.intl.t('common.edit-resource-name', { resourceName: place.address }),
+                title: this.intl.t('place.address-form.edit-title', { name: this.titleOf(place) }),
                 acceptButtonText: this.intl.t('common.save-changes'),
                 saveButtonIcon: 'save',
                 component: 'place/form',
@@ -108,7 +114,7 @@ export default class PlaceActionsService extends ResourceActionService {
         const { latitude, longitude, location } = place;
 
         return this.modalsManager.show('modals/point-map', {
-            title: this.intl.t('common.resource-location', { resource: place.address }),
+            title: this.intl.t('common.resource-location', { resource: this.titleOf(place) }),
             acceptButtonText: this.intl.t('common.done'),
             hideDeclineButton: true,
             resource: place,
@@ -116,8 +122,8 @@ export default class PlaceActionsService extends ResourceActionService {
                 iconUrl: place.avatar_url ?? '/engines-dist/images/building-marker.png',
                 iconSize: [40, 40],
             }),
-            popupText: place.address,
-            tooltip: place.address,
+            popupText: this.thaiAddress.addressLine(place) || place.address,
+            tooltip: this.thaiAddress.addressLine(place) || place.address,
             latitude,
             longitude,
             location,
@@ -135,7 +141,7 @@ export default class PlaceActionsService extends ResourceActionService {
                 modal.startLoading();
                 try {
                     await place.save();
-                    this.notifications.success(this.intl.t('vendor.prompts.vendor-assigned-success', { placeName: place.address }));
+                    this.notifications.success(this.intl.t('vendor.prompts.vendor-assigned-success', { placeName: this.titleOf(place) }));
                     modal.done();
                 } catch (err) {
                     this.notifications.serverError(err);
