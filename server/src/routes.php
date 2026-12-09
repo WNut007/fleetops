@@ -504,6 +504,12 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                         // the credential. Rate limited per address so numbers cannot be
                         // enumerated, on a limiter of its own.
                         $router->get('lookup', 'OrderController@lookup')->middleware('throttle:30,1,tracking-lookup');
+
+                        // Report centre: the 7-day download link of a background export (from the bell),
+                        // opened in a new tab without the console token; the signature is the credential.
+                        $router->get('report-centre/exports/{id}/download', 'ReportCentreController@downloadSigned')
+                            ->middleware(['signed', 'throttle:60,1'])
+                            ->name('fleet-ops.report-centre.download');
                     }
                 );
 
@@ -978,6 +984,25 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                                     function ($router) {
                                         $router->get('/', 'MetricsController@all');
                                         $router->get('{slug}', 'MetricsController@show');
+                                    }
+                                );
+                                $router->group(
+                                    ['prefix' => 'report-centre'],
+                                    function ($router) {
+                                        $router->get('catalogue', 'ReportCentreController@catalogue');
+                                        $router->get('settings', 'ReportCentreController@settings');
+                                        $router->put('settings', 'ReportCentreController@updateSettings');
+                                        $router->get('presets', 'ReportCentreController@presets');
+                                        $router->post('presets', 'ReportCentreController@savePreset');
+                                        $router->delete('presets/{id}', 'ReportCentreController@deletePreset');
+                                        $router->get('exports', 'ReportCentreController@recentExports');
+                                        $router->get('exports/{id}', 'ReportCentreController@exportStatus');
+                                        $router->get('templates/{key}', 'ReportCentreController@definition');
+                                        $router->post('templates/{key}/run', 'ReportCentreController@run');
+                                        $router->post('templates/{key}/export', 'ReportCentreController@export');
+                                        $router->post('templates/{key}/copy', 'ReportCentreController@copyToBuilder');
+                                        $router->post('saved/{id}/run', 'ReportCentreController@runSaved');
+                                        $router->post('saved/{id}/export', 'ReportCentreController@exportSaved');
                                     }
                                 );
                                 $router->group(
