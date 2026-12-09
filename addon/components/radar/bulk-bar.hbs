@@ -10,7 +10,7 @@
         <Button @size="xs" @icon="check" @text={{t "radar.actions.acknowledge"}} @isLoading={{@isBusy}} @onClick={{fn @onAct "acknowledge"}} data-test-radar-bulk-action="acknowledge">
             <kbd class="ml-1">E</kbd>
         </Button>
-        <DropdownButton @icon="clock" @text={{t "radar.actions.snooze"}} @size="xs" @renderInPlace={{true}} @disabled={{@isBusy}} as |dd|>
+        <DropdownButton @icon="clock" @text={{t "radar.actions.snooze"}} @size="xs" @disabled={{@isBusy}} as |dd|>
             <div class="next-dd-menu mt-1 mx-0">
                 <div class="px-1">
                     {{#each @snoozePresets as |preset|}}
