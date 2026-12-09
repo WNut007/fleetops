@@ -60,6 +60,7 @@ export default class OperationsOrderEntryController extends Controller {
     @service orderPresentation;
     @service events;
     @service customerOrderHistory;
+    @service modalsManager;
 
     @tracked order;
     @tracked collapsed = {};
@@ -333,7 +334,7 @@ export default class OperationsOrderEntryController extends Controller {
         if (event.key === 'Escape') {
             if (event.defaultPrevented || event.isComposing || layerOpen) return;
             event.preventDefault();
-            if (this.confirmingLeave) return this.stayOnPage();
+            if (this.confirmingLeave) return; // the shared confirm handles its own Esc (= กรอกต่อ)
             if (this.maximised) {
                 this.maximised = null;
                 return;
@@ -363,10 +364,33 @@ export default class OperationsOrderEntryController extends Controller {
     @action cancel() {
         if (this.isDirty) {
             this.pendingLeave = null;
-            this.confirmingLeave = true;
-            return;
+            return this.askLeave();
         }
         this.leave();
+    }
+
+    /**
+     * The shared confirm (M.65): "ปิดหน้านี้?" [บันทึกร่าง] [กรอกต่อ] [ทิ้ง]. กรอกต่อ is the safe button: it has the
+     * focus, and Esc / X / backdrop mean กรอกต่อ. One dialog at a time.
+     */
+    askLeave() {
+        if (this.confirmingLeave) return;
+        this.confirmingLeave = true;
+        this.modalsManager.confirm({
+            title: this.intl.t('order-entry.leave.title'),
+            body: this.intl.t('order-entry.leave.body'),
+            acceptButtonText: this.intl.t('order-entry.leave.discard'),
+            acceptButtonScheme: 'danger',
+            acceptButtonIcon: 'trash',
+            declineButtonText: this.intl.t('order-entry.leave.stay'),
+            extraButtonText: this.intl.t('order-entry.keep-draft'),
+            extraButtonIcon: 'floppy-disk',
+            extra: () => this.leaveKeepingDraft(),
+            confirm: () => {
+                this.leaveDiscarding();
+            },
+            decline: () => this.stayOnPage(),
+        });
     }
 
     /** the route's willTransition: hold a transition away from a page with unsaved input and ask first */
@@ -380,7 +404,7 @@ export default class OperationsOrderEntryController extends Controller {
             window.history.pushState(window.history.state, '', `${root}${url}`);
         }
         this.pendingLeave = transition;
-        this.confirmingLeave = true;
+        this.askLeave();
         return false;
     }
 
@@ -408,10 +432,6 @@ export default class OperationsOrderEntryController extends Controller {
         if (pending) return pending.retry();
         const back = this.returnTo && this.returnTo !== 'console.fleet-ops.operations.order-entry' ? this.returnTo : 'console.fleet-ops.operations.orders.index';
         return this.hostRouter.transitionTo(back);
-    }
-
-    @action focusStay(element) {
-        requestAnimationFrame(() => element.isConnected && element.focus());
     }
 
     get allCollapsed() {

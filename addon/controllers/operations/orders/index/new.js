@@ -4,6 +4,7 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
 import { debug } from '@ember/debug';
+import { entryFingerprint } from '../../order-entry';
 
 export default class OperationsOrdersIndexNewController extends Controller {
     @controller('operations.orders.index') index;
@@ -21,8 +22,16 @@ export default class OperationsOrdersIndexNewController extends Controller {
     @service orderValidation;
     @service events;
     @service sidebar;
+    @service modalsManager;
+    @service resourceContextPanel;
     @tracked order = this.orderCreation.newOrder();
     @tracked overlay;
+    /** §G: "บันทึกร่าง" keeps the entered order for the next visit (this browser session) */
+    @tracked draftKept = false;
+    confirmingLeave = false;
+    pendingLeave = null;
+    allowLeave = false;
+    openedFingerprint = '';
 
     /** action buttons */
     get actionButtons() {
@@ -90,7 +99,9 @@ export default class OperationsOrdersIndexNewController extends Controller {
             // Trigger created event
             this.universe.trigger('fleet-ops.order.created', createdOrder);
 
-            // Order creation completed
+            // Order creation completed (the draft is used up: leave without asking)
+            this.draftKept = false;
+            this.allowLeave = true;
             yield this.hostRouter.transitionTo('console.fleet-ops.operations.orders.index.details', createdOrder);
             this.notifications.success(this.intl.t('common.resource-created-success-name', { resource: this.intl.t('resource.order'), resourceName: createdOrder.tracking }));
         } catch (err) {
@@ -106,7 +117,104 @@ export default class OperationsOrdersIndexNewController extends Controller {
         this.index.changeLayout('map');
     }
 
+    /* ── §G: Esc / ยกเลิก / browser back on the quick form ─────────────────────────────────────────────── */
+
+    /** route activate: baseline + Esc listener (the panel itself has no Esc) */
+    start() {
+        this.confirmingLeave = false;
+        this.pendingLeave = null;
+        this.allowLeave = false;
+        this.openedFingerprint = this.draftKept ? '' : entryFingerprint(this.order);
+        if (this.draftKept) this.orderCreation.addContext?.('order', this.order);
+        this._keydown ??= (event) => this.onKeydown(event);
+        document.addEventListener('keydown', this._keydown);
+    }
+
+    stop() {
+        if (this._keydown) document.removeEventListener('keydown', this._keydown);
+    }
+
+    get isDirty() {
+        if (this.draftKept) return false;
+        return entryFingerprint(this.order) !== this.openedFingerprint;
+    }
+
+    /**
+     * Esc closes one layer at a time: an open list / menu / date picker / modal handles the key itself (and stops
+     * it), a drawer on top closes first; only then the form. Esc never submits.
+     */
+    onKeydown(event) {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || this.confirmingLeave) return;
+        const layerOpen = document.querySelector('.flb--modal.show, .ember-basic-dropdown-content, .air-datepicker.-active-');
+        if (layerOpen || this.resourceContextPanel.getActive?.()) return;
+        event.preventDefault();
+        this.cancel();
+    }
+
+    /** ยกเลิก / X / Esc: close at once when nothing was entered, otherwise the shared confirm */
+    @action cancel() {
+        if (!this.isDirty) return this.leave();
+        this.pendingLeave = null;
+        this.askLeave();
+    }
+
+    /** route willTransition: a link away or browser back with unsaved input asks first */
+    guardTransition(transition) {
+        if (this.allowLeave || !this.isDirty) return true;
+        if (transition.to?.name?.startsWith('console.fleet-ops.operations.orders.index.new')) return true;
+        transition.abort();
+        const url = this.hostRouter.currentURL;
+        if (transition.intent?.url && url && typeof window !== 'undefined') {
+            const root = String(this.hostRouter.rootURL ?? '/').replace(/\/$/, '');
+            window.history.pushState(window.history.state, '', `${root}${url}`);
+        }
+        this.pendingLeave = transition;
+        this.askLeave();
+        return false;
+    }
+
+    /** "ปิดหน้านี้?" [บันทึกร่าง] [กรอกต่อ] [ทิ้ง]: กรอกต่อ has the focus, Esc = กรอกต่อ (shared confirm, M.65) */
+    askLeave() {
+        if (this.confirmingLeave) return;
+        this.confirmingLeave = true;
+        this.modalsManager.confirm({
+            title: this.intl.t('order-entry.leave.title'),
+            body: this.intl.t('order-entry.leave.body'),
+            acceptButtonText: this.intl.t('order-entry.leave.discard'),
+            acceptButtonScheme: 'danger',
+            acceptButtonIcon: 'trash',
+            declineButtonText: this.intl.t('order-entry.leave.stay'),
+            extraButtonText: this.intl.t('order-entry.keep-draft'),
+            extraButtonIcon: 'floppy-disk',
+            extra: () => {
+                this.draftKept = true;
+                this.notifications.success(this.intl.t('order-entry.draft-kept'));
+                this.leave();
+            },
+            confirm: () => {
+                this.draftKept = false;
+                this.leave();
+            },
+            decline: () => {
+                this.confirmingLeave = false;
+                this.pendingLeave = null;
+            },
+        });
+    }
+
+    leave() {
+        const pending = this.pendingLeave;
+        this.confirmingLeave = false;
+        this.pendingLeave = null;
+        this.allowLeave = true;
+        if (pending) return pending.retry();
+        return this.hostRouter.transitionTo('console.fleet-ops.operations.orders.index');
+    }
+
+    /** leaving the route: a kept draft stays for the next visit, anything else starts fresh */
     reset() {
+        this.stop();
+        if (this.draftKept) return;
         this.order = this.orderCreation.newOrder();
     }
 }

@@ -5,7 +5,8 @@
     @headerTitle={{t "common.create-a-new-resource" resource=(t "resource.order")}}
     @saveTask={{this.save}}
     @saveDisabled={{this.orderValidation.isNotValid}}
-    @onPressCancel={{transition-to "operations.orders.index"}}
+    @onPressCancel={{this.cancel}}
+    @noUnsavedGuard={{true}}
     @onOverlayReady={{fn (mut this.overlay)}}
     @width="530px"
     @onOpen={{this.setup}}

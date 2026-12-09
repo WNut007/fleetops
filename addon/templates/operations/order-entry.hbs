@@ -80,23 +80,7 @@
         </div>
     </div>
 
-    {{! §G: closing with unsaved input asks in the page (no browser dialog); กรอกต่อ has the focus, Esc = กรอกต่อ }}
-    {{#if this.confirmingLeave}}
-        <div class="oe-leave-backdrop" role="presentation" {{on "click" this.stayOnPage}}></div>
-        <div class="oe-leave" role="alertdialog" aria-modal="true" aria-labelledby="oe-leave-title" aria-describedby="oe-leave-body" data-test-order-entry-leave>
-            <div class="oe-leave-text">
-                <strong id="oe-leave-title">{{t "order-entry.leave.title"}}</strong>
-                <span id="oe-leave-body">{{t "order-entry.leave.body"}}</span>
-            </div>
-            <div class="oe-leave-actions">
-                <Button @text={{t "order-entry.keep-draft"}} @type="default" @size="sm" @onClick={{this.leaveKeepingDraft}} data-test-order-entry-leave-draft />
-                <Button @text={{t "order-entry.leave.discard"}} @type="danger" @size="sm" @onClick={{this.leaveDiscarding}} data-test-order-entry-leave-discard />
-                <button type="button" class="btn btn-primary btn-sm oe-leave-stay" {{did-insert this.focusStay}} {{on "click" this.stayOnPage}} data-test-order-entry-leave-stay>{{t
-                        "order-entry.leave.stay"
-                    }}</button>
-            </div>
-        </div>
-    {{/if}}
+    {{! §G: closing with unsaved input asks with the shared confirm (controller askLeave) }}
 
     {{#if (and this.showMissing this.missing.length)}}
         <div class="oe-missing" role="alert" data-test-order-entry-missing>

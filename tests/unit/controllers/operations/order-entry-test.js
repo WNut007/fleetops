@@ -3,7 +3,11 @@ import { setupTest } from 'dummy/tests/helpers';
 import Service from '@ember/service';
 import { setupIntl } from 'ember-intl/test-support';
 
+import { entryFingerprint } from '@fleetbase/fleetops-engine/controllers/operations/order-entry';
+
 class StubService extends Service {}
+
+const currentFingerprint = (controller) => entryFingerprint(controller.order);
 
 function order(attrs = {}) {
     return {
@@ -26,6 +30,26 @@ module('Unit | Controller | operations/order-entry', function (hooks) {
         for (const name of ['hostRouter', 'loader', 'universe', 'orderImport', 'events']) {
             if (!this.owner.hasRegistration(`service:${name}`)) this.owner.register(`service:${name}`, StubService);
         }
+        const shown = (this.shown = []);
+        const transitions = (this.transitions = []);
+        this.owner.register(
+            'service:modals-manager',
+            class extends Service {
+                confirm(options) {
+                    shown.push(options);
+                }
+            }
+        );
+        this.owner.unregister('service:host-router');
+        this.owner.unregister('service:hostRouter');
+        this.owner.register(
+            'service:host-router',
+            class extends Service {
+                transitionTo(name) {
+                    transitions.push(name);
+                }
+            }
+        );
         this.controller = this.owner.lookup('controller:operations/order-entry');
     });
 
@@ -133,5 +157,46 @@ module('Unit | Controller | operations/order-entry', function (hooks) {
         assert.true(event.defaultPrevented, 'the browser save dialog is not opened');
         this.controller.teardown();
         assert.ok(this.controller.order, 'the kept draft survives leaving the page');
+    });
+
+    test('round 2 G: closing with input asks with the shared confirm [บันทึกร่าง] [กรอกต่อ] [ทิ้ง]', function (assert) {
+        const { shown, transitions } = this;
+        this.controller.order = order();
+        this.controller.openedFingerprint = 'opened-empty';
+
+        this.controller.cancel();
+        assert.strictEqual(shown.length, 1, 'one dialog');
+        const options = shown[0];
+        const t = (key) => this.owner.lookup('service:intl').t(key);
+        assert.strictEqual(options.title, t('order-entry.leave.title'));
+        assert.strictEqual(options.declineButtonText, t('order-entry.leave.stay'), 'the safe button (focus, Esc)');
+        assert.strictEqual(options.acceptButtonText, t('order-entry.leave.discard'));
+        assert.strictEqual(options.acceptButtonScheme, 'danger');
+        assert.strictEqual(options.extraButtonText, t('order-entry.keep-draft'));
+
+        this.controller.cancel();
+        assert.strictEqual(shown.length, 1, 'no second dialog while one is open');
+        const esc = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        this.controller.onKeydown(esc);
+        assert.strictEqual(shown.length, 1, 'Esc belongs to the dialog (= กรอกต่อ)');
+
+        options.decline();
+        assert.false(this.controller.confirmingLeave, 'กรอกต่อ stays');
+        assert.deepEqual(transitions, []);
+
+        this.controller.cancel();
+        shown[1].extra();
+        assert.true(this.controller.draftKept, 'บันทึกร่าง keeps the draft');
+        assert.strictEqual(transitions.length, 1, 'and leaves');
+    });
+
+    test('round 2 G: nothing entered closes at once', function (assert) {
+        const { shown, transitions } = this;
+        this.controller.order = order();
+        this.controller.draftKept = false;
+        this.controller.openedFingerprint = currentFingerprint(this.controller);
+        this.controller.cancel();
+        assert.strictEqual(shown.length, 0);
+        assert.strictEqual(transitions.length, 1);
     });
 });
