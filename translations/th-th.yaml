@@ -1042,6 +1042,64 @@ issue:
     tags: แท็กปัญหา
     type: ประเภทปัญหา
 order:
+  payload-list:
+    title: สินค้า
+    summary: "{count} รายการ · {weight} กก."
+    empty-summary: ยังไม่มีรายการ
+    add-detailed: เพิ่มแบบละเอียด
+    quick-placeholder: พิมพ์ชื่อสินค้า แล้วกด Enter
+    add: เพิ่ม
+    quantity: จำนวน
+    unit: หน่วย
+    sku: "SKU {sku}"
+    unnamed: (ไม่มีชื่อ)
+    kg: กก.
+    edit-item: "แก้ไข {name}"
+    edit: แก้ไข
+    duplicate: ทำซ้ำ
+    delete: ลบ
+    delete-title: "ลบ {name}?"
+    delete-body: รายการนี้จะถูกลบออกจากออเดอร์
+    keep: เก็บไว้
+    show-all: "ดูทั้งหมด ({count})"
+    show-less: แสดงน้อยลง
+    open-full: เปิดในหน้ากรอกออเดอร์
+    footer-lines: "{count} รายการ"
+    footer-quantity: "จำนวนรวม {quantity}"
+    footer-weight: "น้ำหนักรวม {weight} กก."
+    empty-title: ยังไม่มีสินค้าในออเดอร์
+    empty-help: "พิมพ์ชื่อด้านบนแล้วกด Enter หรือกด \"เพิ่มแบบละเอียด\" เพื่อใส่ราคา ขนาด และรูป"
+    types:
+      entity: สินค้า
+      parcel: พัสดุ
+      package: หีบห่อ
+      product: สินค้า
+      item: สินค้า
+      sku: SKU
+      document: เอกสาร
+      envelope: ซองเอกสาร
+      box: กล่อง
+      carton: ลัง
+      case: แพ็คกล่อง
+      bundle: มัด
+      bag: ถุง
+      tote: ตะกร้า
+      crate: ลังไม้
+      pallet: พาเลท
+      container: ตู้คอนเทนเนอร์
+      freight: สินค้าขนส่ง
+      cargo: สินค้าบรรทุก
+      equipment: อุปกรณ์
+      machinery: เครื่องจักร
+      asset: ทรัพย์สิน
+      return: สินค้ารับคืน
+      sample: ตัวอย่างสินค้า
+      spare_part: อะไหล่
+      medical_supply: เวชภัณฑ์
+      food: อาหาร
+      beverage: เครื่องดื่ม
+      retail_goods: สินค้าปลีก
+      passenger: ผู้โดยสาร
   placeholders:
     filter-internal-id: พิมพ์หรือสแกนรหัสภายใน
   card:

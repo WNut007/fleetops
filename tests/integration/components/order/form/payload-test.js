@@ -1,16 +1,26 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
 import Service from '@ember/service';
-import { click, findAll, render } from '@ember/test-helpers';
+import { click, fillIn, findAll, render, triggerKeyEvent } from '@ember/test-helpers';
 import { A } from '@ember/array';
 import { hbs } from 'ember-cli-htmlbars';
 
+/** Round 2 §C: the classic form's สินค้า section is a row list with a quick add (payload.png / payload_n.png). */
 module('Integration | Component | order/form/payload', function (hooks) {
     setupRenderingTest(hooks);
 
-    test('editing a draft entity overrides the modal confirm without saving the entity', async function (assert) {
-        assert.expect(8);
+    hooks.beforeEach(function () {
+        const requests = (this.requests = []);
+        class OrderCreationStub extends Service {
+            requestServiceQuoteRefresh(reason, resource) {
+                requests.push({ reason, resource });
+            }
+        }
+        this.owner.register('service:order-creation', OrderCreationStub);
+        this.makeOrder = (entities = []) => ({ imported: false, payload: { entities: A(entities), waypoints: A([]) } });
+    });
 
+    test('clicking a row edits it in the item modal; the custom confirm does not save the draft', async function (assert) {
         let savedCount = 0;
         let doneCount = 0;
         const entity = {
@@ -18,92 +28,106 @@ module('Integration | Component | order/form/payload', function (hooks) {
             name: 'Draft box',
             sku: 'BOX-1',
             type: 'entity',
-            photo_url: 'https://example.test/box.png',
             save() {
                 savedCount++;
             },
         };
-        const order = {
-            internal_id: 'ORDER-1',
-            imported: false,
-            payload: {
-                entities: [entity],
-                waypoints: [],
-            },
-        };
-
+        const order = this.makeOrder([entity]);
+        const edited = [];
         class EntityActionsStub extends Service {
             modal = {
                 edit(assertedEntity, options) {
-                    assert.strictEqual(assertedEntity, entity, 'passes the draft entity to the shared entity modal');
-                    assert.strictEqual(typeof options.confirm, 'function', 'overrides the shared entity modal confirm');
-
+                    edited.push(assertedEntity);
                     options.confirm({
                         done() {
                             doneCount++;
                         },
                     });
-
-                    assert.strictEqual(savedCount, 0, 'custom confirm does not save the draft entity');
-                    assert.strictEqual(doneCount, 1, 'custom confirm closes the entity modal');
-                    assert.strictEqual(order.internal_id, 'ORDER-1', 'draft order details remain intact');
-                    assert.strictEqual(order.payload.entities[0], entity, 'draft entity remains attached to the order payload');
                 },
             };
         }
-
         this.owner.register('service:entity-actions', EntityActionsStub);
         this.set('order', order);
 
         await render(hbs`<Order::Form::Payload @resource={{this.order}} />`);
-        const editButton = findAll('button').find((button) => button.textContent.includes('Edit Item'));
+        assert.dom('[data-test-payload-row]').exists({ count: 1 });
+        assert.dom('[data-test-payload-open]').hasText('Draft box');
+        assert.dom('[data-test-payload-row]').includesText('SKU BOX-1 · Item', 'SKU and type under the name');
 
-        assert.ok(editButton, 'renders the draft entity edit button');
-        await click(editButton);
-
-        assert.strictEqual(savedCount, 0, 'clicking edit does not save the entity directly');
+        await click('[data-test-payload-open]');
+        assert.deepEqual(edited, [entity], 'the existing item modal opens for the row');
+        assert.strictEqual(savedCount, 0, 'the draft is not saved directly');
+        assert.strictEqual(doneCount, 1, 'the modal closes');
+        assert.strictEqual(this.requests.at(-1).reason, 'entity.edited');
     });
 
-    test('adding and removing entities requests service quote refresh', async function (assert) {
-        const requests = [];
-        const entity = {
-            isNew: true,
-            name: 'Draft box',
-            sku: 'BOX-1',
-            type: 'entity',
-            photo_url: 'https://example.test/box.png',
-        };
-        const order = {
-            imported: false,
-            payload: {
-                entities: A([entity]),
-                waypoints: A([]),
-            },
-        };
-
-        class OrderCreationStub extends Service {
-            requestServiceQuoteRefresh(reason, resource) {
-                requests.push({ reason, resource });
-            }
-        }
-
-        this.owner.register('service:order-creation', OrderCreationStub);
+    test('quick add: name + qty + unit, Enter adds the item (meta like the order entry grid) and never submits', async function (assert) {
+        const order = this.makeOrder();
         this.set('order', order);
+        let submitted = 0;
+        this.set('submit', (event) => {
+            event.preventDefault();
+            submitted++;
+        });
 
+        await render(hbs`<form {{on "submit" this.submit}}><Order::Form::Payload @resource={{this.order}} /></form>`);
+        assert.dom('[data-test-payload-empty]').exists('empty state');
+        assert.dom('[data-test-payload-quick-add]').isDisabled('nothing to add yet');
+
+        await fillIn('[data-test-payload-quick-name]', 'Stretch film 50 cm');
+        await fillIn('[data-test-payload-quick-qty]', '20');
+        await triggerKeyEvent('[data-test-payload-quick-name]', 'keydown', 'Enter');
+
+        assert.strictEqual(submitted, 0, 'Enter does not submit the order form');
+        assert.strictEqual(order.payload.entities.length, 1);
+        const added = order.payload.entities[0];
+        assert.strictEqual(added.name, 'Stretch film 50 cm');
+        assert.strictEqual(added.meta.quantity, 20);
+        assert.strictEqual(added.meta.unit, 'ชิ้น', 'the first common unit by default');
+        assert.dom('[data-test-payload-quick-name]').hasValue('', 'ready for the next item');
+        assert.dom('[data-test-payload-footer]').includesText('1 item');
+        assert.dom('[data-test-payload-footer]').includesText('Total quantity 20');
+        assert.strictEqual(this.requests.at(-1).reason, 'entity.added');
+    });
+
+    test('delete leaves the list for a new item; duplicate inserts a copy below', async function (assert) {
+        const order = this.makeOrder();
+        this.set('order', order);
         await render(hbs`<Order::Form::Payload @resource={{this.order}} />`);
+        await fillIn('[data-test-payload-quick-name]', 'Pallet');
+        await click('[data-test-payload-quick-add]');
 
-        const addButton = findAll('button').find((button) => button.textContent.includes('Add Item'));
-        assert.ok(addButton, 'renders the add item button');
+        await click('[data-test-payload-duplicate]');
+        assert.strictEqual(order.payload.entities.length, 2);
+        assert.strictEqual(order.payload.entities[1].name, 'Pallet');
 
-        await click(addButton);
+        await click(findAll('[data-test-payload-delete]')[1]);
+        assert.strictEqual(order.payload.entities.length, 1);
+        assert.strictEqual(this.requests.at(-1).reason, 'entity.removed');
+    });
 
-        assert.strictEqual(requests.at(-1).reason, 'entity.added');
-        assert.strictEqual(requests.at(-1).resource, order);
+    test('more than 10 items: the first 10 + "Show all (N)"', async function (assert) {
+        const entities = Array.from({ length: 13 }, (_, i) => ({ isNew: true, name: `Item ${i + 1}`, type: 'entity', meta: { quantity: 1, unit: 'ชิ้น' } }));
+        this.set('order', this.makeOrder(entities));
+        this.set('openFull', () => assert.step('open-full'));
 
-        const removeButtons = findAll('button').filter((button) => button.querySelector('[data-icon="times"]'));
-        await click(removeButtons.at(-1));
+        await render(hbs`<Order::Form::Payload @resource={{this.order}} @onOpenFullForm={{this.openFull}} />`);
+        assert.dom('[data-test-payload-row]').exists({ count: 10 });
+        assert.dom('[data-test-payload-show-all]').hasText('Show all (13)');
 
-        assert.strictEqual(requests.at(-1).reason, 'entity.removed');
-        assert.strictEqual(requests.at(-1).resource, order);
+        await click('[data-test-payload-show-all]');
+        assert.dom('[data-test-payload-row]').exists({ count: 13 });
+
+        await click('[data-test-payload-open-full]');
+        assert.verifySteps(['open-full']);
+    });
+
+    test('a narrow container (< 600px) gets the two-line layout', async function (assert) {
+        this.set('order', this.makeOrder([{ isNew: true, name: 'Box', type: 'entity' }]));
+        await render(hbs`<div style="width: 480px"><Order::Form::Payload @resource={{this.order}} /></div>`);
+        assert.dom('[data-test-payload]').hasClass('is-narrow');
+
+        await render(hbs`<div style="width: 760px"><Order::Form::Payload @resource={{this.order}} /></div>`);
+        assert.dom('[data-test-payload]').doesNotHaveClass('is-narrow');
     });
 });

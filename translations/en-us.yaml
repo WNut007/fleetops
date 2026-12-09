@@ -1072,6 +1072,64 @@ issue:
         type: Issue Type
 
 order:
+  payload-list:
+    title: Items
+    summary: "{count, plural, one {# item} other {# items}} · {weight} kg"
+    empty-summary: No items yet
+    add-detailed: Add with details
+    quick-placeholder: Type an item name and press Enter
+    add: Add
+    quantity: Quantity
+    unit: Unit
+    sku: "SKU {sku}"
+    unnamed: (no name)
+    kg: kg
+    edit-item: "Edit {name}"
+    edit: Edit
+    duplicate: Duplicate
+    delete: Delete
+    delete-title: "Delete {name}?"
+    delete-body: This item will be removed from the order.
+    keep: Keep
+    show-all: "Show all ({count})"
+    show-less: Show less
+    open-full: Open in the full order form
+    footer-lines: "{count, plural, one {# item} other {# items}}"
+    footer-quantity: "Total quantity {quantity}"
+    footer-weight: "Total weight {weight} kg"
+    empty-title: No items in this order yet
+    empty-help: "Type a name above and press Enter, or use \"Add with details\" for price, size and photo."
+    types:
+      entity: Item
+      parcel: Parcel
+      package: Package
+      product: Product
+      item: Item
+      sku: SKU
+      document: Document
+      envelope: Envelope
+      box: Box
+      carton: Carton
+      case: Case
+      bundle: Bundle
+      bag: Bag
+      tote: Tote
+      crate: Crate
+      pallet: Pallet
+      container: Container
+      freight: Freight
+      cargo: Cargo
+      equipment: Equipment
+      machinery: Machinery
+      asset: Asset
+      return: Return
+      sample: Sample
+      spare_part: Spare part
+      medical_supply: Medical supply
+      food: Food
+      beverage: Beverage
+      retail_goods: Retail goods
+      passenger: Passenger
     placeholders:
         filter-internal-id: Type or scan internal IDs
     card:
