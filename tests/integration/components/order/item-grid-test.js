@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
 import { render, fillIn, click, triggerKeyEvent, findAll } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import { A } from '@ember/array';
 
 module('Integration | Component | order/item-grid', function (hooks) {
     setupRenderingTest(hooks);
@@ -103,7 +104,11 @@ module('Integration | Component | order/item-grid', function (hooks) {
         assert.dom('[data-test-item-grid-bulk]').includesText('120');
 
         await click('[data-test-item-grid-bulk-delete]');
+        assert.dom('[data-test-item-grid-bulk-confirm]').exists('asks inside the bar');
+        assert.strictEqual(this.order.payload.entities.length, 120, 'nothing deleted before the answer');
+        await click('[data-test-item-grid-bulk-delete-yes]');
         assert.strictEqual(this.order.payload.entities.length, 0);
+        assert.dom('[data-test-item-grid-bulk]').doesNotExist('nothing left selected: the toolbar is back');
 
         await click('[data-test-item-grid-undo]');
         assert.strictEqual(this.order.payload.entities.length, 120);
@@ -134,7 +139,7 @@ module('Integration | Component | order/item-grid', function (hooks) {
         const cell = '[data-test-item-grid-row="1"] [data-ig-field="temperature"]';
         await click(`${cell} .ig-combo-trigger`);
         assert.dom(`${cell} .ig-combo-search`).doesNotExist('short list: no search');
-        assert.dom(`${cell} .ig-swatch`).exists({ count: 3 });
+        assert.dom('[data-test-item-grid-combo-pop] .ig-swatch').exists({ count: 3 });
 
         await triggerKeyEvent(`${cell} .ig-combo`, 'keydown', 'ArrowDown');
         await triggerKeyEvent(`${cell} .ig-combo`, 'keydown', 'Enter');
@@ -157,5 +162,70 @@ module('Integration | Component | order/item-grid', function (hooks) {
         assert.dom('[data-test-item-grid-entry-weight]').hasValue('7.5');
         assert.dom('[data-test-item-grid-entry-quantity]').isFocused();
         assert.strictEqual(this.order.payload.entities.length, 0, 'picking a suggestion does not add the line yet');
+    });
+
+    test('choice lists and suggestions open in the shared top layer, outside the grid scroll frame', async function (assert) {
+        this.addLines(2);
+        await render(hbs`<div style="height:140px;overflow:auto"><Order::ItemGrid @resource={{this.order}} /></div>`);
+
+        const cell = '[data-test-item-grid-row="2"] [data-ig-field="unit"]';
+        await click(`${cell} .ig-combo-trigger`);
+        const pop = document.querySelector('[data-test-item-grid-combo-pop]');
+        assert.ok(pop, 'unit list is open');
+        assert.notOk(pop.closest('[data-test-item-grid]'), 'not inside the grid');
+        assert.notOk(pop.closest('.ig-table-wrap'), 'not inside the scroll frame');
+        assert.strictEqual(getComputedStyle(pop).position, 'fixed');
+        assert.dom(`${cell} .ig-combo-trigger`).hasAttribute('aria-expanded', 'true');
+
+        // search box in the list keeps the combo open; Enter picks and closes
+        assert.dom('[data-test-item-grid-combo-pop] .ig-combo-search').isFocused();
+        await fillIn('[data-test-item-grid-combo-pop] .ig-combo-search', 'กล่อง');
+        await triggerKeyEvent('[data-test-item-grid-combo-pop] .ig-combo-search', 'keydown', 'Enter');
+        assert.strictEqual(this.order.payload.entities.objectAt(1).meta.unit, 'กล่อง');
+        assert.dom('[data-test-item-grid-combo-pop]').doesNotExist('closed after the pick');
+        assert.dom(`${cell} .ig-combo-trigger`).isFocused('focus back on the cell');
+
+        // the same while another cell of the row is being edited
+        await click('[data-test-item-grid-row="2"] [data-test-item-grid-cell="quantity"]');
+        await click(`${cell} .ig-combo-trigger`);
+        assert.notOk(document.querySelector('[data-test-item-grid-combo-pop]').closest('[data-test-item-grid]'), 'edit state: still in the top layer');
+        await triggerKeyEvent('[data-test-item-grid-combo-pop] .ig-combo-search', 'keydown', 'Escape');
+        assert.dom('[data-test-item-grid-combo-pop]').doesNotExist('Escape closes');
+    });
+
+    test('bulk bar: replaces the toolbar row, moves rows to a stop from its menu, keeps the selection, undo', async function (assert) {
+        const entities = A([1, 2, 3, 4].map((i) => this.store.createRecord('entity', { name: `Item ${i}`, meta: { quantity: 1 } })));
+        this.order = { payload: { entities, waypoints: [{ place: { id: 'p-a', name: 'Pickup' } }, { place: { id: 'p-b', name: 'โกดัง ดอนเมือง' } }] } };
+        await render(hbs`<Order::ItemGrid @resource={{this.order}} />`);
+        assert.dom('[data-test-item-grid-search]').exists();
+
+        await click('[data-test-item-grid-check="1"]');
+        await click('[data-test-item-grid-check="3"]', { shiftKey: true });
+        assert.dom('[data-test-item-grid-bulk-count]').includesText('3', 'Shift+click selects the range 1-3');
+        assert.dom('[data-test-item-grid-search]').doesNotExist('the bar takes the toolbar row');
+        assert.true(document.querySelector('[data-test-item-grid-select-page]').indeterminate, 'header checkbox: partial page');
+
+        await click('[data-test-item-grid-bulk-stop] button');
+        const pop = document.querySelector('[data-test-item-grid-combo-pop]');
+        assert.notOk(pop.closest('[data-test-item-grid]'), 'menu in the top layer');
+        const options = [...pop.querySelectorAll('[role="option"]')].map((o) => o.textContent.trim());
+        assert.strictEqual(options.length, 3, 'two stops + no drop-off');
+        await click(pop.querySelectorAll('[role="option"]')[1]);
+        assert.deepEqual(
+            [0, 1, 2, 3].map((i) => entities.objectAt(i).destination_uuid ?? null),
+            ['p-b', 'p-b', 'p-b', null]
+        );
+        assert.dom('[data-test-item-grid-toast-label]').includesText('โกดัง ดอนเมือง');
+        assert.dom('[data-test-item-grid-bulk-count]').includesText('3', 'selection stays');
+
+        await click('[data-test-item-grid-undo]');
+        assert.deepEqual(
+            [0, 1, 2].map((i) => entities.objectAt(i).destination_uuid ?? null),
+            [null, null, null],
+            'undo'
+        );
+
+        await triggerKeyEvent('[data-test-item-grid-check="1"]', 'keydown', 'Escape');
+        assert.dom('[data-test-item-grid-bulk]').doesNotExist('Esc clears the selection');
     });
 });

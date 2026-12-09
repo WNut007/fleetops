@@ -1,7 +1,9 @@
-<div class="ig-combo {{if this.open 'is-open'}} {{if @disabled 'is-disabled'}}" {{on "keydown" this.onKeydown}} {{on "focusout" this.onFocusOut}} ...attributes>
+{{! The list opens in the shared top layer (the dropdown wormhole), fixed to the trigger: no grid scroll frame or
+    maximised section can clip it, and it never adds scroll height to the grid. }}
+<div class="ig-combo {{if this.open 'is-open'}} {{if @disabled 'is-disabled'}}" {{did-insert this.registerRoot}} {{on "keydown" this.onKeydown}} {{on "focusout" this.onFocusOut}} ...attributes>
     <button
         type="button"
-        class="ig-combo-trigger"
+        class={{if @menu "ig-actionbar-btn ig-combo-menu-trigger" "form-input form-input-sm ig-combo-trigger"}}
         aria-haspopup="listbox"
         aria-expanded={{if this.open "true" "false"}}
         aria-controls="{{this.id}}-list"
@@ -9,7 +11,10 @@
         disabled={{@disabled}}
         {{on "click" this.toggle}}
     >
-        {{#if this.selected}}
+        {{#if @menu}}
+            {{#if @icon}}<PhIcon @name={{@icon}} @size="14" />{{/if}}
+            <span>{{@placeholder}}</span>
+        {{else if this.selected}}
             {{#if this.selected.pin}}
                 <span class="ig-pin">{{this.selected.pin}}</span>
             {{/if}}
@@ -23,7 +28,16 @@
         <PhIcon @name="caret-down" @size="12" class="ig-combo-caret" />
     </button>
     {{#if this.open}}
-        <div class="ig-combo-pop">
+        {{#in-element this.layer insertBefore=null}}
+        <div
+            class="ig-combo-pop ig-float"
+            data-test-item-grid-combo-pop
+            {{did-insert this.registerPop}}
+            {{ig-float this.root onLost=this.close}}
+            {{on "keydown" this.onKeydown}}
+            {{on "focusout" this.onFocusOut}}
+            {{on "mousedown" this.keepFocusUnlessInput}}
+        >
             {{#if @searchable}}
                 <input
                     type="text"
@@ -41,7 +55,7 @@
                         <li class="ig-combo-group" role="presentation">{{item.heading}}</li>
                     {{/if}}
                     <li
-                        class="ig-combo-option {{if item.active 'is-active'}} {{if item.selected 'is-selected'}}"
+                        class="ig-combo-option {{if item.active 'is-active'}} {{if item.selected 'is-selected'}} {{if item.option.divider 'has-divider'}} {{if item.option.muted 'is-muted'}}"
                         role="option"
                         aria-selected={{if item.selected "true" "false"}}
                         {{on "mousedown" this.keepFocus}}
@@ -49,6 +63,9 @@
                     >
                         {{#if item.option.pin}}
                             <span class="ig-pin">{{item.option.pin}}</span>
+                        {{/if}}
+                        {{#if item.option.icon}}
+                            <span class="ig-combo-option-icon is-{{item.option.icon}}" aria-hidden="true"></span>
                         {{/if}}
                         {{#if item.option.color}}
                             <span class="ig-swatch" style={{html-safe (concat "background-color:" item.option.color)}}></span>
@@ -69,5 +86,6 @@
                 </button>
             {{/if}}
         </div>
+        {{/in-element}}
     {{/if}}
 </div>

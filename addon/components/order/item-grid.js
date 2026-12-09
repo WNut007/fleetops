@@ -3,7 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { guidFor } from '@ember/object/internals';
-import { later, scheduleOnce } from '@ember/runloop';
+import { later, next, scheduleOnce } from '@ember/runloop';
 import {
     PAGE_SIZES,
     DEFAULT_PAGE_SIZE,
@@ -24,6 +24,8 @@ import {
     UndoStack,
 } from '../../utils/item-grid';
 import { itemSuggestions, matchSuggestions } from '../../utils/order-history';
+import { getOwner } from '@ember/application';
+import { floatLayer } from './item-grid/combo';
 
 const TOAST_MS = 10000;
 const FLASH_MS = 1200;
@@ -59,6 +61,8 @@ export default class OrderItemGridComponent extends Component {
     @tracked undoCount = 0;
     @tracked suggestOpen = false;
     @tracked suggestIndex = -1;
+    @tracked confirmingDelete = false;
+    lastToggled = null; // row key of the last checkbox click (Shift+click selects the range from it)
 
     undoStack = new UndoStack();
     element = null;
@@ -67,6 +71,7 @@ export default class OrderItemGridComponent extends Component {
 
     willDestroy() {
         super.willDestroy(...arguments);
+        document.removeEventListener('pointerdown', this.onDocumentPointer, true);
         clearTimeout(this.#toastTimer);
         clearTimeout(this.#flashTimer);
     }
@@ -191,6 +196,31 @@ export default class OrderItemGridComponent extends Component {
         });
     }
 
+    /** bar menu "เปลี่ยนจุดส่ง": the stops under "ย้ายไปจุดส่ง", then "ไม่ระบุจุดส่ง" */
+    get bulkStopOptions() {
+        const group = this.intl.t('order-entry.grid.move-to-stop');
+        const stops = this.stopOptions.map((option) => ({ ...option, sub: null, group }));
+        return [...stops, { value: null, label: this.intl.t('order-entry.grid.no-stop'), icon: 'x-circle', divider: stops.length > 0, muted: true }];
+    }
+
+    get bulkTemperatureOptions() {
+        const group = this.intl.t('order-entry.grid.set-temperature');
+        return this.temperatureOptions.map((option) => ({ ...option, group }));
+    }
+
+    /** header checkbox: all / some (indeterminate) / none of the page's rows */
+    get pageSelection() {
+        const rows = this.view.rows;
+        const count = rows.filter((row) => this.selected.has(row.key)).length;
+        return count === 0 ? 'none' : count === rows.length ? 'all' : 'some';
+    }
+
+    @action syncPageCheckbox(element) {
+        const state = this.pageSelection;
+        element.indeterminate = state === 'some';
+        element.checked = state === 'all';
+    }
+
     get addStopFooter() {
         return this.args.onAddStop ? { label: this.intl.t('order-entry.grid.add-stop'), onClick: this.args.onAddStop } : null;
     }
@@ -285,11 +315,32 @@ export default class OrderItemGridComponent extends Component {
 
     @action registerElement(element) {
         this.element = element;
+        document.addEventListener('pointerdown', this.onDocumentPointer, true);
+    }
+
+    /** with rows selected, a press on empty space (not a row, a control, the bar, a list or the toast) clears it */
+    @action onDocumentPointer(event) {
+        if (!this.selected.size) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest('tr.ig-row, .ig-actionbar, .ig-float, .ig-toast, button, a, input, select, textarea, label, [role="option"], [role="menu"], .flb--modal')) return;
+        this.clearSelection();
+    }
+
+    suggestAnchor = null;
+
+    @action registerSuggestAnchor(element) {
+        this.suggestAnchor = element;
+    }
+
+    /** the shared top layer the suggestions open in (as the choice cells) */
+    get floatLayer() {
+        return floatLayer(getOwner(this));
     }
 
     @action onEntryFocus() {
-        this.mode = 'newest';
-        this.page = 1;
+        if (this.mode !== 'newest') this.mode = 'newest';
+        if (this.page !== 1) this.page = 1;
     }
 
     /** leaving the grid (collapse, another section, maximise exit) puts rows back in line order */
@@ -310,14 +361,25 @@ export default class OrderItemGridComponent extends Component {
         this.draft = { ...this.draft, [field]: value };
     }
 
+    /* focus can move while the form renders (a re-render moves or focuses an element): the list state changes in
+       the next loop, never inside a render that already read it */
     @action onNameFocus() {
+        next(this, this.#openSuggestions);
+    }
+
+    #openSuggestions() {
+        if (this.isDestroying) return;
         this.onEntryFocus();
         this.suggestOpen = true;
         this.suggestIndex = -1;
     }
 
     @action onNameBlur() {
-        this.suggestOpen = false;
+        next(this, this.#closeSuggestions);
+    }
+
+    #closeSuggestions() {
+        if (!this.isDestroying && this.suggestOpen) this.suggestOpen = false;
     }
 
     @action onNameInput(event) {
@@ -420,9 +482,16 @@ export default class OrderItemGridComponent extends Component {
         this.editing = { key, field };
     }
 
+    /* after render: focusing inside a render would blur the entry row / a choice cell while their state is read */
     @action focusEditor(element) {
-        element.focus();
+        scheduleOnce('afterRender', this, this.#focusNow, element);
+    }
+
+    #focusNow(element) {
+        if (!element.isConnected) return;
+        element.focus({ preventScroll: true });
         element.select?.();
+        element.scrollIntoView?.({ block: 'nearest' });
     }
 
     @action onEditKeydown(key, field, event) {
@@ -545,9 +614,20 @@ export default class OrderItemGridComponent extends Component {
 
     /* ── selection and bulk ─────────────────────────────────────────────── */
 
-    @action toggleRow(key) {
+    /** a row checkbox; Shift+click sets every row between the last clicked one and this one (on the page shown) */
+    @action toggleRow(key, event) {
         const next = new Set(this.selected);
-        next.has(key) ? next.delete(key) : next.add(key);
+        const on = !next.has(key);
+        const keys = this.view.rows.map((row) => row.key);
+        const from = event?.shiftKey && this.lastToggled ? keys.indexOf(this.lastToggled) : -1;
+        const to = keys.indexOf(key);
+        if (from >= 0 && to >= 0) {
+            for (const k of keys.slice(Math.min(from, to), Math.max(from, to) + 1)) on ? next.add(k) : next.delete(k);
+        } else {
+            on ? next.add(key) : next.delete(key);
+        }
+        this.lastToggled = key;
+        this.confirmingDelete = false;
         this.selected = next;
     }
 
@@ -564,7 +644,22 @@ export default class OrderItemGridComponent extends Component {
     }
 
     @action clearSelection() {
-        this.selected = new Set();
+        if (this.selected.size) this.selected = new Set();
+        if (this.confirmingDelete) this.confirmingDelete = false;
+        this.lastToggled = null;
+    }
+
+    /** ลบ asks inside the bar first: "ลบ N รายการ? [ลบ] [ไม่]" */
+    @action askDelete() {
+        this.confirmingDelete = true;
+    }
+
+    @action cancelDelete() {
+        this.confirmingDelete = false;
+    }
+
+    @action focusNo(element) {
+        scheduleOnce('afterRender', this, this.#focusNow, element);
     }
 
     @action bulkSet(field, value) {
@@ -577,11 +672,24 @@ export default class OrderItemGridComponent extends Component {
         const before = new Set(this.edited);
         for (const { entity } of changes) this.#setAttrs(entity, this.#attrsFor(entity, field, value));
         this.edited = new Set([...this.edited, ...changes.map(({ key }) => `${key}:${field}`)]);
-        this.#record(this.intl.t('order-entry.grid.undo-bulk', { count: changes.length }), () => {
+        this.#record(this.#bulkLabel(field, value, changes.length), () => {
             for (const { entity, before: snap } of changes) this.#setAttrs(entity, snap);
             this.edited = before;
         });
         this.#changed(`entity.${field}.changed`);
+    }
+
+    /** "ย้าย 2 รายการไป โกดัง ดอนเมือง 055" / "ไม่ระบุจุดส่ง 2 รายการ" / "ตั้งอุณหภูมิ 2 รายการเป็น แช่เย็น" */
+    #bulkLabel(field, value, count) {
+        if (field === 'destination') {
+            const stop = this.stopOptions.find((option) => option.value === value);
+            return stop ? this.intl.t('order-entry.grid.undo-moved', { count, stop: stop.label }) : this.intl.t('order-entry.grid.undo-unassigned', { count });
+        }
+        if (field === 'temperature') {
+            const temperature = this.temperatureOptions.find((option) => option.value === value);
+            if (temperature) return this.intl.t('order-entry.grid.undo-temperature', { count, label: temperature.label });
+        }
+        return this.intl.t('order-entry.grid.undo-bulk', { count });
     }
 
     @action bulkDuplicate() {
@@ -589,6 +697,7 @@ export default class OrderItemGridComponent extends Component {
     }
 
     @action bulkDelete() {
+        this.confirmingDelete = false;
         this.#deleteKeys([...this.selected]);
     }
 
@@ -610,6 +719,11 @@ export default class OrderItemGridComponent extends Component {
 
     /** Ctrl/⌘+Z undoes the last grid change unless a text box is being typed in (native undo there) */
     @action onGridKeydown(event) {
+        if (event.key === 'Escape' && this.selected.size && !event.defaultPrevented) {
+            event.preventDefault();
+            event.stopPropagation();
+            return this.clearSelection();
+        }
         if (!(event.ctrlKey || event.metaKey) || event.shiftKey || String(event.key).toLowerCase() !== 'z') return;
         const target = event.target;
         const typing = target && ['INPUT', 'TEXTAREA'].includes(target.tagName) && target.value;

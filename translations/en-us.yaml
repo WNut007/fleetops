@@ -10956,8 +10956,8 @@ order-entry:
     create: Create order
     create-help: Ctrl+Enter
     sections-label: Order sections
-    collapse-all: Collapse all
-    expand-all: Expand all
+    collapse-all: Collapse all sections
+    expand-all: Expand all sections
     collapse-hint: Completed sections collapse to a summary line · click a heading to open it
     missing-title: "Missing:"
     edit: Edit
@@ -10970,6 +10970,22 @@ order-entry:
     shortcut-create: create order
     shortcut-draft: save draft
     shortcut-esc: close the maximised section
+    more-actions: More
+    cancel: Cancel
+    place:
+      edit: Edit place
+      clear: Clear place
+    tab-complete: Complete
+    tabs:
+      customer: Customer
+      route: Route
+      items: Items
+      service: Service & charges
+    leave:
+      title: "Close this page?"
+      body: "What you entered has not been saved."
+      discard: Discard
+      stay: Keep editing
     nav:
         customer: Customer
         route: "Route · {count} stops"
@@ -11046,6 +11062,14 @@ order-entry:
         undo-deleted: "{count} items deleted"
         undo-duplicated: "{count} items duplicated"
         undo-bulk: "{count} items changed"
+        move-to-stop: "Move to drop-off"
+        no-stop: "No drop-off"
+        set-temperature: "Set temperature"
+        delete-confirm: "Delete {count} items?"
+        no: "No"
+        undo-moved: "Moved {count} items to {stop}"
+        undo-unassigned: "Cleared the drop-off of {count} items"
+        undo-temperature: "Set {count} items to {label}"
         col:
             item: "Item"
             quantity: "Qty"

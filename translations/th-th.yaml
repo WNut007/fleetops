@@ -10817,7 +10817,7 @@ order-entry:
   title: สร้างออเดอร์
   try-new: ลองแบบใหม่
   beta: แบบใหม่ (ทดลอง)
-  back-to-classic: ใช้แบบเดิม
+  back-to-classic: ใช้ฟอร์มแบบเดิม
   no-order-type: ยังไม่ได้เลือกประเภทงาน
   paste: วางข้อความ / รูป
   paste-later: เร็ว ๆ นี้ — ใช้ AI กรอกจากข้อความหรือรูป
@@ -10828,8 +10828,8 @@ order-entry:
   create: สร้างออเดอร์
   create-help: Ctrl+Enter
   sections-label: ส่วนของออเดอร์
-  collapse-all: ยุบทั้งหมด
-  expand-all: ขยายทั้งหมด
+  collapse-all: ยุบทุกหัวข้อ
+  expand-all: ขยายทุกหัวข้อ
   collapse-hint: หัวข้อที่กรอกครบจะยุบเป็นบรรทัดสรุปให้อัตโนมัติ · คลิกหัวข้อเพื่อเปิด
   missing-title: "ยังขาด:"
   edit: แก้ไข
@@ -10842,6 +10842,22 @@ order-entry:
   shortcut-create: สร้างออเดอร์
   shortcut-draft: บันทึกร่าง
   shortcut-esc: ปิดหน้าต่างที่ขยาย
+  more-actions: เพิ่มเติม
+  cancel: ยกเลิก
+  place:
+    edit: แก้ไขสถานที่
+    clear: ล้างสถานที่
+  tab-complete: กรอกครบแล้ว
+  tabs:
+    customer: ลูกค้า
+    route: เส้นทาง
+    items: สินค้า
+    service: บริการและค่าใช้จ่าย
+  leave:
+    title: "ปิดหน้านี้?"
+    body: "ข้อมูลที่กรอกยังไม่ได้บันทึก"
+    discard: ทิ้ง
+    stay: กรอกต่อ
   nav:
     customer: ลูกค้า
     route: "เส้นทาง · {count} จุด"
@@ -10918,6 +10934,14 @@ order-entry:
     undo-deleted: "ลบ {count} รายการแล้ว"
     undo-duplicated: "ทำซ้ำ {count} รายการแล้ว"
     undo-bulk: "เปลี่ยน {count} รายการแล้ว"
+    move-to-stop: "ย้ายไปจุดส่ง"
+    no-stop: "ไม่ระบุจุดส่ง"
+    set-temperature: "ตั้งอุณหภูมิ"
+    delete-confirm: "ลบ {count} รายการ?"
+    no: "ไม่"
+    undo-moved: "ย้าย {count} รายการไป {stop}"
+    undo-unassigned: "ไม่ระบุจุดส่ง {count} รายการ"
+    undo-temperature: "ตั้งอุณหภูมิ {count} รายการเป็น {label}"
     col:
       item: "สินค้า"
       quantity: "จำนวน"

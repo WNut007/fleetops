@@ -1,5 +1,54 @@
 {{! Item grid (docs/order-entry/cc-order-entry.md §3). Line numbers are the real order; the view order only changes what is on top. }}
 <div class="ig" data-test-item-grid {{did-insert this.registerElement}} {{on "keydown" this.onGridKeydown}} {{on "focusout" this.onGridFocusOut}} ...attributes>
+    {{! bulkbar.png: with rows selected the toolbar row itself becomes the navy action bar (same height, the grid
+        does not move); menus open in the top layer; delete confirms inside the bar }}
+    {{#if this.selectedCount}}
+        <div class="ig-toolbar ig-actionbar" role="toolbar" aria-label={{t "order-entry.grid.bulk-label"}} data-test-item-grid-bulk>
+            <button type="button" class="ig-actionbar-x" aria-label={{t "order-entry.grid.clear-selection"}} {{on "click" this.clearSelection}} data-test-item-grid-bulk-clear>
+                <PhIcon @name="x" @size="14" />
+            </button>
+            <span class="ig-actionbar-count" data-test-item-grid-bulk-count>{{t "order-entry.grid.selected" count=this.selectedCount}}</span>
+            {{#if this.offerSelectAll}}
+                <button type="button" class="ig-actionbar-link" {{on "click" this.selectAll}} data-test-item-grid-select-all>{{t "order-entry.grid.select-all" count=this.filteredRows.length}}</button>
+            {{/if}}
+            <span class="ig-actionbar-sep" aria-hidden="true"></span>
+            {{#if this.confirmingDelete}}
+                <span class="ig-actionbar-confirm" role="alert" data-test-item-grid-bulk-confirm>{{t "order-entry.grid.delete-confirm" count=this.selectedCount}}</span>
+                <button type="button" class="ig-actionbar-btn is-danger-solid" {{on "click" this.bulkDelete}} data-test-item-grid-bulk-delete-yes>{{t "order-entry.grid.delete"}}</button>
+                <button type="button" class="ig-actionbar-btn" {{on "click" this.cancelDelete}} data-test-item-grid-bulk-delete-no {{did-insert this.focusNo}}>{{t "order-entry.grid.no"}}</button>
+            {{else}}
+                <Order::ItemGrid::Combo
+                    @label={{t "order-entry.grid.change-stop"}}
+                    @placeholder={{t "order-entry.grid.change-stop"}}
+                    @icon="map-pin"
+                    @menu={{true}}
+                    @options={{this.bulkStopOptions}}
+                    @onSelect={{fn this.bulkSet "destination"}}
+                    @emptyText={{t "order-entry.grid.no-stops"}}
+                    @footer={{this.addStopFooter}}
+                    class="ig-actionbar-menu"
+                    data-test-item-grid-bulk-stop
+                />
+                <Order::ItemGrid::Combo
+                    @label={{t "order-entry.grid.change-temperature"}}
+                    @placeholder={{t "order-entry.grid.change-temperature"}}
+                    @icon="thermometer-simple"
+                    @menu={{true}}
+                    @options={{this.bulkTemperatureOptions}}
+                    @onSelect={{fn this.bulkSet "temperature"}}
+                    class="ig-actionbar-menu"
+                    data-test-item-grid-bulk-temperature
+                />
+                <button type="button" class="ig-actionbar-btn" {{on "click" this.bulkDuplicate}} data-test-item-grid-bulk-duplicate><PhIcon @name="copy" @size="14" />{{t
+                        "order-entry.grid.duplicate"
+                    }}</button>
+                <button type="button" class="ig-actionbar-btn is-danger" {{on "click" this.askDelete}} data-test-item-grid-bulk-delete><PhIcon @name="trash" @size="14" />{{t
+                        "order-entry.grid.delete"
+                    }}</button>
+            {{/if}}
+            <span class="ig-actionbar-hint"><span class="oe-kbd">Esc</span>{{t "order-entry.grid.clear-selection"}}</span>
+        </div>
+    {{else}}
     <div class="ig-toolbar">
         <div class="ig-toolbar-left">
             <input
@@ -23,35 +72,8 @@
                 <span class="ig-edited-count" data-test-item-grid-edited><span class="ig-dot"></span>{{t "order-entry.grid.edited" count=this.editedCount}}</span>
             {{/if}}
         </div>
-        <Button @icon="plus" @type="primary" @size="sm" @text={{t "order-entry.grid.add-item"}} @onClick={{this.addFromDraft}} data-test-item-grid-add />
+        <Button @icon="plus-bold" @type="default" @size="sm" @text={{t "order-entry.grid.add-item"}} @onClick={{this.addFromDraft}} data-test-item-grid-add />
     </div>
-
-    {{#if this.selectedCount}}
-        <div class="ig-bulk" role="region" aria-label={{t "order-entry.grid.bulk-label"}} data-test-item-grid-bulk>
-            <span class="ig-bulk-count">{{t "order-entry.grid.selected" count=this.selectedCount}}</span>
-            {{#if this.offerSelectAll}}
-                <button type="button" class="oe-link" {{on "click" this.selectAll}} data-test-item-grid-select-all>{{t "order-entry.grid.select-all" count=this.filteredRows.length}}</button>
-            {{/if}}
-            <Order::ItemGrid::Combo
-                @label={{t "order-entry.grid.change-stop"}}
-                @placeholder={{t "order-entry.grid.change-stop"}}
-                @options={{this.stopOptions}}
-                @onSelect={{fn this.bulkSet "destination"}}
-                @emptyText={{t "order-entry.grid.no-stops"}}
-                @footer={{this.addStopFooter}}
-                class="ig-bulk-combo"
-            />
-            <Order::ItemGrid::Combo
-                @label={{t "order-entry.grid.change-temperature"}}
-                @placeholder={{t "order-entry.grid.change-temperature"}}
-                @options={{this.temperatureOptions}}
-                @onSelect={{fn this.bulkSet "temperature"}}
-                class="ig-bulk-combo"
-            />
-            <button type="button" class="ig-bulk-btn" {{on "click" this.bulkDuplicate}}>{{t "order-entry.grid.duplicate"}}</button>
-            <button type="button" class="ig-bulk-btn is-danger" {{on "click" this.bulkDelete}} data-test-item-grid-bulk-delete>{{t "order-entry.grid.delete"}}</button>
-            <button type="button" class="ig-bulk-btn" {{on "click" this.clearSelection}}>{{t "order-entry.grid.clear-selection"}}</button>
-        </div>
     {{/if}}
 
     <div class="ig-table-wrap">
@@ -59,7 +81,15 @@
             <thead>
                 <tr>
                     <th class="ig-col-check">
-                        <input type="checkbox" aria-label={{t "order-entry.grid.select-page"}} checked={{this.allOnPageSelected}} {{on "change" this.togglePage}} />
+                        <input
+                            type="checkbox"
+                            aria-label={{t "order-entry.grid.select-page"}}
+                            checked={{this.allOnPageSelected}}
+                            {{did-insert this.syncPageCheckbox}}
+                            {{did-update this.syncPageCheckbox this.pageSelection}}
+                            {{on "change" this.togglePage}}
+                            data-test-item-grid-select-page
+                        />
                     </th>
                     <th class="ig-col-line">
                         <button type="button" class="ig-sort" title={{t "order-entry.grid.sort-line"}} {{on "click" this.toggleLineSort}} data-test-item-grid-sort>#
@@ -80,7 +110,7 @@
                     <td class="ig-col-check"><PhIcon @name="plus" @size="13" class="ig-entry-icon" /></td>
                     <td class="ig-col-line ig-muted">{{t "order-entry.grid.new"}}</td>
                     <td>
-                        <div class="ig-suggest-wrap">
+                        <div class="ig-suggest-wrap" {{did-insert this.registerSuggestAnchor}}>
                             <input
                                 type="text"
                                 class="form-input form-input-sm w-full"
@@ -97,7 +127,15 @@
                                 data-test-item-grid-entry-name
                             />
                             {{#if this.suggestions.length}}
-                                <ul class="ig-combo-pop ig-suggest" role="listbox" aria-label={{t "order-entry.grid.suggestions"}} data-test-item-grid-suggestions>
+                                {{! top layer, like the choice cells: the grid's scroll frame never clips it }}
+                                {{#in-element this.floatLayer insertBefore=null}}
+                                <ul
+                                    class="ig-combo-pop ig-suggest ig-float"
+                                    role="listbox"
+                                    aria-label={{t "order-entry.grid.suggestions"}}
+                                    data-test-item-grid-suggestions
+                                    {{ig-float this.suggestAnchor onLost=this.onNameBlur}}
+                                >
                                     <li class="ig-combo-group" role="presentation">{{t "order-entry.grid.suggestions"}}</li>
                                     {{#each this.suggestions as |item|}}
                                         <li
@@ -116,6 +154,7 @@
                                         </li>
                                     {{/each}}
                                 </ul>
+                                {{/in-element}}
                             {{/if}}
                         </div>
                     </td>
@@ -158,7 +197,7 @@
                             data-test-item-grid-entry-weight
                         />
                     </td>
-                    <td class="ig-col-num ig-muted">–</td>
+                    <td class="ig-col-num"><span class="ig-dash">–</span></td>
                     <td class="ig-col-stop">
                         <Order::ItemGrid::Combo
                             @label={{t "order-entry.grid.col.stop"}}
@@ -186,9 +225,9 @@
             </thead>
             <tbody>
                 {{#each this.view.rows key="key" as |row|}}
-                    <tr class="ig-row {{if row.selected 'is-selected'}} {{if row.flash 'is-new'}}" data-ig-row={{row.key}} data-test-item-grid-row={{row.line}}>
+                    <tr class="ig-row {{if row.selected 'is-selected'}} {{if row.flash 'is-new'}} {{if row.editingField 'is-editing'}}" data-ig-row={{row.key}} data-test-item-grid-row={{row.line}}>
                         <td class="ig-col-check">
-                            <input type="checkbox" aria-label={{t "order-entry.grid.select-row" line=row.line}} checked={{row.selected}} {{on "change" (fn this.toggleRow row.key)}} />
+                            <input type="checkbox" aria-label={{t "order-entry.grid.select-row" line=row.line}} checked={{row.selected}} {{on "click" (fn this.toggleRow row.key)}} data-test-item-grid-check={{row.line}} />
                         </td>
                         <td class="ig-col-line">{{row.line}}</td>
                         <td class="ig-cell {{if row.editedName 'is-edited'}}" data-ig-field="name">
@@ -256,12 +295,12 @@
                                 />
                             {{else}}
                                 <button type="button" class="ig-cell-btn is-num" {{on "click" (fn this.startEdit row.key "unit_weight")}} data-test-item-grid-cell="unit_weight">
-                                    {{if row.unitWeight (format-number row.unitWeight) "–"}}
+                                    {{#if row.unitWeight}}{{format-number row.unitWeight}}{{else}}<span class="ig-dash">–</span>{{/if}}
                                     <PhIcon @name="pencil-simple" @size="12" class="ig-pencil" />
                                 </button>
                             {{/if}}
                         </td>
-                        <td class="ig-col-num ig-strong" data-test-item-grid-weight>{{if row.weight (format-number row.weight) "–"}}</td>
+                        <td class="ig-col-num {{if row.weight 'ig-strong'}}" data-test-item-grid-weight>{{#if row.weight}}{{format-number row.weight}}{{else}}<span class="ig-dash">–</span>{{/if}}</td>
                         <td class="ig-cell ig-col-stop {{if row.editedDestination 'is-edited'}}" data-ig-field="destination">
                             <Order::ItemGrid::Combo
                                 @label={{t "order-entry.grid.col.stop"}}
@@ -344,7 +383,8 @@
 
     {{#if this.toast}}
         <div class="ig-toast" role="status" data-test-item-grid-toast>
-            <span>{{this.toast.label}}</span>
+            <PhIcon @name="check-circle" @size="16" class="ig-toast-icon" />
+            <span data-test-item-grid-toast-label>{{this.toast.label}}</span>
             <button type="button" class="ig-toast-undo" {{on "click" this.undo}} data-test-item-grid-undo>{{t "order-entry.grid.undo"}}</button>
             <span class="oe-kbd">Ctrl+Z</span>
             <button type="button" class="oe-icon-btn" aria-label={{t "order-entry.grid.close"}} {{on "click" this.closeToast}}><PhIcon @name="x" @size="13" /></button>
