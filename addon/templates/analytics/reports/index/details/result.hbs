@@ -1,1 +1,2 @@
-<Report::Data @resource={{@model}} />
+{{! Saved builder reports run under the report centre rules: a date range instead of a row limit, server paging, totals, and the same export menu. }}
+<ReportCentre::Report @source={{hash type="saved" key=@model.public_id}} @title={{@model.title}} @key={{@model.public_id}} />

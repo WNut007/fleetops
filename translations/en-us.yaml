@@ -11195,3 +11195,73 @@ order-entry:
             use-place: "Use \"{name}\""
             window: "Use {from}–{to}"
             set: "Use {value}"
+report-centre:
+  menu: Report centre
+  soon: Coming soon
+  catalogue:
+    search: Search reports
+    no-match: No reports match your search
+    mine: Mine
+    saved: "Saved reports ({count, number})"
+    create: Build your own report
+  saved:
+    untitled: Saved report
+  actions:
+    copy: Copy to edit
+    save-filters: Save filters
+    show: Show
+    clear: Clear filters
+    retry: Try again
+    close: Close
+    cancel: Cancel
+    save: Save
+  copy:
+    done: Report copied. Continue editing it in the report builder
+  preset:
+    name: Filter name
+    placeholder: e.g. Customer A this month
+    name-required: Give the filters a name
+    saved: Filters saved
+    apply: Saved filters
+  range:
+    label: Date range
+    from: From
+    to: To
+    today: Today
+    yesterday: Yesterday
+    last_7_days: 7 days
+    this_month: This month
+    last_month: Last month
+    custom: Custom
+  filters:
+    all: All
+  group:
+    label: Group by
+    none: No grouping
+  errors:
+    range: Choose a valid date range
+  results:
+    summary: "{total} rows · showing {from}–{to} · {range}"
+    loading: Loading…
+    per-page: Rows per page
+    rows: "{count, number} rows"
+    subtotal: "Total {group}"
+    total: "Total {count, number} rows"
+    empty: No data for the selected date range and filters
+  columns:
+    button: Choose columns
+  export:
+    button: Export
+    all-rows: "Export every row ({count} rows)"
+    excel: Excel (.xlsx)
+    excel-hint: Formatted
+    pdf: PDF
+    pdf-hint: A4 landscape
+    pdf-too-large: "Up to {max} rows"
+    csv: CSV
+    csv-hint: UTF-8
+    email: Scheduled email…
+    preparing: "Preparing the file… ({rows} rows). You will be notified in the bell when it is ready"
+    ready: "{name} is ready (link valid for 7 days)"
+    download: Download
+    failed: Export failed. Please try again

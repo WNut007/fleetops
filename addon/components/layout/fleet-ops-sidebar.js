@@ -194,7 +194,7 @@ export default class LayoutFleetOpsSidebarComponent extends Component {
     get analyticsItems() {
         return this.withRegistryItems('analytics', [
             this.createHubItem('Dashboard', 'chart-line', 'analytics.index', 'fleet-ops view analytics', 'fleet-ops see analytics', ['dashboard', 'fleetops dashboard', 'metrics']),
-            this.createItem('menu.reports', 'file-import', 'analytics.reports', 'iam list report', 'iam see report'),
+            this.createItem('menu.reports', 'file-import', 'analytics.report-centre', 'iam list report', 'iam see report', ['report centre', 'standard reports', 'export']),
         ]);
     }
 

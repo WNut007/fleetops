@@ -1,0 +1,38 @@
+<DropdownButton
+    @text={{t "report-centre.export.button"}}
+    @icon="download"
+    @type="primary"
+    @isLoading={{if @busyFormat true false}}
+    @disabled={{not @ready}}
+    @horizontalPosition="auto-right"
+    @renderInPlace={{true}}
+    @buttonClass="report-export-button"
+    @contentClass="report-export-dropdown"
+    data-test-report-export
+    as |dd|
+>
+    <div class="next-dd-menu report-export-menu" role="menu">
+        <div class="report-export-heading">{{t "report-centre.export.all-rows" count=(format-number @total)}}</div>
+        {{#each this.formats as |format|}}
+            <button
+                type="button"
+                class="next-dd-item report-export-item"
+                role="menuitem"
+                disabled={{format.disabled}}
+                title={{format.reason}}
+                {{on "click" (fn this.choose format.key dd)}}
+                data-test-report-export-format={{format.key}}
+            >
+                <FaIcon @icon={{format.icon}} @prefix="far" class="report-export-icon" />
+                <span class="report-export-label">{{format.label}}</span>
+                <span class="report-export-hint">{{format.hint}}</span>
+            </button>
+        {{/each}}
+        <div class="next-dd-menu-separator report-export-separator"></div>
+        <button type="button" class="next-dd-item report-export-item" role="menuitem" disabled aria-disabled="true" data-test-report-export-email>
+            <FaIcon @icon="envelope" @prefix="far" class="report-export-icon" />
+            <span class="report-export-label">{{t "report-centre.export.email"}}</span>
+            <span class="report-centre-soon">{{t "report-centre.soon"}}</span>
+        </button>
+    </div>
+</DropdownButton>

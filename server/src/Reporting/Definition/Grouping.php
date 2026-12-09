@@ -45,6 +45,7 @@ class Grouping
 
     public function toArray(?string $locale = null): array
     {
-        return ['key' => $this->key, 'label' => ReportText::get($this->labelKey, [], $locale)];
+        // `column`: the column the groups repeat (hidden on screen while grouped); time groupings repeat `date`.
+        return ['key' => $this->key, 'label' => ReportText::get($this->labelKey, [], $locale), 'column' => $this->column ?? ($this->key === self::DATE ? 'date' : null)];
     }
 }
