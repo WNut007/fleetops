@@ -198,3 +198,11 @@ test('every standard report can be copied into the builder with an unlimited que
             ->and(\Fleetbase\FleetOps\Reporting\Saved\SavedReportQuery::DATE_COLUMNS)->toContain($config['date_column']);
     }
 });
+
+test('expired export files are pruned daily', function () {
+    $provider = reportCentreSource('Providers/FleetOpsServiceProvider.php');
+
+    expect(class_exists(\Fleetbase\FleetOps\Console\Commands\PruneReportExports::class))->toBeTrue()
+        ->and($provider)->toContain('\Fleetbase\FleetOps\Console\Commands\PruneReportExports::class')
+        ->and($provider)->toContain("\$schedule->command('fleetops:prune-report-exports')->daily()");
+});
