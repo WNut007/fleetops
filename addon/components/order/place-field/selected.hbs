@@ -1,0 +1,6 @@
+{{! the picked place in the trigger: pin, name, then the address, one line, cut with …; the whole text on hover }}
+<span class="sc-place-selected" title={{this.full}}>
+    <PhIcon @name="map-pin" @size="15" class="sc-place-pin" />
+    <span class="sc-place-name">{{this.name}}</span>
+    {{#if this.address}}<span class="sc-place-address">{{this.address}}</span>{{/if}}
+</span>

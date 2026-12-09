@@ -1,23 +1,71 @@
 {{! Single order page (docs/order-entry/cc-order-entry.md week 1, neworder2.png / neworder3.png / maximize.png). }}
 <div class="oe-page {{if this.maximised 'has-maximised'}}" data-test-order-entry>
-    {{! ── page toolbar card: title + order type, actions, primary create (always visible) ── }}
-    <div class="oe-toolbar sc-card" data-test-order-entry-toolbar>
-        <div class="oe-toolbar-title">
+    {{! ── header card (oebar.png): at the top two rows (title + actions / numbered tabs + summary); scrolled, one
+        sticky 56px row. Sections land below it (scroll-margin-top), so it never covers a card header. ── }}
+    <div class="oe-head sc-card {{if this.condensed 'is-condensed'}}" data-test-order-entry-toolbar {{did-insert this.registerHead}}>
+        <div class="oe-head-title">
             <h1>{{t "order-entry.title"}}</h1>
-            <span class="oe-toolbar-sub">{{or this.order.order_config.name (t "order-entry.no-order-type")}}</span>
-            <span class="oe-beta-tag">{{t "order-entry.beta"}}</span>
+            <span class="oe-head-hint">{{or this.order.order_config.name (t "order-entry.no-order-type")}}</span>
         </div>
-        <div class="oe-toolbar-actions">
-            <Button @text={{t "order-entry.back-to-classic"}} @type="default" @size="sm" @onClick={{transition-to "operations.orders.index.new"}} data-test-order-entry-classic />
-            <Button @text={{t "order-entry.paste"}} @type="default" @size="sm" @disabled={{true}} @helpText={{t "order-entry.paste-later"}} data-test-order-entry-paste />
+        <nav class="oe-tabs" aria-label={{t "order-entry.sections-label"}} data-test-order-entry-nav>
+            {{#each this.sections as |section|}}
+                <button
+                    type="button"
+                    class="oe-tab {{if (eq this.activeSection section.key) 'is-active'}} {{if section.complete 'is-complete'}}"
+                    aria-current={{if (eq this.activeSection section.key) "true"}}
+                    data-test-order-entry-nav-item={{section.key}}
+                    {{on "click" (fn this.jumpTo section.key)}}
+                >
+                    {{#if section.complete}}
+                        <span class="oe-tab-num is-done" aria-label={{t "order-entry.tab-complete"}}><PhIcon @name="check-bold" @size="11" /></span>
+                    {{else}}
+                        <span class="oe-tab-num">{{section.number}}</span>
+                    {{/if}}
+                    <span class="oe-tab-name">{{section.tabName}}</span>
+                    {{#if section.tabCount}}
+                        <span class="oe-tab-count">· {{section.tabCount}}</span>
+                    {{/if}}
+                </button>
+            {{/each}}
+        </nav>
+        <div class="oe-head-summary" data-test-order-entry-summary>{{this.summary}}</div>
+        <div class="oe-head-actions">
             <Button
+                @icon="upload"
                 @text={{t "order-entry.import-excel"}}
-                @type="default"
+                @type="link"
                 @size="sm"
                 @permission="fleet-ops import order"
-                @onClick={{transition-to "operations.order-import"}}
+                @onClick={{this.goImport}}
                 data-test-order-entry-import
             />
+            <DropdownButton
+                @icon="ellipsis-h"
+                @type="default"
+                @size="sm"
+                @buttonClass="oe-more-btn"
+                @contentClass="dropdown-menu"
+                @horizontalPosition="right"
+                @helpText={{t "order-entry.more-actions"}}
+                data-test-order-entry-more
+                as |dd|
+            >
+                <div class="next-dd-menu mx-0 mt-1 oe-more-menu" role="menu">
+                    <a href="javascript:;" class="next-dd-item" role="menuitem" {{on "click" (dropdown-fn dd this.collapseAll)}} data-test-order-entry-collapse-all>
+                        <PhIcon @name="arrows-in-simple" @size="15" />
+                        {{t "order-entry.collapse-all"}}
+                    </a>
+                    <a href="javascript:;" class="next-dd-item" role="menuitem" {{on "click" (dropdown-fn dd this.expandAll)}} data-test-order-entry-expand-all>
+                        <PhIcon @name="arrows-out-simple" @size="15" />
+                        {{t "order-entry.expand-all"}}
+                    </a>
+                    <div class="next-dd-menu-seperator"></div>
+                    <a href="javascript:;" class="next-dd-item" role="menuitem" {{on "click" (dropdown-fn dd this.goClassic)}} data-test-order-entry-classic>
+                        <PhIcon @name="arrows-in" @size="15" />
+                        {{t "order-entry.switch-to-quick"}}
+                    </a>
+                </div>
+            </DropdownButton>
             <Button @text={{t "order-entry.keep-draft"}} @type="default" @size="sm" @onClick={{this.keepDraft}} @helpText={{t "order-entry.keep-draft-help"}} data-test-order-entry-draft />
             <Button
                 @icon="check"
@@ -32,37 +80,23 @@
         </div>
     </div>
 
-    {{! ── sticky section nav + live summary ── }}
-    <nav class="oe-nav sc-card" aria-label={{t "order-entry.sections-label"}} data-test-order-entry-nav>
-        <div class="oe-nav-items">
-            {{#each this.sections as |section|}}
-                <button
-                    type="button"
-                    class="oe-nav-item {{if (eq this.activeSection section.key) 'is-active'}} {{if section.complete 'is-complete'}}"
-                    data-test-order-entry-nav-item={{section.key}}
-                    {{on "click" (fn this.jumpTo section.key)}}
-                >
-                    <span>{{section.navLabel}}</span>
-                    {{#if section.complete}}
-                        <PhIcon @name="check" @size="13" class="oe-nav-check" />
-                    {{/if}}
-                </button>
-            {{/each}}
+    {{! §G: closing with unsaved input asks in the page (no browser dialog); กรอกต่อ has the focus, Esc = กรอกต่อ }}
+    {{#if this.confirmingLeave}}
+        <div class="oe-leave-backdrop" role="presentation" {{on "click" this.stayOnPage}}></div>
+        <div class="oe-leave" role="alertdialog" aria-modal="true" aria-labelledby="oe-leave-title" aria-describedby="oe-leave-body" data-test-order-entry-leave>
+            <div class="oe-leave-text">
+                <strong id="oe-leave-title">{{t "order-entry.leave.title"}}</strong>
+                <span id="oe-leave-body">{{t "order-entry.leave.body"}}</span>
+            </div>
+            <div class="oe-leave-actions">
+                <Button @text={{t "order-entry.keep-draft"}} @type="default" @size="sm" @onClick={{this.leaveKeepingDraft}} data-test-order-entry-leave-draft />
+                <Button @text={{t "order-entry.leave.discard"}} @type="danger" @size="sm" @onClick={{this.leaveDiscarding}} data-test-order-entry-leave-discard />
+                <button type="button" class="btn btn-primary btn-sm oe-leave-stay" {{did-insert this.focusStay}} {{on "click" this.stayOnPage}} data-test-order-entry-leave-stay>{{t
+                        "order-entry.leave.stay"
+                    }}</button>
+            </div>
         </div>
-        <div class="oe-nav-summary" data-test-order-entry-summary>{{this.summary}}</div>
-    </nav>
-
-    <div class="oe-collapse-bar">
-        <button type="button" class="oe-link" {{on "click" this.collapseAll}} data-test-order-entry-collapse-all>
-            <PhIcon @name="arrows-in" @size="13" />
-            {{t "order-entry.collapse-all"}}
-        </button>
-        <button type="button" class="oe-link" {{on "click" this.expandAll}} data-test-order-entry-expand-all>
-            <PhIcon @name="arrows-out" @size="13" />
-            {{t "order-entry.expand-all"}}
-        </button>
-        <span class="oe-collapse-hint">{{t "order-entry.collapse-hint"}}</span>
-    </div>
+    {{/if}}
 
     {{#if (and this.showMissing this.missing.length)}}
         <div class="oe-missing" role="alert" data-test-order-entry-missing>

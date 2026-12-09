@@ -10946,6 +10946,7 @@ order-entry:
     try-new: Try the new page
     beta: New (preview)
     back-to-classic: Use the classic form
+    switch-to-quick: Switch to the quick form
     no-order-type: No order type yet
     paste: Paste text / image
     paste-later: Coming soon — AI fill from text or an image

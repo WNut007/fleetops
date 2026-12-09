@@ -23,9 +23,10 @@
                     />
                 {{/if}}
                 <Button
-                    @icon="map-marked-alt"
+                    @icon="plus-bold"
+                    @type="default"
                     @text={{t "order.fields.add-waypoint"}}
-                    @size="xs"
+                    @size="sm"
                     @onClick={{fn this.addWaypoint (hash)}}
                     @helpText={{t "order.fields.add-waypoint-help-text"}}
                     @permission={{cannot-write @resource}}
@@ -150,35 +151,17 @@
     {{else}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs dark:text-gray-100">
             <InputGroup @name={{t "order.fields.pickup"}} @required={{true}}>
-                <div class="flex items-center justify-end">
-                    <div class="flex-row space-x-1 pr-0.5">
-                        {{#if @resource.payload.pickup}}
-                            <a href="javascript:;" data-test-edit-place="pickup" {{on "click" (fn this.editPlace @resource.payload.pickup)}}>
-                                <FaIcon @icon="edit" />
-                            </a>
-                            <a href="javascript:;" {{on "click" (fn this.setPayloadPlace "pickup" null)}}>
-                                <FaIcon @icon="trash" />
-                            </a>
-                        {{/if}}
-                    </div>
-                </div>
-
-                <ModelSelect
-                    @modelName="place"
-                    @selectedItemComponent={{component "select-option/place" compact=true}}
-                    @selectedModel={{@resource.payload.pickup}}
+                <Order::PlaceField
+                    @kind="pickup"
+                    @place={{@resource.payload.pickup}}
                     @placeholder={{t "order.fields.select-pickup"}}
-                    @triggerClass="form-select form-input"
-                    @infiniteScroll={{false}}
-                    @customSearchEndpoint="places/search"
                     @query={{hash geo=true latitude=this.location.latitude longitude=this.location.longitude}}
-                    @renderInPlace={{true}}
                     @onChange={{fn this.setPayloadPlace "pickup"}}
+                    @onEdit={{this.editPlace}}
+                    @onClear={{fn this.setPayloadPlace "pickup"}}
+                    @editDisabled={{false}}
                     @permission={{cannot-write @resource}}
-                    as |place|
-                >
-                    <SelectOption::Place @option={{place}} />
-                </ModelSelect>
+                />
 
                 {{#if (and @resource.facilitator.isIntegratedVendor (is-not-facilitator-supported-place @resource.facilitator @resource.payload.pickup))}}
                     <InfoBlock class="my-2 px-4 py-1.5 danger" @blockClass="flex flex-row items-center" @text={{concat @resource.facilitator.name (t "order.fields.infoblock-text")}} />
@@ -193,35 +176,17 @@
             </InputGroup>
 
             <InputGroup @name={{t "order.fields.dropoff"}} @required={{true}}>
-                <div class="flex items-center justify-end">
-                    <div class="flex-row space-x-2 pr-0.5">
-                        {{#if @resource.payload.dropoff}}
-                            <a href="javascript:;" {{on "click" (fn this.editPlace @resource.payload.dropoff)}} disaled={{cannot "fleet-ops update place"}}>
-                                <FaIcon @icon="edit" />
-                            </a>
-                            <a href="javascript:;" {{on "click" (fn this.setPayloadPlace "dropoff" null)}}>
-                                <FaIcon @icon="trash" />
-                            </a>
-                        {{/if}}
-                    </div>
-                </div>
-
-                <ModelSelect
-                    @modelName="place"
-                    @selectedItemComponent={{component "select-option/place" compact=true}}
-                    @selectedModel={{@resource.payload.dropoff}}
+                <Order::PlaceField
+                    @kind="dropoff"
+                    @place={{@resource.payload.dropoff}}
                     @placeholder={{t "order.fields.select-dropoff"}}
-                    @triggerClass="form-select form-input"
-                    @infiniteScroll={{false}}
-                    @customSearchEndpoint="places/search"
                     @query={{hash geo=true latitude=this.location.latitude longitude=this.location.longitude}}
-                    @renderInPlace={{true}}
                     @onChange={{fn this.setPayloadPlace "dropoff"}}
+                    @onEdit={{this.editPlace}}
+                    @onClear={{fn this.setPayloadPlace "dropoff"}}
+                    @editDisabled={{cannot "fleet-ops update place"}}
                     @permission={{cannot-write @resource}}
-                    as |place|
-                >
-                    <SelectOption::Place @option={{place}} />
-                </ModelSelect>
+                />
 
                 {{#if (and @resource.facilitator.isIntegratedVendor (is-not-facilitator-supported-place @resource.facilitator @resource.payload.dropoff))}}
                     <InfoBlock class="my-2 px-4 py-1.5 danger" @blockClass="flex flex-row items-center" @text={{concat @resource.facilitator.name (t "order.fields.infoblock-text")}} />
@@ -235,31 +200,18 @@
                 {{/if}}
             </InputGroup>
 
-            <InputGroup>
-                <div class="flex items-center justify-between">
-                    <label>{{t "order.fields.return"}}</label>
-
-                    {{#if @resource.payload.return}}
-                        <a href="javascript:;" {{on "click" (fn this.editPlace @resource.payload.return)}}>{{t "order.fields.edit-address"}}</a>
-                    {{/if}}
-                </div>
-
-                <ModelSelect
-                    @modelName="place"
-                    @selectedItemComponent={{component "select-option/place" compact=true}}
-                    @selectedModel={{@resource.payload.return}}
+            <InputGroup @name={{t "order.fields.return"}}>
+                <Order::PlaceField
+                    @kind="return"
+                    @place={{@resource.payload.return}}
                     @placeholder={{t "order.fields.select-return"}}
-                    @triggerClass="form-select form-input"
-                    @infiniteScroll={{false}}
-                    @customSearchEndpoint="places/search"
                     @query={{hash geo=true latitude=this.location.latitude longitude=this.location.longitude}}
-                    @renderInPlace={{true}}
                     @onChange={{fn this.setPayloadPlace "return"}}
+                    @onEdit={{this.editPlace}}
+                    @onClear={{fn this.setPayloadPlace "return"}}
+                    @editDisabled={{false}}
                     @permission={{cannot-write @resource}}
-                    as |place|
-                >
-                    <SelectOption::Place @option={{place}} />
-                </ModelSelect>
+                />
 
                 {{#if (and @resource.facilitator.isIntegratedVendor (is-not-facilitator-supported-place @resource.facilitator @resource.payload.return))}}
                     <InfoBlock class="my-2 px-4 py-1.5 danger" @blockClass="flex flex-row items-center" @text={{concat @resource.facilitator.name (t "order.fields.infoblock-text")}} />

@@ -19693,20 +19693,23 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
 
 /* ── Order entry, single order page (docs/order-entry/cc-order-entry.md week 1; neworder2/3.png, maximize.png) ──── */
 .oe-page {
-    /* oe_full.png: content at most 1600px wide, centred, 40px side margins (24px under 1440px) */
-    --oe-side: max(40px, calc((100% - 1600px) / 2));
-    --oe-bar-h: 64px;
+    /* oe_full.png: content at most 1600px wide, centred, 40px side margins (24px under 1440px). The controller
+       sets --oe-side in px from the page width, so the full-width condensed header steps out to the edges exactly */
+    --oe-side: 40px;
+    --oe-head-h: 56px;
     display: flex;
     flex-direction: column;
     gap: var(--sc-card-gap, 12px);
     height: 100%;
     overflow-y: auto;
-    padding: 0 var(--oe-side) 24px;
-    scroll-padding-top: calc(var(--oe-bar-h) + 8px);
+    padding: 0 max(40px, calc((100% - 1600px) / 2)) 24px;
+    scroll-padding-top: calc(var(--oe-head-h) + 8px);
 }
 @media (max-width: 1439px) {
     .oe-page {
         --oe-side: 24px;
+        padding-left: 24px;
+        padding-right: 24px;
     }
 }
 .oe-page .sc-card {
@@ -19716,89 +19719,178 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
 }
 /* a section jumped to from a tab lands just below the sticky bar */
 .oe-page .oe-section {
-    scroll-margin-top: calc(var(--oe-bar-h) + 8px);
+    scroll-margin-top: calc(var(--oe-head-h) + 8px);
 }
 
-/* the one sticky bar: title, tabs, summary, actions (on the page background, never over a card header) */
-.oe-bar {
+/* header card (oebar.png). Top: row 1 title + hint | actions; row 2 numbered tabs | summary.
+   Scrolled (.is-condensed): ONE sticky 56px row, white edge to edge with a soft shadow, content inside the 1600px cap. */
+.oe-head {
     position: sticky;
     top: 0;
-    z-index: 6;
-    display: flex;
+    z-index: 42;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'title actions'
+        'tabs summary';
     align-items: center;
-    gap: 16px;
+    column-gap: 16px;
     flex-shrink: 0;
-    min-height: var(--oe-bar-h);
-    margin-bottom: -4px;
-    padding: 12px 0;
-    background-color: var(--bg);
+    margin-top: 16px;
+    padding: 0 20px;
 }
-.oe-bar-title {
+.oe-head-title {
+    grid-area: title;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px 0 12px;
+}
+.oe-head-title h1 {
     font-size: 20px;
     font-weight: 700;
     color: var(--text);
     white-space: nowrap;
 }
-.oe-nav {
+.oe-head-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.oe-head-actions {
+    grid-area: actions;
     display: flex;
     align-items: center;
-    gap: 2px;
-    min-width: 0;
-    padding: 4px;
-    overflow-x: auto;
-    border-radius: var(--radius, 4px);
-    background-color: var(--surface);
-    box-shadow: var(--shadow-sm);
+    gap: 8px;
 }
-.oe-nav-item {
+.oe-head-actions .oe-more-btn {
+    width: 36px;
+    padding: 0;
+}
+.oe-more-menu .next-dd-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.oe-tabs {
+    grid-area: tabs;
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -20px;
+    padding: 0 20px;
+    border-top: 1px solid var(--border);
+}
+.oe-tabs::-webkit-scrollbar {
+    display: none;
+}
+.oe-tab {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 30px;
-    padding: 0 12px;
-    border-radius: var(--radius, 4px);
+    height: 46px;
     font-size: 14px;
     color: var(--text-dim);
     white-space: nowrap;
 }
-.oe-nav-item:hover {
-    background-color: var(--surface-2);
+.oe-tab:hover {
+    color: var(--text);
 }
-.oe-nav-item.is-active {
-    background-color: var(--accent-bg);
-    color: var(--accent);
-    font-weight: 600;
+.oe-tab.is-active {
+    color: var(--text);
+    font-weight: 700;
 }
-.oe-nav-check {
-    color: var(--complete);
+/* the section in view: orange underline */
+.oe-tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: #e8590c;
 }
-.oe-bar-actions {
+.oe-tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.oe-tab-num.is-done {
+    border-color: var(--complete);
+    background-color: var(--complete);
+    color: #fff;
+}
+.oe-tab-count {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+.oe-head-summary {
+    grid-area: summary;
+    align-self: stretch;
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-left: auto;
-    flex-shrink: 0;
-}
-.oe-nav-summary {
-    margin-right: 8px;
+    padding-left: 16px;
+    border-top: 1px solid var(--border);
+    margin-right: -20px;
+    padding-right: 20px;
     font-size: 13px;
     color: var(--text-dim);
     white-space: nowrap;
 }
-.oe-bar-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: var(--radius, 4px);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    white-space: nowrap;
+
+/* condensed: one row, 56px, full-width white band (content stays inside the page's side margins) */
+.oe-head.is-condensed {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'title tabs summary actions';
+    height: 56px;
+    margin: 0 calc(-1 * var(--oe-side));
+    padding: 0 var(--oe-side);
+    border-radius: 0;
+    box-shadow: 0 4px 14px rgba(28, 37, 48, 0.1);
 }
-.oe-bar-btn:hover {
-    background-color: var(--surface-3);
+.oe-head.is-condensed .oe-head-title {
+    padding: 0;
+}
+.oe-head.is-condensed .oe-head-title h1 {
+    font-size: 16px;
+}
+.oe-head.is-condensed .oe-head-hint {
+    display: none;
+}
+.oe-head.is-condensed .oe-tabs,
+.oe-head.is-condensed .oe-head-summary {
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+}
+.oe-head.is-condensed .oe-tab {
+    height: 56px;
+}
+/* not enough room: the tab counts go first, then the tabs row scrolls (never wraps) */
+@media (max-width: 1500px) {
+    .oe-head.is-condensed .oe-tab-count,
+    .oe-head.is-condensed .oe-head-summary {
+        display: none;
+    }
+}
+@media (max-width: 1280px) {
+    .oe-tab-count {
+        display: none;
+    }
 }
 
 /* §G leave confirm: small, in the page, under the bar's right end */
@@ -20045,15 +20137,14 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     display: none;
 }
 /* the customer shortcuts box when it has nothing to show (Glimmer leaves comment nodes, so :empty never matches) */
-.oe-shortcuts:not(:has(*)) {
-    display: none;
-}
 
 /* maximise: the section becomes a near-full-screen layer over the page, same fields (maximize.png) */
 .oe-section.is-maximised {
     position: fixed;
     /* the same 1600px cap and side margins as the page */
     inset: 16px max(40px, calc((100vw - 1600px) / 2));
+    /* below the page header, which stays in view (§I) */
+    top: calc(var(--oe-head-bottom, 72px) + 8px);
     z-index: 40;
     display: flex;
     flex-direction: column;
@@ -20760,9 +20851,6 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
 }
 
 /* customer shortcuts (order entry §2): last order + repeat, saved places most used first */
-.oe-shortcuts:empty {
-    display: none;
-}
 .oe-shortcuts {
     display: flex;
     flex-direction: column;
@@ -20772,6 +20860,10 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     border-radius: var(--radius, 4px);
     background-color: var(--surface-2);
     font-size: 13px;
+}
+/* nothing to show (no customer yet): no empty grey strip */
+.oe-shortcuts:not(:has(*)) {
+    display: none;
 }
 .oe-shortcut-row {
     display: flex;

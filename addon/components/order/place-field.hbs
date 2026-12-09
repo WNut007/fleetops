@@ -1,0 +1,47 @@
+{{! A place combobox (จุดรับ / จุดส่ง / จุดส่งคืน, oe_full.png): the picked place reads on one line (name + address, …,
+    full text on hover); edit / delete sit inside the field before the chevron, so the field keeps its height and
+    lines up with its neighbours. }}
+<div class="sc-place-field {{if @place 'has-place'}}" data-test-place-field={{@kind}} ...attributes>
+    <ModelSelect
+        @modelName="place"
+        @selectedItemComponent={{component "order/place-field/selected"}}
+        @selectedModel={{@place}}
+        @placeholder={{@placeholder}}
+        @triggerClass="form-select form-input sc-place-trigger"
+        @infiniteScroll={{false}}
+        @customSearchEndpoint="places/search"
+        @query={{@query}}
+        @renderInPlace={{true}}
+        @onChange={{@onChange}}
+        @permission={{@permission}}
+        as |place|
+    >
+        <SelectOption::Place @option={{place}} />
+    </ModelSelect>
+    {{#if @place}}
+        <div class="sc-place-actions">
+            {{#if @onEdit}}
+                <button
+                    type="button"
+                    class="sc-place-act"
+                    aria-label={{t "order-entry.place.edit"}}
+                    title={{t "order-entry.place.edit"}}
+                    disabled={{@editDisabled}}
+                    {{on "click" (fn @onEdit @place)}}
+                    data-test-edit-place={{@kind}}
+                ><PhIcon @name="pencil-simple" @size="15" /></button>
+            {{/if}}
+            {{#if @onClear}}
+                <button
+                    type="button"
+                    class="sc-place-act"
+                    aria-label={{t "order-entry.place.clear"}}
+                    title={{t "order-entry.place.clear"}}
+                    {{on "click" (fn @onClear null)}}
+                    data-test-clear-place={{@kind}}
+                ><PhIcon @name="trash" @size="15" /></button>
+            {{/if}}
+            <span class="sc-place-sep" aria-hidden="true"></span>
+        </div>
+    {{/if}}
+</div>

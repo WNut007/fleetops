@@ -9,6 +9,35 @@ import { debug } from '@ember/debug';
 /** The sections of the page, in order (docs/order-entry/cc-order-entry.md §1). "service" is optional. */
 export const SECTIONS = ['customer', 'route', 'items', 'service'];
 
+const idOf = (value) => value?.id ?? value?.uuid ?? (typeof value === 'string' ? value : null);
+const listOf = (value) => (isArray(value) ? value : (value?.toArray?.() ?? []));
+
+/**
+ * What the user has entered, as a comparable string (the order type is left out: it may be preset). A page whose
+ * fingerprint still equals the one taken when it opened closes without asking.
+ */
+export function entryFingerprint(order) {
+    if (!order) return '';
+    const payload = order.payload;
+    return JSON.stringify([
+        order.internal_id || null,
+        order.scheduled_at ? String(order.scheduled_at) : null,
+        idOf(order.customer),
+        idOf(order.facilitator),
+        idOf(order.driver_assigned),
+        idOf(order.vehicle_assigned),
+        order.notes || null,
+        Boolean(order.adhoc),
+        Boolean(order.dispatched),
+        Boolean(order.pod_required),
+        idOf(payload?.pickup) ?? payload?.pickup?.address ?? null,
+        idOf(payload?.dropoff) ?? payload?.dropoff?.address ?? null,
+        idOf(payload?.return) ?? null,
+        listOf(payload?.waypoints).map((waypoint) => idOf(waypoint?.place ?? waypoint) ?? waypoint?.place?.address ?? waypoint?.address ?? '?'),
+        listOf(payload?.entities).map((entity) => entity?.name ?? '?'),
+    ]);
+}
+
 const toArray = (value) => (isArray(value) ? value : (value?.toArray?.() ?? []));
 const present = (value) => value !== null && value !== undefined && value !== '';
 
@@ -38,6 +67,18 @@ export default class OperationsOrderEntryController extends Controller {
     @tracked activeSection = 'customer';
     @tracked draftKept = false;
     @tracked showMissing = false;
+    /** §G: the in-page "ปิดหน้านี้?" confirm; pendingLeave = the transition (or null = go back) it holds */
+    @tracked confirmingLeave = false;
+    /** §I: the header is one sticky 56px row once the page has scrolled */
+    @tracked condensed = false;
+    head = null;
+    focusedSection = null;
+    scroller = null;
+    spyFrame = null;
+    pendingLeave = null;
+    returnTo = null;
+    allowLeave = false;
+    openedFingerprint = '';
 
     setup() {
         if (!this.order || !this.draftKept) {
@@ -50,12 +91,20 @@ export default class OperationsOrderEntryController extends Controller {
             // a kept draft: the creation service must point at it again (validation and quotes read it there)
             this.orderCreation.addContext('order', this.order);
         }
+        this.confirmingLeave = false;
+        this.pendingLeave = null;
+        this.allowLeave = false;
+        this.openedFingerprint = this.draftKept ? '' : entryFingerprint(this.order);
         this._keydown = (event) => this.onKeydown(event);
         document.addEventListener('keydown', this._keydown);
     }
 
     teardown() {
         document.removeEventListener('keydown', this._keydown);
+        this.scroller?.removeEventListener('scroll', this.onPageScroll);
+        window.removeEventListener('resize', this.onPageScroll);
+        this.scroller = null;
+        this.head = null;
         this.maximised = null;
         // history is re-read on the next visit (an order created now belongs in it)
         this.customerOrderHistory.reset();
@@ -122,9 +171,18 @@ export default class OperationsOrderEntryController extends Controller {
             maximised: this.maximised === key,
             title: this.intl.t(`order-entry.sections.${key}.title`),
             navLabel: this.navLabel(key),
+            tabName: this.intl.t(`order-entry.tabs.${key}`),
+            tabCount: this.tabCount(key),
             hint: this.intl.t(`order-entry.sections.${key}.hint`),
             chips: this.chipsFor(key),
         }));
+    }
+
+    /** the count after a tab name ("2 จุด", "4 รายการ"); hidden first when the tabs do not fit */
+    tabCount(key) {
+        if (key === 'route') return this.intl.t('order-entry.summary.stops', { count: this.stops.length });
+        if (key === 'items') return this.intl.t('order-entry.summary.items', { count: this.entities.length });
+        return null;
     }
 
     navLabel(key) {
@@ -177,7 +235,7 @@ export default class OperationsOrderEntryController extends Controller {
 
     get summary() {
         const parts = [this.intl.t('order-entry.summary.stops', { count: this.stops.length }), this.intl.t('order-entry.summary.items', { count: this.entities.length })];
-        if (this.totalWeight) parts.push(this.totalWeightText);
+        parts.push(this.totalWeightText);
         return parts.join(' · ');
     }
 
@@ -201,7 +259,49 @@ export default class OperationsOrderEntryController extends Controller {
     @action jumpTo(key) {
         this.expandSection(key);
         this.activeSection = key;
+        this.spyPausedUntil = Date.now() + 900; // the smooth scroll passes other sections: keep the clicked tab
         requestAnimationFrame(() => document.querySelector(`[data-order-entry-section="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+
+    // ── header: condense on scroll + scroll-spy (§I) ───────────────────────────────────────────────────────
+    @action registerHead(element) {
+        this.head = element;
+        this.scroller?.removeEventListener('scroll', this.onPageScroll);
+        this.scroller = element.closest('.oe-page');
+        this.scroller?.addEventListener('scroll', this.onPageScroll, { passive: true });
+        window.addEventListener('resize', this.onPageScroll);
+        this.onPageScroll();
+    }
+
+    /** condense past 72px, expand again only near the top (no flicker while its height changes); the active tab =
+        the last section whose top has passed the header */
+    @action onPageScroll() {
+        if (this.spyFrame) return;
+        this.spyFrame = requestAnimationFrame(() => {
+            this.spyFrame = null;
+            const page = this.scroller;
+            const head = this.head;
+            if (!page || !head || !head.isConnected) return;
+            const top = page.scrollTop;
+            if (!this.condensed && top > 72) this.condensed = true;
+            else if (this.condensed && top < 8) this.condensed = false;
+            const headBottom = head.getBoundingClientRect().bottom;
+            page.style.setProperty('--oe-head-bottom', `${Math.round(headBottom)}px`);
+            const side = window.innerWidth < 1440 ? 24 : Math.max(40, (page.clientWidth - 1600) / 2);
+            page.style.setProperty('--oe-side', `${Math.floor(side)}px`);
+            if (Date.now() < (this.spyPausedUntil ?? 0)) return;
+            let active = null;
+            for (const section of page.querySelectorAll('[data-order-entry-section]')) {
+                if (section.getBoundingClientRect().top <= headBottom + 24) active = section.dataset.orderEntrySection;
+            }
+            // at the very bottom the last section counts as in view
+            if (page.scrollTop + page.clientHeight >= page.scrollHeight - 4) {
+                const all = page.querySelectorAll('[data-order-entry-section]');
+                active = all[all.length - 1]?.dataset.orderEntrySection ?? active;
+            }
+            active = active ?? SECTIONS[0];
+            if (active !== this.activeSection) this.activeSection = active;
+        });
     }
 
     @action toggleMaximise(key) {
@@ -211,7 +311,9 @@ export default class OperationsOrderEntryController extends Controller {
 
     /** Moving into another section collapses the one just left when it is complete (neworder3.png). */
     @action onSectionFocus(key) {
-        const previous = this.activeSection;
+        // the section focus was in (scroll-spy moves activeSection on its own)
+        const previous = this.focusedSection;
+        this.focusedSection = key;
         this.activeSection = key;
         if (previous && previous !== key && this.isComplete(previous) && !this.maximised) {
             this.collapsed = { ...this.collapsed, [previous]: true };
@@ -219,10 +321,28 @@ export default class OperationsOrderEntryController extends Controller {
     }
 
     // ── keyboard ──────────────────────────────────────────────────────────────────────────────────────────
+    /**
+     * §G Esc, one layer at a time: an open list / menu / date picker closes itself (and stops the key); then a
+     * maximised section; then the item grid's selection; then the page (confirm when something was entered).
+     * Esc never submits. Bubble phase on document, so every layer above has had the key first.
+     */
     onKeydown(event) {
         const mod = event.ctrlKey || event.metaKey;
         // a modal or dropdown on top handles its own keys
-        const layerOpen = document.querySelector('.flb--modal.show, .ember-basic-dropdown-content');
+        const layerOpen = document.querySelector('.flb--modal.show, .ember-basic-dropdown-content, .ig-float, .air-datepicker.-active-');
+        if (event.key === 'Escape') {
+            if (event.defaultPrevented || event.isComposing || layerOpen) return;
+            event.preventDefault();
+            if (this.confirmingLeave) return this.stayOnPage();
+            if (this.maximised) {
+                this.maximised = null;
+                return;
+            }
+            const clearSelection = document.querySelector('[data-test-item-grid-bulk-clear]');
+            if (clearSelection) return clearSelection.click();
+            return this.cancel();
+        }
+        if (this.confirmingLeave) return;
         if (mod && event.key === 'Enter') {
             if (layerOpen) return;
             event.preventDefault();
@@ -230,10 +350,80 @@ export default class OperationsOrderEntryController extends Controller {
         } else if (mod && (event.key === 's' || event.key === 'S')) {
             event.preventDefault();
             this.keepDraft();
-        } else if (event.key === 'Escape' && this.maximised && !layerOpen) {
-            event.preventDefault();
-            this.maximised = null;
         }
+    }
+
+    // ── leaving (§G): ยกเลิก, Esc, browser back, any link away ─────────────────────────────────────────────
+    get isDirty() {
+        if (this.draftKept) return false;
+        return entryFingerprint(this.order) !== this.openedFingerprint;
+    }
+
+    /** ยกเลิก / Esc on the page: leave at once when nothing was entered, otherwise ask */
+    @action cancel() {
+        if (this.isDirty) {
+            this.pendingLeave = null;
+            this.confirmingLeave = true;
+            return;
+        }
+        this.leave();
+    }
+
+    /** the route's willTransition: hold a transition away from a page with unsaved input and ask first */
+    guardTransition(transition) {
+        if (this.allowLeave || !this.isDirty) return true;
+        transition.abort();
+        // browser back already changed the address bar: put this page's URL back while the confirm is open
+        const url = this.hostRouter.currentURL;
+        if (transition.intent?.url && url && typeof window !== 'undefined') {
+            const root = String(this.hostRouter.rootURL ?? '/').replace(/\/$/, '');
+            window.history.pushState(window.history.state, '', `${root}${url}`);
+        }
+        this.pendingLeave = transition;
+        this.confirmingLeave = true;
+        return false;
+    }
+
+    @action stayOnPage() {
+        this.confirmingLeave = false;
+        this.pendingLeave = null;
+    }
+
+    @action leaveKeepingDraft() {
+        this.keepDraft();
+        this.leave();
+    }
+
+    @action leaveDiscarding() {
+        this.draftKept = false;
+        this.leave();
+    }
+
+    /** go where the user came from: the held transition, else the previous route, else the order list */
+    leave() {
+        const pending = this.pendingLeave;
+        this.confirmingLeave = false;
+        this.pendingLeave = null;
+        this.allowLeave = true;
+        if (pending) return pending.retry();
+        const back = this.returnTo && this.returnTo !== 'console.fleet-ops.operations.order-entry' ? this.returnTo : 'console.fleet-ops.operations.orders.index';
+        return this.hostRouter.transitionTo(back);
+    }
+
+    @action focusStay(element) {
+        requestAnimationFrame(() => element.isConnected && element.focus());
+    }
+
+    get allCollapsed() {
+        return SECTIONS.every((key) => this.collapsed[key] === true);
+    }
+
+    @action goImport() {
+        this.hostRouter.transitionTo('console.fleet-ops.operations.order-import');
+    }
+
+    @action goClassic() {
+        this.hostRouter.transitionTo('console.fleet-ops.operations.orders.index.new');
     }
 
     // ── actions ───────────────────────────────────────────────────────────────────────────────────────────
@@ -270,6 +460,7 @@ export default class OperationsOrderEntryController extends Controller {
             this.events.trackResourceCreated(order);
             this.universe.trigger('fleet-ops.order.created', createdOrder);
             this.draftKept = false;
+            this.allowLeave = true;
             yield this.hostRouter.transitionTo('console.fleet-ops.operations.orders.index.details', createdOrder);
             this.notifications.success(this.intl.t('common.resource-created-success-name', { resource: this.intl.t('resource.order'), resourceName: createdOrder.tracking }));
         } catch (err) {

@@ -10818,6 +10818,7 @@ order-entry:
   try-new: ลองแบบใหม่
   beta: แบบใหม่ (ทดลอง)
   back-to-classic: ใช้ฟอร์มแบบเดิม
+  switch-to-quick: สลับเป็นฟอร์มด่วน
   no-order-type: ยังไม่ได้เลือกประเภทงาน
   paste: วางข้อความ / รูป
   paste-later: เร็ว ๆ นี้ — ใช้ AI กรอกจากข้อความหรือรูป

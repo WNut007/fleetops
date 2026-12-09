@@ -86,7 +86,7 @@ module('Unit | Controller | operations/order-entry', function (hooks) {
 
     test('leaving a complete section collapses it; an incomplete one stays open', function (assert) {
         this.controller.order = order();
-        this.controller.activeSection = 'customer';
+        this.controller.onSectionFocus('customer');
 
         this.controller.onSectionFocus('route');
         assert.true(this.controller.collapsed.customer, 'complete customer section collapsed');
@@ -96,6 +96,17 @@ module('Unit | Controller | operations/order-entry', function (hooks) {
 
         this.controller.onSectionFocus('service');
         assert.notOk(this.controller.collapsed.items, 'items has no entities: stays open');
+    });
+
+    test('scroll-spy moving the active tab never collapses a section; focus does', function (assert) {
+        this.controller.order = order();
+        this.controller.onSectionFocus('customer');
+        // the header's scroll-spy only sets activeSection
+        this.controller.activeSection = 'items';
+        assert.notOk(this.controller.collapsed.customer, 'scrolling past does not collapse');
+        this.controller.onSectionFocus('route');
+        assert.true(this.controller.collapsed.customer, 'focus leaving the complete section collapses it');
+        assert.strictEqual(this.controller.activeSection, 'route');
     });
 
     test('maximise toggles one section and Escape restores it', function (assert) {
