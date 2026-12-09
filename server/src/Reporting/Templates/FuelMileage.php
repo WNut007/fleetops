@@ -67,7 +67,7 @@ class FuelMileage extends ReportTemplate
 
         return [
             Column::make('plate', 'MAX(COALESCE(v.plate_number, v.name))'),
-            Column::make('vehicle_size', 'MAX(' . VehicleSize::expression('v', $context->locale) . ')'),
+            Column::make('vehicle_size', 'MAX(' . VehicleSize::expression('v', $context->locale) . ')')->rankBy(VehicleSize::STANDARD),
             Column::make('fills', 'COUNT(fr.uuid)', Column::INTEGER),
             Column::make('litres', $litres, Column::DECIMAL)->decimals(1)->total('sum'),
             Column::make('fuel_cost', $cost, Column::MONEY),

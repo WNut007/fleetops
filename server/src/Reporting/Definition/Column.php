@@ -42,6 +42,9 @@ class Column
     /** ReportText key prefix that turns stored codes into labels (`vehicle_type.` + `truck`). */
     public ?string $valueLabels = null;
 
+    /** @var string[]|null fixed value order, see rankBy() */
+    public ?array $rank = null;
+
     public int $decimals;
 
     public function __construct(
@@ -107,6 +110,27 @@ class Column
         $this->emptyText = $textKey;
 
         return $this;
+    }
+
+    /**
+     * Fixed sort order for known values (rows, groups and subtotals follow it); values not in the list come after
+     * them. Not a text sort: "4 ล้อ" comes before "10 ล้อ" because the list says so.
+     *
+     * @param string[] $values
+     */
+    public function rankBy(array $values): self
+    {
+        $this->rank = array_values($values);
+
+        return $this;
+    }
+
+    /** Position of a value in the rank list (values not listed: after all listed ones). */
+    public function rankOf(mixed $value): int
+    {
+        $index = $this->rank === null || $value === null ? false : array_search((string) $value, $this->rank, true);
+
+        return $index === false ? count($this->rank ?? []) : $index;
     }
 
     public function labelValues(string $prefix): self

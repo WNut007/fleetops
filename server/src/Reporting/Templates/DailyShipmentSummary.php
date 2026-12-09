@@ -52,7 +52,7 @@ class DailyShipmentSummary extends ReportTemplate
             Column::make('tracking_number', static::TRACKING),
             Column::make('customer', static::CUSTOMER),
             Column::make('plate', static::PLATE),
-            Column::make('vehicle_size', VehicleSize::expression('v', $context->locale)),
+            Column::make('vehicle_size', VehicleSize::expression('v', $context->locale))->rankBy(VehicleSize::STANDARD),
             Column::make('driver', static::DRIVER),
             Column::make('stops', static::STOPS, Column::INTEGER),
             Column::make('weight', static::WEIGHT, Column::WEIGHT),

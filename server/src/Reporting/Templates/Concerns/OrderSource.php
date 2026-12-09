@@ -4,6 +4,7 @@ namespace Fleetbase\FleetOps\Reporting\Templates\Concerns;
 
 use Fleetbase\FleetOps\Reporting\ReportContext;
 use Fleetbase\FleetOps\Reporting\ReportText;
+use Fleetbase\FleetOps\Reporting\Support\ThaiSort;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 
@@ -75,7 +76,7 @@ trait OrderSource
     /** Customers that have orders, for the customer filter. */
     protected function customerOptions(ConnectionInterface $connection, ReportContext $context): array
     {
-        return $connection->table('orders as o')
+        return ThaiSort::options($connection->table('orders as o')
             ->leftJoin('contacts as cc', 'cc.uuid', '=', 'o.customer_uuid')
             ->leftJoin('vendors as cv', 'cv.uuid', '=', 'o.customer_uuid')
             ->where('o.company_uuid', $context->companyUuid)
@@ -89,12 +90,12 @@ trait OrderSource
             ->filter(fn ($row) => $row->label !== null)
             ->map(fn ($row) => ['value' => $row->value, 'label' => $row->label])
             ->values()
-            ->all();
+            ->all());
     }
 
     protected function driverOptions(ConnectionInterface $connection, ReportContext $context): array
     {
-        return $connection->table('drivers as d')
+        return ThaiSort::options($connection->table('drivers as d')
             ->join('users as du', 'du.uuid', '=', 'd.user_uuid')
             ->where('d.company_uuid', $context->companyUuid)
             ->whereNull('d.deleted_at')
@@ -102,31 +103,31 @@ trait OrderSource
             ->limit(1000)
             ->get(['d.uuid as value', 'du.name as label'])
             ->map(fn ($row) => ['value' => $row->value, 'label' => (string) $row->label])
-            ->all();
+            ->all());
     }
 
     protected function vehicleOptions(ConnectionInterface $connection, ReportContext $context): array
     {
-        return $connection->table('vehicles')
+        return ThaiSort::options($connection->table('vehicles')
             ->where('company_uuid', $context->companyUuid)
             ->whereNull('deleted_at')
             ->orderByRaw('COALESCE(plate_number, name)')
             ->limit(1000)
             ->get(['uuid', 'plate_number', 'name'])
             ->map(fn ($row) => ['value' => $row->uuid, 'label' => (string) ($row->plate_number ?: $row->name)])
-            ->all();
+            ->all());
     }
 
     protected function fleetOptions(ConnectionInterface $connection, ReportContext $context): array
     {
-        return $connection->table('fleets')
+        return ThaiSort::options($connection->table('fleets')
             ->where('company_uuid', $context->companyUuid)
             ->whereNull('deleted_at')
             ->orderBy('name')
             ->limit(1000)
             ->get(['uuid as value', 'name as label'])
             ->map(fn ($row) => ['value' => $row->value, 'label' => (string) $row->label])
-            ->all();
+            ->all());
     }
 
     protected function statusOptions(ConnectionInterface $connection, ReportContext $context): array

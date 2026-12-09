@@ -53,18 +53,14 @@ class VehicleSize
         return array_map(fn ($size) => ['value' => $size, 'label' => $size], static::sort($values));
     }
 
-    /** Standard sizes first (in STANDARD order), then the rest in Thai dictionary order. */
+    /** Standard sizes first, by their fixed rank (not a text sort), then the rest in Thai dictionary order. */
     public static function sort(array $sizes): array
     {
-        $collator = class_exists(\Collator::class) ? new \Collator('th_TH') : null;
-        usort($sizes, function ($a, $b) use ($collator) {
-            $ia = array_search($a, self::STANDARD, true);
-            $ib = array_search($b, self::STANDARD, true);
-            if ($ia !== false || $ib !== false) {
-                return ($ia === false ? PHP_INT_MAX : $ia) <=> ($ib === false ? PHP_INT_MAX : $ib);
-            }
+        $rank = array_flip(self::STANDARD);
+        usort($sizes, function ($a, $b) use ($rank) {
+            $order = ($rank[$a] ?? PHP_INT_MAX) <=> ($rank[$b] ?? PHP_INT_MAX);
 
-            return $collator ? $collator->compare($a, $b) : strcmp($a, $b);
+            return $order !== 0 ? $order : ThaiSort::compare($a, $b);
         });
 
         return array_values($sizes);

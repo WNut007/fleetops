@@ -119,7 +119,7 @@ class MaintenanceInspection extends ReportTemplate
 
         return [
             Column::make('plate', static::PLATE),
-            Column::make('vehicle_size', VehicleSize::expression('v', $context->locale)),
+            Column::make('vehicle_size', VehicleSize::expression('v', $context->locale))->rankBy(VehicleSize::STANDARD),
             Column::make('work_orders', 'COALESCE(wo_s.total, 0)', Column::INTEGER),
             Column::make('open_work_orders', 'COALESCE(wo_s.open_total, 0)', Column::INTEGER),
             Column::make('maintenance_cost', 'COALESCE(m_s.cost, 0)', Column::MONEY),

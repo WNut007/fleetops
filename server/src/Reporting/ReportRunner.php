@@ -5,6 +5,7 @@ namespace Fleetbase\FleetOps\Reporting;
 use Fleetbase\FleetOps\Reporting\Definition\Column;
 use Fleetbase\FleetOps\Reporting\Definition\Grouping;
 use Fleetbase\FleetOps\Reporting\Support\Formatter;
+use Fleetbase\FleetOps\Reporting\Support\ThaiSort;
 use Fleetbase\FleetOps\Reporting\Support\ReportException;
 use Fleetbase\FleetOps\Reporting\Support\SqlDialect;
 use Fleetbase\FleetOps\Reporting\Templates\ReportTemplate;
@@ -271,10 +272,34 @@ class ReportRunner
         if ($grouping) {
             // Groups follow the sort when the user sorts by the grouped column itself.
             $groupDirection = ($grouping->column !== null && $grouping->column === $column->key) || ($grouping->isTime() && $column->type === Column::DATE) ? $direction : 'asc';
+            $this->orderByRank($query, 'r.__group', $grouping->column ? $template->column($context, $grouping->column) : null, $groupDirection);
             $query->orderBy('r.__group', $groupDirection);
         }
 
+        $this->orderByRank($query, 'r.' . $column->key, $column, $direction);
+
         return $query->orderBy('r.' . $column->key, $direction)->orderBy('r.__id', $direction);
+    }
+
+    /**
+     * Order by a column's fixed rank (Column::rankBy): listed values in list order, all others after them
+     * (then by the value itself, from the next orderBy). A no-op for columns without a rank.
+     */
+    protected function orderByRank(Builder $query, string $reference, ?Column $column, string $direction): void
+    {
+        if (!$column || !$column->rank) {
+            return;
+        }
+
+        // Empty values (no vehicle...) after everything else.
+        $wrapped = $query->getGrammar()->wrap($reference);
+        $sql     = 'CASE WHEN ' . $wrapped . ' IS NULL THEN ' . (count($column->rank) + 1);
+        foreach (array_keys($column->rank) as $index) {
+            $sql .= ' WHEN ' . $wrapped . ' = ? THEN ' . $index;
+        }
+        $sql .= ' ELSE ' . count($column->rank) . ' END ' . ($direction === 'desc' ? 'desc' : 'asc');
+
+        $query->orderByRaw($sql, $column->rank);
     }
 
     protected function chunked(Builder $ordered): \Generator
@@ -351,6 +376,18 @@ class ReportRunner
                 'count'  => (int) $row['__count'],
                 'totals' => $this->presentTotals($row, $allColumns, $formatter, $context),
             ];
+        }
+
+        // Ranked columns (e.g. ขนาดรถ) in their fixed order; other text groups in Thai dictionary order. Empty last.
+        if (!$grouping->isTime()) {
+            usort($groups, function ($a, $b) use ($groupColumn) {
+                if (($a['value'] === null) !== ($b['value'] === null)) {
+                    return $a['value'] === null ? 1 : -1;
+                }
+                $order = $groupColumn ? $groupColumn->rankOf($a['value']) <=> $groupColumn->rankOf($b['value']) : 0;
+
+                return $order !== 0 ? $order : ThaiSort::compare($a['label'], $b['label']);
+            });
         }
 
         return $groups;

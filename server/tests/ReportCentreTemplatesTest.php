@@ -272,9 +272,57 @@ test('vehicle size is the class, else the Thai type label, for column, filter an
 
     $grouped = $runner->run(new DailyShipmentSummary(), $context, new ReportRequest(grouping: 'vehicle_size'));
     $groups  = array_column($grouped['groups'], 'count', 'label');
-    expect($groups)->toBe(['10 ล้อ' => 2, '4 ล้อ' => 1, 'รถตู้' => 1, 'รถเครน' => 1])
+    // Fixed rank, not text order: 4 ล้อ before 10 ล้อ; then non-standard values in Thai order.
+    expect(array_keys($groups))->toBe(['4 ล้อ', '10 ล้อ', 'รถเครน', 'รถตู้'])
+        ->and($groups['10 ล้อ'])->toBe(2)
+        ->and(array_values(array_unique(array_column($grouped['rows'], 'group'))))->toBe(['4 ล้อ', '10 ล้อ', 'รถเครน', 'รถตู้'])
         ->and(array_column($grouped['columns'], 'label'))->toContain('ขนาดรถ');
 
     expect(\Fleetbase\FleetOps\Reporting\Support\VehicleSize::sort(['อื่นๆ', 'x', '22 ล้อ (หัวลาก+หาง)', '4 ล้อจัมโบ้', '4 ล้อ']))
         ->toBe(['4 ล้อ', '4 ล้อจัมโบ้', '22 ล้อ (หัวลาก+หาง)', 'อื่นๆ', 'x']);
+});
+
+test('sorting by ขนาดรถ follows the standard rank both ways, non-standard after, empty last', function () {
+    $db = new ReportDatabase();
+    foreach ([['70-1', '22 ล้อ (หัวลาก+หาง)'], ['70-2', 'รถเครน'], ['70-3', '4 ล้อ'], ['70-4', '10 ล้อ'], ['70-5', '4 ล้อจัมโบ้']] as [$plate, $class]) {
+        $db->order(['vehicle' => $db->vehicle($plate, 'truck', ['class' => $class])]);
+    }
+    $db->order([]); // no vehicle
+
+    $runner  = new ReportRunner($db->connection);
+    $context = $db->context('2026-12-01', '2026-12-09');
+    $sizes   = fn (string $direction) => array_map(
+        fn ($row) => $row['values']['vehicle_size'],
+        $runner->run(new DailyShipmentSummary(), $context, new ReportRequest(sort: 'vehicle_size', direction: $direction))['rows'],
+    );
+
+    expect($sizes('asc'))->toBe(['4 ล้อ', '4 ล้อจัมโบ้', '10 ล้อ', '22 ล้อ (หัวลาก+หาง)', 'รถเครน', null])
+        ->and($sizes('desc'))->toBe([null, 'รถเครน', '22 ล้อ (หัวลาก+หาง)', '10 ล้อ', '4 ล้อจัมโบ้', '4 ล้อ']);
+});
+
+test('name filter options are in Thai dictionary order', function () {
+    $db = new ReportDatabase();
+    foreach (['ไทยขนส่ง', 'กรุงเทพ', 'เอเชีย', 'ขอนแก่น'] as $name) {
+        $db->order(['customer' => $db->customer($name)]);
+    }
+    $context = $db->context('2026-12-01', '2026-12-09');
+    $options = array_column((new ReportRunner($db->connection))->definition(new DailyShipmentSummary(), $context)['filters'], null, 'key')['customer']['options'];
+
+    // Leading vowels (เ, ไ) are skipped by Thai collation: เอเชีย sorts under อ, ไทยขนส่ง under ท.
+    $expected = \Fleetbase\FleetOps\Reporting\Support\ThaiSort::collator()
+        ? ['กรุงเทพ', 'ขอนแก่น', 'ไทยขนส่ง', 'เอเชีย']
+        : ['กรุงเทพ', 'ขอนแก่น', 'เอเชีย', 'ไทยขนส่ง'];
+    expect(array_column($options, 'label'))->toBe($expected);
+});
+
+test('ThaiSort falls back to a plain comparison without intl', function () {
+    $sort = \Fleetbase\FleetOps\Reporting\Support\ThaiSort::class;
+    try {
+        $sort::reset(false);
+        expect($sort::collator())->toBeNull()
+            ->and($sort::sort(['ข', 'ก', 'B', 'a']))->toBe(['B', 'a', 'ก', 'ข'])
+            ->and($sort::options([['label' => 'ข'], ['label' => 'ก']]))->toBe([['label' => 'ก'], ['label' => 'ข']]);
+    } finally {
+        $sort::reset();
+    }
 });

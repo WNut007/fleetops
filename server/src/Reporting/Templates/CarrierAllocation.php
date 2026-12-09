@@ -8,6 +8,7 @@ use Fleetbase\FleetOps\Reporting\Definition\Grouping;
 use Fleetbase\FleetOps\Reporting\Definition\Kpi;
 use Fleetbase\FleetOps\Reporting\ReportContext;
 use Fleetbase\FleetOps\Reporting\ReportText;
+use Fleetbase\FleetOps\Reporting\Support\ThaiSort;
 use Fleetbase\FleetOps\Reporting\Templates\Concerns\OrderSource;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -120,8 +121,10 @@ class CarrierAllocation extends ReportTemplate
             ->get(['uuid as value', 'name as label'])
             ->map(fn ($row) => ['value' => $row->value, 'label' => (string) $row->label])
             ->all();
+        $vendors = ThaiSort::options($vendors);
 
-        return [['value' => static::OWN_FLEET, 'label' => ReportText::get('carrier.own_fleet', [], $context->locale)], ...$vendors];
+        // รถของบริษัท stays first.
+        return [['value' => static::OWN_FLEET), 'label' => ReportText::get('carrier.own_fleet', [], $context->locale)], ...$vendors];
     }
 
     public function builderConfig(): ?array
