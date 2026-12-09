@@ -43,7 +43,6 @@ export default class MaintenancePartsIndexController extends Controller {
                         },
                     },
                 ],
-                renderInPlace: true,
                 helpText: this.intl.t('fleetops-ui.js.controllers.maintenance.parts.index.change-the-layout'),
             },
             { id: 'refresh', icon: 'refresh', onClick: this.partActions.refresh, helpText: this.intl.t('common.refresh') },

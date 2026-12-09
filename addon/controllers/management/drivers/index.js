@@ -93,7 +93,6 @@ export default class ManagementDriversIndexController extends Controller {
                         onClick: () => this.changeLayout('grid'),
                     },
                 ],
-                renderInPlace: true,
                 helpText: this.intl.t('fleetops-ui.js.controllers.management.drivers.index.change-the-layout'),
             },
             {

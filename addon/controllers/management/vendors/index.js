@@ -73,7 +73,6 @@ export default class ManagementVendorsIndexController extends Controller {
                         onClick: () => this.setLayout('grid'),
                     },
                 ],
-                renderInPlace: true,
                 helpText: this.intl.t('common.change-layout'),
             },
             {

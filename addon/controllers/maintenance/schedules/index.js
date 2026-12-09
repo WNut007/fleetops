@@ -150,7 +150,6 @@ export default class MaintenanceSchedulesIndexController extends Controller {
                         onClick: this.setLayoutCalendar,
                     },
                 ],
-                renderInPlace: true,
                 helpText: this.intl.t('common.change-layout'),
             },
             { id: 'refresh', icon: 'refresh', onClick: this.maintenanceScheduleActions.refresh, helpText: this.intl.t('common.refresh') },
