@@ -1219,6 +1219,7 @@ order:
         order-bulk-search: Input comma delimited order ID's or tracking numbers to perform a bulk search
     actions:
         create-new-customer: Create New Customer
+        add-new-customer: Add a new customer…
         create-new-facilitator: Create New Facilitator
         create-new-place: Create New Place
         change-driver: Change Driver
@@ -2107,6 +2108,9 @@ custom-entity-issue-form-panel:
     measurements: Measurements
 
 avatar-picker:
+    map-icon: Map icon
+    other-icons: Choose another icon
+    quick-picks: Common icons
     avatar: Avatar
     select-map-avatar: Select map avatar
     select-avatar-rendering: Select an avatar to be used for rendering on maps when using geolocation tracking features.
@@ -2403,6 +2407,11 @@ modals:
         add: Add metafield
 
     entity-form:
+        create-title: Add item
+        edit-title: Edit item
+        create-button: Add item
+        save-button: Save changes
+        money-placeholder: "0.00"
         name-text: Name of item or entity.
         id-text: Use this field to optionally set a custom identifier or internal identifier for the entity.
         sku: SKU
@@ -5027,6 +5036,14 @@ fleetops-ui:
                 orchestrator-constraints: Orchestrator Constraints
                 skills-certifications: Skills & Certifications
             form:
+                max-driving-time-per-route: Max driving time per route
+                max-distance-per-route: Max distance per route
+                hours: hours
+                km: km
+                eg-hours: e.g. 8
+                eg-km: e.g. 150
+                route-limits-help: Used when the Orchestrator builds a route for this driver (separate from the shift schedule). Leave empty for no limit.
+                stored-as-seconds: Stored in seconds for you
                 driver-skills: Driver Skills
                 e-g-150000-150-km: e.g. 150000 (150 km)
                 hard-caps-applied-by-the-orchestrator: Hard caps applied by the Orchestrator when building a single route. These are separate from the driver''s shift schedule, which controls availability windows.

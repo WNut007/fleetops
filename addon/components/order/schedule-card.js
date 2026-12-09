@@ -84,6 +84,7 @@ export default class OrderScheduleCardComponent extends Component {
         if (isBlank(driver)) {
             return this.modalsManager.confirm({
                 title: this.intl.t('schedule-card.unassign-driver'),
+                acceptButtonScheme: 'danger',
                 body: this.intl.t('schedule-card.unassign-text', { orderId: order.tracking }),
                 acceptButtonText: this.intl.t('schedule-card.unassign-button'),
                 confirm: async (modal) => {

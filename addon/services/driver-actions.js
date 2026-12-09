@@ -351,6 +351,7 @@ export default class DriverActionsService extends ResourceActionService {
 
         this.modalsManager.confirm({
             title: this.intl.t('driver.prompts.unassign-vehicle-title', { driverName: driver.name, vehicleName }),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('driver.prompts.unassign-vehicle-body', { driverName: driver.name, vehicleName }),
             confirm: async (modal) => {
                 modal.startLoading();

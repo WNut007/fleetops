@@ -31,6 +31,7 @@ import numbersOnly from '@fleetbase/ember-core/utils/numbers-only';
  */
 export default class MaintenanceCostPanelComponent extends Component {
     @service notifications;
+    @service currentUser;
     @service intl;
 
     /** Whether the "Add line item" row is currently visible */
@@ -66,7 +67,7 @@ export default class MaintenanceCostPanelComponent extends Component {
     }
 
     get currency() {
-        return this.args.resource?.currency ?? 'USD';
+        return this.args.resource?.currency || this.currentUser.company?.currency || this.currentUser.currency || 'USD';
     }
 
     get laborCost() {

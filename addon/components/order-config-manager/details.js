@@ -63,6 +63,7 @@ export default class OrderConfigManagerDetailsComponent extends Component {
     @action delete() {
         this.modalsManager.confirm({
             title: this.intl.t('order-config-manager.details.delete.delete-title'),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('order-config-manager.details.delete.delete-body-message'),
             acceptButtonText: this.intl.t('order-config-manager.details.delete.confirm-delete'),
             confirm: async (modal) => {

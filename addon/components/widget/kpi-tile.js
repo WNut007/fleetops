@@ -16,6 +16,7 @@ import { themeColor, withAlpha } from '../../utils/theme-color';
  */
 export default class WidgetKpiTileComponent extends Component {
     @service fetch;
+    @service currentUser;
     @tracked data = null;
     @tracked error = null;
 
@@ -40,7 +41,7 @@ export default class WidgetKpiTileComponent extends Component {
     }
 
     get currency() {
-        return this.data?.currency ?? 'USD';
+        return this.data?.currency ?? (this.currentUser.company?.currency || this.currentUser.currency || 'USD');
     }
 
     get deltaPct() {

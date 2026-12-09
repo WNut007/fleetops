@@ -1189,6 +1189,7 @@ order:
     order-bulk-search: ใส่ ID ออเดอร์หรือเลขติดตามพัสดุ คั่นด้วยจุลภาค เพื่อค้นหาหลายรายการ
   actions:
     create-new-customer: สร้างลูกค้าใหม่
+    add-new-customer: เพิ่มลูกค้าใหม่…
     create-new-facilitator: สร้างผู้ประสานงานใหม่
     create-new-place: สร้างสถานที่ใหม่
     change-driver: เปลี่ยนคนขับ
@@ -2055,11 +2056,14 @@ custom-entity-issue-form-panel:
   entity-image: รูปรายการ
   measurements: ขนาด
 avatar-picker:
-  avatar: ไอคอน
+  avatar: ไอคอนบนแผนที่
   select-map-avatar: เลือกไอคอนบนแผนที่
   select-avatar-rendering: เลือกไอคอนที่จะแสดงบนแผนที่เมื่อใช้การติดตามตำแหน่ง
   select-avatar: เลือกไอคอน
   select-for-preview: เลือกเพื่อดูตัวอย่าง
+  map-icon: ไอคอนบนแผนที่
+  other-icons: เลือกไอคอนอื่น
+  quick-picks: ไอคอนที่ใช้บ่อย
 admin:
   navigator-app:
     title: แอป Navigator
@@ -2336,6 +2340,11 @@ modals:
   edit-meta-form:
     add: เพิ่ม Meta Field
   entity-form:
+    create-title: เพิ่มสินค้า
+    edit-title: แก้ไขสินค้า
+    create-button: เพิ่มสินค้า
+    save-button: บันทึกการเปลี่ยนแปลง
+    money-placeholder: "0.00"
     name-text: ชื่อสินค้าหรือรายการ
     id-text: ใช้ช่องนี้ตั้งรหัสอ้างอิงหรือรหัสภายในของรายการ (ไม่บังคับ)
     sku: SKU
@@ -4899,6 +4908,14 @@ fleetops-ui:
                 orchestrator-constraints: ข้อจำกัดของ Orchestrator
                 skills-certifications: ทักษะและใบรับรอง
             form:
+                max-driving-time-per-route: เวลาขับสูงสุดต่อเส้นทาง
+                max-distance-per-route: ระยะทางสูงสุดต่อเส้นทาง
+                hours: ชั่วโมง
+                km: กม.
+                eg-hours: เช่น 8
+                eg-km: เช่น 150
+                route-limits-help: ใช้เมื่อ Orchestrator สร้างเส้นทางให้คนขับนี้ (แยกจากตารางกะทำงาน) เว้นว่างถ้าไม่จำกัด
+                stored-as-seconds: ระบบเก็บเป็นวินาทีให้เอง
                 driver-skills: ทักษะคนขับ
                 e-g-150000-150-km: เช่น 150000 (150 กม.)
                 hard-caps-applied-by-the-orchestrator: ขีดจำกัดตายตัวที่ Orchestrator ใช้เมื่อสร้างเส้นทางเดียว แยกจากตารางกะของคนขับซึ่งกำหนดช่วงเวลาที่ว่าง

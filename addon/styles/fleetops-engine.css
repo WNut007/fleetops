@@ -21451,3 +21451,96 @@ body[data-theme] .issue-timeline-event.tone-indigo .issue-timeline-marker {
     margin-left: 4px;
     background-color: var(--border);
 }
+
+/* §E: "+ เพิ่มลูกค้าใหม่…" as the last row of a choice list */
+.sc-select-footer {
+    border-top: 1px solid var(--border, #e5e7eb);
+    padding: 4px;
+}
+.sc-select-footer-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand-navy, #13233a);
+    text-align: left;
+}
+.sc-select-footer-btn:hover,
+.sc-select-footer-btn:focus-visible {
+    background-color: var(--surface-2, #f3f4f6);
+    outline: none;
+}
+
+/* ไอคอนบนแผนที่ (round 2 M.61, meta.png): 64px preview + up to 6 quick picks + "เลือกไอคอนอื่น" */
+.sc-icon-picker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.sc-icon-picker-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-2, #f5f6f8);
+}
+.sc-icon-picker-preview img {
+    max-width: 44px;
+    max-height: 44px;
+    object-fit: contain;
+}
+.sc-icon-picker-swatches {
+    display: flex;
+    gap: 8px;
+}
+.sc-icon-picker-swatch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+}
+.sc-icon-picker-swatch img {
+    max-width: 26px;
+    max-height: 26px;
+    object-fit: contain;
+}
+.sc-icon-picker-swatch:hover {
+    border-color: var(--input-border, #cfd5dc);
+}
+.sc-icon-picker-swatch.is-selected {
+    border: 2px solid #13233a;
+}
+.sc-icon-picker-swatch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(19, 35, 58, 0.2);
+}
+.sc-icon-picker-menu {
+    max-height: 320px;
+    overflow-y: auto;
+}
+.sc-icon-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.sc-icon-picker-item img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+.sc-icon-picker-item.is-selected {
+    font-weight: 600;
+}

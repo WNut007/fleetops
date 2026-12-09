@@ -8,6 +8,7 @@ const SERVICE_QUOTE_REFRESH_DEBOUNCE_MS = 500;
 
 export default class OrderFormServiceRateComponent extends Component {
     @service serviceRateActions;
+    @service currentUser;
     @service orderCreation;
     @tracked selectedRate;
     @tracked serviceRates = [];
@@ -64,7 +65,7 @@ export default class OrderFormServiceRateComponent extends Component {
     }
 
     get overrideCurrency() {
-        return this.overrideQuote?.currency ?? this.serviceQuoteOverride?.currency ?? 'USD';
+        return this.overrideQuote?.currency ?? this.serviceQuoteOverride?.currency ?? (this.currentUser.company?.currency || this.currentUser.currency || 'USD');
     }
 
     @task *queryServiceRates(toggled) {

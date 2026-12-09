@@ -1105,6 +1105,7 @@ export default class ManagementIndexController extends Controller {
 
         return this.modalsManager.confirm({
             title: this.intl.t('radar.prompts.revoke-link-title'),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('radar.prompts.revoke-link-body'),
             acceptButtonText: this.intl.t('radar.actions.revoke-link'),
             confirm: async (modal) => {

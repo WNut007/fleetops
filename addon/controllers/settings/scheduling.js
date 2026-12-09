@@ -171,6 +171,7 @@ export default class SettingsSchedulingController extends Controller {
     @action async deleteTemplate(template) {
         await this.modalsManager.confirm({
             title: this.intl.t('settings.scheduling.delete-template'),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('settings.scheduling.delete-template-confirm', { name: template.name }),
             onConfirm: async () => {
                 try {

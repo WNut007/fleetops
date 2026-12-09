@@ -65,18 +65,42 @@
     <ContentPanel @title={{t "modals.entity-form.price-title"}} @open={{true}} @wrapperClass="bordered-top">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
             <InputGroup @name={{t "modals.entity-form.price"}} @helpText={{t "modals.entity-form.price-text"}}>
-                <MoneyInput class="w-full" @value={{@resource.price}} @currency={{@resource.currency}} @canSelectCurrency={{true}} @onCurrencyChange={{fn (mut @resource.currency)}} />
+                {{! the shared money input of the Maintenance forms: company currency (THB = ฿), blank until entered }}
+                <MoneyInput
+                    class="w-full"
+                    @value={{@resource.price}}
+                    @currency={{or @resource.currency (default-currency)}}
+                    @blankWhenEmpty={{true}}
+                    @onChange={{fn (mut @resource.price)}}
+                    @onCurrencyChange={{fn (mut @resource.currency)}}
+                    placeholder={{t "modals.entity-form.money-placeholder"}}
+                    data-test-entity-money="price"
+                />
             </InputGroup>
             <InputGroup @name={{t "modals.entity-form.sale-price"}} @helpText={{t "modals.entity-form.sale-price-text"}}>
-                <MoneyInput class="w-full" @value={{@resource.sale_price}} @currency={{@resource.currency}} @canSelectCurrency={{true}} @onCurrencyChange={{fn (mut @resource.currency)}} />
+                {{! the shared money input of the Maintenance forms: company currency (THB = ฿), blank until entered }}
+                <MoneyInput
+                    class="w-full"
+                    @value={{@resource.sale_price}}
+                    @currency={{or @resource.currency (default-currency)}}
+                    @blankWhenEmpty={{true}}
+                    @onChange={{fn (mut @resource.sale_price)}}
+                    @onCurrencyChange={{fn (mut @resource.currency)}}
+                    placeholder={{t "modals.entity-form.money-placeholder"}}
+                    data-test-entity-money="sale_price"
+                />
             </InputGroup>
             <InputGroup @name={{t "modals.entity-form.declare"}} @helpText={{t "modals.entity-form.declare-text"}}>
+                {{! the shared money input of the Maintenance forms: company currency (THB = ฿), blank until entered }}
                 <MoneyInput
                     class="w-full"
                     @value={{@resource.declared_value}}
-                    @currency={{@resource.currency}}
-                    @canSelectCurrency={{true}}
+                    @currency={{or @resource.currency (default-currency)}}
+                    @blankWhenEmpty={{true}}
+                    @onChange={{fn (mut @resource.declared_value)}}
                     @onCurrencyChange={{fn (mut @resource.currency)}}
+                    placeholder={{t "modals.entity-form.money-placeholder"}}
+                    data-test-entity-money="declared_value"
                 />
             </InputGroup>
         </div>

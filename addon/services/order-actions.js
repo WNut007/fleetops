@@ -411,6 +411,7 @@ export default class OrderActionsService extends ResourceActionService {
 
         this.modalsManager.confirm({
             title: this.intl.t('order.prompts.unassign-driver-title', { driverName: order.driver_assigned.name }),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('order.prompts.unassign-driver-body'),
             order,
             confirm: async (modal) => {

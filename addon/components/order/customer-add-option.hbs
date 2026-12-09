@@ -1,0 +1,9 @@
+{{! §E: the last row of the ลูกค้า list: opens the existing new-customer form; the saved customer is selected. }}
+{{#if @extra.onAddCustomer}}
+    <div class="sc-select-footer" data-test-customer-add-new>
+        <button type="button" class="sc-select-footer-btn" {{on "mousedown" this.keep}} {{on "click" this.add}}>
+            <PhIcon @name="plus-bold" @size="14" />
+            <span>{{t "order.actions.add-new-customer"}}</span>
+        </button>
+    </div>
+{{/if}}

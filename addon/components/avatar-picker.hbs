@@ -1,45 +1,40 @@
-<div class="flex flex-row items-start space-x-2">
-    <div class="flex flex-row justify-end">
-        <div class="border border-dashed border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-600 rounded-lg flex items-center justify-center">
-            <div class="flex items-center justify-center h-20 w-24">
-                <Image alt={{this.model.displayName}} src={{or this.model.avatar_custom_url this.model.avatar_url}} @fallbackSrc={{@defaultAvatar}} class="w-12 h-12" />
-            </div>
-        </div>
+{{! ไอคอนบนแผนที่ (round 2 M.61, meta.png): 64px preview, up to 6 quick picks, "เลือกไอคอนอื่น" (portal menu) for the
+    full list. No empty-square select. }}
+<div class="sc-icon-picker" data-test-icon-picker {{did-insert this.load}}>
+    <div class="sc-icon-picker-preview" aria-hidden="true">
+        <Image alt={{this.model.displayName}} src={{or this.model.avatar_custom_url this.model.avatar_url}} @fallbackSrc={{@defaultAvatar}} />
     </div>
-    <div class="input-group">
-        <InputLabel @labelText={{t "avatar-picker.select-map-avatar"}} @helpText={{t "avatar-picker.select-avatar-rendering"}} />
-        <FetchSelect
-            @wrapperClass="w-60"
-            @placeholder={{t "avatar-picker.select-avatar"}}
-            @endpoint={{this.endpoint}}
-            @selected={{this.model.avatar_value}}
-            @optionValue="value"
-            @onChange={{this.selectAvatar}}
-            as |option|
-        >
-            <div class="flex flex-row space-x-2">
-                <div class="border border-dashed border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-600 rounded-lg flex items-center justify-center">
-                    <div class="flex items-center justify-center h-10 w-10">
-                        {{#if (is-uuid option.value)}}
-                            <WithRecord @id={{option.value}} @type="file" as |file isLoading|>
-                                {{#if file}}
-                                    <Image alt={{titleize (humanize option.key)}} src={{file.url}} class="w-8 h-8" />
-                                {{else if isLoading}}
-                                    <Spinner />
-                                {{else}}
-                                    <div class="flex items-center justify-center text-center">
-                                        <FaIcon @icon="image" />
-                                        <span class="text-xs text-gray-400 dark:text-gray-600">{{t "avatar-picker.select-for-preview"}}</span>
-                                    </div>
-                                {{/if}}
-                            </WithRecord>
-                        {{else}}
-                            <Image alt={{titleize (humanize option.key)}} src={{option.value}} class="w-8 h-8" />
-                        {{/if}}
-                    </div>
-                </div>
-                <div>{{titleize (humanize option.key)}}</div>
-            </div>
-        </FetchSelect>
+    <div class="sc-icon-picker-swatches" role="group" aria-label={{t "avatar-picker.quick-picks"}}>
+        {{#each this.quickPicks as |option|}}
+            <button
+                type="button"
+                class="sc-icon-picker-swatch {{if (eq option.value this.selectedValue) 'is-selected'}}"
+                aria-pressed={{if (eq option.value this.selectedValue) "true" "false"}}
+                title={{option.label}}
+                {{on "click" (fn this.selectAvatar option.value)}}
+                data-test-icon-swatch={{option.key}}
+            >
+                <Image alt={{option.label}} src={{option.url}} />
+            </button>
+        {{/each}}
     </div>
+    {{#if this.moreOptions.length}}
+        <DropdownButton @text={{t "avatar-picker.other-icons"}} @icon="caret-down" @iconPrefix="fas" @type="link" @size="sm" @buttonClass="sc-icon-picker-more" @contentClass="dropdown-menu" @horizontalPosition="left" data-test-icon-more as |dd|>
+            <div class="next-dd-menu mx-0 mt-1 sc-icon-picker-menu" role="menu">
+                {{#each this.options as |option|}}
+                    <a
+                        href="javascript:;"
+                        role="menuitem"
+                        aria-current={{if (eq option.value this.selectedValue) "true"}}
+                        class="next-dd-item sc-icon-picker-item {{if (eq option.value this.selectedValue) 'is-selected'}}"
+                        {{on "click" (dropdown-fn dd (fn this.selectAvatar option.value))}}
+                        data-test-icon-option={{option.key}}
+                    >
+                        <Image alt={{option.label}} src={{option.url}} />
+                        <span>{{option.label}}</span>
+                    </a>
+                {{/each}}
+            </div>
+        </DropdownButton>
+    {{/if}}
 </div>

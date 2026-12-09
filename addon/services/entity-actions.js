@@ -13,8 +13,8 @@ export default class EntityActionsService extends ResourceActionService {
             const entity = this.createNewInstance(attributes);
             return this.modalsManager.show('modals/resource', {
                 resource: entity,
-                title: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.entity')?.toLowerCase() }),
-                acceptButtonText: this.intl.t('common.create-resource', { resource: this.intl.t('resource.entity') }),
+                title: this.intl.t('modals.entity-form.create-title'),
+                acceptButtonText: this.intl.t('modals.entity-form.create-button'),
                 component: 'entity/form',
                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', entity, { refresh: true, ...saveOptions }),
                 ...options,
@@ -23,8 +23,9 @@ export default class EntityActionsService extends ResourceActionService {
         edit: (entity, options = {}, saveOptions = {}) => {
             return this.modalsManager.show('modals/resource', {
                 resource: entity,
-                title: entity.isNew ? 'Create new entity' : `Edit: ${entity.name ?? entity.public_id}`,
-                acceptButtonText: this.intl.t('common.save-changes'),
+                // an item not saved yet (the order form's add-item) is still "add"
+                title: this.intl.t(entity.isNew ? 'modals.entity-form.create-title' : 'modals.entity-form.edit-title'),
+                acceptButtonText: this.intl.t(entity.isNew ? 'modals.entity-form.create-button' : 'modals.entity-form.save-button'),
                 saveButtonIcon: 'save',
                 component: 'entity/form',
                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', entity, { refresh: true, ...saveOptions }),

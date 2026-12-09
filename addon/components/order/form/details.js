@@ -16,6 +16,7 @@ export default class OrderFormDetailsComponent extends Component {
     @service orderPresentation;
     @service fetch;
     @service intl;
+    @service customerActions;
     @tracked customFields;
     @tracked adhocStrategies = [];
 
@@ -89,6 +90,23 @@ export default class OrderFormDetailsComponent extends Component {
         this.args.resource.set('facilitator', model);
         this.args.resource.set('driver', null);
         this.requestServiceQuoteRefresh('details.facilitator.changed');
+    }
+
+    /** §E: "+ เพิ่มลูกค้าใหม่…" at the end of the list: the existing new-customer form, the saved one is selected.
+        No route refresh (it would reset the order being entered). */
+    @action addNewCustomer(term = '') {
+        const name = String(term ?? '').trim();
+        return this.customerActions.modal.create(
+            name ? { name } : {},
+            { title: this.intl.t('order.actions.create-new-customer') },
+            {
+                refresh: false,
+                callback: (customer) => {
+                    this.selectCustomer(customer);
+                    this.args.resource.set('customer_type', 'fleet-ops:contact');
+                },
+            }
+        );
     }
 
     @action selectCustomer(model) {

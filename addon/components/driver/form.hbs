@@ -149,43 +149,49 @@
         </RegistryYield>
     </ContentPanel>
 
-    {{! ORCHESTRATOR CONSTRAINTS }}
-    <ContentPanel @title={{t "fleetops-ui.components.driver.form.orchestrator-constraints"}} @open={{true}} @wrapperClass="bordered-top">
-        <div class="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-2 no-input-group-padding text-xs">
-            <div class="col-span-1 lg:col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1">
-                {{t "fleetops-ui.components.driver.form.skills-certifications"}}
-            </div>
-            <div class="col-span-1 lg:col-span-2">
-                <InputGroup @name={{t "fleetops-ui.components.driver.form.driver-skills"}} @helpText={{t "fleetops-ui.components.driver.form.skills-and-certifications-this-driver-holds"}}>
-                    <MultiSelect
-                        @options={{get-fleet-ops-options "driverSkills"}}
-                        @selected={{@resource.skills}}
-                        @onChange={{fn (mut @resource.skills)}}
-                        @placeholder={{t "fleetops-ui.components.driver.form.select-skills"}}
-                        @triggerClass="form-select form-input"
-                        @disabled={{cannot-write @resource}}
-                        as |option|
-                    >
-                        {{option.label}}
-                    </MultiSelect>
-                </InputGroup>
-            </div>
-            <div class="col-span-1 lg:col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
-                {{t "fleetops-ui.components.driver.form.route-limits"}}
-            </div>
-            <div class="col-span-1 lg:col-span-2 text-xs text-gray-500 dark:text-gray-400 -mt-1">
-                {{t "fleetops-ui.components.driver.form.hard-caps-applied-by-the-orchestrator"}}
-            </div>
-            <InputGroup @name={{t "fleetops-ui.components.driver.form.max-driving-time-seconds"}} @helpText={{t "fleetops-ui.components.driver.form.maximum-total-driving-time-in-seconds"}}>
-                <Input @value={{@resource.max_travel_time}} @type="number" class="form-input w-full" placeholder="e.g. 28800 (8 h)" disabled={{cannot-write @resource}} />
+    {{! SKILLS (meta.png) }}
+    <ContentPanel @title={{t "fleetops-ui.components.driver.form.skills-certifications"}} @open={{true}} @wrapperClass="bordered-top">
+        <InputGroup @name={{t "fleetops-ui.components.driver.form.driver-skills"}} @helpText={{t "fleetops-ui.components.driver.form.skills-and-certifications-this-driver-holds"}}>
+            <MultiSelect
+                @options={{get-fleet-ops-options "driverSkills"}}
+                @selected={{@resource.skills}}
+                @onChange={{fn (mut @resource.skills)}}
+                @placeholder={{t "fleetops-ui.components.driver.form.select-skills"}}
+                @triggerClass="form-select form-input"
+                @disabled={{cannot-write @resource}}
+                as |option|
+            >
+                {{option.label}}
+            </MultiSelect>
+        </InputGroup>
+    </ContentPanel>
+
+    {{! ROUTE LIMITS (round 2 M.62): entered in hours / km, stored as seconds / metres }}
+    <ContentPanel @title={{t "fleetops-ui.components.driver.form.route-limits"}} @open={{true}} @wrapperClass="bordered-top">
+        <p class="sc-section-desc">{{t "fleetops-ui.components.driver.form.route-limits-help"}}</p>
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <InputGroup @name={{t "fleetops-ui.components.driver.form.max-driving-time-per-route"}} @helpText={{t "fleetops-ui.components.driver.form.stored-as-seconds"}}>
+                <UnitAmountInput
+                    @value={{@resource.max_travel_time}}
+                    @factor={{3600}}
+                    @suffix={{t "fleetops-ui.components.driver.form.hours"}}
+                    @placeholder={{t "fleetops-ui.components.driver.form.eg-hours"}}
+                    @label={{t "fleetops-ui.components.driver.form.max-driving-time-per-route"}}
+                    @disabled={{cannot-write @resource}}
+                    @onChange={{fn (mut @resource.max_travel_time)}}
+                    data-test-driver-max-time
+                />
             </InputGroup>
-            <InputGroup @name={{t "fleetops-ui.components.driver.form.max-distance-metres"}} @helpText={{t "fleetops-ui.components.driver.form.maximum-total-route-distance-in-metres"}}>
-                <Input
+            <InputGroup @name={{t "fleetops-ui.components.driver.form.max-distance-per-route"}}>
+                <UnitAmountInput
                     @value={{@resource.max_distance}}
-                    @type="number"
-                    class="form-input w-full"
-                    placeholder={{t "fleetops-ui.components.driver.form.e-g-150000-150-km"}}
-                    disabled={{cannot-write @resource}}
+                    @factor={{1000}}
+                    @suffix={{t "fleetops-ui.components.driver.form.km"}}
+                    @placeholder={{t "fleetops-ui.components.driver.form.eg-km"}}
+                    @label={{t "fleetops-ui.components.driver.form.max-distance-per-route"}}
+                    @disabled={{cannot-write @resource}}
+                    @onChange={{fn (mut @resource.max_distance)}}
+                    data-test-driver-max-distance
                 />
             </InputGroup>
         </div>

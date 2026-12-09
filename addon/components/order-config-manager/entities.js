@@ -127,6 +127,7 @@ export default class OrderConfigManagerEntitiesComponent extends Component {
     @action deleteCustomEntity(customEntity, index) {
         this.modalsManager.confirm({
             title: this.intl.t('order-config-manager.entities.delete-custom-entity-title'),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('order-config-manager.entities.delete-custom-entity-body'),
             acceptButtonText: this.intl.t('order-config-manager.entities.confirm-delete'),
             confirm: (modal) => {
