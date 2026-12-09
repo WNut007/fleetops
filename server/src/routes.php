@@ -61,37 +61,44 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
             $router->middleware([
                 \Illuminate\Session\Middleware\StartSession::class,
                 Fleetbase\FleetOps\Http\Middleware\AuthenticateDriverApp::class,
-                'throttle:240,1,driver-app',
             ])->group(function ($router) {
-                $router->post('auth/logout', 'DriverAppController@logout');
-                $router->get('me', 'DriverAppController@me');
-                $router->post('me/online', 'DriverAppController@online');
-                $router->post('me/device', 'DriverAppController@device');
-                $router->post('socket/token', 'DriverAppController@socketToken');
-                $router->get('orders', 'DriverAppController@orders');
-                $router->get('orders/{id}', 'DriverAppController@order');
-                $router->get('orders/{id}/next', 'DriverAppController@next');
-                // a routing-engine call when not cached: a tighter limit than the group's
-                $router->get('orders/{id}/route', 'DriverAppController@route')->middleware('throttle:30,1,driver-app-route');
-                $router->post('orders/{id}/activity', 'DriverAppController@activity');
-                $router->post('orders/{id}/destination', 'DriverAppController@destination');
-                $router->get('orders/{id}/proofs/{subjectId?}', 'DriverAppController@proofs');
-                $router->post('orders/{id}/proofs/signature/{subjectId?}', 'DriverAppController@signature');
-                $router->post('orders/{id}/proofs/photo/{subjectId?}', 'DriverAppController@photo');
-                $router->post('orders/{id}/proofs/qr/{subjectId?}', 'DriverAppController@qr');
-                $router->post('location', 'DriverAppController@location');
-                $router->post('locations', 'DriverAppController@locations');
-                $router->get('issues', 'DriverAppController@issues');
-                // up to 3 photos of 10 MB each: a tighter limit than the group's
-                $router->post('issues', 'DriverAppController@reportIssue')->middleware('throttle:20,1,driver-app-issues');
-                // chat (mobile request 8): the app polls the list every 20 s and an open room every 5 s
-                $router->get('chats', 'DriverChatController@index');
-                $router->get('chats/{id}/messages', 'DriverChatController@messages');
-                // a photo can be 10 MB: a tighter limit than the group's
-                $router->post('chats/{id}/messages', 'DriverChatController@send')->middleware('throttle:60,1,driver-app-chat-send');
-                $router->post('chats/{id}/live-location', 'DriverChatController@startLive');
-                $router->delete('chats/{id}/live-location', 'DriverChatController@stopLive');
-                $router->post('chats/{id}/read', 'DriverChatController@read');
+                // GPS uploads have their own bucket: after a dead zone the app flushes hundreds of queued points, which
+                // must never use up the limit that chat, status and proof sends share (9 Dec round trip: 357 queued
+                // points in ~40 s made the next chat photo / location sends 429). A 429 carries Retry-After.
+                $router->middleware('throttle:600,1,driver-app-location')->group(function ($router) {
+                    $router->post('location', 'DriverAppController@location');
+                    $router->post('locations', 'DriverAppController@locations');
+                });
+
+                $router->middleware('throttle:240,1,driver-app')->group(function ($router) {
+                    $router->post('auth/logout', 'DriverAppController@logout');
+                    $router->get('me', 'DriverAppController@me');
+                    $router->post('me/online', 'DriverAppController@online');
+                    $router->post('me/device', 'DriverAppController@device');
+                    $router->post('socket/token', 'DriverAppController@socketToken');
+                    $router->get('orders', 'DriverAppController@orders');
+                    $router->get('orders/{id}', 'DriverAppController@order');
+                    $router->get('orders/{id}/next', 'DriverAppController@next');
+                    // a routing-engine call when not cached: a tighter limit than the group's
+                    $router->get('orders/{id}/route', 'DriverAppController@route')->middleware('throttle:30,1,driver-app-route');
+                    $router->post('orders/{id}/activity', 'DriverAppController@activity');
+                    $router->post('orders/{id}/destination', 'DriverAppController@destination');
+                    $router->get('orders/{id}/proofs/{subjectId?}', 'DriverAppController@proofs');
+                    $router->post('orders/{id}/proofs/signature/{subjectId?}', 'DriverAppController@signature');
+                    $router->post('orders/{id}/proofs/photo/{subjectId?}', 'DriverAppController@photo');
+                    $router->post('orders/{id}/proofs/qr/{subjectId?}', 'DriverAppController@qr');
+                    $router->get('issues', 'DriverAppController@issues');
+                    // up to 3 photos of 10 MB each: a tighter limit than the group's
+                    $router->post('issues', 'DriverAppController@reportIssue')->middleware('throttle:20,1,driver-app-issues');
+                    // chat (mobile request 8): the app polls the list every 20 s and an open room every 5 s
+                    $router->get('chats', 'DriverChatController@index');
+                    $router->get('chats/{id}/messages', 'DriverChatController@messages');
+                    // a photo can be 10 MB: a tighter limit than the group's
+                    $router->post('chats/{id}/messages', 'DriverChatController@send')->middleware('throttle:60,1,driver-app-chat-send');
+                    $router->post('chats/{id}/live-location', 'DriverChatController@startLive');
+                    $router->delete('chats/{id}/live-location', 'DriverChatController@stopLive');
+                    $router->post('chats/{id}/read', 'DriverChatController@read');
+                });
             });
         });
 
