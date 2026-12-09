@@ -1,7 +1,7 @@
 import ResourceActionService, { inject as service } from '@fleetbase/ember-core/services/resource-action';
 import { action } from '@ember/object';
 import { isArray } from '@ember/array';
-import { PANEL_DEFAULTS, closePanelsThen } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen } from '../utils/context-panel';
 
 export default class DeviceActionsService extends ResourceActionService {
     @service fetch;
@@ -53,7 +53,7 @@ export default class DeviceActionsService extends ResourceActionService {
                 header: 'device/panel-header',
                 title: device.name ?? device.serial_number,
                 actionButtons: [
-                    { icon: 'pencil', permission: 'fleet-ops update device', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(device)) },
+                    { icon: 'pencil', permission: 'fleet-ops update device', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(device)) },
                     {
                         icon: 'ellipsis-h',
                         iconPrefix: 'fas',

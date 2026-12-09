@@ -1,7 +1,7 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 import { confirmLoginAction, hasInactiveLogin, hasLinkedUser, hasManagedLogin, linkedUserStatus, updateProfileFromResponse } from '../utils/profile-login-actions';
 
 export default class ContactActionsService extends ResourceActionService {
@@ -152,7 +152,7 @@ export default class ContactActionsService extends ResourceActionService {
      * route: edit, then the portal account menu when a login is linked.
      */
     panelActionButtons(contact) {
-        const buttons = [{ icon: 'pencil', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(contact)) }];
+        const buttons = [{ icon: 'pencil', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(contact)) }];
         const accountActionButton = this.accountActionButton(contact);
         if (accountActionButton) {
             buttons.push(accountActionButton);

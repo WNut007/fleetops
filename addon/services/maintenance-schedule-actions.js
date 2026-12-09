@@ -1,7 +1,7 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class MaintenanceScheduleActionsService extends ResourceActionService {
     @service fetch;
@@ -134,7 +134,7 @@ export default class MaintenanceScheduleActionsService extends ResourceActionSer
             {
                 icon: 'edit',
                 permission: 'fleet-ops update maintenance-schedule',
-                fn: () => (onEdit ? onEdit(schedule) : closePanelsThen(this.resourceContextPanel, () => this.panel.edit(schedule))),
+                fn: () => (onEdit ? onEdit(schedule) : swapPanelThen(this.resourceContextPanel, () => this.panel.edit(schedule))),
             },
             {
                 icon: 'play',

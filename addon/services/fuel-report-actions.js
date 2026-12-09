@@ -1,7 +1,7 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen } from '../utils/context-panel';
 import formatTableDate from '@fleetbase/ember-ui/utils/format-table-date';
 
 export default class FuelReportActionsService extends ResourceActionService {
@@ -47,7 +47,7 @@ export default class FuelReportActionsService extends ResourceActionService {
                 registry: this.detailsRegistry,
                 fuelReport,
                 title: fuelReport?.name ?? this.intl.t('fleetops-ui.common.fuel-reported-on', { date: formatTableDate(fuelReport?.created_at, this.intl.primaryLocale) ?? '' }),
-                actionButtons: [{ icon: 'pencil', permission: 'fleet-ops update fuel-report', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(fuelReport)) }],
+                actionButtons: [{ icon: 'pencil', permission: 'fleet-ops update fuel-report', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(fuelReport)) }],
                 tabs: [{ key: 'overview', label: this.intl.t('common.overview'), component: 'fuel-report/details' }],
                 ...PANEL_DEFAULTS,
                 ...options,

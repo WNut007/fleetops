@@ -32,3 +32,16 @@ export async function closePanelsThen(resourceContextPanel, next) {
 
     return next();
 }
+
+/**
+ * Round 2 L: the details drawer's edit button opens the form IN the same drawer — skeleton while the record
+ * reloads, no close / open animation. For a next step that opens a route, use closePanelsThen.
+ */
+export async function swapPanelThen(resourceContextPanel, next) {
+    if (typeof resourceContextPanel?.beginSwap !== 'function' || !resourceContextPanel.overlays?.length) {
+        return closePanelsThen(resourceContextPanel, next);
+    }
+    resourceContextPanel.beginSwap(null);
+
+    return next();
+}

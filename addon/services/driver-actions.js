@@ -2,7 +2,7 @@ import ResourceActionService, { inject as service } from '@fleetbase/ember-core/
 import leafletIcon from '@fleetbase/ember-core/utils/leaflet-icon';
 import config from 'ember-get-config';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 import { confirmLoginAction, hasInactiveLogin, hasManagedLogin } from '../utils/profile-login-actions';
 
 export default class DriverActionsService extends ResourceActionService {
@@ -122,7 +122,7 @@ export default class DriverActionsService extends ResourceActionService {
                     {
                         icon: 'pencil',
                         permission: 'fleet-ops update driver',
-                        fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(driver)),
+                        fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(driver)),
                     },
                     {
                         icon: 'ellipsis-h',

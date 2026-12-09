@@ -1,5 +1,5 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
-import { PANEL_DEFAULTS, closePanelsThen } from '../utils/context-panel';
+import { PANEL_DEFAULTS, closePanelsThen, swapPanelThen } from '../utils/context-panel';
 
 export default class ZoneActionsService extends ResourceActionService {
     constructor() {
@@ -40,7 +40,7 @@ export default class ZoneActionsService extends ResourceActionService {
                 zone,
                 title: zone?.name,
                 actionButtons: [
-                    { icon: 'pencil', permission: 'fleet-ops update zone', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(zone)) },
+                    { icon: 'pencil', permission: 'fleet-ops update zone', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(zone)) },
                     {
                         icon: 'ellipsis-h',
                         iconPrefix: 'fas',

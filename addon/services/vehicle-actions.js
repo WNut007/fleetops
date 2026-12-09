@@ -2,7 +2,7 @@ import ResourceActionService, { inject as service } from '@fleetbase/ember-core/
 import leafletIcon from '@fleetbase/ember-core/utils/leaflet-icon';
 import config from 'ember-get-config';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class VehicleActionsService extends ResourceActionService {
     @service('universe/menu-service') menuService;
@@ -145,7 +145,7 @@ export default class VehicleActionsService extends ResourceActionService {
                     {
                         icon: 'pencil',
                         permission: 'fleet-ops update vehicle',
-                        fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(vehicle)),
+                        fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(vehicle)),
                     },
                     {
                         icon: 'ellipsis-h',

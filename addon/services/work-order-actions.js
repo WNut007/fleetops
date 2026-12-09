@@ -1,7 +1,7 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class WorkOrderActionsService extends ResourceActionService {
     @service fetch;
@@ -52,7 +52,7 @@ export default class WorkOrderActionsService extends ResourceActionService {
                         permission: 'fleet-ops update work-order',
                         fn: () => this.sendEmail(workOrder),
                     },
-                    { icon: 'edit', permission: 'fleet-ops update work-order', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(workOrder)) },
+                    { icon: 'edit', permission: 'fleet-ops update work-order', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(workOrder)) },
                     { icon: 'trash', type: 'danger', permission: 'fleet-ops delete work-order', fn: () => this.delete(workOrder, { onConfirm: () => this.resourceContextPanel.closeAll() }) },
                 ],
                 tabs: [

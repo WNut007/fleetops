@@ -1,5 +1,5 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
-import { PANEL_DEFAULTS, closePanelsThen } from '../utils/context-panel';
+import { PANEL_DEFAULTS, closePanelsThen, swapPanelThen } from '../utils/context-panel';
 import { tracked } from '@glimmer/tracking';
 import { debug } from '@ember/debug';
 import { task } from 'ember-concurrency';
@@ -45,7 +45,7 @@ export default class ServiceAreaActionsService extends ResourceActionService {
                 serviceArea,
                 title: serviceArea?.name,
                 actionButtons: [
-                    { icon: 'pencil', permission: 'fleet-ops update service-area', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(serviceArea)) },
+                    { icon: 'pencil', permission: 'fleet-ops update service-area', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(serviceArea)) },
                     {
                         icon: 'ellipsis-h',
                         iconPrefix: 'fas',

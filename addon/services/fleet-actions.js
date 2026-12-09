@@ -1,6 +1,6 @@
 import ResourceActionService, { inject as service } from '@fleetbase/ember-core/services/resource-action';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class FleetActionsService extends ResourceActionService {
     @service fetch;
@@ -46,7 +46,7 @@ export default class FleetActionsService extends ResourceActionService {
                 fleet,
                 title: fleet?.name,
                 actionButtons: [
-                    { icon: 'pencil', permission: 'fleet-ops update fleet', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(fleet)) },
+                    { icon: 'pencil', permission: 'fleet-ops update fleet', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(fleet)) },
                     { icon: 'ellipsis-h', iconPrefix: 'fas', renderInPlace: true, items: this.detailsMenuItems(fleet) },
                 ],
                 tabs: [

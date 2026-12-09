@@ -1,5 +1,5 @@
 import ResourceActionService, { inject as service } from '@fleetbase/ember-core/services/resource-action';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class PartActionsService extends ResourceActionService {
     @service('universe/menu-service') menuService;
@@ -51,7 +51,7 @@ export default class PartActionsService extends ResourceActionService {
                 title: part?.name,
                 header: 'part/panel-header',
                 actionButtons: [
-                    { icon: 'edit', permission: 'fleet-ops update part', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(part)) },
+                    { icon: 'edit', permission: 'fleet-ops update part', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(part)) },
                     { icon: 'trash', type: 'danger', permission: 'fleet-ops delete part', fn: () => this.delete(part, { onConfirm: () => this.resourceContextPanel.closeAll() }) },
                 ],
                 tabs: [{ key: 'overview', label: this.intl.t('common.overview'), component: 'part/details' }, ...registeredPanelTabs(this.menuService, 'fleet-ops:component:part:details')],

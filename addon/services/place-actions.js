@@ -2,7 +2,7 @@ import ResourceActionService from '@fleetbase/ember-core/services/resource-actio
 import leafletIcon from '@fleetbase/ember-core/utils/leaflet-icon';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class PlaceActionsService extends ResourceActionService {
     @service vendorActions;
@@ -55,7 +55,7 @@ export default class PlaceActionsService extends ResourceActionService {
                 registry: this.detailsRegistry,
                 place,
                 title: place?.name ?? place?.street1,
-                actionButtons: [{ icon: 'pencil', permission: 'fleet-ops update place', fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(place)) }],
+                actionButtons: [{ icon: 'pencil', permission: 'fleet-ops update place', fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(place)) }],
                 tabs: [{ key: 'overview', label: this.intl.t('common.overview'), component: 'place/details' }, ...registeredPanelTabs(this.menuService, 'fleet-ops:component:place:details')],
                 ...PANEL_DEFAULTS,
                 ...options,

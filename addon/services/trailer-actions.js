@@ -2,7 +2,7 @@ import ResourceActionService, { inject as service } from '@fleetbase/ember-core/
 import leafletIcon from '@fleetbase/ember-core/utils/leaflet-icon';
 import config from 'ember-get-config';
 import { action } from '@ember/object';
-import { PANEL_DEFAULTS, closePanelsThen, registeredPanelTabs } from '../utils/context-panel';
+import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 /**
  * Trailer resource actions.
@@ -128,7 +128,7 @@ export default class TrailerActionsService extends ResourceActionService {
                     {
                         icon: 'pencil',
                         permission: 'fleet-ops update trailer',
-                        fn: () => closePanelsThen(this.resourceContextPanel, () => this.panel.edit(trailer)),
+                        fn: () => swapPanelThen(this.resourceContextPanel, () => this.panel.edit(trailer)),
                     },
                     {
                         icon: 'ellipsis-h',
