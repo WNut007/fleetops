@@ -28,7 +28,7 @@ function reportRowsBy(array $result, string $key): array
 test('T1 daily shipment summary: trips with customer, plate, type, driver, stops, weight, distance and status', function () {
     $db       = new ReportDatabase();
     $customer = $db->customer('ห้างฯ ตัวอย่าง A');
-    $truck    = $db->vehicle('70-1234 กทม.', 'truck');
+    $truck    = $db->vehicle('70-1234 กทม.', 'truck', ['class' => '6 ล้อ']);
     $driver   = $db->driver('สมปอง ก.');
 
     $db->order(['customer' => $customer, 'vehicle' => $truck, 'driver' => $driver, 'status' => 'completed', 'distance' => 48200, 'stops' => 5, 'weights' => [1000, [260000, 'g']], 'created_at' => '2026-12-08 02:00:00']);
@@ -41,13 +41,13 @@ test('T1 daily shipment summary: trips with customer, plate, type, driver, stops
     $result  = $runner->run(new DailyShipmentSummary(), $context, new ReportRequest());
 
     $first = $result['rows'][0];
-    expect(array_column($result['columns'], 'key'))->toBe(['date', 'tracking_number', 'customer', 'plate', 'vehicle_type', 'driver', 'stops', 'weight', 'distance', 'status'])
+    expect(array_column($result['columns'], 'key'))->toBe(['date', 'tracking_number', 'customer', 'plate', 'vehicle_size', 'driver', 'stops', 'weight', 'distance', 'status'])
         ->and($first['display'])->toMatchArray([
             'date'            => '8 ธ.ค. 2026',
             'tracking_number' => 'DSV0000000001TH',
             'customer'        => 'ห้างฯ ตัวอย่าง A',
             'plate'           => '70-1234 กทม.',
-            'vehicle_type'    => 'รถบรรทุก',
+            'vehicle_size'    => '6 ล้อ',
             'driver'          => 'สมปอง ก.',
             'stops'           => '5',
             'weight'          => '1,260',
@@ -69,14 +69,14 @@ test('T1 daily shipment summary: trips with customer, plate, type, driver, stops
     // Filters: customer, status, vehicle type, driver.
     $filtered = $runner->run(new DailyShipmentSummary(), $context, new ReportRequest(filters: ['customer' => [$customer], 'status' => ['completed']]));
     expect($filtered['meta']['total'])->toBe(2);
-    expect($runner->run(new DailyShipmentSummary(), $context, new ReportRequest(filters: ['vehicle_type' => 'truck']))['meta']['total'])->toBe(2)
+    expect($runner->run(new DailyShipmentSummary(), $context, new ReportRequest(filters: ['vehicle_size' => '6 ล้อ']))['meta']['total'])->toBe(2)
         ->and($runner->run(new DailyShipmentSummary(), $context, new ReportRequest(filters: ['driver' => [$driver]]))['meta']['total'])->toBe(2);
 
     // Filter options come from the company's own data.
     $definition = $runner->definition(new DailyShipmentSummary(), $context);
     $filters    = array_column($definition['filters'], null, 'key');
     expect($filters['customer']['options'])->toBe([['value' => $customer, 'label' => 'ห้างฯ ตัวอย่าง A']])
-        ->and($filters['vehicle_type']['options'])->toBe([['value' => 'truck', 'label' => 'รถบรรทุก']])
+        ->and($filters['vehicle_size']['options'])->toBe([['value' => '6 ล้อ', 'label' => '6 ล้อ']])
         ->and(array_column($filters['status']['options'], 'label'))->toContain('เสร็จสิ้น', 'ยกเลิกแล้ว');
 });
 
@@ -147,7 +147,7 @@ test('T3 fuel and mileage: litres, baht, distance from odometers, km per litre a
         'cost_per_km'  => '6.60',
     ])
         ->and($rows['82-5521 ชบ.']['display']['km_per_litre'])->toBe('—')
-        ->and($rows['82-5521 ชบ.']['display']['vehicle_type'])->toBe('รถตู้');
+        ->and($rows['82-5521 ชบ.']['display']['vehicle_size'])->toBe('รถตู้'); // no class: the type's Thai label
 
     expect($result['totals']['display'])->toMatchArray(['litres' => '120.0', 'fuel_cost' => '3,960.00', 'distance' => '500', 'km_per_litre' => '4.17', 'cost_per_km' => '7.92']);
 
@@ -249,4 +249,32 @@ test('the catalogue lists the standard reports by group with coming-soon entries
         ->and(array_column($groups['operations']['reports'], 'available'))->toBe([true, true, false, false, false])
         ->and($groups['finance']['reports'][0]['badge'])->toBe('เร็วๆ นี้')
         ->and(array_keys((new ReportTemplateRegistry())->all()))->toBe(['daily-shipment', 'order-fulfillment', 'fuel-mileage', 'maintenance-inspection', 'carrier-allocation']);
+});
+
+test('vehicle size is the class, else the Thai type label, for column, filter and group-by alike', function () {
+    $db     = new ReportDatabase();
+    $ten    = $db->vehicle('70-0010 กทม.', 'truck', ['class' => '10 ล้อ']);
+    $four   = $db->vehicle('70-0004 กทม.', 'pickup', ['class' => ' 4 ล้อ ']);   // trimmed
+    $custom = $db->vehicle('70-0099 กทม.', 'truck', ['class' => 'รถเครน']);    // non-standard class
+    $van    = $db->vehicle('70-0002 กทม.', 'van', ['class' => '']);           // falls back to the type
+    foreach ([$ten, $ten, $four, $custom, $van] as $vehicle) {
+        $db->order(['vehicle' => $vehicle, 'distance' => 1000]);
+    }
+
+    $runner  = new ReportRunner($db->connection);
+    $context = $db->context('2026-12-01', '2026-12-09');
+
+    // Standard sizes first, in the standard order; then other values A–Z.
+    $options = array_column($runner->definition(new DailyShipmentSummary(), $context)['filters'], null, 'key')['vehicle_size']['options'];
+    expect(array_column($options, 'value'))->toBe(['4 ล้อ', '10 ล้อ', 'รถเครน', 'รถตู้']);
+
+    expect($runner->run(new DailyShipmentSummary(), $context, new ReportRequest(filters: ['vehicle_size' => ['10 ล้อ', 'รถตู้']]))['meta']['total'])->toBe(3);
+
+    $grouped = $runner->run(new DailyShipmentSummary(), $context, new ReportRequest(grouping: 'vehicle_size'));
+    $groups  = array_column($grouped['groups'], 'count', 'label');
+    expect($groups)->toBe(['10 ล้อ' => 2, '4 ล้อ' => 1, 'รถตู้' => 1, 'รถเครน' => 1])
+        ->and(array_column($grouped['columns'], 'label'))->toContain('ขนาดรถ');
+
+    expect(\Fleetbase\FleetOps\Reporting\Support\VehicleSize::sort(['อื่นๆ', 'x', '22 ล้อ (หัวลาก+หาง)', '4 ล้อจัมโบ้', '4 ล้อ']))
+        ->toBe(['4 ล้อ', '4 ล้อจัมโบ้', '22 ล้อ (หัวลาก+หาง)', 'อื่นๆ', 'x']);
 });

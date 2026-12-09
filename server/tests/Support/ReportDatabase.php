@@ -30,7 +30,7 @@ final class ReportDatabase
             'orders'                 => ['public_id', 'company_uuid', 'payload_uuid', 'tracking_number_uuid', 'customer_uuid', 'customer_type', 'facilitator_uuid', 'facilitator_type', 'driver_assigned_uuid', 'vehicle_assigned_uuid', 'status', 'type', 'distance:integer', 'time:integer', 'scheduled_at:datetime'],
             'payloads'               => ['public_id', 'company_uuid', 'pickup_uuid', 'dropoff_uuid'],
             'tracking_numbers'       => ['company_uuid', 'tracking_number'],
-            'vehicles'               => ['public_id', 'company_uuid', 'name', 'plate_number', 'type', 'vendor_uuid'],
+            'vehicles'               => ['public_id', 'company_uuid', 'name', 'plate_number', 'type', 'class', 'vendor_uuid'],
             'drivers'                => ['public_id', 'company_uuid', 'user_uuid', 'vendor_uuid'],
             'users'                  => ['company_uuid', 'name'],
             'contacts'               => ['public_id', 'company_uuid', 'name', 'type'],

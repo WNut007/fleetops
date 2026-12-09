@@ -4,8 +4,10 @@ namespace Fleetbase\FleetOps\Reporting\Templates;
 
 use Fleetbase\FleetOps\Reporting\Definition\Column;
 use Fleetbase\FleetOps\Reporting\Definition\Filter;
+use Fleetbase\FleetOps\Reporting\Definition\Grouping;
 use Fleetbase\FleetOps\Reporting\Definition\Kpi;
 use Fleetbase\FleetOps\Reporting\ReportContext;
+use Fleetbase\FleetOps\Reporting\Support\VehicleSize;
 use Fleetbase\FleetOps\Reporting\Templates\Concerns\OrderSource;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -117,7 +119,7 @@ class MaintenanceInspection extends ReportTemplate
 
         return [
             Column::make('plate', static::PLATE),
-            Column::make('vehicle_type', 'v.type')->labelValues('vehicle_type.'),
+            Column::make('vehicle_size', VehicleSize::expression('v', $context->locale)),
             Column::make('work_orders', 'COALESCE(wo_s.total, 0)', Column::INTEGER),
             Column::make('open_work_orders', 'COALESCE(wo_s.open_total, 0)', Column::INTEGER),
             Column::make('maintenance_cost', 'COALESCE(m_s.cost, 0)', Column::MONEY),
@@ -135,8 +137,13 @@ class MaintenanceInspection extends ReportTemplate
         return [
             Filter::make('vehicle')->options(fn ($c, $ctx) => $this->vehicleOptions($c, $ctx))->whereIn('v.uuid'),
             Filter::make('fleet')->options(fn ($c, $ctx) => $this->fleetOptions($c, $ctx))->using(fn (Builder $q, array $fleets) => $this->whereInFleets($q, $fleets)),
-            Filter::make('vehicle_type')->options(fn ($c, $ctx) => $this->vehicleTypeOptions($c, $ctx))->whereIn('v.type'),
+            Filter::make('vehicle_size')->options(fn ($c, $ctx) => VehicleSize::options($c, $ctx))->using(VehicleSize::filter()),
         ];
+    }
+
+    public function groupings(): array
+    {
+        return [Grouping::byColumn('vehicle_size', 'vehicle_size')];
     }
 
     public function defaultSort(): array

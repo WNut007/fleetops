@@ -7,6 +7,7 @@ use Fleetbase\FleetOps\Reporting\Definition\Filter;
 use Fleetbase\FleetOps\Reporting\Definition\Grouping;
 use Fleetbase\FleetOps\Reporting\Definition\Kpi;
 use Fleetbase\FleetOps\Reporting\ReportContext;
+use Fleetbase\FleetOps\Reporting\Support\VehicleSize;
 use Fleetbase\FleetOps\Reporting\Templates\Concerns\OrderSource;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -51,7 +52,7 @@ class DailyShipmentSummary extends ReportTemplate
             Column::make('tracking_number', static::TRACKING),
             Column::make('customer', static::CUSTOMER),
             Column::make('plate', static::PLATE),
-            Column::make('vehicle_type', 'v.type')->labelValues('vehicle_type.'),
+            Column::make('vehicle_size', VehicleSize::expression('v', $context->locale)),
             Column::make('driver', static::DRIVER),
             Column::make('stops', static::STOPS, Column::INTEGER),
             Column::make('weight', static::WEIGHT, Column::WEIGHT),
@@ -64,7 +65,7 @@ class DailyShipmentSummary extends ReportTemplate
     {
         return [
             Filter::make('customer')->options(fn ($c, $ctx) => $this->customerOptions($c, $ctx))->whereIn('o.customer_uuid'),
-            Filter::make('vehicle_type')->options(fn ($c, $ctx) => $this->vehicleTypeOptions($c, $ctx))->whereIn('v.type'),
+            Filter::make('vehicle_size')->options(fn ($c, $ctx) => VehicleSize::options($c, $ctx))->using(VehicleSize::filter()),
             Filter::make('status')->options(fn ($c, $ctx) => $this->statusOptions($c, $ctx))->whereIn('o.status'),
             Filter::make('driver')->options(fn ($c, $ctx) => $this->driverOptions($c, $ctx))->whereIn('o.driver_assigned_uuid'),
         ];
@@ -76,6 +77,7 @@ class DailyShipmentSummary extends ReportTemplate
             Grouping::date(),
             Grouping::byColumn('customer', 'customer'),
             Grouping::byColumn('vehicle', 'plate'),
+            Grouping::byColumn('vehicle_size', 'vehicle_size'),
             Grouping::byColumn('driver', 'driver'),
         ];
     }

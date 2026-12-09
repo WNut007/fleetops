@@ -57,7 +57,7 @@ test('the xlsx opens, has the sheet header, Thai labels, every row, group subtot
     foreach (range('A', 'J') as $letter) {
         $headers[] = $cell($letter . '6');
     }
-    expect($headers)->toBe(['วันที่', 'เลขติดตามพัสดุ', 'ลูกค้า', 'ทะเบียนรถ', 'ประเภทรถ', 'คนขับ', 'จุดส่ง', 'น้ำหนัก (กก.)', 'ระยะทาง (กม.)', 'สถานะ'])
+    expect($headers)->toBe(['วันที่', 'เลขติดตามพัสดุ', 'ลูกค้า', 'ทะเบียนรถ', 'ขนาดรถ', 'คนขับ', 'จุดส่ง', 'น้ำหนัก (กก.)', 'ระยะทาง (กม.)', 'สถานะ'])
         ->and($sheet->getFreezePane())->toBe('A7');
 
     // Group header, then rows: a real date, numbers as numbers (km not metres), Thai status text.
@@ -112,7 +112,7 @@ test('the csv is UTF-8 with a BOM, Thai headers, plain numbers, every row and th
     expect(substr($content, 0, 3))->toBe("\xEF\xBB\xBF");
 
     $rows = array_map('str_getcsv', explode("\n", trim(substr($content, 3))));
-    expect($rows[0])->toBe(['วันที่', 'เลขติดตามพัสดุ', 'ลูกค้า', 'ทะเบียนรถ', 'ประเภทรถ', 'คนขับ', 'จุดส่ง', 'น้ำหนัก (กก.)', 'ระยะทาง (กม.)', 'สถานะ'])
+    expect($rows[0])->toBe(['วันที่', 'เลขติดตามพัสดุ', 'ลูกค้า', 'ทะเบียนรถ', 'ขนาดรถ', 'คนขับ', 'จุดส่ง', 'น้ำหนัก (กก.)', 'ระยะทาง (กม.)', 'สถานะ'])
         ->and($rows)->toHaveCount(1 + 250 + 1)
         ->and($rows[1])->toBe(['1 ธ.ค. 2026', 'DSV0000000001TH', 'ห้างฯ ตัวอย่าง A', '70-1234 กทม.', 'รถบรรทุก', '—', '2', '100', '1.5', 'เสร็จสิ้น'])
         ->and(end($rows))->toBe(['รวม', '', '', '', '', '', '500', '25000', '375', '']);

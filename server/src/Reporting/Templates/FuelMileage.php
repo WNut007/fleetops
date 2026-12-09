@@ -7,6 +7,7 @@ use Fleetbase\FleetOps\Reporting\Definition\Filter;
 use Fleetbase\FleetOps\Reporting\Definition\Grouping;
 use Fleetbase\FleetOps\Reporting\Definition\Kpi;
 use Fleetbase\FleetOps\Reporting\ReportContext;
+use Fleetbase\FleetOps\Reporting\Support\VehicleSize;
 use Fleetbase\FleetOps\Reporting\Templates\Concerns\OrderSource;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -66,7 +67,7 @@ class FuelMileage extends ReportTemplate
 
         return [
             Column::make('plate', 'MAX(COALESCE(v.plate_number, v.name))'),
-            Column::make('vehicle_type', 'MAX(v.type)')->labelValues('vehicle_type.'),
+            Column::make('vehicle_size', 'MAX(' . VehicleSize::expression('v', $context->locale) . ')'),
             Column::make('fills', 'COUNT(fr.uuid)', Column::INTEGER),
             Column::make('litres', $litres, Column::DECIMAL)->decimals(1)->total('sum'),
             Column::make('fuel_cost', $cost, Column::MONEY),
@@ -82,13 +83,13 @@ class FuelMileage extends ReportTemplate
         return [
             Filter::make('vehicle')->options(fn ($c, $ctx) => $this->vehicleOptions($c, $ctx))->whereIn('v.uuid'),
             Filter::make('fleet')->options(fn ($c, $ctx) => $this->fleetOptions($c, $ctx))->using(fn (Builder $q, array $fleets) => $this->whereInFleets($q, $fleets)),
-            Filter::make('vehicle_type')->options(fn ($c, $ctx) => $this->vehicleTypeOptions($c, $ctx))->whereIn('v.type'),
+            Filter::make('vehicle_size')->options(fn ($c, $ctx) => VehicleSize::options($c, $ctx))->using(VehicleSize::filter()),
         ];
     }
 
     public function groupings(): array
     {
-        return [Grouping::month(), Grouping::byColumn('vehicle', 'plate')];
+        return [Grouping::month(), Grouping::byColumn('vehicle', 'plate'), Grouping::byColumn('vehicle_size', 'vehicle_size')];
     }
 
     public function defaultSort(): array

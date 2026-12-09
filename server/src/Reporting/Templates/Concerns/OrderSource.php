@@ -105,22 +105,6 @@ trait OrderSource
             ->all();
     }
 
-    protected function vehicleTypeOptions(ConnectionInterface $connection, ReportContext $context): array
-    {
-        return $connection->table('vehicles')
-            ->where('company_uuid', $context->companyUuid)
-            ->whereNull('deleted_at')
-            ->whereNotNull('type')
-            ->distinct()
-            ->orderBy('type')
-            ->pluck('type')
-            ->map(fn ($type) => [
-                'value' => $type,
-                'label' => ReportText::has('vehicle_type.' . strtolower($type), $context->locale) ? ReportText::get('vehicle_type.' . strtolower($type), [], $context->locale) : $type,
-            ])
-            ->all();
-    }
-
     protected function vehicleOptions(ConnectionInterface $connection, ReportContext $context): array
     {
         return $connection->table('vehicles')
