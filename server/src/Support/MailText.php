@@ -36,6 +36,10 @@ class MailText
             'dispatch_failed.subject' => 'Order :tracking dispatch has failed!',
             'reason'               => 'Reason: :reason',
             'update.subject'       => 'Update on order :tracking',
+            'arrived.subject'      => 'Your driver has arrived: order :tracking',
+            'arrived.line'         => 'Your driver has arrived at :place for order :tracking.',
+            'arrived.ready'        => 'Please be ready to receive your delivery.',
+            'arrived.your_place'   => 'your location',
         ],
         'th' => [
             'greeting'             => 'สวัสดีครับ/ค่ะ',
@@ -57,6 +61,10 @@ class MailText
             'dispatch_failed.subject' => 'ออเดอร์ :tracking จ่ายงานไม่สำเร็จ',
             'reason'               => 'เหตุผล: :reason',
             'update.subject'       => 'อัปเดตออเดอร์ :tracking',
+            'arrived.subject'      => 'คนขับมาถึงแล้ว: ออเดอร์ :tracking',
+            'arrived.line'         => 'คนขับมาถึง:placeแล้ว สำหรับออเดอร์ :tracking',
+            'arrived.ready'        => 'กรุณาเตรียมรับสินค้า',
+            'arrived.your_place'   => 'จุดหมายของคุณ',
         ],
     ];
 

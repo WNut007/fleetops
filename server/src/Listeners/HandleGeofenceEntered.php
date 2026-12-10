@@ -10,6 +10,7 @@ use Fleetbase\FleetOps\Models\Payload;
 use Fleetbase\FleetOps\Models\Place;
 use Fleetbase\FleetOps\Notifications\DriverArrivedAtGeofence;
 use Fleetbase\FleetOps\Support\ResolvesOrderServiceStops;
+use Fleetbase\FleetOps\Support\ServerText;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
@@ -137,7 +138,7 @@ class HandleGeofenceEntered implements ShouldQueue
                 new Activity([
                     'status'  => 'arrived',
                     'code'    => 'arrived',
-                    'details' => sprintf('Driver entered destination geofence "%s".', $geofence->name),
+                    'details' => ServerText::get('geofence.arrived', ['name' => $geofence->name]),
                 ]),
                 $event->location
             );

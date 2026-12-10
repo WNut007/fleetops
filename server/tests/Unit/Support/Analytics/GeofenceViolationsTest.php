@@ -102,7 +102,7 @@ test('geofence violations summarizes today period dwell outliers and zone totals
             'zone_name'        => 'Warehouse',
             'duration_minutes' => 47,
         ])
-        ->and($summary['by_zone']['labels'])->toBe(['Warehouse', 'Unnamed'])
+        ->and($summary['by_zone']['labels'])->toBe(['Warehouse', null])
         ->and($summary['by_zone']['data'])->toBe([2, 1]);
 
     Carbon::setTestNow();

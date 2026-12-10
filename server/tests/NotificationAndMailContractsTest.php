@@ -265,25 +265,25 @@ test('driver arrived at geofence notification exposes mail and database payloads
         'name'      => 'Central Depot',
     ];
 
+    config()->set('fleetops.server_text_locale', 'en');
     $notification = new DriverArrivedAtGeofence($order, $geofence);
-    $mail         = $notification->toMail(null);
+    $mail         = fleetOpsNotificationWithEnvironment(fn () => $notification->toMail(null));
 
     expect($notification->via(null))->toBe(['mail', 'database'])
-        ->and($mail->subject)->toBe('Your driver has arrived — Order #order_public')
+        ->and($mail->subject)->toBe('Your driver has arrived: order TRACK-123')
         ->and($mail->introLines)->toContain(
-            'Your driver has arrived at Central Depot for order #order_public.',
+            'Your driver has arrived at Central Depot for order TRACK-123.',
             'Please be ready to receive your delivery.'
         )
-        ->and($mail->outroLines)->toContain('Thank you for using our service.')
-        ->and($mail->actionText)->toBe('Track Your Order')
-        ->and($mail->actionUrl)->toContain('/tracking/TRACK-GEOFENCE')
+        ->and($mail->actionText)->toBe('Track Order')
+        ->and($mail->actionUrl)->toContain('/track/TRACK-123')
         ->and($notification->toArray(null))->toBe([
             'event'         => 'driver.arrived_at_geofence',
             'order_id'      => 'order_public',
             'order_uuid'    => 'order-uuid',
             'geofence_id'   => 'zone_public',
             'geofence_name' => 'Central Depot',
-            'message'       => 'Your driver has arrived at Central Depot for order #order_public.',
+            'message'       => 'Your driver has arrived at Central Depot for order TRACK-123.',
         ]);
 
     $fallback = new DriverArrivedAtGeofence($order, (object) []);
@@ -291,8 +291,13 @@ test('driver arrived at geofence notification exposes mail and database payloads
     expect($fallback->toArray(null))->toMatchArray([
         'geofence_id'   => null,
         'geofence_name' => null,
-        'message'       => 'Your driver has arrived at your location for order #order_public.',
+        'message'       => 'Your driver has arrived at your location for order TRACK-123.',
     ]);
+
+    config()->set('fleetops.server_text_locale', 'th');
+    expect($notification->toArray(null)['message'])->toBe('คนขับมาถึง Central Depot แล้ว สำหรับออเดอร์ TRACK-123')
+        ->and($fallback->toArray(null)['message'])->toBe('คนขับมาถึงจุดหมายของคุณแล้ว สำหรับออเดอร์ TRACK-123');
+    config()->set('fleetops.server_text_locale', 'en');
 });
 
 test('driver shift changed notification formats new and updated shift messages', function () {

@@ -1266,9 +1266,12 @@ class DriverController extends Controller
         foreach ($crossings as $crossing) {
             $geofence     = $crossing['geofence'];
             $geofenceType = $crossing['geofence_type'];
+            // One event per crossing: a driver and their vehicle move together, the first one seen reports it.
+            $alreadyReported = GeofenceIntersectionService::partnerReportedCrossing($subject, $geofence->uuid, $crossing['type']);
 
             if ($crossing['type'] === 'entered') {
-                if (!$geofence->trigger_on_entry && empty($geofence->dwell_threshold_minutes)) {
+                // An exit-only geofence records the entry too: without it the exit is never detected.
+                if (!$geofence->trigger_on_entry && !$geofence->trigger_on_exit && empty($geofence->dwell_threshold_minutes)) {
                     continue;
                 }
 
@@ -1287,6 +1290,10 @@ class DriverController extends Controller
                     [$subjectColumn, 'geofence_uuid'],
                     ['is_inside', 'entered_at', 'exited_at', 'dwell_job_id', 'updated_at']
                 );
+
+                if ($alreadyReported) {
+                    continue;
+                }
 
                 if ($geofence->trigger_on_entry) {
                     event(new GeofenceEntered($subject, $geofence, $geofenceType, $newLocation));
@@ -1326,7 +1333,7 @@ class DriverController extends Controller
                         'updated_at'   => now(),
                     ]);
 
-                if ($geofence->trigger_on_exit) {
+                if ($geofence->trigger_on_exit && !$alreadyReported) {
                     event(new GeofenceExited($subject, $geofence, $geofenceType, $newLocation, $dwellMinutes));
                 }
             }

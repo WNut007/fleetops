@@ -174,6 +174,38 @@ class GeofenceIntersectionService
     }
 
     /**
+     * Minutes within which a driver's and their vehicle's crossing of the same geofence count as one.
+     * Long enough for two GPS sources (driver app + tracker); short enough that a stale state
+     * (app switched off inside the geofence) never hides a real crossing.
+     */
+    public const SAME_CROSSING_MINUTES = 10;
+
+    /**
+     * Whether the driver's vehicle (or the vehicle's driver) has just recorded this same crossing.
+     *
+     * @param string $type 'entered' | 'exited'
+     */
+    public static function partnerReportedCrossing(Driver|Vehicle $subject, string $geofenceUuid, string $type): bool
+    {
+        $partner = $subject instanceof Driver ? $subject->vehicle : $subject->driver;
+        if (!$partner) {
+            return false;
+        }
+
+        $state = DB::table($subject instanceof Driver ? 'vehicle_geofence_states' : 'driver_geofence_states')
+            ->where($subject instanceof Driver ? 'vehicle_uuid' : 'driver_uuid', $partner->uuid)
+            ->where('geofence_uuid', $geofenceUuid)
+            ->first();
+
+        $at = $type === 'entered' ? ($state->entered_at ?? null) : ($state->exited_at ?? null);
+        if (!$at || (bool) $state->is_inside !== ($type === 'entered')) {
+            return false;
+        }
+
+        return abs(now()->diffInMinutes($at)) < static::SAME_CROSSING_MINUTES;
+    }
+
+    /**
      * Check if a driver is currently recorded as inside a specific geofence.
      *
      * @param mixed $geofence Zone or ServiceArea

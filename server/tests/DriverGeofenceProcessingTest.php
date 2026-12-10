@@ -111,6 +111,7 @@ test('driver geofence processor skips passive entries without state changes', fu
             'type'          => 'entered',
             'geofence'      => fleetopsGeofence([
                 'trigger_on_entry'        => false,
+                'trigger_on_exit'         => false,
                 'dwell_threshold_minutes' => 0,
             ]),
             'geofence_type' => 'zone',

@@ -499,6 +499,23 @@ test('check geofence dwell fires when subject remains inside geofence', function
         ->and($job->events)->toBe([[$job->subject, $job->geofence, '2026-03-01 10:00:00']]);
 });
 
+test('check geofence dwell leaves a re-entry to the job of that entry', function () {
+    Carbon::setTestNow('2026-03-01 10:12:00');
+    $job           = new FleetOpsCheckGeofenceDwellProbe('driver-uuid', 'zone-uuid', 'zone');
+    $job->subject  = new Driver();
+    $job->geofence = (new Zone())->setRawAttributes(['dwell_threshold_minutes' => 10]);
+
+    // queued at 10:02, but the driver left and came back at 10:08
+    $job->state = (object) ['entered_at' => '2026-03-01 10:08:00'];
+    $job->handle();
+    expect($job->events)->toBe([]);
+
+    $job->state = (object) ['entered_at' => '2026-03-01 10:02:00'];
+    $job->handle();
+    expect($job->events)->toHaveCount(1);
+    Carbon::setTestNow();
+});
+
 test('send position replay builds payload sends to socket and logs failures', function () {
     $job     = new FleetOpsSendPositionReplayProbe('vehicle.vehicle-uuid', fleetOpsReplayPosition(), 7, 'override-subject');
     $payload = $job->payload();

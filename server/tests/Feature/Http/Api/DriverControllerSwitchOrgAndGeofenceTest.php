@@ -91,15 +91,17 @@ function fleetopsDriverSwitchBoot(): SQLiteConnection
         });
     }
     // The upsert requires a unique constraint on the state key pair
-    $schema->create('driver_geofence_states', function ($blueprint) {
-        $blueprint->increments('id');
-        foreach (['driver_uuid', 'geofence_uuid', 'geofence_type', 'entered_at', 'exited_at', 'dwell_job_id'] as $column) {
-            $blueprint->string($column)->nullable();
-        }
-        $blueprint->integer('is_inside')->nullable();
-        $blueprint->timestamps();
-        $blueprint->unique(['driver_uuid', 'geofence_uuid']);
-    });
+    foreach (['driver', 'vehicle'] as $subject) {
+        $schema->create($subject . '_geofence_states', function ($blueprint) use ($subject) {
+            $blueprint->increments('id');
+            foreach ([$subject . '_uuid', 'geofence_uuid', 'geofence_type', 'entered_at', 'exited_at', 'dwell_job_id'] as $column) {
+                $blueprint->string($column)->nullable();
+            }
+            $blueprint->integer('is_inside')->nullable();
+            $blueprint->timestamps();
+            $blueprint->unique([$subject . '_uuid', 'geofence_uuid']);
+        });
+    }
 
     app()->instance('responsecache', new class {
         public function __call($method, $arguments)
@@ -182,6 +184,80 @@ test('geofence crossings upsert entries skip untriggered and close exits', funct
     expect((int) $state->is_inside)->toBe(0)
         ->and($state->exited_at)->not->toBeNull()
         ->and($GLOBALS['fleetopsDriverGeofenceEvents'])->toHaveCount(2);
+});
+
+/** A driver with a vehicle, as DriverController::track() handles them: the driver first, then the vehicle. */
+function fleetopsDriverWithVehicle(SQLiteConnection $connection): array
+{
+    $connection->table('users')->insert(['uuid' => 'user-1', 'company_uuid' => 'company-1', 'type' => 'user']);
+    $connection->table('vehicles')->insert(['uuid' => 'vehicle-1', 'public_id' => 'vehicle_geo1', 'company_uuid' => 'company-1']);
+    $connection->table('drivers')->insert(['uuid' => 'driver-1', 'public_id' => 'driver_geo1', 'company_uuid' => 'company-1', 'user_uuid' => 'user-1', 'vehicle_uuid' => 'vehicle-1']);
+    $driver  = Driver::query()->where('uuid', 'driver-1')->first();
+    $vehicle = Fleetbase\FleetOps\Models\Vehicle::query()->where('uuid', 'vehicle-1')->first();
+    $driver->setRelation('vehicle', $vehicle);
+    $vehicle->setRelation('driver', $driver);
+
+    $cross = function (string $type, object $geofence, array $subjects = ['driver', 'vehicle']) use ($driver, $vehicle) {
+        foreach ($subjects as $subject) {
+            (new FleetOpsDriverGeofenceProbe())->callGeofence($subject === 'driver' ? $driver : $vehicle, new Point(1.30, 103.80), $subject . '_geofence_states', $subject . '_uuid', [
+                ['type' => $type, 'geofence' => $geofence, 'geofence_type' => 'zone'],
+            ]);
+        }
+    };
+
+    return [$driver, $vehicle, $cross];
+}
+
+test('a driver with a vehicle reports each crossing once', function () {
+    $connection         = fleetopsDriverSwitchBoot();
+    [$driver, , $cross] = fleetopsDriverWithVehicle($connection);
+    $geofence           = (object) ['uuid' => 'geo-1', 'public_id' => 'geofence_geo1', 'name' => 'Zone One', 'trigger_on_entry' => true, 'trigger_on_exit' => true, 'dwell_threshold_minutes' => 5];
+
+    $GLOBALS['fleetopsDriverGeofenceEvents']            = [];
+    Fleetbase\TestSupport\DispatchRecorder::$dispatched = [];
+
+    $cross('entered', $geofence);
+    expect($GLOBALS['fleetopsDriverGeofenceEvents'])->toHaveCount(1)
+        ->and($GLOBALS['fleetopsDriverGeofenceEvents'][0]->subjectType)->toBe('driver')
+        ->and($GLOBALS['fleetopsDriverGeofenceEvents'][0]->vehicle->uuid)->toBe('vehicle-1')
+        ->and(Fleetbase\TestSupport\DispatchRecorder::$dispatched)->toHaveCount(1)
+        ->and((int) $connection->table('vehicle_geofence_states')->value('is_inside'))->toBe(1);
+
+    $cross('exited', $geofence);
+    expect($GLOBALS['fleetopsDriverGeofenceEvents'])->toHaveCount(2)
+        ->and((int) $connection->table('vehicle_geofence_states')->value('is_inside'))->toBe(0);
+
+    // straight back in: a new crossing, reported once again
+    $cross('entered', $geofence);
+    expect($GLOBALS['fleetopsDriverGeofenceEvents'])->toHaveCount(3);
+});
+
+test('a stale state of the driver does not hide a crossing of the vehicle', function () {
+    $connection   = fleetopsDriverSwitchBoot();
+    [, , $cross]  = fleetopsDriverWithVehicle($connection);
+    $geofence     = (object) ['uuid' => 'geo-1', 'public_id' => 'geofence_geo1', 'name' => 'Zone One', 'trigger_on_entry' => true, 'trigger_on_exit' => true, 'dwell_threshold_minutes' => null];
+    $connection->table('driver_geofence_states')->insert(['driver_uuid' => 'driver-1', 'geofence_uuid' => 'geo-1', 'geofence_type' => 'zone', 'is_inside' => 1, 'entered_at' => now()->subHours(3)->toDateTimeString()]);
+
+    $GLOBALS['fleetopsDriverGeofenceEvents'] = [];
+    $cross('entered', $geofence, ['vehicle']);
+    $cross('exited', $geofence, ['vehicle']);
+
+    expect($GLOBALS['fleetopsDriverGeofenceEvents'])->toHaveCount(2);
+});
+
+test('an exit only geofence records the entry silently and fires the exit', function () {
+    $connection  = fleetopsDriverSwitchBoot();
+    [, , $cross] = fleetopsDriverWithVehicle($connection);
+    $geofence    = (object) ['uuid' => 'geo-1', 'public_id' => 'geofence_geo1', 'name' => 'Zone One', 'trigger_on_entry' => false, 'trigger_on_exit' => true, 'dwell_threshold_minutes' => null];
+
+    $GLOBALS['fleetopsDriverGeofenceEvents'] = [];
+    $cross('entered', $geofence);
+    expect($GLOBALS['fleetopsDriverGeofenceEvents'])->toBe([])
+        ->and((int) $connection->table('driver_geofence_states')->value('is_inside'))->toBe(1);
+
+    $cross('exited', $geofence);
+    expect($GLOBALS['fleetopsDriverGeofenceEvents'])->toHaveCount(1)
+        ->and($GLOBALS['fleetopsDriverGeofenceEvents'][0])->toBeInstanceOf(Fleetbase\FleetOps\Events\GeofenceExited::class);
 });
 
 test('geofence entries with dwell thresholds schedule dwell checks', function () {

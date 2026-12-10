@@ -233,7 +233,7 @@ test('entered crossings without triggers or dwell thresholds are skipped', funct
         new Point(1.0, 2.0),
         [[
             'type'          => 'entered',
-            'geofence'      => fleetopsApiVehicleTrackingGeofence(['trigger_on_entry' => false, 'dwell_threshold_minutes' => null]),
+            'geofence'      => fleetopsApiVehicleTrackingGeofence(['trigger_on_entry' => false, 'trigger_on_exit' => false, 'dwell_threshold_minutes' => null]),
             'geofence_type' => 'zone',
         ]],
     ]);

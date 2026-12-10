@@ -554,7 +554,7 @@ test('geofence violations analytics maps dwell outliers and zone totals', functi
             ],
         ],
         'by_zone' => [
-            'labels' => ['Warehouse', 'Unnamed'],
+            'labels' => ['Warehouse', null],
             'data'   => [5, 4],
         ],
     ])

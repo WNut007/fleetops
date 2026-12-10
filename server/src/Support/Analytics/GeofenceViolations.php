@@ -37,7 +37,7 @@ class GeofenceViolations extends AbstractAnalytics
                 'occurred_at'      => $e->occurred_at,
             ])->all(),
             'by_zone' => [
-                'labels' => $byZoneRows->pluck('geofence_name')->map(fn ($n) => $n ?: 'Unnamed')->all(),
+                'labels' => $byZoneRows->pluck('geofence_name')->map(fn ($n) => $n ?: null)->all(),
                 'data'   => $byZoneRows->pluck('total')->map(fn ($v) => (int) $v)->all(),
             ],
         ];

@@ -17,6 +17,7 @@ class ServerText
             'device.already_attached'      => 'Device is already attached to :target. Detach it before attaching it elsewhere.',
             'device.another_asset'         => 'another asset',
             'trailer.already_attached'     => 'Trailer is already attached to another vehicle. Detach it before moving.',
+            'geofence.arrived'             => 'Driver entered destination geofence ":name".',
         ],
         'th' => [
             'inspection.failed_title'  => 'ตรวจสภาพไม่ผ่าน: :subject',
@@ -25,6 +26,7 @@ class ServerText
             'device.already_attached'      => 'อุปกรณ์นี้ติดตั้งอยู่กับ :target แล้ว ถอดออกก่อนจึงจะติดตั้งกับทรัพย์สินอื่นได้',
             'device.another_asset'         => 'ทรัพย์สินอื่น',
             'trailer.already_attached'     => 'หางพ่วงนี้ต่ออยู่กับรถคันอื่นแล้ว ถอดออกก่อนจึงจะย้ายได้',
+            'geofence.arrived'             => 'คนขับเข้าเขตจุดหมาย ":name" แล้ว',
         ],
     ];
 

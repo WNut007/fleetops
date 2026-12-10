@@ -122,6 +122,12 @@ class CheckGeofenceDwell implements ShouldQueue
         // Parse the entry timestamp
         $enteredAt = \Carbon\Carbon::parse($state->entered_at);
 
+        // Left and came back since this job was queued: the job of the newer entry does the check
+        $dueAt = $enteredAt->copy()->addMinutes((int) ($geofence->dwell_threshold_minutes ?? 0));
+        if ($dueAt->gt(now()->addSeconds(30))) {
+            return;
+        }
+
         // Fire the dwell event
         $this->fireDwellEvent($subject, $geofence, $enteredAt);
     }

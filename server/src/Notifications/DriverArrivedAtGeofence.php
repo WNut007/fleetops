@@ -3,6 +3,8 @@
 namespace Fleetbase\FleetOps\Notifications;
 
 use Fleetbase\FleetOps\Models\Order;
+use Fleetbase\FleetOps\Support\MailText;
+use Fleetbase\FleetOps\Support\TrackingCode;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -53,16 +55,15 @@ class DriverArrivedAtGeofence extends Notification
      */
     public function toMail($notifiable): MailMessage
     {
-        $geofenceName = $this->geofence->name ?? 'your location';
-        $orderId      = $this->order->public_id ?? $this->order->uuid;
+        $locale   = MailText::localeFor($notifiable);
+        $tracking = $this->tracking();
 
-        return (new MailMessage())
-            ->subject("Your driver has arrived — Order #{$orderId}")
-            ->greeting('Good news!')
-            ->line("Your driver has arrived at {$geofenceName} for order #{$orderId}.")
-            ->line('Please be ready to receive your delivery.')
-            ->action('Track Your Order', \url("/tracking/{$this->order->tracking_number}"))
-            ->line('Thank you for using our service.');
+        return MailText::message(
+            $locale,
+            MailText::get($locale, 'arrived.subject', ['tracking' => $tracking]),
+            [$this->arrivedLine($locale), MailText::get($locale, 'arrived.ready')],
+            TrackingCode::pageUrl($tracking, $this->order->company_uuid)
+        );
     }
 
     /**
@@ -76,11 +77,22 @@ class DriverArrivedAtGeofence extends Notification
             'order_uuid'    => $this->order->uuid,
             'geofence_id'   => $this->geofence->public_id ?? null,
             'geofence_name' => $this->geofence->name ?? null,
-            'message'       => sprintf(
-                'Your driver has arrived at %s for order #%s.',
-                $this->geofence->name ?? 'your location',
-                $this->order->public_id
-            ),
+            'message'       => $this->arrivedLine(MailText::localeFor($notifiable)),
         ];
+    }
+
+    protected function arrivedLine(string $locale): string
+    {
+        $place = $this->geofence->name ?? null;
+
+        return MailText::get($locale, 'arrived.line', [
+            'place'    => $place ? ($locale === 'th' ? " {$place} " : $place) : MailText::get($locale, 'arrived.your_place'),
+            'tracking' => $this->tracking(),
+        ]);
+    }
+
+    protected function tracking(): ?string
+    {
+        return $this->order->tracking ?: ($this->order->public_id ?? $this->order->uuid);
     }
 }
