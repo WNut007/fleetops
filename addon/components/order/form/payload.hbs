@@ -134,11 +134,10 @@
                             {{on "keydown" this.onQuickKeydown}}
                             data-test-payload-quick-qty
                         />
-                        <select class="form-select form-input sc-payload-quick-unit" aria-label={{t "order.payload-list.unit"}} {{on "change" this.setDraftUnit}} data-test-payload-quick-unit>
-                            {{#each this.units as |unit|}}
-                                <option value={{unit}} selected={{eq unit this.draftUnit}}>{{unit}}</option>
-                            {{/each}}
-                        </select>
+                        {{! the shared select (top layer), not a native <select> }}
+                        <div class="sc-payload-quick-unit" data-test-payload-quick-unit>
+                            <Layout::Settings::Select @value={{this.draftUnit}} @options={{this.units}} @onSelect={{this.setDraftUnit}} @ariaLabel={{t "order.payload-list.unit"}} />
+                        </div>
                         <button type="button" class="sc-payload-add" disabled={{not this.canAddQuick}} {{on "click" this.addQuick}} data-test-payload-quick-add>
                             <PhIcon @name="plus" @size="16" />
                             <span>{{t "order.payload-list.add"}}</span>
@@ -200,9 +199,9 @@
                             <button type="button" class="sc-payload-link" {{on "click" this.toggleShowAll}} data-test-payload-show-all>
                                 {{if this.showAll (t "order.payload-list.show-less") (t "order.payload-list.show-all" count=this.summary.lines)}}
                             </button>
-                            {{#if @onOpenFullForm}}
+                            {{#if (or @onOpenFullForm @controller.openFullForm)}}
                                 <span class="sc-payload-muted">·</span>
-                                <button type="button" class="sc-payload-link" {{on "click" @onOpenFullForm}} data-test-payload-open-full>{{t "order.payload-list.open-full"}}</button>
+                                <button type="button" class="sc-payload-link" {{on "click" (or @onOpenFullForm @controller.openFullForm)}} data-test-payload-open-full>{{t "order.payload-list.open-full"}}</button>
                             {{/if}}
                         </div>
                     {{/if}}

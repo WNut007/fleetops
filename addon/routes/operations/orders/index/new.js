@@ -1,6 +1,7 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { rememberOrderForm } from '../../../../utils/order-form-switch';
 
 export default class OperationsOrdersIndexNewRoute extends Route {
     @service notifications;
@@ -8,6 +9,7 @@ export default class OperationsOrdersIndexNewRoute extends Route {
     @service abilities;
     @service intl;
     @service sidebar;
+    @service currentUser;
 
     // Reset the draft only when leaving the route. A refresh of this route (e.g. after saving
     // a place or customer from a modal) also transitions, and must keep what was entered.
@@ -19,6 +21,7 @@ export default class OperationsOrdersIndexNewRoute extends Route {
 
     activate() {
         this.sidebar.hide();
+        rememberOrderForm(this.currentUser, 'quick');
     }
 
     setupController(controller) {

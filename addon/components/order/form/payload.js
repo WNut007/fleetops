@@ -158,8 +158,8 @@ export default class OrderFormPayloadComponent extends Component {
         this.draftQuantity = event.target.value;
     }
 
-    @action setDraftUnit(event) {
-        this.draftUnit = event.target.value;
+    @action setDraftUnit(unit) {
+        this.draftUnit = unit || UNITS[0];
     }
 
     @action onQuickKeydown(event) {

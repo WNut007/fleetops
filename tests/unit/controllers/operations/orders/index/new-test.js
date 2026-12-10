@@ -5,10 +5,19 @@ import Controller from '@ember/controller';
 import { setupIntl } from 'ember-intl/test-support';
 
 class OrderCreationStub extends Service {
+    carried = null;
     newOrder() {
         return { payload: { waypoints: [], entities: [] } };
     }
     addContext() {}
+    carry(order) {
+        this.carried = order;
+    }
+    takeCarried() {
+        const order = this.carried;
+        this.carried = null;
+        return order;
+    }
 }
 
 /** Round 2 G on the quick form (classic create panel): Esc / ยกเลิก / back ask only when something was entered. */
@@ -109,5 +118,22 @@ module('Unit | Controller | operations/orders/index/new', function (hooks) {
         this.controller.onKeydown(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
         layer.remove();
         assert.strictEqual(this.shown.length, 0);
+    });
+
+    test('round 2 J: เปิดฟอร์มเต็ม carries what was entered; coming back from ฟอร์มเต็ม takes it over', function (assert) {
+        const creation = this.owner.lookup('service:order-creation');
+        this.controller.order.internal_id = 'PO-J1';
+        const entered = this.controller.order;
+        this.controller.openFullForm();
+        assert.strictEqual(creation.carried, entered, 'the order goes along');
+        assert.deepEqual(this.transitions, ['console.fleet-ops.operations.order-entry'], 'no confirm: nothing is lost');
+        assert.strictEqual(this.shown.length, 0);
+
+        // back from ฟอร์มเต็ม with a temperature the quick form can't show
+        creation.carry({ internal_id: 'PO-J2', payload: { waypoints: [], entities: [{ name: 'Ice', meta: { temperature: 'frozen' } }] } });
+        this.controller.start();
+        assert.strictEqual(this.controller.order.internal_id, 'PO-J2');
+        assert.true(this.controller.carriedHidden, '"มีข้อมูลบางส่วนแสดงเฉพาะในฟอร์มเต็ม"');
+        assert.true(this.controller.isDirty, 'carried input counts as entered: closing asks');
     });
 });

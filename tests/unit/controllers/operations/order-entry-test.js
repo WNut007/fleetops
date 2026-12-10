@@ -199,4 +199,24 @@ module('Unit | Controller | operations/order-entry', function (hooks) {
         assert.strictEqual(shown.length, 0);
         assert.strictEqual(transitions.length, 1);
     });
+
+    test('round 2 J: สลับเป็นฟอร์มด่วน carries what was entered, without asking', function (assert) {
+        const creation = this.owner.lookup('service:order-creation');
+        this.controller.order = order();
+        this.controller.openedFingerprint = 'opened-empty';
+        this.controller.goClassic();
+        assert.strictEqual(creation.takeCarried(), this.controller.order, 'the order goes along');
+        assert.deepEqual(this.transitions, ['console.fleet-ops.operations.orders.index.new']);
+        assert.strictEqual(this.shown.length, 0, 'no close confirm');
+        assert.true(this.controller.allowLeave);
+    });
+
+    test('round 2 J: a kept draft also goes along and is not left behind', function (assert) {
+        const creation = this.owner.lookup('service:order-creation');
+        this.controller.order = order();
+        this.controller.draftKept = true;
+        this.controller.goClassic();
+        assert.strictEqual(creation.takeCarried(), this.controller.order, 'the draft goes along');
+        assert.false(this.controller.draftKept, 'the next visit starts fresh');
+    });
 });

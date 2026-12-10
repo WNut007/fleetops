@@ -11,6 +11,18 @@ export default class OrderCreationService extends Service.extend(Evented) {
     @tracked order;
     @tracked cfManager;
     @tracked serviceQuoteOverrides = {};
+    /** round 2 J: the order being moved between ฟอร์มด่วน and ฟอร์มเต็ม (everything entered goes with it) */
+    carried = null;
+
+    carry(order) {
+        this.carried = order ?? null;
+    }
+
+    takeCarried() {
+        const order = this.carried;
+        this.carried = null;
+        return order;
+    }
     orderValidationRules = {};
 
     newOrder(attrs = {}) {

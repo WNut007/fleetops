@@ -5,6 +5,7 @@ import { action } from '@ember/object';
 import { isArray } from '@ember/array';
 import { task } from 'ember-concurrency';
 import { debug } from '@ember/debug';
+import { ORDER_FORM_ROUTES } from '../../utils/order-form-switch';
 
 /** The sections of the page, in order (docs/order-entry/cc-order-entry.md §1). "service" is optional. */
 export const SECTIONS = ['customer', 'route', 'items', 'service'];
@@ -42,7 +43,7 @@ const toArray = (value) => (isArray(value) ? value : (value?.toArray?.() ?? []))
 const present = (value) => value !== null && value !== undefined && value !== '';
 
 /**
- * Single order page ("ลองแบบใหม่"): one full-width page with four sections (ลูกค้า / เส้นทาง / สินค้า / บริการและค่าใช้จ่าย),
+ * Single order page ("ฟอร์มเต็ม"): one full-width page with four sections (ลูกค้า / เส้นทาง / สินค้า / บริการและค่าใช้จ่าย),
  * a sticky section nav with completion ticks and a live summary, collapse-to-summary, maximise, and keyboard shortcuts
  * (Ctrl/⌘+Enter creates, Ctrl/⌘+S keeps the draft, Esc restores a maximised section).
  *
@@ -82,7 +83,16 @@ export default class OperationsOrderEntryController extends Controller {
     openedFingerprint = '';
 
     setup() {
-        if (!this.order || !this.draftKept) {
+        // switched here from ฟอร์มด่วน: continue with that order (it counts as entered, so closing asks)
+        const carried = this.orderCreation.takeCarried();
+        if (carried) {
+            this.order = carried;
+            this.orderCreation.addContext('order', carried);
+            this.draftKept = false;
+            this.collapsed = {};
+            this.maximised = null;
+            this.showMissing = false;
+        } else if (!this.order || !this.draftKept) {
             this.order = this.orderCreation.newOrder();
             this.collapsed = {};
             this.maximised = null;
@@ -95,7 +105,7 @@ export default class OperationsOrderEntryController extends Controller {
         this.confirmingLeave = false;
         this.pendingLeave = null;
         this.allowLeave = false;
-        this.openedFingerprint = this.draftKept ? '' : entryFingerprint(this.order);
+        this.openedFingerprint = carried ? entryFingerprint({ payload: {} }) : this.draftKept ? '' : entryFingerprint(this.order);
         this._keydown = (event) => this.onKeydown(event);
         document.addEventListener('keydown', this._keydown);
     }
@@ -442,8 +452,13 @@ export default class OperationsOrderEntryController extends Controller {
         this.hostRouter.transitionTo('console.fleet-ops.operations.order-import');
     }
 
+    /** ⋯ "สลับเป็นฟอร์มด่วน": the order goes along (round 2 J.44) */
     @action goClassic() {
-        this.hostRouter.transitionTo('console.fleet-ops.operations.orders.index.new');
+        // a kept draft counts as entered too: it moves over instead of staying behind here
+        if (this.isDirty || this.draftKept) this.orderCreation.carry(this.order);
+        this.draftKept = false;
+        this.allowLeave = true;
+        this.hostRouter.transitionTo(ORDER_FORM_ROUTES.quick);
     }
 
     // ── actions ───────────────────────────────────────────────────────────────────────────────────────────

@@ -97,11 +97,9 @@ export default class OperationsOrdersIndexController extends Controller {
                 helpText: this.intl.t('common.refresh'),
             },
             {
+                // round 2 J.45: split button (last used form + ฟอร์มด่วน / ฟอร์มเต็ม / นำเข้า Excel)
                 id: 'create',
-                text: this.intl.t('common.new'),
-                type: 'primary',
-                icon: 'plus',
-                onClick: this.orderActions.transition.create,
+                component: 'order/new-order-button',
                 permission: 'fleet-ops create order',
             },
             {

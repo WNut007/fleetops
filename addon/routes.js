@@ -15,7 +15,7 @@ export default buildRoutes(function () {
             });
         });
         this.route('orchestrator', function () {});
-        // new single order page, opt-in from the create panel ("ลองแบบใหม่"); the panel stays the default
+        // new single order page, ฟอร์มเต็ม; the side panel is ฟอร์มด่วน (round 2 J)
         this.route('order-entry');
         this.route('order-import');
         this.route('scheduler', function () {

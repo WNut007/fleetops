@@ -1,10 +1,11 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { rememberOrderForm } from '../../utils/order-form-switch';
 
 /**
- * New single-page order entry ("ลองแบบใหม่", docs/order-entry/cc-order-entry.md week 1). Opt-in: the old create-order
- * panel stays the default; this page writes through the same order model, validation and API.
+ * Single-page order entry, ฟอร์มเต็ม (docs/order-entry/cc-order-entry.md week 1). The side panel (ฟอร์มด่วน) writes
+ * through the same order model, validation and API.
  */
 export default class OperationsOrderEntryRoute extends Route {
     @service notifications;
@@ -12,6 +13,7 @@ export default class OperationsOrderEntryRoute extends Route {
     @service abilities;
     @service intl;
     @service sidebar;
+    @service currentUser;
 
     beforeModel(transition) {
         // where the user came from: closing the page goes back there (§G)
@@ -24,6 +26,7 @@ export default class OperationsOrderEntryRoute extends Route {
 
     activate() {
         this.sidebar.hide();
+        rememberOrderForm(this.currentUser, 'full');
     }
 
     deactivate() {

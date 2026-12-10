@@ -1,0 +1,37 @@
+{{! Round 2 J.45: split button — main = last used form, caret = ฟอร์มด่วน / ฟอร์มเต็ม / นำเข้า Excel }}
+<div class="sc-split-btn" data-test-new-order-split>
+    <Button
+        @type="primary"
+        @icon="plus"
+        @text={{t "order-entry.new-order"}}
+        @permission="fleet-ops create order"
+        @helpText={{this.lastLabel}}
+        @onClick={{this.openLast}}
+        @wrapperClass="sc-split-main"
+        data-test-new-order-main
+    />
+    <DropdownButton
+        @type="primary"
+        @icon="caret-down"
+        @buttonClass="sc-split-caret"
+        @horizontalPosition="right"
+        @helpText={{t "order-entry.new-order-menu"}}
+        data-test-new-order-caret
+        as |dd|
+    >
+        <div class="next-dd-menu mt-1 mx-0 sc-split-menu" role="menu">
+            {{#each this.forms as |form|}}
+                <a href="javascript:;" class="next-dd-item" role="menuitem" {{on "click" (dropdown-fn dd this.open form.key)}} data-test-new-order-form={{form.key}}>
+                    <PhIcon @name={{form.icon}} @size="16" />
+                    <span class="flex-1">{{form.label}}</span>
+                    {{#if form.current}}<PhIcon @name="check" @size="14" class="sc-split-current" />{{/if}}
+                </a>
+            {{/each}}
+            <div class="next-dd-menu-seperator"></div>
+            <a href="javascript:;" class="next-dd-item" role="menuitem" {{on "click" (dropdown-fn dd this.open "import")}} data-test-new-order-form="import">
+                <PhIcon @name="file-xls" @size="16" />
+                <span class="flex-1">{{t "order-entry.import-excel"}}</span>
+            </a>
+        </div>
+    </DropdownButton>
+</div>

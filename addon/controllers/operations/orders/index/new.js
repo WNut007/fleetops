@@ -5,6 +5,7 @@ import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
 import { debug } from '@ember/debug';
 import { entryFingerprint } from '../../order-entry';
+import { ORDER_FORM_ROUTES, quickFormHides } from '../../../../utils/order-form-switch';
 
 export default class OperationsOrdersIndexNewController extends Controller {
     @controller('operations.orders.index') index;
@@ -28,6 +29,8 @@ export default class OperationsOrdersIndexNewController extends Controller {
     @tracked overlay;
     /** §G: "บันทึกร่าง" keeps the entered order for the next visit (this browser session) */
     @tracked draftKept = false;
+    /** carried from ฟอร์มเต็ม with fields this form has no place for (kept, only not shown) */
+    @tracked carriedHidden = false;
     confirmingLeave = false;
     pendingLeave = null;
     allowLeave = false;
@@ -37,12 +40,12 @@ export default class OperationsOrdersIndexNewController extends Controller {
     get actionButtons() {
         return [
             {
-                id: 'try-order-entry',
+                id: 'open-full-form',
                 permission: 'fleet-ops create order',
-                text: this.intl.t('order-entry.try-new'),
-                icon: 'magic',
+                text: this.intl.t('order-entry.open-full'),
+                icon: 'expand',
                 type: 'default',
-                onClick: () => this.hostRouter.transitionTo('console.fleet-ops.operations.order-entry'),
+                onClick: this.openFullForm,
             },
             {
                 id: 'import',
@@ -124,8 +127,19 @@ export default class OperationsOrdersIndexNewController extends Controller {
         this.confirmingLeave = false;
         this.pendingLeave = null;
         this.allowLeave = false;
-        this.openedFingerprint = this.draftKept ? '' : entryFingerprint(this.order);
-        if (this.draftKept) this.orderCreation.addContext?.('order', this.order);
+        // switched here from ฟอร์มเต็ม: continue with that order (it counts as entered, so closing asks)
+        const carried = this.orderCreation.takeCarried?.();
+        this.carriedHidden = false;
+        if (carried) {
+            this.order = carried;
+            this.draftKept = false;
+            this.orderCreation.addContext?.('order', carried);
+            this.carriedHidden = quickFormHides(carried);
+            this.openedFingerprint = entryFingerprint({ payload: {} });
+        } else {
+            this.openedFingerprint = this.draftKept ? '' : entryFingerprint(this.order);
+            if (this.draftKept) this.orderCreation.addContext?.('order', this.order);
+        }
         this._keydown ??= (event) => this.onKeydown(event);
         document.addEventListener('keydown', this._keydown);
     }
@@ -149,6 +163,14 @@ export default class OperationsOrdersIndexNewController extends Controller {
         if (layerOpen || this.resourceContextPanel.getActive?.()) return;
         event.preventDefault();
         this.cancel();
+    }
+
+    /** "เปิดฟอร์มเต็ม": the order goes along (round 2 J.44) */
+    @action openFullForm() {
+        if (this.isDirty || this.draftKept) this.orderCreation.carry(this.order);
+        this.draftKept = false;
+        this.allowLeave = true;
+        return this.hostRouter.transitionTo(ORDER_FORM_ROUTES.full);
     }
 
     /** ยกเลิก / X / Esc: close at once when nothing was entered, otherwise the shared confirm */

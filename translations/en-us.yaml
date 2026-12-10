@@ -11046,9 +11046,14 @@ filter-placeholders:
     filter-order-config: Filter by order config
 
 order-entry:
-    title: Create order
-    try-new: Try the new page
-    beta: New (preview)
+    title: Create order · full form
+    quick-form: Create order · quick form
+    quick-form-name: Quick form
+    full-form-name: Full form
+    open-full: Open the full form
+    carried-hidden: Some details show only in the full form
+    new-order: New order
+    new-order-menu: Choose a form
     back-to-classic: Use the classic form
     switch-to-quick: Switch to the quick form
     no-order-type: No order type yet

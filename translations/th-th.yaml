@@ -10918,9 +10918,14 @@ filter-placeholders:
   filter-order-config: กรองตาม Order Config
 
 order-entry:
-  title: สร้างออเดอร์
-  try-new: ลองแบบใหม่
-  beta: แบบใหม่ (ทดลอง)
+  title: สร้างออเดอร์ · ฟอร์มเต็ม
+  quick-form: สร้างออเดอร์ · ฟอร์มด่วน
+  quick-form-name: ฟอร์มด่วน
+  full-form-name: ฟอร์มเต็ม
+  open-full: เปิดฟอร์มเต็ม
+  carried-hidden: มีข้อมูลบางส่วนแสดงเฉพาะในฟอร์มเต็ม
+  new-order: สร้างออเดอร์ใหม่
+  new-order-menu: เลือกฟอร์ม
   back-to-classic: ใช้ฟอร์มแบบเดิม
   switch-to-quick: สลับเป็นฟอร์มด่วน
   no-order-type: ยังไม่ได้เลือกประเภทงาน

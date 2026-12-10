@@ -2,7 +2,7 @@
     @resource={{this.order}}
     @controller={{this}}
     @actionButtons={{this.actionButtons}}
-    @headerTitle={{t "common.create-a-new-resource" resource=(t "resource.order")}}
+    @headerTitle={{t "order-entry.quick-form"}}
     @saveTask={{this.save}}
     @saveDisabled={{this.orderValidation.isNotValid}}
     @onPressCancel={{this.cancel}}
@@ -12,6 +12,13 @@
     @onOpen={{this.setup}}
     class="new-order-panel"
 >
+    {{#if this.carriedHidden}}
+        <div class="sc-carried-note" role="status" data-test-quick-form-carried-note>
+            <PhIcon @name="info" @size="16" />
+            <span>{{t "order-entry.carried-hidden"}}</span>
+            <button type="button" class="sc-carried-note-link" {{on "click" this.openFullForm}}>{{t "order-entry.open-full"}}</button>
+        </div>
+    {{/if}}
     <Order::Form @resource={{this.order}} @controller={{this}} />
     <Spacer @height="300px" />
 </Layout::Resource::Panel>
