@@ -38,19 +38,19 @@ class EventServiceProvider extends ServiceProvider
          * Geofence Events
          *
          * Each event is handled by a domain listener (business logic, event log)
-         * and the generic SendResourceLifecycleWebhook listener (webhook delivery).
+         * and SendGeofenceWebhook (webhook delivery).
          */
         \Fleetbase\FleetOps\Events\GeofenceEntered::class => [
             \Fleetbase\FleetOps\Listeners\HandleGeofenceEntered::class,
-            \Fleetbase\Listeners\SendResourceLifecycleWebhook::class,
+            \Fleetbase\FleetOps\Listeners\SendGeofenceWebhook::class,
         ],
         \Fleetbase\FleetOps\Events\GeofenceExited::class  => [
             \Fleetbase\FleetOps\Listeners\HandleGeofenceExited::class,
-            \Fleetbase\Listeners\SendResourceLifecycleWebhook::class,
+            \Fleetbase\FleetOps\Listeners\SendGeofenceWebhook::class,
         ],
         \Fleetbase\FleetOps\Events\GeofenceDwelled::class => [
             \Fleetbase\FleetOps\Listeners\HandleGeofenceDwelled::class,
-            \Fleetbase\Listeners\SendResourceLifecycleWebhook::class,
+            \Fleetbase\FleetOps\Listeners\SendGeofenceWebhook::class,
         ],
 
         /*

@@ -19,6 +19,7 @@ use Fleetbase\FleetOps\Listeners\HandleOrderDispatched;
 use Fleetbase\FleetOps\Listeners\HandleUserRemovedFromCompany;
 use Fleetbase\FleetOps\Listeners\NotifyDriverOnShiftChange;
 use Fleetbase\FleetOps\Listeners\NotifyOrderEvent;
+use Fleetbase\FleetOps\Listeners\SendGeofenceWebhook;
 use Fleetbase\FleetOps\Models\Driver;
 use Fleetbase\FleetOps\Models\Fleet;
 use Fleetbase\FleetOps\Models\Order;
@@ -420,6 +421,7 @@ test('event service provider maps order geofence and schedule listeners', functi
         HandleGeofenceExited::class,
         GeofenceDwelled::class,
         HandleGeofenceDwelled::class,
+        SendGeofenceWebhook::class,
         UserRemovedFromCompany::class,
         HandleUserRemovedFromCompany::class,
         ScheduleItemCreated::class,

@@ -27,6 +27,7 @@ use Fleetbase\FleetOps\Listeners\HandleGeofenceEntered;
 use Fleetbase\FleetOps\Listeners\HandleGeofenceExited;
 use Fleetbase\FleetOps\Listeners\HandleUserRemovedFromCompany;
 use Fleetbase\FleetOps\Listeners\NotifyOrderEvent;
+use Fleetbase\FleetOps\Listeners\SendGeofenceWebhook;
 use Fleetbase\FleetOps\Models\Driver;
 use Fleetbase\FleetOps\Models\Entity;
 use Fleetbase\FleetOps\Models\FuelProviderTransaction;
@@ -718,6 +719,8 @@ test('geofence entered event broadcasts driver subject payloads', function () {
     ];
 
     $event = new GeofenceEntered($driver, $geofence, 'zone', new Point(1.3521, 103.8198));
+
+    expect((new SendGeofenceWebhook())->getHumanReadableEventDescription($event))->toBe('Jane Driver entered geofence Central Zone');
 
     expect($event->broadcastAs())->toBe('geofence.entered')
         ->and(eventChannelNames($event->broadcastOn()))->toBe([
