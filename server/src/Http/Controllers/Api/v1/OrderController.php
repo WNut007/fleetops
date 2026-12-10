@@ -1906,7 +1906,7 @@ class OrderController extends Controller
             'path'              => $path,
             'bucket'            => $bucket,
             'type'              => 'signature',
-            'size'              => Utils::getBase64ImageSize($signature),
+            'file_size'         => Utils::getBase64ImageSize($signature),
         ])->setKey($proof);
 
         // set file to proof
@@ -2110,7 +2110,7 @@ class OrderController extends Controller
             'path'              => $path,
             'bucket'            => $bucket,
             'type'              => 'photo',
-            'size'              => strlen($contents),
+            'file_size'         => strlen($contents),
         ])->setKey($proof);
     }
 

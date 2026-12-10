@@ -121,7 +121,7 @@ test('internal proof controller builds success signature path and file metadata 
             'path'              => 'uploads/company-uuid/signatures/proof-public.png',
             'bucket'            => 'fleetbase-test-bucket',
             'type'              => 'signature',
-            'size'              => 15,
+            'file_size'         => 15,
         ]);
 });
 

@@ -1428,7 +1428,7 @@ class OrderController extends FleetOpsController
             'path'              => $path,
             'bucket'            => $bucket,
             'type'              => 'photo',
-            'size'              => strlen($contents),
+            'file_size'         => strlen($contents),
         ])->setKey($proof);
     }
 

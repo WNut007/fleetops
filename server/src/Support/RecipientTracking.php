@@ -508,7 +508,7 @@ class RecipientTracking
                     'path'              => $path,
                     'bucket'            => $bucket,
                     'type'              => 'chat_attachment',
-                    'size'              => strlen($input['photo']),
+                    'file_size'         => strlen($input['photo']),
                 ]);
                 ChatAttachment::create([
                     'company_uuid'      => $channel->company_uuid,

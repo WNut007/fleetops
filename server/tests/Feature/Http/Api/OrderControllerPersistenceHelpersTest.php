@@ -117,7 +117,7 @@ function fleetopsOrderPersistenceBoot(): SQLiteConnection
         'contacts'  => ['uuid', 'public_id', 'internal_id', 'company_uuid', 'user_uuid', 'name', 'email', 'phone', 'type', 'meta', 'slug'],
         'orders'    => ['uuid', 'public_id', 'internal_id', 'company_uuid', 'payload_uuid', 'order_config_uuid', 'status', 'type', 'adhoc', 'dispatched', 'meta', 'orchestrator_priority', 'transaction_uuid', 'purchase_rate_uuid', 'customer_uuid', 'customer_type', 'created_by_uuid', 'scheduled_at', 'driver_assigned_uuid'],
         'proofs'    => ['uuid', 'public_id', 'company_uuid', 'order_uuid', 'subject_uuid', 'subject_type', 'remarks', 'raw_data', 'data', 'file_uuid', '_key'],
-        'files'     => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'size', 'type', 'meta', '_key', 'subject_uuid', 'subject_type'],
+        'files'     => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'file_size', 'type', 'meta', '_key', 'subject_uuid', 'subject_type'],
         'settings'  => ['key', 'value'],
         'companies' => ['uuid', 'public_id', 'name', 'timezone', 'country'],
         'payloads'  => ['uuid', 'public_id', 'company_uuid', 'pickup_uuid', 'dropoff_uuid', 'meta'],

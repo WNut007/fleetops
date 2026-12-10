@@ -610,7 +610,7 @@ class DriverAppController extends Controller
                     'path'              => $path,
                     'bucket'            => $bucket,
                     'type'              => 'issue_file',
-                    'size'              => strlen($contents),
+                    'file_size'         => strlen($contents),
                 ])->setKey($issue);
             }
 

@@ -105,7 +105,7 @@ function fleetopsInternalOrderHelpersBoot(): SQLiteConnection
         'waypoints'        => ['uuid', 'public_id', 'company_uuid', 'payload_uuid', 'place_uuid'],
         'places'           => ['uuid', 'public_id', 'company_uuid', 'name'],
         'proofs'           => ['uuid', 'public_id', 'company_uuid', 'order_uuid', 'subject_uuid', 'subject_type', 'file_uuid', 'remarks'],
-        'files'            => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'type', 'size', 'key_uuid', 'key_type', 'subject_uuid', 'subject_type', 'disk'],
+        'files'            => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'type', 'file_size', 'key_uuid', 'key_type', 'subject_uuid', 'subject_type', 'disk'],
         'tracking_numbers' => ['uuid', 'public_id', 'company_uuid', 'tracking_number', 'owner_uuid'],
     ];
     foreach ($tables as $table => $columns) {

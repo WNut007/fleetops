@@ -253,7 +253,7 @@ function fleetopsDriverLoginBoot(array $validatorErrors): SQLiteConnection
         'role_has_permissions'   => ['permission_id', 'role_id'],
         'policies'               => ['name', 'guard_name', 'company_uuid'],
         'directives'             => ['uuid', 'public_id', 'company_uuid', 'permission_uuid', 'subject_type', 'subject_uuid', 'key', 'rules'],
-        'files'                  => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'subject_uuid', 'subject_type', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'size', 'type', 'meta', '_key'],
+        'files'                  => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'subject_uuid', 'subject_type', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'file_size', 'type', 'meta', '_key'],
         'invites'                => ['uuid', 'public_id', 'company_uuid', 'created_by_uuid', 'subject_uuid', 'subject_type', 'code', 'uri', 'protocol', 'recipients', 'reason', 'expires_at', '_key'],
         'notifications'          => ['type', 'notifiable_type', 'notifiable_id', 'data', 'read_at'],
         'contacts'               => ['uuid', 'public_id', 'company_uuid', 'user_uuid', 'name', 'email', 'phone', 'type'],

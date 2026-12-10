@@ -310,7 +310,7 @@ function fleetopsCapturePhotoBoot(): SQLiteConnection
         'waypoints' => ['uuid', 'public_id', 'company_uuid', 'payload_uuid', 'place_uuid', 'order', 'type'],
         'entities'  => ['uuid', 'public_id', 'company_uuid', 'payload_uuid', 'destination_uuid', 'name', 'type'],
         'proofs'    => ['uuid', 'public_id', 'company_uuid', 'order_uuid', 'subject_uuid', 'subject_type', 'file_uuid', 'remarks', 'raw_data', 'data', '_key'],
-        'files'     => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'folder', 'meta', 'type', 'size', 'slug', 'subject_uuid', 'subject_type', '_key'],
+        'files'     => ['uuid', 'public_id', 'company_uuid', 'uploader_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'folder', 'meta', 'type', 'file_size', 'slug', 'subject_uuid', 'subject_type', '_key'],
         'companies' => ['uuid', 'public_id', 'name', 'country'],
     ];
     foreach ($tables as $table => $columns) {

@@ -500,7 +500,7 @@ class OfficeDriverChat extends DriverChat
                     'path'              => $path,
                     'bucket'            => $bucket,
                     'type'              => 'chat_attachment',
-                    'size'              => $photo->getSize(),
+                    'file_size'         => $photo->getSize(),
                 ]);
                 ChatAttachment::create([
                     'company_uuid'      => $channel->company_uuid,

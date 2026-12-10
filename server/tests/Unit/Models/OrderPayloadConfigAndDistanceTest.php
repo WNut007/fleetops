@@ -99,7 +99,7 @@ function fleetopsOrderPayloadBoot(): SQLiteConnection
         'users'               => ['uuid', 'public_id', 'company_uuid', 'name', 'type', 'status'],
         'custom_fields'       => ['uuid', 'public_id', 'company_uuid', 'subject_uuid', 'subject_type', 'name', 'label', 'type', 'options', 'meta', 'required', 'order'],
         'custom_field_values' => ['uuid', 'public_id', 'company_uuid', 'custom_field_uuid', 'subject_uuid', 'subject_type', 'value', 'value_type'],
-        'files'               => ['uuid', 'public_id', 'company_uuid', 'subject_uuid', 'subject_type', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'size', 'type', 'meta', '_key'],
+        'files'               => ['uuid', 'public_id', 'company_uuid', 'subject_uuid', 'subject_type', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'file_size', 'type', 'meta', '_key'],
         'routes'              => ['uuid', 'public_id', 'company_uuid', 'order_uuid', 'details', 'total_time', 'total_distance', '_key'],
     ];
     foreach ($tables as $table => $columns) {

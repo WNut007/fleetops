@@ -960,7 +960,7 @@ test('api order controller captures base64 photo proofs and links stored files',
             'uploader_uuid' => 'user-uuid',
             'bucket'        => 'local-bucket',
             'type'          => 'photo',
-            'size'          => strlen('photo-bytes'),
+            'file_size'     => strlen('photo-bytes'),
         ])
         ->and($response['proof']->updates[0])->toBe(['file_uuid' => 'file-uuid'])
         ->and($controller->storedFiles[0])->toBe([

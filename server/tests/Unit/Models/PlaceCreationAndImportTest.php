@@ -224,7 +224,7 @@ function fleetopsPlaceCreationBoot(): SQLiteConnection
     $schema = $connection->getSchemaBuilder();
     $tables = [
         'places'    => ['uuid', 'public_id', 'company_uuid', 'owner_uuid', 'owner_type', 'name', 'street1', 'street2', 'city', 'province', 'postal_code', 'country', 'neighborhood', 'building', 'phone', 'location', 'meta', 'type', 'avatar_url', '_key', '_import_id'],
-        'files'     => ['uuid', 'public_id', 'company_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'size', 'type', 'meta', '_key'],
+        'files'     => ['uuid', 'public_id', 'company_uuid', 'name', 'original_filename', 'extension', 'content_type', 'path', 'bucket', 'disk', 'file_size', 'type', 'meta', '_key'],
         'companies' => ['uuid', 'public_id', 'name', 'country'],
     ];
     foreach ($tables as $table => $columns) {

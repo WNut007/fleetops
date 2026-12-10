@@ -224,7 +224,7 @@ class ProofController extends FleetOpsController
             'path'              => $path,
             'bucket'            => config('filesystems.disks.s3.bucket'),
             'type'              => 'signature',
-            'size'              => Utils::getBase64ImageSize($signature),
+            'file_size'         => Utils::getBase64ImageSize($signature),
         ];
     }
 }
