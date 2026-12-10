@@ -20298,7 +20298,9 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     background-color: var(--over);
     font-weight: 600;
 }
-.ig-actionbar-menu {
+/* .ig-combo below is width: 100% (grid cells); in the bar each menu is as wide as its label */
+.ig-combo.ig-actionbar-menu {
+    flex: 0 0 auto;
     width: auto;
 }
 .ig-actionbar-menu .ig-combo-caret {
@@ -21820,11 +21822,10 @@ body[data-theme] .issue-timeline-event.tone-indigo .issue-timeline-marker {
     width: 100%;
 }
 .sc-payload.is-narrow .sc-payload-row {
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     grid-template-areas:
-        'thumb main'
-        'thumb facts'
-        'thumb actions';
+        'thumb main main'
+        'thumb facts actions';
     align-items: start;
     row-gap: 4px;
 }
@@ -21847,6 +21848,8 @@ body[data-theme] .issue-timeline-event.tone-indigo .issue-timeline-marker {
 .sc-payload.is-narrow .sc-payload-actions {
     grid-area: actions;
     justify-self: end;
+    align-self: center;
+    margin: -4px 0;
 }
 body[data-theme='dark'] .sc-payload-add,
 body[data-theme='dark'] .sc-payload-pin {
@@ -21968,6 +21971,11 @@ body[data-theme='dark'] .sc-payload-pin {
     font-size: 12px;
     color: #b91c1c;
 }
+/* .form-select draws its own caret; the stock PowerSelect one floats and pushed the selected text to a second line */
+.sc-payload-quick-unit .ember-power-select-status-icon,
+.sc-place-form .sc-addr-select .ember-power-select-status-icon {
+    display: none;
+}
 .sc-addr-option {
     display: flex;
     align-items: baseline;
@@ -21985,6 +21993,10 @@ body[data-theme='dark'] .sc-payload-pin {
     flex: 0 0 auto;
     font-size: 12px;
     color: var(--text-dim);
+}
+/* inside the closed field: inline (a flex box in the inline selected item starts a second line) */
+.ember-power-select-selected-item .sc-addr-option {
+    display: inline;
 }
 .ember-power-select-selected-item .sc-addr-option b {
     font-weight: 400;

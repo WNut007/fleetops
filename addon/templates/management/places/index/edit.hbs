@@ -1,13 +1,11 @@
 <Layout::Resource::Panel
     @resource={{@model}}
     @controller={{this}}
-    @headerTitle={{t "common.edit-resource-name" resourceName=@model.address}}
+    @headerTitle={{this.headerTitle}}
     @actionButtons={{this.actionButtons}}
     @saveTask={{this.save}}
     @onPressCancel={{this.cancel}}
     @onOverlayReady={{fn (mut this.overlay)}}
-    @headerLeftClass="w-1/2"
-    @titleWrapperClass="w-1/2"
 >
     <Place::Form @resource={{@model}} @controller={{this}} />
     <Spacer @height="200px" />

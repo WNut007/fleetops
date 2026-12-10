@@ -47,8 +47,6 @@ export default class PlaceActionsService extends ResourceActionService {
                 content: 'place/form',
                 title: this.intl.t('place.address-form.edit-title', { name: this.titleOf(place) }),
                 useDefaultSaveTask: true,
-                headerLeftClass: 'w-1/2',
-                titleWrapperClass: 'w-1/2',
                 place,
             });
         },

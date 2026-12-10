@@ -90,6 +90,28 @@ module('Integration | Component | order/form/payload', function (hooks) {
         assert.strictEqual(this.requests.at(-1).reason, 'entity.added');
     });
 
+    test('quick add: the unit is the shared select and the picked unit goes on the item', async function (assert) {
+        const order = this.makeOrder();
+        this.set('order', order);
+        await render(hbs`<Order::Form::Payload @resource={{this.order}} />`);
+
+        assert.dom('[data-test-payload-quick] select').doesNotExist('no native <select>');
+        const trigger = '[data-test-payload-quick-unit] .sc-settings-select-trigger';
+        assert.dom(trigger).hasText('ชิ้น', 'the first common unit by default');
+        assert.dom(trigger).hasClass('form-select', 'looks like the fields next to it');
+
+        await click(trigger);
+        const options = findAll('.ember-power-select-option');
+        const unit = options[1].textContent.trim();
+        await click(options[1]);
+        assert.dom(trigger).hasText(unit);
+
+        await fillIn('[data-test-payload-quick-name]', 'Carton');
+        await click('[data-test-payload-quick-add]');
+        assert.strictEqual(order.payload.entities[0].meta.unit, unit);
+        assert.dom('[data-test-payload-row]').includesText(unit);
+    });
+
     test('delete leaves the list for a new item; duplicate inserts a copy below', async function (assert) {
         const order = this.makeOrder();
         this.set('order', order);

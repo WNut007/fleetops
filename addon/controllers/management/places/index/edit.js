@@ -10,6 +10,7 @@ export default class ManagementPlacesIndexEditController extends Controller {
     @service notifications;
     @service modalsManager;
     @service events;
+    @service placeActions;
     @tracked overlay;
     @tracked actionButtons = [
         {
@@ -17,6 +18,11 @@ export default class ManagementPlacesIndexEditController extends Controller {
             fn: this.view,
         },
     ];
+
+    /** "แก้ไขสถานที่: {name}", the same title as the drawer (round 2 §F.26: no "THAILAND") */
+    get headerTitle() {
+        return this.intl.t('place.address-form.edit-title', { name: this.placeActions.titleOf(this.model) });
+    }
 
     @task *save(place) {
         try {
@@ -28,7 +34,7 @@ export default class ManagementPlacesIndexEditController extends Controller {
             this.notifications.success(
                 this.intl.t('common.resource-updated-success', {
                     resource: this.intl.t('resource.place'),
-                    resourceName: place.address,
+                    resourceName: this.placeActions.titleOf(place),
                 })
             );
         } catch (err) {

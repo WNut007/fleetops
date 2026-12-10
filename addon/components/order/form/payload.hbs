@@ -136,7 +136,15 @@
                         />
                         {{! the shared select (top layer), not a native <select> }}
                         <div class="sc-payload-quick-unit" data-test-payload-quick-unit>
-                            <Layout::Settings::Select @value={{this.draftUnit}} @options={{this.units}} @onSelect={{this.setDraftUnit}} @ariaLabel={{t "order.payload-list.unit"}} />
+                            <Layout::Settings::Select
+                                @value={{this.draftUnit}}
+                                @options={{this.units}}
+                                @onSelect={{this.setDraftUnit}}
+                                @searchEnabled={{false}}
+                                @ariaLabel={{t "order.payload-list.unit"}}
+                                @triggerClass="form-select form-input"
+                                @name="quick-unit"
+                            />
                         </div>
                         <button type="button" class="sc-payload-add" disabled={{not this.canAddQuick}} {{on "click" this.addQuick}} data-test-payload-quick-add>
                             <PhIcon @name="plus" @size="16" />

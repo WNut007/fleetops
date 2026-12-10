@@ -24,7 +24,7 @@ export default class ManagementPlacesIndexNewController extends Controller {
             this.notifications.success(
                 this.intl.t('common.resource-created-success-name', {
                     resource: this.intl.t('resource.place'),
-                    resourceName: place.address,
+                    resourceName: this.placeActions.titleOf(place),
                 })
             );
             this.resetForm();
