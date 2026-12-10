@@ -8,6 +8,12 @@ export default class OrderDetailsDetailComponent extends Component {
     @service mapManager;
     @service intl;
 
+    /** "Dispatched" only until the driver starts: from then on the header's status tells where the order is. */
+    get isWaitingToStart() {
+        const { dispatched, started, status } = this.args.resource ?? {};
+        return Boolean(dispatched) && !started && ['created', 'dispatched'].includes(status);
+    }
+
     get actionButtons() {
         return [
             {

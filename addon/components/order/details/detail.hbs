@@ -1,7 +1,7 @@
 <ContentPanel @title={{t "fleetops-ui.components.order.details.detail.details"}} @open={{true}} @isLoading={{@isLoading}} @actionButtons={{this.actionButtons}} @wrapperClass="bordered-top">
     <:title>
         <div class="ml-2 flex flex-row space-x-1">
-            {{#if @resource.dispatched}}
+            {{#if this.isWaitingToStart}}
                 <Badge @hideStatusDot={{false}} @status="Dispatched" />
             {{/if}}
             {{#if @resource.adhoc}}
