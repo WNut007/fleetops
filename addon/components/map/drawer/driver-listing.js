@@ -79,7 +79,8 @@ export default class MapDrawerDriverListingComponent extends Component {
             },
             {
                 label: this.intl.t('column.last-seen'),
-                valuePath: 'updatedAgo',
+                valuePath: 'updated_at',
+                cellComponent: 'cell/last-seen',
                 width: '60px',
             },
             {
