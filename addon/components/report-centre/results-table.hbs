@@ -1,0 +1,86 @@
+<div class="report-table-wrap {{if @loading 'is-loading'}}">
+    <table class="report-table" data-test-report-table>
+        <thead>
+            <tr>
+                {{#each @columns as |column|}}
+                    <th
+                        scope="col"
+                        class="report-th {{if column.numeric 'is-numeric'}} {{if column.sortable 'is-sortable'}} {{if (eq @sort.column column.key) 'is-sorted'}}"
+                        aria-sort={{if (eq @sort.column column.key) (if (eq @sort.direction "asc") "ascending" "descending") "none"}}
+                    >
+                        {{#if column.sortable}}
+                            <button type="button" class="report-th-button" {{on "click" (fn @onSort column)}} data-test-report-sort={{column.key}}>
+                                <span class="report-th-label" title={{column.label}}>{{column.label}}</span>
+                                {{#if (eq @sort.column column.key)}}
+                                    <FaIcon @icon={{if (eq @sort.direction "asc") "arrow-up" "arrow-down"}} class="report-th-sort" />
+                                {{/if}}
+                            </button>
+                        {{else}}
+                            <span class="report-th-label" title={{column.label}}>{{column.label}}</span>
+                        {{/if}}
+                    </th>
+                {{/each}}
+            </tr>
+        </thead>
+        <tbody>
+            {{#each this.lines key="key" as |line|}}
+                {{#if (eq line.type "group")}}
+                    <tr class="report-group-row" data-test-report-group>
+                        <td colspan={{this.colspan}}>{{line.label}} · {{t "report-centre.results.rows" count=line.count}}</td>
+                    </tr>
+                {{else if (eq line.type "subtotal")}}
+                    <tr class="report-subtotal-row" data-test-report-subtotal>
+                        {{#each @columns as |column index|}}
+                            <td class={{if column.numeric "is-numeric"}}>
+                                {{#if (get line.display column.key)}}
+                                    {{get line.display column.key}}
+                                {{else if (eq index 0)}}
+                                    {{t "report-centre.results.subtotal" group=line.label}}
+                                {{/if}}
+                            </td>
+                        {{/each}}
+                    </tr>
+                {{else}}
+                    <tr class="report-row">
+                        {{#each @columns as |column|}}
+                            <td class={{if column.numeric "is-numeric"}}>
+                                {{#if (eq column.type "status")}}
+                                    {{#if (get line.row.values column.key)}}
+                                        <Badge @status={{get line.row.values column.key}} />
+                                    {{else}}
+                                        —
+                                    {{/if}}
+                                {{else}}
+                                    {{get line.row.display column.key}}
+                                {{/if}}
+                            </td>
+                        {{/each}}
+                    </tr>
+                {{/if}}
+            {{/each}}
+            {{#if this.isEmpty}}
+                <tr class="report-empty-row">
+                    <td colspan={{this.colspan}}>{{t "report-centre.results.empty"}}</td>
+                </tr>
+            {{/if}}
+        </tbody>
+        {{#if (and @totals (not this.isEmpty))}}
+            <tfoot>
+                <tr class="report-total-row" data-test-report-total>
+                    {{#each @columns as |column index|}}
+                        <td class={{if column.numeric "is-numeric"}}>
+                            {{#if (get @totals.display column.key)}}
+                                {{get @totals.display column.key}}
+                            {{else if (eq index 0)}}
+                                {{t "report-centre.results.total" count=@totals.count}}
+                            {{/if}}
+                        </td>
+                    {{/each}}
+                </tr>
+            </tfoot>
+        {{/if}}
+    </table>
+    {{#if @loading}}
+        <div class="report-table-loading" role="status"><Spinner /> {{t "report-centre.results.loading"}}</div>
+    {{/if}}
+</div>

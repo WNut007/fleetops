@@ -1,0 +1,8 @@
+<Layout::Section::Body class="overflow-y-auto h-full report-centre-page" data-test-report-centre>
+    <div class="report-centre">
+        <ReportCentre::Catalogue @catalogue={{@model}} />
+        <main class="report-centre-main">
+            {{outlet}}
+        </main>
+    </div>
+</Layout::Section::Body>

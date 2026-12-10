@@ -1,0 +1,52 @@
+<aside class="report-centre-catalogue" data-test-report-catalogue>
+    <div class="report-centre-search">
+        <FaIcon @icon="magnifying-glass" class="report-centre-search-icon" />
+        <input
+            type="search"
+            class="report-centre-search-input"
+            placeholder={{t "report-centre.catalogue.search"}}
+            value={{this.query}}
+            aria-label={{t "report-centre.catalogue.search"}}
+            {{on "input" this.search}}
+        />
+    </div>
+
+    {{#each this.groups as |group|}}
+        <section class="report-centre-group">
+            <h3 class="report-centre-group-title">{{group.label}}</h3>
+            {{#each group.reports as |report|}}
+                {{#if report.available}}
+                    <LinkTo @route="analytics.report-centre.template" @model={{report.key}} class="report-centre-item" @activeClass="is-active" data-test-report-item={{report.key}}>
+                        <FaIcon @icon="file-lines" @prefix="far" class="report-centre-item-icon" />
+                        <span class="report-centre-item-label">{{report.title}}</span>
+                    </LinkTo>
+                {{else}}
+                    <span class="report-centre-item is-disabled" title={{report.badge}} data-test-report-item-soon={{report.key}}>
+                        <FaIcon @icon="file-lines" @prefix="far" class="report-centre-item-icon" />
+                        <span class="report-centre-item-label">{{report.title}}</span>
+                        <span class="report-centre-soon">{{report.badge}}</span>
+                    </span>
+                {{/if}}
+            {{/each}}
+        </section>
+    {{else}}
+        <p class="report-centre-empty">{{t "report-centre.catalogue.no-match"}}</p>
+    {{/each}}
+
+    <section class="report-centre-group">
+        <h3 class="report-centre-group-title">{{t "report-centre.catalogue.mine"}}</h3>
+        <LinkTo @route="analytics.reports.index" class="report-centre-item" data-test-report-saved>
+            <FaIcon @icon="folder-open" @prefix="far" class="report-centre-item-icon" />
+            <span class="report-centre-item-label">{{t "report-centre.catalogue.saved" count=this.savedCount}}</span>
+        </LinkTo>
+        {{#each this.saved as |report|}}
+            <LinkTo @route="analytics.report-centre.saved" @model={{report.id}} class="report-centre-item is-nested" @activeClass="is-active">
+                <span class="report-centre-item-label">{{report.title}}</span>
+            </LinkTo>
+        {{/each}}
+        <LinkTo @route="analytics.reports.index.new" class="report-centre-item is-create" data-test-report-create>
+            <FaIcon @icon="plus" class="report-centre-item-icon" />
+            <span class="report-centre-item-label">{{t "report-centre.catalogue.create"}}</span>
+        </LinkTo>
+    </section>
+</aside>

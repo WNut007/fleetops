@@ -1,0 +1,18 @@
+<DropdownButton
+    @text={{t "report-centre.columns.button"}}
+    @icon="table-columns"
+    @type="link"
+    @horizontalPosition="auto-right"
+    @renderInPlace={{true}}
+    @buttonClass="report-ghost-button"
+    data-test-report-columns
+>
+    <div class="next-dd-menu report-columns-menu" role="menu">
+        {{#each @columns as |column|}}
+            <label class="next-dd-item report-columns-item">
+                <input type="checkbox" checked={{not (includes column.key @hidden)}} {{on "change" (fn @onToggle column.key)}} />
+                <span>{{column.label}}</span>
+            </label>
+        {{/each}}
+    </div>
+</DropdownButton>

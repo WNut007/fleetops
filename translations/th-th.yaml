@@ -11223,3 +11223,73 @@ order-entry:
       use-place: "ใช้ \"{name}\""
       window: "ใช้ {from}–{to}"
       set: "ใช้ {value}"
+report-centre:
+  menu: ศูนย์รายงาน
+  soon: เร็วๆ นี้
+  catalogue:
+    search: ค้นหารายงาน
+    no-match: ไม่พบรายงานที่ตรงกับคำค้น
+    mine: ของฉัน
+    saved: "รายงานที่บันทึกไว้ ({count, number})"
+    create: สร้างรายงานเอง
+  saved:
+    untitled: รายงานที่บันทึกไว้
+  actions:
+    copy: ทำสำเนาเพื่อแก้
+    save-filters: บันทึกตัวกรอง
+    show: แสดงผล
+    clear: ล้างตัวกรอง
+    retry: ลองอีกครั้ง
+    close: ปิด
+    cancel: ยกเลิก
+    save: บันทึก
+  copy:
+    done: ทำสำเนารายงานแล้ว แก้ไขต่อได้ในตัวสร้างรายงาน
+  preset:
+    name: ชื่อตัวกรอง
+    placeholder: เช่น ลูกค้า A เดือนนี้
+    name-required: กรุณาตั้งชื่อตัวกรอง
+    saved: บันทึกตัวกรองแล้ว
+    apply: ตัวกรองที่บันทึกไว้
+  range:
+    label: ช่วงวันที่
+    from: ตั้งแต่วันที่
+    to: ถึงวันที่
+    today: วันนี้
+    yesterday: เมื่อวาน
+    last_7_days: 7 วัน
+    this_month: เดือนนี้
+    last_month: เดือนก่อน
+    custom: กำหนดเอง
+  filters:
+    all: ทั้งหมด
+  group:
+    label: จัดกลุ่มตาม
+    none: ไม่จัดกลุ่ม
+  errors:
+    range: กรุณาเลือกช่วงวันที่ให้ถูกต้อง
+  results:
+    summary: "ผลลัพธ์ {total} แถว · แสดง {from}–{to} · {range}"
+    loading: กำลังโหลด…
+    per-page: แถวต่อหน้า
+    rows: "{count, number} แถว"
+    subtotal: "รวม {group}"
+    total: "รวม {count, number} แถว"
+    empty: ไม่มีข้อมูลในช่วงวันที่และตัวกรองที่เลือก
+  columns:
+    button: เลือกคอลัมน์
+  export:
+    button: ส่งออก
+    all-rows: "ส่งออกทุกแถว ({count} แถว)"
+    excel: Excel (.xlsx)
+    excel-hint: จัดรูปแบบแล้ว
+    pdf: PDF
+    pdf-hint: A4 แนวนอน
+    pdf-too-large: "ไม่เกิน {max} แถว"
+    csv: CSV
+    csv-hint: UTF-8
+    email: ส่งอีเมลอัตโนมัติ…
+    preparing: "กำลังเตรียมไฟล์… ({rows} แถว) จะแจ้งที่กระดิ่งเมื่อพร้อม"
+    ready: "ไฟล์ {name} พร้อมแล้ว (ลิงก์ใช้ได้ 7 วัน)"
+    download: ดาวน์โหลด
+    failed: ส่งออกไม่สำเร็จ กรุณาลองอีกครั้ง

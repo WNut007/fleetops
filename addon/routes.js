@@ -306,6 +306,10 @@ export default buildRoutes(function () {
         });
     });
     this.route('analytics', function () {
+        this.route('report-centre', function () {
+            this.route('saved', { path: '/saved/:id' });
+            this.route('template', { path: '/:key' });
+        });
         this.route('reports', function () {
             this.route('index', { path: '/' }, function () {
                 this.route('new');

@@ -1,0 +1,242 @@
+<div class="report-view" {{did-insert this.setup}} {{did-update this.setup @key}} data-test-report-view={{@key}}>
+    {{! Header }}
+    <header class="report-card report-head">
+        <div class="report-head-text">
+            <h1 class="report-title">{{this.title}}</h1>
+            <p class="report-subtitle">
+                {{#if this.description}}{{this.description}}{{/if}}
+                {{#if this.badge}}<span class="report-subtitle-sep">·</span>{{this.badge}}{{/if}}
+            </p>
+        </div>
+        <div class="report-head-actions">
+            {{#if this.copyable}}
+                <Button
+                    @type="link"
+                    @icon="clone"
+                    @iconPrefix="far"
+                    @text={{t "report-centre.actions.copy"}}
+                    @isLoading={{this.copyTask.isRunning}}
+                    @onClick={{perform this.copyTask}}
+                    class="report-ghost-button"
+                    data-test-report-copy
+                />
+            {{/if}}
+            {{#if this.isTemplate}}
+                <div class="report-preset-anchor">
+                    <Button
+                        @type="default"
+                        @icon="bookmark"
+                        @iconPrefix="far"
+                        @text={{t "report-centre.actions.save-filters"}}
+                        @onClick={{this.togglePresetForm}}
+                        class="report-outline-button"
+                        data-test-report-save-filters
+                    />
+                    {{#if this.presetFormOpen}}
+                        <form class="report-popover" {{on "submit" (perform this.savePresetTask)}} data-test-report-preset-form>
+                            <label class="report-field-label" for="report-preset-name">{{t "report-centre.preset.name"}}</label>
+                            <input
+                                id="report-preset-name"
+                                type="text"
+                                class="form-input report-control"
+                                maxlength="120"
+                                value={{this.presetName}}
+                                placeholder={{t "report-centre.preset.placeholder"}}
+                                {{on "input" this.setPresetName}}
+                            />
+                            {{#if this.presetError}}<p class="report-inline-error">{{this.presetError}}</p>{{/if}}
+                            <div class="report-popover-actions">
+                                <Button @type="link" @text={{t "report-centre.actions.cancel"}} @onClick={{this.togglePresetForm}} />
+                                <Button @type="primary" @buttonType="submit" @text={{t "report-centre.actions.save"}} @isLoading={{this.savePresetTask.isRunning}} />
+                            </div>
+                        </form>
+                    {{/if}}
+                </div>
+            {{/if}}
+            <ReportCentre::ExportMenu
+                @total={{this.total}}
+                @ready={{this.hasResult}}
+                @busyFormat={{if this.showExportLoading this.exporting}}
+                @onExport={{this.export}}
+                @pdfMaxRows={{@definition.pdf_max_rows}}
+            />
+        </div>
+    </header>
+
+    {{! Export feedback: background job, inline errors with retry }}
+    {{#if this.exportError}}
+        <div class="report-card report-notice is-error" role="alert" data-test-report-export-error>
+            <FaIcon @icon="triangle-exclamation" />
+            <span class="report-notice-text">{{this.exportError.message}}</span>
+            <Button @type="link" @text={{t "report-centre.actions.retry"}} @onClick={{this.retryExport}} />
+            <Button @type="link" @icon="xmark" @onClick={{this.dismissExport}} @helpText={{t "report-centre.actions.close"}} />
+        </div>
+    {{else if this.exportJob}}
+        <div class="report-card report-notice {{if (eq this.exportJob.status 'failed') 'is-error'}}" role="status" data-test-report-export-job={{this.exportJob.status}}>
+            {{#if (eq this.exportJob.status "ready")}}
+                <FaIcon @icon="circle-check" class="report-notice-ok" />
+                <span class="report-notice-text">{{t "report-centre.export.ready" name=this.exportJob.name}}</span>
+                <a href={{this.exportJob.url}} class="report-notice-link" target="_blank" rel="noopener noreferrer">{{t "report-centre.export.download"}}</a>
+            {{else if (eq this.exportJob.status "failed")}}
+                <FaIcon @icon="triangle-exclamation" />
+                <span class="report-notice-text">{{or this.exportJob.error (t "report-centre.export.failed")}}</span>
+            {{else}}
+                <Spinner class="report-notice-spinner" />
+                <span class="report-notice-text">{{t "report-centre.export.preparing" rows=(format-number this.exportJob.rows)}}</span>
+            {{/if}}
+            <Button @type="link" @icon="xmark" @onClick={{this.dismissExport}} @helpText={{t "report-centre.actions.close"}} />
+        </div>
+    {{/if}}
+
+    {{! Filter bar }}
+    <section class="report-card report-filters" data-test-report-filters>
+        <div class="report-field report-field-range">
+            <label class="report-field-label">{{t "report-centre.range.label"}} <span class="report-required">*</span></label>
+            <div class="report-range">
+                <Select
+                    @options={{this.datePresets}}
+                    @optionLabel="label"
+                    @optionValue="key"
+                    @value={{this.datePreset}}
+                    @onChange={{this.selectDatePreset}}
+                    class="report-control report-range-preset"
+                    data-test-report-range-preset
+                />
+                <input
+                    type="date"
+                    class="form-input report-control report-date"
+                    value={{this.from}}
+                    max={{this.to}}
+                    aria-label={{t "report-centre.range.from"}}
+                    {{on "change" (fn this.setDate "from")}}
+                    data-test-report-from
+                />
+                <span class="report-range-dash">–</span>
+                <input
+                    type="date"
+                    class="form-input report-control report-date"
+                    value={{this.to}}
+                    min={{this.from}}
+                    aria-label={{t "report-centre.range.to"}}
+                    {{on "change" (fn this.setDate "to")}}
+                    data-test-report-to
+                />
+            </div>
+        </div>
+
+        {{#each this.reportFilters as |filter|}}
+            <div class="report-field report-field-filter">
+                <label class="report-field-label">{{filter.label}}</label>
+                <MultiSelect
+                    @options={{filter.options}}
+                    @selected={{filter.selected}}
+                    @onChange={{fn this.setFilter filter.key}}
+                    @placeholder={{t "report-centre.filters.all"}}
+                    @searchEnabled={{gt filter.options.length 8}}
+                    @searchField="label"
+                    @selectClass="report-control report-multi"
+                    as |option|
+                >
+                    {{option.label}}
+                </MultiSelect>
+            </div>
+        {{/each}}
+
+        {{#if this.groupings.length}}
+            <div class="report-field">
+                <label class="report-field-label">{{t "report-centre.group.label"}}</label>
+                <Select
+                    @options={{this.groupings}}
+                    @optionLabel="label"
+                    @optionValue="key"
+                    @value={{this.grouping}}
+                    @onChange={{this.setGrouping}}
+                    class="report-control"
+                    data-test-report-group-by
+                />
+            </div>
+        {{/if}}
+
+        <div class="report-filter-actions">
+            <Button
+                @type="primary"
+                @text={{t "report-centre.actions.show"}}
+                @isLoading={{this.showRunLoading}}
+                @disabled={{not this.rangeValid}}
+                @onClick={{this.show}}
+                class="report-show-button"
+                data-test-report-show
+            />
+            <Button @type="link" @text={{t "report-centre.actions.clear"}} @disabled={{not this.hasFilters}} @onClick={{this.clear}} data-test-report-clear />
+            {{#if this.presets.length}}
+                <Select
+                    @options={{this.presets}}
+                    @optionLabel="name"
+                    @optionValue="id"
+                    @placeholder={{t "report-centre.preset.apply"}}
+                    @onChange={{this.applyPreset}}
+                    class="report-control report-preset-select"
+                    data-test-report-presets
+                />
+            {{/if}}
+        </div>
+    </section>
+
+    {{#if this.error}}
+        <div class="report-card report-notice is-error" role="alert" data-test-report-error>
+            <FaIcon @icon="triangle-exclamation" />
+            <span class="report-notice-text">{{this.error}}</span>
+            <Button @type="link" @text={{t "report-centre.actions.retry"}} @onClick={{this.show}} />
+        </div>
+    {{/if}}
+
+    {{! KPI strip }}
+    {{#if this.kpis.length}}
+        <section class="report-card report-kpis" data-test-report-kpis>
+            {{#each this.kpis as |kpi|}}
+                <div class="report-kpi">
+                    <span class="report-kpi-label">{{kpi.label}}</span>
+                    <span class="report-kpi-value">{{kpi.display}}{{#if kpi.unit}} <small class="report-kpi-unit">{{kpi.unit}}</small>{{/if}}</span>
+                </div>
+            {{/each}}
+        </section>
+    {{/if}}
+
+    {{! Results }}
+    <section class="report-card report-results" aria-busy={{if this.runTask.isRunning "true" "false"}}>
+        <div class="report-results-bar">
+            <span class="report-results-summary" data-test-report-summary>
+                {{#if this.meta}}
+                    {{t "report-centre.results.summary" total=(format-number this.meta.total) from=(format-number this.meta.from) to=(format-number this.meta.to) range=this.rangeLabel}}
+                {{else if this.showRunLoading}}
+                    {{t "report-centre.results.loading"}}
+                {{/if}}
+            </span>
+            <ReportCentre::ColumnChooser @columns={{this.chooserColumns}} @hidden={{this.hiddenColumns}} @onToggle={{this.toggleColumn}} />
+        </div>
+
+        <ReportCentre::ResultsTable
+            @columns={{this.tableColumns}}
+            @rows={{this.result.rows}}
+            @groups={{this.result.groups}}
+            @totals={{this.result.totals}}
+            @grouping={{this.result.grouping}}
+            @sort={{this.result.sort}}
+            @onSort={{this.sortBy}}
+            @loading={{this.showRunLoading}}
+        />
+
+        {{#if this.paginationMeta}}
+            <footer class="report-results-footer">
+                <label class="report-per-page">
+                    {{t "report-centre.results.per-page"}}
+                    <Select @options={{this.perPageOptions}} @value={{this.perPage}} @onChange={{this.setPerPage}} class="report-control report-per-page-select" data-test-report-per-page />
+                </label>
+                {{! The shared pager keeps its own page after it is created: re-create it when the page changes from here (แสดงผล, sort, page size). }}
+                {{#each (array this.pagerKey) key="@identity"}}
+                    <Pagination @meta={{this.paginationMeta}} @currentPage={{this.paginationMeta.current_page}} @onPageChange={{this.goToPage}} />
+                {{/each}}
+            </footer>
+        {{/if}}
+    </section>
+</div>

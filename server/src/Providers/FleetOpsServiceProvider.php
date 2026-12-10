@@ -80,6 +80,7 @@ class FleetOpsServiceProvider extends CoreServiceProvider
         \Fleetbase\FleetOps\Console\Commands\SyncTelematics::class,
         \Fleetbase\FleetOps\Console\Commands\DrainTelematicInbox::class,
         \Fleetbase\FleetOps\Console\Commands\PruneTelematicsData::class,
+        \Fleetbase\FleetOps\Console\Commands\PruneReportExports::class,
     ];
 
     /**
@@ -176,6 +177,8 @@ class FleetOpsServiceProvider extends CoreServiceProvider
             $schedule->command('fleetops:drain-telematic-inbox')->everyMinute()->withoutOverlapping(2);
             // Bounded batches per company and table; a capped run simply continues on the next tick.
             $schedule->command('fleetops:prune-telematics-data')->everyFifteenMinutes()->withoutOverlapping(14)->storeOutputInDb();
+            // Report export files outlive their 7-day download links otherwise.
+            $schedule->command('fleetops:prune-report-exports')->daily()->withoutOverlapping();
         });
         $this->registerNotifications();
         $this->registerAiCapabilities();
