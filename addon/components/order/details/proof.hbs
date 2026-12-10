@@ -3,7 +3,7 @@
         {{#if this.proofs}}
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 {{#each this.proofs as |proof|}}
-                    <div>
+                    <div data-test-proof-card>
                         {{#if (eq proof.type "photo")}}
                             <a href={{proof.url}} target={{proof.id}}>
                                 <Image src={{proof.url}} class="w-48 h-48 rounded-md shadow-sm mb-2" />
@@ -27,6 +27,13 @@
                         <div class="font-semibold text-sm mb-0.5">{{#if proof.labelKey}}{{t proof.labelKey}}{{else}}{{proof.remarks}}{{/if}}</div>
                         <div class="text-xs">{{proof.public_id}}</div>
                         <div class="text-xs">{{n-a (format-table-date proof.created_at)}}</div>
+                        {{#each proof.photos as |photo|}}
+                            <a href={{photo.url}} target={{photo.id}} class="block mt-2">
+                                <Image src={{photo.url}} class="w-48 h-48 rounded-md shadow-sm mb-2" />
+                            </a>
+                            <div class="font-semibold text-sm mb-0.5">{{#if photo.labelKey}}{{t photo.labelKey}}{{else}}{{photo.remarks}}{{/if}}</div>
+                            <div class="text-xs">{{photo.public_id}}</div>
+                        {{/each}}
                     </div>
                 {{/each}}
             </div>

@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { task } from 'ember-concurrency-decorators';
+import { task } from 'ember-concurrency';
 
 export default class OrderDetailsProofComponent extends Component {
     @service fetch;
@@ -71,14 +71,13 @@ export default class OrderDetailsProofComponent extends Component {
                 };
             })
             .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())
-            .reduce((ordered, proof, index, all) => {
-                // place each manual-entry photo right after its code proof
+            .reduce((cards, proof, index, all) => {
+                // the photos of a typed code share its card: as cards of their own they end up in another grid row
                 if (proof.manualPhotoFor && all.some((other) => other.public_id === proof.manualPhotoFor)) {
-                    return ordered;
+                    return cards;
                 }
-                ordered.push(proof);
-                all.filter((other) => other.manualPhotoFor && other.manualPhotoFor === proof.public_id).forEach((photo) => ordered.push(photo));
-                return ordered;
+                cards.push({ ...proof, photos: all.filter((other) => other.manualPhotoFor && other.manualPhotoFor === proof.public_id) });
+                return cards;
             }, []);
     }
 
