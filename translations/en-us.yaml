@@ -3417,11 +3417,58 @@ geofence:
         use-draw-controls-create-service-area: Use drawing controls to the right to draw a service area, complete point connections to save service area.
         use-draw-controls-create-zone: Use drawing controls to the right to draw a zone within the service area, complete point connections to save zone.
         no-layer-found-for-resource: No layer found for this {resource}.
-        editing-enabled: Editing enabled — adjust vertices then click the edit check to apply.
+        editing-enabled: Editing enabled — adjust vertices then click Save.
         resource-boundaries-updated: >-
             {resource} boundaries updared successfully.
         edit-canceled: Edit Canceled.
         failed-to-update-resource: Failed to update {resource}.
+    event-entered: Entered
+    event-exited: Exited
+    event-dwelled: Stayed too long
+    subject-driver: Driver
+    subject-vehicle: Vehicle
+    unknown-subject: Unknown driver or vehicle
+    unknown-geofence: Unknown geofence
+    unnamed: Unnamed
+    load-failed: Failed to load geofence data
+    minutes-short: '{minutes} min'
+    speed-kmh: '{speed} km/h'
+    placeholder-minutes: e.g. 10
+    placeholder-speed: e.g. 50
+    speed-limit-help: Saved for reference only. Speed is not checked or alerted yet. Leave blank for no limit.
+    trigger-entry: Entry
+    trigger-exit: Exit
+    boundary-not-on-map: The boundary of {resource} did not appear on the map. Try again.
+    draw:
+        cancel-title: Cancel drawing
+        cancel: Cancel
+        finish-title: Finish drawing
+        finish: Finish
+        undo-title: Delete last point drawn
+        undo: Delete last point
+        polygon: Draw a polygon
+        rectangle: Draw a rectangle
+        circle: Draw a circle
+        circle-start: Click and drag to draw circle.
+        radius: Radius
+        polygon-start: Click to start drawing shape.
+        polygon-continue: Click to continue drawing shape.
+        polygon-end: Click first point to close this shape.
+        crossing: '<strong>Error:</strong> shape edges cannot cross!'
+        rectangle-start: Click and drag to draw rectangle.
+        release: Release mouse to finish drawing.
+        save-title: Save changes
+        save: Save
+        cancel-edit-title: Cancel editing, discards all changes
+        clear-title: Clear all layers
+        clear: Clear All
+        edit: Edit layers
+        edit-none: No layers to edit
+        remove: Delete layers
+        remove-none: No layers to delete
+        edit-help: Drag handles or markers to edit features.
+        edit-undo: Click cancel to undo changes.
+        remove-help: Click on a feature to remove.
 
 live-map:
     show-coordinates: Show Coordinates

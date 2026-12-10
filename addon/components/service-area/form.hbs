@@ -84,7 +84,7 @@
                 @name={{t "fleetops-ui.components.service-area.form.dwell-threshold-minutes"}}
                 @value={{@resource.dwell_threshold_minutes}}
                 @type="number"
-                @placeholder="e.g. 10"
+                @placeholder={{t "geofence.placeholder-minutes"}}
                 @helpText={{t "fleetops-ui.components.service-area.form.fire-a-geofence-dwelled-event-after"}}
             />
 
@@ -92,8 +92,8 @@
                 @name={{t "fleetops-ui.components.service-area.form.speed-limit-km-h"}}
                 @value={{@resource.speed_limit_kmh}}
                 @type="number"
-                @placeholder="e.g. 50"
-                @helpText={{t "fleetops-ui.components.service-area.form.optional-speed-limit-enforced-within-this"}}
+                @placeholder={{t "geofence.placeholder-speed"}}
+                @helpText={{t "geofence.speed-limit-help"}}
             />
         </div>
     </ContentPanel>

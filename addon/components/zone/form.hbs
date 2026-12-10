@@ -1,5 +1,5 @@
 <div class="form-wrapper" ...attributes>
-    <ContentPanel @title={{t "fleetops-ui.components.zone.form.service-area-details"}} @open={{true}} @wrapperClass="bordered-top">
+    <ContentPanel @title={{t "fleetops-ui.components.modals.map-layer-form.zone-details"}} @open={{true}} @wrapperClass="bordered-top">
         <div class="space-y-2">
             <InputGroup
                 @name={{t "modals.zone-form.name"}}
@@ -73,7 +73,7 @@
                 @name={{t "fleetops-ui.components.zone.form.dwell-threshold-minutes"}}
                 @value={{@resource.dwell_threshold_minutes}}
                 @type="number"
-                @placeholder="e.g. 10"
+                @placeholder={{t "geofence.placeholder-minutes"}}
                 @helpText={{t "fleetops-ui.components.zone.form.fire-a-geofence-dwelled-event-after"}}
             />
 
@@ -81,8 +81,8 @@
                 @name={{t "fleetops-ui.components.zone.form.speed-limit-km-h"}}
                 @value={{@resource.speed_limit_kmh}}
                 @type="number"
-                @placeholder="e.g. 50"
-                @helpText={{t "fleetops-ui.components.zone.form.optional-speed-limit-enforced-within-this"}}
+                @placeholder={{t "geofence.placeholder-speed"}}
+                @helpText={{t "geofence.speed-limit-help"}}
             />
         </div>
     </ContentPanel>

@@ -2,10 +2,14 @@ import BaseLayer from 'ember-leaflet/components/base-layer';
 import { computed } from '@ember/object';
 import { scheduleOnce } from '@ember/runloop';
 import { classify, camelize } from '@ember/string';
+import { inject as service } from '@ember/service';
+import localizeDrawControl from '../utils/localize-draw-control';
 import getWithDefault from '@fleetbase/ember-core/utils/get-with-default';
 
 const L = window.leaflet || window.L;
 export default class LeafletDrawControl extends BaseLayer {
+    @service intl;
+
     get leafletEvents() {
         return [
             L.Draw.Event.CREATED,
@@ -74,6 +78,7 @@ export default class LeafletDrawControl extends BaseLayer {
         const showDrawingLayer = getWithDefault(this.args, 'showDrawingLayer', false);
 
         if (this.map && this._layer && this.L.drawLocal) {
+            localizeDrawControl(this.L.drawLocal, this.intl);
             this.options.edit = Object.assign({ featureGroup: this._layer }, this.L.drawLocal.edit, this.options.edit);
             this.options.draw = Object.assign({}, this.L.drawLocal.draw, this.options.draw);
 

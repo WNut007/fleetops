@@ -103,6 +103,46 @@ module('Unit | Service | geofence', function (hooks) {
         assert.ok(service);
     });
 
+    test('a boundary request waits for the map, then focuses and edits that zone', async function (assert) {
+        const service = this.owner.lookup('service:geofence');
+        const mapManager = this.owner.lookup('service:map-manager');
+        const serviceAreaActions = this.owner.lookup('service:service-area-actions');
+        const zone = { id: 'zone_1', name: 'Yard' };
+        const layer = { id: 'layer_1' };
+        const edited = [];
+        mapManager.editPolygon = (target) => {
+            edited.push(target);
+            return Promise.resolve({ type: 'canceled' });
+        };
+
+        const request = service.openRequest({ zone: 'zone_1', editing: 'zone_1' }, { timeoutMs: 2000, pollMs: 5 });
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        assert.deepEqual(edited, [], 'nothing on the map yet');
+
+        serviceAreaActions.serviceAreas = [{ id: 'sa_1', zones: [zone] }];
+        mapManager.overlays.set('zone_1', layer);
+        await request;
+
+        assert.deepEqual(mapManager.shownPolygons, ['zone_1'], 'focused');
+        assert.deepEqual(edited, [layer], 'edit mode on that zone only');
+    });
+
+    test('a boundary request without editing only focuses; a missing boundary warns', async function (assert) {
+        const service = this.owner.lookup('service:geofence');
+        const mapManager = this.owner.lookup('service:map-manager');
+        const warnings = [];
+        this.owner.lookup('service:notifications').warning = (message) => warnings.push(message);
+        mapManager.editPolygon = () => assert.ok(false, 'must not edit');
+        this.owner.lookup('service:service-area-actions').serviceAreas = [{ id: 'sa_1', zones: [] }];
+        mapManager.overlays.set('sa_1', {});
+
+        await service.openRequest({ service_area: 'sa_1' }, { timeoutMs: 20, pollMs: 5 });
+        assert.deepEqual(mapManager.shownPolygons, ['sa_1']);
+
+        await service.openRequest({ zone: 'gone', editing: 'gone' }, { timeoutMs: 20, pollMs: 5 });
+        assert.deepEqual(warnings, ['geofence.boundary-not-on-map']);
+    });
+
     test('createServiceArea uses the agnostic draw-control flow', function (assert) {
         const service = this.owner.lookup('service:geofence');
         const mapManager = this.owner.lookup('service:map-manager');

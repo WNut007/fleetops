@@ -2,7 +2,7 @@ import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action, get } from '@ember/object';
-import { run } from '@ember/runloop';
+import { next, run } from '@ember/runloop';
 import { debug } from '@ember/debug';
 import { buildIdentityStub } from '../../../utils/identity-cell-resource';
 import relationValue from '../../../utils/relation-value';
@@ -17,6 +17,7 @@ export default class OperationsOrdersIndexController extends Controller {
     @service leafletMapManager;
     @service mapDrawer;
     @service orderListOverlay;
+    @service geofence;
     @service fetch;
     @service intl;
 
@@ -50,7 +51,16 @@ export default class OperationsOrdersIndexController extends Controller {
         'drawerTab',
         'orderPanelOpen',
         'orderFilter',
+        // a link to a boundary on the live map: focus it, edit it or start drawing
+        'zone',
+        'service_area',
+        'editing',
+        'creating',
     ]);
+    @tracked zone;
+    @tracked service_area;
+    @tracked editing;
+    @tracked creating;
     @tracked page = 1;
     @tracked orderFilter;
     @tracked limit;
@@ -86,6 +96,14 @@ export default class OperationsOrdersIndexController extends Controller {
     #ordersQuery = null;
     #ordersLoad = null;
     #prerender = null;
+
+    /** Runs the boundary request of the URL once, and takes it out of the URL so a reload does not repeat it. */
+    openMapRequest() {
+        const { zone, service_area, editing, creating } = this;
+        if (!zone && !service_area && !creating) return;
+        next(() => this.setProperties({ zone: undefined, service_area: undefined, editing: undefined, creating: undefined }));
+        this.geofence.openRequest({ zone, service_area, editing, creating });
+    }
 
     /** action buttons */
     get actionButtons() {

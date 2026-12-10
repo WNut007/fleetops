@@ -1,16 +1,29 @@
+import { inject as service } from '@ember/service';
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { PANEL_DEFAULTS, closePanelsThen, swapPanelThen } from '../utils/context-panel';
 
 export default class ZoneActionsService extends ResourceActionService {
+    @service geofence;
+
     constructor() {
         super(...arguments);
         this.initialize('zone');
     }
 
+    /** Opens the live map, then focuses / edits / draws there (the same request a map link carries). */
+    #onMap = async (request) => {
+        try {
+            await this.transitionTo('operations.orders.index', { queryParams: { layout: 'map' } });
+        } catch {
+            // already there, or redirected: the request below waits for the map
+        }
+        return this.geofence.openRequest(request);
+    };
+
     transition = {
-        view: (zone) => this.transitionTo('operations.orders.index', { queryParams: { zone: zone.id } }),
-        edit: (zone) => this.transitionTo('operations.orders.index', { queryParams: { zone: zone.id, editing: zone.id } }),
-        create: () => this.transitionTo('operations.orders.index', { queryParams: { creating: 'zone' } }),
+        view: (zone) => this.#onMap({ zone: zone.id }),
+        edit: (zone) => this.#onMap({ zone: zone.id, editing: zone.id }),
+        create: () => this.#onMap({ creating: 'zone' }),
     };
 
     panel = {

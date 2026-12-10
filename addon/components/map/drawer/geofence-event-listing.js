@@ -55,9 +55,9 @@ export default class MapDrawerGeofenceEventListingComponent extends Component {
     @action
     labelFor(eventType) {
         const labels = {
-            'geofence.entered': 'Entered',
-            'geofence.exited': 'Exited',
-            'geofence.dwelled': 'Dwelled',
+            'geofence.entered': this.intl.t('geofence.event-entered'),
+            'geofence.exited': this.intl.t('geofence.event-exited'),
+            'geofence.dwelled': this.intl.t('geofence.event-dwelled'),
         };
 
         return labels[eventType] ?? eventType;
@@ -77,6 +77,11 @@ export default class MapDrawerGeofenceEventListingComponent extends Component {
     @action
     subjectIconFor(subjectType) {
         return subjectType === 'vehicle' ? 'car' : 'id-card';
+    }
+
+    @action
+    subjectLabelFor(subjectType) {
+        return this.intl.t(subjectType === 'vehicle' ? 'geofence.subject-vehicle' : 'geofence.subject-driver');
     }
 
     @action

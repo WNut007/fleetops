@@ -37,7 +37,7 @@
                                 }}</div>
                             <div class="sc-widget-sub truncate">{{or dwell.zone_name (t "fleetops-ui.components.widget.geofence-violations.zone")}}
                                 &middot;
-                                {{dwell.duration_minutes}}m</div>
+                                {{t "geofence.minutes-short" minutes=dwell.duration_minutes}}</div>
                         </div>
                     {{else}}
                         <div class="text-center sc-widget-sub py-3">{{t "fleetops-ui.components.widget.geofence-violations.no-dwell-outliers"}}</div>

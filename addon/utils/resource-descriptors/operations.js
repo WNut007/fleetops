@@ -7,6 +7,8 @@ import { sharedDescriptors } from './shared';
  * entities, manifests and recurring order schedules.
  */
 export default function buildOperationsDescriptors(owner) {
+    const t = (key, options) => owner.lookup('service:intl').t(key, options);
+
     return [
         ...sharedDescriptors(owner, ['place', 'order']),
         {
@@ -66,8 +68,8 @@ export default function buildOperationsDescriptors(owner) {
                 fact('type', first(area, 'type'), { format: 'humanize' }),
                 fact('country', first(area, 'country')),
                 fact('zones', relation(owner, area, 'zones')?.length ?? null),
-                fact('speed-limit', present(get(area, 'speed_limit_kmh')) ? `${get(area, 'speed_limit_kmh')} km/h` : null),
-                fact('triggers', join([get(area, 'trigger_on_entry') ? 'entry' : null, get(area, 'trigger_on_exit') ? 'exit' : null], ' · ')),
+                fact('speed-limit', present(get(area, 'speed_limit_kmh')) ? t('geofence.speed-kmh', { speed: get(area, 'speed_limit_kmh') }) : null),
+                fact('triggers', join([get(area, 'trigger_on_entry') ? t('geofence.trigger-entry') : null, get(area, 'trigger_on_exit') ? t('geofence.trigger-exit') : null], ' · ')),
             ],
             open: panelOpener(owner, 'service-area-actions'),
         },
@@ -85,9 +87,9 @@ export default function buildOperationsDescriptors(owner) {
             facts: (zone) => [
                 relatedFact('service-area', relation(owner, zone, 'service_area'), 'service-area', first(zone, 'service_area_name')),
                 fact('description', first(zone, 'description')),
-                fact('speed-limit', present(get(zone, 'speed_limit_kmh')) ? `${get(zone, 'speed_limit_kmh')} km/h` : null),
-                fact('dwell', present(get(zone, 'dwell_threshold_minutes')) ? `${get(zone, 'dwell_threshold_minutes')} min` : null),
-                fact('triggers', join([get(zone, 'trigger_on_entry') ? 'entry' : null, get(zone, 'trigger_on_exit') ? 'exit' : null], ' · ')),
+                fact('speed-limit', present(get(zone, 'speed_limit_kmh')) ? t('geofence.speed-kmh', { speed: get(zone, 'speed_limit_kmh') }) : null),
+                fact('dwell', present(get(zone, 'dwell_threshold_minutes')) ? t('geofence.minutes-short', { minutes: get(zone, 'dwell_threshold_minutes') }) : null),
+                fact('triggers', join([get(zone, 'trigger_on_entry') ? t('geofence.trigger-entry') : null, get(zone, 'trigger_on_exit') ? t('geofence.trigger-exit') : null], ' · ')),
             ],
             open: panelOpener(owner, 'zone-actions'),
         },

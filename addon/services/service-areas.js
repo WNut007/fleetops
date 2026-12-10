@@ -321,7 +321,10 @@ export default class ServiceAreasService extends Service {
             acceptButtonIcon: 'magic',
             declineButtonIcon: 'times',
             declineButtonIconPrefix: 'fas',
-            layerTypes: ['Service Area', 'Zone'],
+            layerTypes: [
+                { value: 'Service Area', label: this.intl.t('resource.service-area') },
+                { value: 'Zone', label: this.intl.t('resource.zone') },
+            ],
             selectedLayerType: 'Service Area',
             serviceAreaTypes: this.serviceAreaTypes,
             layerOptions: {

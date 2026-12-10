@@ -40,6 +40,9 @@ export default class OperationsOrdersIndexRoute extends Route {
      * shown, or before the idle table pre-render.
      */
     model(params) {
+        // the live map's boundary request is not an order filter
+        const { zone, service_area, editing, creating, ...orderParams } = params; // eslint-disable-line no-unused-vars
+        params = orderParams;
         if ((params.layout ?? 'map') === 'map') {
             this.liveMapPrefetch.start();
             return { deferredOrderQuery: { ...params } };
@@ -50,6 +53,7 @@ export default class OperationsOrdersIndexRoute extends Route {
     setupController(controller, model) {
         super.setupController(...arguments);
         controller.useOrders?.(model);
+        controller.openMapRequest?.();
     }
 
     resetController(controller, isExiting) {

@@ -14,6 +14,8 @@
                     <Select
                         @options={{@options.layerTypes}}
                         @value={{@options.selectedLayerType}}
+                        @optionValue="value"
+                        @optionLabel="label"
                         @onSelect={{fn (mut @options.selectedLayerType)}}
                         @placeholder={{t "modals.map-layer-form.select-layer-type"}}
                         class="w-full"
@@ -40,8 +42,8 @@
 
                 <InputGroup
                     @value={{@options.layerOptions.name}}
-                    @name={{t "fleetops-ui.components.modals.map-layer-form.name" selectedLayerType=@options.selectedLayerType}}
-                    @helpText={{t "modals.map-layer-form.set-name" htmlSafe=true options=@options.selectedLayerType}}
+                    @name={{t "fleetops-ui.components.modals.map-layer-form.name" selectedLayerType=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
+                    @helpText={{t "modals.map-layer-form.set-name" htmlSafe=true options=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
                     @required={{true}}
                 />
 
@@ -61,15 +63,15 @@
                     <InputGroup
                         @type="color"
                         @value={{@options.layerOptions.stroke_color}}
-                        @name={{t "fleetops-ui.components.modals.map-layer-form.border-color" selectedLayerType=@options.selectedLayerType}}
-                        @helpText={{t "modals.map-layer-form.customize-border" htmlSafe=true options=@options.selectedLayerType}}
+                        @name={{t "fleetops-ui.components.modals.map-layer-form.border-color" selectedLayerType=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
+                        @helpText={{t "modals.map-layer-form.customize-border" htmlSafe=true options=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
                         class="p-0 border-0 m-0 w-8 h-8 bg-transparent rounded-none"
                     />
                     <InputGroup
                         @type="color"
                         @value={{@options.layerOptions.color}}
-                        @name={{t "fleetops-ui.components.modals.map-layer-form.color" selectedLayerType=@options.selectedLayerType}}
-                        @helpText={{t "modals.map-layer-form.customize-fill-color" htmlSafe=true options=@options.selectedLayerType}}
+                        @name={{t "fleetops-ui.components.modals.map-layer-form.color" selectedLayerType=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
+                        @helpText={{t "modals.map-layer-form.customize-fill-color" htmlSafe=true options=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
                         class="p-0 border-0 m-0 w-8 h-8 bg-transparent rounded-none"
                     />
                 </div>
@@ -89,7 +91,7 @@
         <ContentPanel @title={{t "fleetops-ui.components.modals.map-layer-form.geofence-triggers"}} @open={{true}} @wrapperClass="bordered-top">
             <div class="space-y-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    {{t "fleetops-ui.components.modals.map-layer-form.configure-when-this-fires-active-geofence" value=(if (eq @options.selectedLayerType "Zone") "zone" "service area")}}
+                    {{t "fleetops-ui.components.modals.map-layer-form.configure-when-this-fires-active-geofence" value=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
                 </p>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -102,7 +104,7 @@
                             <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                                 {{t "fleetops-ui.components.modals.map-layer-form.fire-a"}}
                                 <code class="font-mono">geofence.entered</code>
-                                {{t "fleetops-ui.components.modals.map-layer-form.event-when-a-driver-enters-this" value=(if (eq @options.selectedLayerType "Zone") "zone" "service area")}}
+                                {{t "fleetops-ui.components.modals.map-layer-form.event-when-a-driver-enters-this" value=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
                             </p>
                         </div>
                     </div>
@@ -116,7 +118,7 @@
                             <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                                 {{t "fleetops-ui.components.modals.map-layer-form.fire-a"}}
                                 <code class="font-mono">geofence.exited</code>
-                                {{t "fleetops-ui.components.modals.map-layer-form.event-when-a-driver-leaves-this" value=(if (eq @options.selectedLayerType "Zone") "zone" "service area")}}
+                                {{t "fleetops-ui.components.modals.map-layer-form.event-when-a-driver-leaves-this" value=(if (eq @options.selectedLayerType "Zone") (t "resource.zone") (t "resource.service-area"))}}
                             </p>
                         </div>
                     </div>
@@ -126,7 +128,7 @@
                     @name={{t "fleetops-ui.components.modals.map-layer-form.dwell-threshold-minutes"}}
                     @value={{@options.layerOptions.dwell_threshold_minutes}}
                     @type="number"
-                    @placeholder="e.g. 10"
+                    @placeholder={{t "geofence.placeholder-minutes"}}
                     @helpText={{t "fleetops-ui.components.modals.map-layer-form.fire-a-geofence-dwelled-event-after"}}
                 />
 
@@ -134,8 +136,8 @@
                     @name={{t "fleetops-ui.components.modals.map-layer-form.speed-limit-km-h"}}
                     @value={{@options.layerOptions.speed_limit_kmh}}
                     @type="number"
-                    @placeholder="e.g. 50"
-                    @helpText={{t "fleetops-ui.components.modals.map-layer-form.optional-speed-limit-enforced-within-this"}}
+                    @placeholder={{t "geofence.placeholder-speed"}}
+                    @helpText={{t "geofence.speed-limit-help"}}
                 />
             </div>
         </ContentPanel>

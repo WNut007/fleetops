@@ -29,7 +29,7 @@ export default class WidgetGeofenceViolationsComponent extends Component {
     }
 
     get zoneLabels() {
-        return this.data?.by_zone?.labels ?? [];
+        return (this.data?.by_zone?.labels ?? []).map((label) => label || this.intl.t('geofence.unnamed'));
     }
 
     get zoneOptions() {
@@ -50,7 +50,7 @@ export default class WidgetGeofenceViolationsComponent extends Component {
             this.data = yield this.fetch.get('fleet-ops/analytics/geofence-violations', { period: '7d' });
             this.error = null;
         } catch (e) {
-            this.error = e?.message ?? 'Failed to load geofence data';
+            this.error = e?.message ?? this.intl.t('geofence.load-failed');
         }
     }
 }

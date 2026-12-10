@@ -101,6 +101,53 @@ export default class GeofenceService extends Service {
         }
     }
 
+    /**
+     * What a map link asks for: { zone | service_area, editing, creating }. Waits until the live map has drawn the
+     * boundary (the page may still be loading), focuses it and, with `editing`, starts editing it. A newer request
+     * replaces one that is still waiting.
+     */
+    @action async openRequest({ zone, service_area, editing, creating } = {}, { timeoutMs = 20000, pollMs = 150 } = {}) {
+        const request = (this._openRequest = {});
+        const deadline = Date.now() + timeoutMs;
+        const until = async (find) => {
+            for (;;) {
+                if (this._openRequest !== request || this.isDestroying) return null;
+                const found = find();
+                if (found || Date.now() > deadline) return found;
+                await new Promise((resolve) => setTimeout(resolve, pollMs));
+            }
+        };
+
+        if (creating) {
+            if (!(await until(() => this.mapManager.isReady))) return;
+            return creating === 'service_area' ? this.createServiceArea() : this.#startDraftSession('generic');
+        }
+
+        const id = zone ?? service_area ?? editing;
+        if (!id) return;
+
+        const isZone = Boolean(zone);
+        const record = await until(() => {
+            const model = this.#findOnMap(id, isZone);
+            return model && this.mapManager.getOverlay(model.id) ? model : null;
+        });
+        if (this._openRequest !== request || this.isDestroying) return;
+        if (!record) {
+            this.notifications.warning(this.intl.t('geofence.boundary-not-on-map', { resource: this.intl.t(isZone ? 'resource.zone' : 'resource.service-area') }));
+            return;
+        }
+
+        isZone ? this.focusZone(record) : this.focusServiceArea(record);
+        if (editing) return isZone ? this.editZone(record) : this.editServiceArea(record);
+    }
+
+    #findOnMap(id, isZone) {
+        const serviceAreas = Array.from(this.serviceAreaActions.serviceAreas ?? []);
+        const records = isZone ? serviceAreas.flatMap((serviceArea) => Array.from(serviceArea.zones ?? [])) : serviceAreas;
+
+        return records.find((record) => record?.id === id || record?.public_id === id);
+    }
+
     @action showAllServiceAreas() {
         this.serviceAreaActions.serviceAreas.forEach((serviceArea) => {
             this.#showServiceArea(serviceArea);
@@ -217,7 +264,11 @@ export default class GeofenceService extends Service {
             acceptButtonIcon: 'magic',
             declineButtonIcon: 'times',
             declineButtonIconPrefix: 'fas',
-            layerTypes: ['Service Area', 'Zone'],
+            // the values name the model; the labels are what the user reads
+            layerTypes: [
+                { value: 'Service Area', label: this.intl.t('resource.service-area') },
+                { value: 'Zone', label: this.intl.t('resource.zone') },
+            ],
             selectedLayerType: 'Service Area',
             serviceAreaTypes: this.serviceAreas.serviceAreaTypes,
             layerOptions: {

@@ -1,3 +1,4 @@
+import { inject as service } from '@ember/service';
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { PANEL_DEFAULTS, closePanelsThen, swapPanelThen } from '../utils/context-panel';
 import { tracked } from '@glimmer/tracking';
@@ -5,6 +6,7 @@ import { debug } from '@ember/debug';
 import { task } from 'ember-concurrency';
 
 export default class ServiceAreaActionsService extends ResourceActionService {
+    @service geofence;
     @tracked serviceAreas = [];
 
     constructor() {
@@ -12,10 +14,20 @@ export default class ServiceAreaActionsService extends ResourceActionService {
         this.initialize('service-area');
     }
 
+    /** Opens the live map, then focuses / edits / draws there (the same request a map link carries). */
+    #onMap = async (request) => {
+        try {
+            await this.transitionTo('operations.orders.index', { queryParams: { layout: 'map' } });
+        } catch {
+            // already there, or redirected: the request below waits for the map
+        }
+        return this.geofence.openRequest(request);
+    };
+
     transition = {
-        view: (serviceArea) => this.transitionTo('operations.orders.index', { queryParams: { service_area: serviceArea.id } }),
-        edit: (serviceArea) => this.transitionTo('operations.orders.index', { queryParams: { service_area: serviceArea.id, editing: serviceArea.id } }),
-        create: () => this.transitionTo('operations.orders.index', { queryParams: { creating: 'service_area' } }),
+        view: (serviceArea) => this.#onMap({ service_area: serviceArea.id }),
+        edit: (serviceArea) => this.#onMap({ service_area: serviceArea.id, editing: serviceArea.id }),
+        create: () => this.#onMap({ creating: 'service_area' }),
     };
 
     panel = {
@@ -23,7 +35,7 @@ export default class ServiceAreaActionsService extends ResourceActionService {
             const serviceArea = this.createNewInstance(attributes);
             return this.resourceContextPanel.open({
                 content: 'service-area/form',
-                title: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.service area')?.toLowerCase() }),
+                title: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.service-area')?.toLowerCase() }),
                 useDefaultSaveTask: true,
                 saveOptions: {
                     callback: this.refresh,

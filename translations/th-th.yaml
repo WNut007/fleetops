@@ -3313,10 +3313,57 @@ geofence:
     use-draw-controls-create-service-area: ใช้เครื่องมือวาดด้านขวาเพื่อวาดพื้นที่ให้บริการ เชื่อมจุดให้ครบเพื่อบันทึก
     use-draw-controls-create-zone: ใช้เครื่องมือวาดด้านขวาเพื่อวาดโซนในพื้นที่ให้บริการ เชื่อมจุดให้ครบเพื่อบันทึก
     no-layer-found-for-resource: ไม่พบเลเยอร์ของ{resource}นี้
-    editing-enabled: เปิดการแก้ไขแล้ว ปรับจุดแล้วคลิกเครื่องหมายถูกเพื่อบันทึก
+    editing-enabled: เปิดการแก้ไขแล้ว ปรับจุดแล้วกดบันทึก
     resource-boundaries-updated: อัปเดตขอบเขต{resource}สำเร็จ
     edit-canceled: ยกเลิกการแก้ไขแล้ว
     failed-to-update-resource: อัปเดต{resource}ไม่สำเร็จ
+  event-entered: เข้า
+  event-exited: ออก
+  event-dwelled: อยู่นานเกินกำหนด
+  subject-driver: คนขับ
+  subject-vehicle: รถ
+  unknown-subject: ไม่ทราบคนขับหรือรถ
+  unknown-geofence: ไม่ทราบชื่อ Geofence
+  unnamed: ไม่มีชื่อ
+  load-failed: โหลดข้อมูล Geofence ไม่สำเร็จ
+  minutes-short: '{minutes} นาที'
+  speed-kmh: '{speed} กม./ชม.'
+  placeholder-minutes: เช่น 10
+  placeholder-speed: เช่น 50
+  speed-limit-help: บันทึกไว้อ้างอิงเท่านั้น ระบบยังไม่ตรวจหรือแจ้งเตือนความเร็ว เว้นว่างถ้าไม่จำกัด
+  trigger-entry: เข้า
+  trigger-exit: ออก
+  boundary-not-on-map: ไม่พบขอบเขตของ {resource} บนแผนที่ ลองใหม่อีกครั้ง
+  draw:
+    cancel-title: ยกเลิกการวาด
+    cancel: ยกเลิก
+    finish-title: วาดเสร็จ
+    finish: เสร็จ
+    undo-title: ลบจุดล่าสุดที่วาด
+    undo: ลบจุดล่าสุด
+    polygon: วาดรูปหลายเหลี่ยม
+    rectangle: วาดสี่เหลี่ยม
+    circle: วาดวงกลม
+    circle-start: คลิกแล้วลากเพื่อวาดวงกลม
+    radius: รัศมี
+    polygon-start: คลิกเพื่อเริ่มวาด
+    polygon-continue: คลิกเพื่อวาดจุดต่อไป
+    polygon-end: คลิกจุดแรกเพื่อปิดรูป
+    crossing: เส้นขอบตัดกันไม่ได้
+    rectangle-start: คลิกแล้วลากเพื่อวาดสี่เหลี่ยม
+    release: ปล่อยเมาส์เมื่อวาดเสร็จ
+    save-title: บันทึกการเปลี่ยนแปลง
+    save: บันทึก
+    cancel-edit-title: ยกเลิกการแก้ไข ไม่บันทึกการเปลี่ยนแปลง
+    clear-title: ล้างทั้งหมด
+    clear: ล้างทั้งหมด
+    edit: แก้ไขขอบเขต
+    edit-none: ไม่มีขอบเขตให้แก้ไข
+    remove: ลบขอบเขต
+    remove-none: ไม่มีขอบเขตให้ลบ
+    edit-help: ลากจุดบนเส้นเพื่อปรับขอบเขต
+    edit-undo: กดยกเลิกเพื่อย้อนการเปลี่ยนแปลง
+    remove-help: คลิกขอบเขตที่ต้องการลบ
 live-map:
   show-coordinates: แสดงพิกัด
   center-map: ตั้งเป็นกึ่งกลางแผนที่
