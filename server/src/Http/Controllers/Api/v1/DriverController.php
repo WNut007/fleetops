@@ -1300,7 +1300,8 @@ class DriverController extends Controller
                 }
 
                 if ($geofence->dwell_threshold_minutes > 0) {
-                    $dwellJob = CheckGeofenceDwell::dispatch(
+                    // dwell_job_id only marks that a check is scheduled: a pending dispatch has no id to store
+                    CheckGeofenceDwell::dispatch(
                         $subject->uuid,
                         $geofence->uuid,
                         $geofenceType,
@@ -1310,7 +1311,7 @@ class DriverController extends Controller
                     DB::table($stateTable)
                         ->where($subjectColumn, $subject->uuid)
                         ->where('geofence_uuid', $geofence->uuid)
-                        ->update(['dwell_job_id' => (string) $dwellJob]);
+                        ->update(['dwell_job_id' => (string) Str::uuid()]);
                 }
             } elseif ($crossing['type'] === 'exited') {
                 $state = DB::table($stateTable)

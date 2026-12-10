@@ -28,6 +28,7 @@ use Fleetbase\Models\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class VehicleController extends Controller
 {
@@ -356,7 +357,8 @@ class VehicleController extends Controller
                 }
 
                 if ($geofence->dwell_threshold_minutes > 0) {
-                    $dwellJob = CheckGeofenceDwell::dispatch(
+                    // dwell_job_id only marks that a check is scheduled: a pending dispatch has no id to store
+                    CheckGeofenceDwell::dispatch(
                         $vehicle->uuid,
                         $geofence->uuid,
                         $geofenceType,
@@ -366,7 +368,7 @@ class VehicleController extends Controller
                     DB::table('vehicle_geofence_states')
                         ->where('vehicle_uuid', $vehicle->uuid)
                         ->where('geofence_uuid', $geofence->uuid)
-                        ->update(['dwell_job_id' => (string) $dwellJob]);
+                        ->update(['dwell_job_id' => (string) Str::uuid()]);
                 }
             } elseif ($crossing['type'] === 'exited') {
                 $state = DB::table('vehicle_geofence_states')
