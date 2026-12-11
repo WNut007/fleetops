@@ -12,7 +12,7 @@
             {{#if this.copyable}}
                 <Button
                     @type="link"
-                    @icon="clone"
+                    @icon="copy"
                     @iconPrefix="far"
                     @text={{t "report-centre.actions.copy"}}
                     @isLoading={{this.copyTask.isRunning}}
@@ -25,7 +25,7 @@
                 <div class="report-preset-anchor">
                     <Button
                         @type="default"
-                        @icon="bookmark"
+                        @icon="save"
                         @iconPrefix="far"
                         @text={{t "report-centre.actions.save-filters"}}
                         @onClick={{this.togglePresetForm}}
