@@ -18,7 +18,8 @@ class ReportSettings
     public const MAX_YEARS         = 10;
 
     /** Rows (or seconds) over which an export runs in the background. */
-    public const BACKGROUND_ROWS = 20000;
+    public const BACKGROUND_ROWS     = 20000;
+    public const BACKGROUND_PDF_ROWS = 500;
 
     public const MAX_PRESETS = 50;
 

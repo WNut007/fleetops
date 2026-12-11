@@ -141,6 +141,34 @@ test('the pdf embeds a Thai font and has the header and page numbers', function 
     @unlink($path);
 });
 
+test('the page label of the pdf fills in both numbers', function () {
+    expect(Fleetbase\FleetOps\Reporting\ReportText::get('export.page', ['page' => '{PAGE_NUM}', 'pages' => '{PAGE_COUNT}'], 'th'))->toBe('หน้า {PAGE_NUM} / {PAGE_COUNT}');
+});
+
+test('a long pdf is laid out in blocks that keep every row, the group headings and the same columns', function () {
+    $exporter = new class extends PdfExporter {
+        public function split(array $lines): array
+        {
+            return $this->blocks($lines);
+        }
+    };
+    $row   = ['type' => 'row', 'cells' => ['x']];
+    $group = ['type' => 'group', 'cells' => ['g']];
+
+    // Cut at the first group boundary after BLOCK_ROWS...
+    $lines  = array_merge([$group], array_fill(0, 160, $row), [$group], array_fill(0, 20, $row));
+    $blocks = $exporter->split($lines);
+    expect(array_map('count', $blocks))->toBe([161, 21])
+        ->and($blocks[1][0]['type'])->toBe('group')
+        ->and(array_merge(...$blocks))->toBe($lines);
+
+    // ...and at BLOCK_MAX when there is none; a total row never starts a block alone.
+    $lines  = array_merge(array_fill(0, 600, $row), [['type' => 'total', 'cells' => ['t']]]);
+    $blocks = $exporter->split($lines);
+    expect(array_map('count', $blocks))->toBe([300, 301])
+        ->and($exporter->split([]))->toBe([[]]);
+});
+
 test('the pdf refuses more rows than it can lay out, with a Thai message', function () {
     try {
         (new PdfExporter())->assertFits(PdfExporter::MAX_ROWS + 1, 'th');

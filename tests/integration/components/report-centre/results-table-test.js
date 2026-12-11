@@ -49,8 +49,8 @@ module('Integration | Component | report-centre/results-table', function (hooks)
     });
 
     test('an empty range says so', async function (assert) {
-        this.set('columns', columns);
-        await render(hbs`<ReportCentre::ResultsTable @columns={{this.columns}} @rows={{array}} @groups={{array}} @totals={{null}} />`);
+        this.setProperties({ columns, onSort: () => {} });
+        await render(hbs`<ReportCentre::ResultsTable @columns={{this.columns}} @rows={{(array)}} @groups={{(array)}} @totals={{null}} @onSort={{this.onSort}} />`);
         assert.dom('.report-empty-row').exists();
         assert.dom('[data-test-report-total]').doesNotExist();
     });

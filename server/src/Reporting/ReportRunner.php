@@ -21,7 +21,7 @@ use Illuminate\Database\Query\Builder;
  */
 class ReportRunner
 {
-    public const EXPORT_CHUNK = 1000;
+    public const EXPORT_CHUNK = 10000;
 
     protected SqlDialect $dialect;
 

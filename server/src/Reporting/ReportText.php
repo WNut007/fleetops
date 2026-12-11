@@ -404,11 +404,13 @@ class ReportText
         $locale = static::locale($locale);
         $text   = self::TEXTS[$locale][$key] ?? self::TEXTS['en'][$key] ?? $key;
 
+        // strtr takes the longest name first: ":pages" is not ":page" followed by an s.
+        $pairs = [];
         foreach ($replace as $name => $value) {
-            $text = str_replace(':' . $name, (string) $value, $text);
+            $pairs[':' . $name] = (string) $value;
         }
 
-        return $text;
+        return strtr($text, $pairs);
     }
 
     public static function has(string $key, ?string $locale = null): bool

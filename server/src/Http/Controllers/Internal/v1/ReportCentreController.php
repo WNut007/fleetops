@@ -127,10 +127,11 @@ class ReportCentreController extends Controller
             $reportReq = ReportRequest::fromArray($request->all());
             $total     = $runner->total($template, $context, $reportReq);
             $runner->assertWithinCap($template, $context, $total);
+            $this->exports->assertFormatFits($format, $total, $locale);
 
             $this->logExport('template', $key, $template->title($locale), $format, $context, $total);
 
-            if (ReportExportService::shouldQueue($total)) {
+            if (ReportExportService::shouldQueue($total, $format)) {
                 return $this->queue('template', $key, $template->title($locale), $format, $context, $reportReq->toArray(), $total);
             }
 
@@ -187,10 +188,11 @@ class ReportCentreController extends Controller
             $report  = $this->savedReport($id);
             $query   = new SavedReportQuery(app(ReportSchemaRegistry::class), (array) $report->query_config, $context);
             $total   = $query->total();
+            $this->exports->assertFormatFits($format, $total, $locale);
 
             $this->logExport('saved', $report->uuid, (string) $report->title, $format, $context, $total);
 
-            if (ReportExportService::shouldQueue($total)) {
+            if (ReportExportService::shouldQueue($total, $format)) {
                 return $this->queue('saved', $report->uuid, (string) $report->title, $format, $context, [], $total);
             }
 

@@ -47,10 +47,19 @@ class ReportExportService
         return new $class();
     }
 
-    /** Over this many rows an export runs as a background job. */
-    public static function shouldQueue(int $total): bool
+    /** Refuse a format that cannot hold the report (PDF row cap) before anything is written or queued. */
+    public function assertFormatFits(string $format, int $total, ?string $locale = null): void
     {
-        return $total > ReportSettings::BACKGROUND_ROWS;
+        $exporter = static::exporter($format);
+        if ($exporter instanceof PdfExporter) {
+            $exporter->assertFits($total, $locale);
+        }
+    }
+
+    /** Over this many rows an export runs as a background job; PDF much earlier, it takes about 1 s per 100 rows. */
+    public static function shouldQueue(int $total, string $format = 'xlsx'): bool
+    {
+        return $total > ($format === 'pdf' ? ReportSettings::BACKGROUND_PDF_ROWS : ReportSettings::BACKGROUND_ROWS);
     }
 
     /**
@@ -62,9 +71,7 @@ class ReportExportService
     {
         $exporter = static::exporter($format);
         $export   = $runner->export($template, $context, $request);
-        if ($exporter instanceof PdfExporter) {
-            $exporter->assertFits($export['total'], $context->locale);
-        }
+        $this->assertFormatFits($format, $export['total'], $context->locale);
 
         return $this->write($exporter, ExportDocument::fromExport($template->title($context->locale), $context, $export, $runner), $template->key());
     }
@@ -76,9 +83,7 @@ class ReportExportService
     {
         $exporter = static::exporter($format);
         $export   = $query->exportRows();
-        if ($exporter instanceof PdfExporter) {
-            $exporter->assertFits($export['total'], $context->locale);
-        }
+        $this->assertFormatFits($format, $export['total'], $context->locale);
 
         return $this->write($exporter, ExportDocument::fromExport($title, $context, $export, $runner), $slug);
     }

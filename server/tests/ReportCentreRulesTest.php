@@ -80,7 +80,9 @@ test('export formats: xlsx and excel are the same real Excel file, csv and pdf, 
 
 test('large exports run in the background', function () {
     expect(ReportExportService::shouldQueue(20000))->toBeFalse()
-        ->and(ReportExportService::shouldQueue(20001))->toBeTrue();
+        ->and(ReportExportService::shouldQueue(20001))->toBeTrue()
+        ->and(ReportExportService::shouldQueue(500, 'pdf'))->toBeFalse()
+        ->and(ReportExportService::shouldQueue(501, 'pdf'))->toBeTrue();
 });
 
 test('the maximum date range is per company: 3 years by default, kept between 1 and 10', function () {

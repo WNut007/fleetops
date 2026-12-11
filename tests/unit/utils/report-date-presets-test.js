@@ -1,4 +1,4 @@
-import reportDateRange, { formatReportRange, DATE_PRESETS } from 'dummy/utils/report-date-presets';
+import reportDateRange, { formatReportRange, DATE_PRESETS } from '@fleetbase/fleetops-engine/utils/report-date-presets';
 import { module, test } from 'qunit';
 
 module('Unit | Utility | report-date-presets', function () {
