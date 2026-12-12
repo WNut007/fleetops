@@ -1,5 +1,6 @@
 <?php
 
+use Fleetbase\FleetOps\Orchestration\Support\OrchestratorSettings;
 use Fleetbase\FleetOps\Http\Controllers\Internal\v1\SettingController;
 use Fleetbase\FleetOps\Support\Routing\RoutingProviderPolicy;
 use Illuminate\Http\Request;
@@ -570,7 +571,9 @@ test('setting controller handles map scheduling orchestrator and card field sett
         'allocation_engine'           => 'vroom',
         'auto_allocate_on_create'     => true,
         'auto_reallocate_on_complete' => true,
-        'max_travel_time_seconds'     => '1800',
+        'max_driving_seconds_per_day' => '21600',
+        'default_shift_start'         => '07:30',
+        'default_shift_end'           => '25:00',
         'balance_workload'            => true,
     ])));
     $cardFieldsSave = fleetopsJsonPayload($controller->saveOrchestratorCardFields(new Request([
@@ -606,13 +609,19 @@ test('setting controller handles map scheduling orchestrator and card field sett
             'auto_activate_schedule'         => false,
             'notify_drivers_on_shift_change' => true,
         ])
-        ->and($orchestratorRead)->toBe(['allocation_engine' => 'custom'])
+        ->and($orchestratorRead)->toBe(array_merge(OrchestratorSettings::defaults(), ['allocation_engine' => 'custom', 'depot' => null]))
         ->and($orchestratorSave)->toBe([
-            'allocation_engine'           => 'vroom',
-            'auto_allocate_on_create'     => true,
-            'auto_reallocate_on_complete' => true,
-            'max_travel_time_seconds'     => 1800,
-            'balance_workload'            => true,
+            'allocation_engine'              => 'vroom',
+            'auto_allocate_on_create'        => true,
+            'auto_reallocate_on_complete'    => true,
+            'balance_workload'               => true,
+            'max_driving_seconds_per_day'    => 21600,
+            'max_continuous_driving_seconds' => 14400,
+            'driving_break_seconds'          => 1800,
+            'default_shift_start'            => '07:30',
+            'default_shift_end'              => '18:00', // 25:00 is not a time: the default stays
+            'depot_place_uuid'               => null,
+            'depot'                          => null,
         ])
         ->and($cardFieldsRead)->toBe([
             'settings' => ['standard' => ['status'], 'byConfig' => [], 'meta' => ['compact' => true]],

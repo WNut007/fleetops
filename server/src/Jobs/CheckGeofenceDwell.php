@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Log;
  * table is cleared, but the job still runs and exits silently because the
  * state record will show is_inside = false.
  *
- * This job runs on the dedicated 'geofence' queue and has tries = 1 because
+ * This job runs on the dedicated geofence queue (config fleetops.geofence.queue, default 'geofence') and has tries = 1 because
  * dwell checks should not be retried — a failed check is simply missed.
  */
 class CheckGeofenceDwell implements ShouldQueue
@@ -79,7 +79,7 @@ class CheckGeofenceDwell implements ShouldQueue
         $this->geofenceUuid = $geofenceUuid;
         $this->geofenceType = $geofenceType;
         $this->subjectType  = $subjectType;
-        $this->onQueue('geofence');
+        $this->onQueue(config('fleetops.geofence.queue', 'geofence'));
     }
 
     /**

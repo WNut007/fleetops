@@ -44,6 +44,25 @@
         <div class="mx-3 mt-2 px-3 py-2 rounded bg-yellow-900/30 border border-yellow-700 text-yellow-400 text-xs flex-shrink-0">
             <FaIcon @icon="exclamation-triangle" class="mr-1" />
             {{t "orchestrator.unassigned-warning" count=@unassignedAfterRun.length}}
+            {{#if @unassignedReasons.length}}
+                <ul class="mt-1 space-y-0.5" data-test-unassigned-reasons>
+                    {{#each @unassignedReasons as |item|}}
+                        <li class="flex gap-1" data-test-unassigned-reason={{item.reason}}>
+                            <span class="font-mono">{{item.order_id}}</span>
+                            <span>·</span>
+                            <span>{{or item.text item.reason}}</span>
+                        </li>
+                    {{/each}}
+                </ul>
+            {{/if}}
+        </div>
+    {{/if}}
+
+    {{! Plan made by the fallback engine: warn until it is committed or discarded }}
+    {{#if @fallbackPlan}}
+        <div class="mx-3 mt-2 px-3 py-2 rounded bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 text-xs flex-shrink-0" data-test-fallback-plan>
+            <FaIcon @icon="triangle-exclamation" class="mr-1" />
+            {{t "orchestrator.fallback-banner" engine=@fallbackPlan.engine requested=@fallbackPlan.requestedEngine}}
         </div>
     {{/if}}
 

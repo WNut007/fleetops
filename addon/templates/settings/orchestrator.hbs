@@ -1,5 +1,5 @@
 {{! 9b shared settings form (docs/ui-mockups/settingsform.png): no header save button; the sticky bar appears when
-    something changed. Max travel time is stored in seconds and shown in minutes. }}
+    something changed. Driving limits are stored in seconds and shown in hours / minutes (F4 decisions, 13 Dec 2026). }}
 <Layout::Section::Header @title={{t "orchestrator.settings-title"}} @subtitle={{t "orchestrator.settings-subtitle"}} @subtitleClass="sc-page-subtitle" />
 <Layout::Section::Body class="overflow-y-scroll-i h-full">
     {{#if this.loadSettings.isRunning}}
@@ -12,7 +12,12 @@
                 allocationEngine=this.allocationEngine
                 autoAllocateOnCreate=this.autoAllocateOnCreate
                 autoReallocateOnComplete=this.autoReallocateOnComplete
-                maxTravelTimeSeconds=this.maxTravelTimeSeconds
+                maxDrivingSecondsPerDay=this.maxDrivingSecondsPerDay
+                maxContinuousDrivingSeconds=this.maxContinuousDrivingSeconds
+                drivingBreakSeconds=this.drivingBreakSeconds
+                defaultShiftStart=this.defaultShiftStart
+                defaultShiftEnd=this.defaultShiftEnd
+                depotPlaceUuid=this.depotPlaceUuid
                 balanceWorkload=this.balanceWorkload
             }}
             @ready={{not this.loadSettings.isRunning}}
@@ -38,16 +43,87 @@
                 </Layout::Settings::Row>
             </Layout::Settings::Section>
             <Layout::Settings::Section @icon="sliders-horizontal" @title={{t "orchestrator.constraint-settings"}} @description={{t "orchestrator.constraint-settings-desc"}}>
-                <Layout::Settings::Row @label={{t "orchestrator.max-travel-time-label"}} @help={{t "orchestrator.max-travel-time-hint"}}>
+                <Layout::Settings::Row @label={{t "orchestrator.max-driving-per-day"}} @help={{t "orchestrator.max-driving-per-day-hint"}}>
                     <Layout::Settings::UnitInput
-                        @value={{this.maxTravelTimeSeconds}}
+                        @value={{this.maxDrivingSecondsPerDay}}
+                        @factor={{3600}}
+                        @min="1"
+                        @max="24"
+                        @step="0.5"
+                        @unit={{t "orchestrator.unit-hours"}}
+                        @ariaLabel={{t "orchestrator.max-driving-per-day"}}
+                        @onChange={{fn (mut this.maxDrivingSecondsPerDay)}}
+                        data-test-orchestrator-max-driving
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "orchestrator.max-continuous-driving"}} @help={{t "orchestrator.max-continuous-driving-hint"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.maxContinuousDrivingSeconds}}
+                        @factor={{3600}}
+                        @min="0.5"
+                        @max="24"
+                        @step="0.5"
+                        @unit={{t "orchestrator.unit-hours"}}
+                        @ariaLabel={{t "orchestrator.max-continuous-driving"}}
+                        @onChange={{fn (mut this.maxContinuousDrivingSeconds)}}
+                        data-test-orchestrator-max-continuous
+                    />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "orchestrator.driving-break"}} @help={{t "orchestrator.driving-break-hint"}}>
+                    <Layout::Settings::UnitInput
+                        @value={{this.drivingBreakSeconds}}
                         @factor={{60}}
                         @min="0"
+                        @max="240"
                         @step="5"
                         @unit={{t "orchestrator.unit-minutes"}}
-                        @ariaLabel={{t "orchestrator.max-travel-time-label"}}
-                        @onChange={{fn (mut this.maxTravelTimeSeconds)}}
+                        @ariaLabel={{t "orchestrator.driving-break"}}
+                        @onChange={{fn (mut this.drivingBreakSeconds)}}
+                        data-test-orchestrator-driving-break
                     />
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "orchestrator.default-hours"}} @help={{t "orchestrator.default-hours-hint"}}>
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="time"
+                            class="form-input w-28"
+                            value={{this.defaultShiftStart}}
+                            aria-label={{t "orchestrator.default-hours-start"}}
+                            data-test-orchestrator-default-start
+                            {{on "change" (fn this.setTime "defaultShiftStart")}}
+                        />
+                        <span class="text-gray-500">–</span>
+                        <input
+                            type="time"
+                            class="form-input w-28"
+                            value={{this.defaultShiftEnd}}
+                            aria-label={{t "orchestrator.default-hours-end"}}
+                            data-test-orchestrator-default-end
+                            {{on "change" (fn this.setTime "defaultShiftEnd")}}
+                        />
+                    </div>
+                </Layout::Settings::Row>
+                <Layout::Settings::Row @label={{t "orchestrator.depot"}} @help={{t "orchestrator.depot-hint"}}>
+                    <div class="flex items-center gap-2 w-80" data-test-orchestrator-depot>
+                        <div class="flex-1 min-w-0">
+                            <ModelSelect
+                                @modelName="place"
+                                @selectedItemComponent={{component "select-option/place" compact=true}}
+                                @selectedModel={{this.depotPlace}}
+                                @placeholder={{t "orchestrator.depot-placeholder"}}
+                                @triggerClass="form-select form-input"
+                                @infiniteScroll={{false}}
+                                @renderInPlace={{true}}
+                                @onChange={{this.selectDepot}}
+                                as |model|
+                            >
+                                <SelectOption::Place @option={{model}} />
+                            </ModelSelect>
+                        </div>
+                        {{#if this.depotPlace}}
+                            <Button @type="link" @icon="xmark" @size="xs" @helpText={{t "orchestrator.depot-clear"}} @onClick={{this.clearDepot}} data-test-orchestrator-depot-clear />
+                        {{/if}}
+                    </div>
                 </Layout::Settings::Row>
                 <Layout::Settings::Row @label={{t "orchestrator.balance-workload"}} @help={{t "orchestrator.balance-workload-hint"}}>
                     <Toggle @isToggled={{this.balanceWorkload}} @onToggle={{fn (mut this.balanceWorkload)}} aria-label={{t "orchestrator.balance-workload"}} />

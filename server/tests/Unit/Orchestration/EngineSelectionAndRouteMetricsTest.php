@@ -147,17 +147,22 @@ test('orchestrator settings resolve the organization engine before the legacy ke
 
     // the organization's saved settings win, and blank values keep their defaults
     $connection->table('settings')->insert(['key' => 'company.company-1.fleet-ops.allocation-settings', 'value' => json_encode([
-        'allocation_engine'       => 'vroom',
-        'max_travel_time_seconds' => 1800,
-        'balance_workload'        => null,
+        'allocation_engine'           => 'vroom',
+        'max_driving_seconds_per_day' => 21600,
+        'balance_workload'            => null,
     ])]);
 
     expect(OrchestratorSettings::forCompany('company-1'))->toBe([
-        'allocation_engine'           => 'vroom',
-        'auto_allocate_on_create'     => false,
-        'auto_reallocate_on_complete' => false,
-        'max_travel_time_seconds'     => 1800,
-        'balance_workload'            => false,
+        'allocation_engine'              => 'vroom',
+        'auto_allocate_on_create'        => false,
+        'auto_reallocate_on_complete'    => false,
+        'balance_workload'               => false,
+        'max_driving_seconds_per_day'    => 21600,
+        'max_continuous_driving_seconds' => 14400,
+        'driving_break_seconds'          => 1800,
+        'default_shift_start'            => '08:00',
+        'default_shift_end'              => '18:00',
+        'depot_place_uuid'               => null,
     ])
         ->and(OrchestratorSettings::engineForCompany('company-1'))->toBe('vroom');
 

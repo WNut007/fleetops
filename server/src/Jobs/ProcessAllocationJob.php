@@ -69,7 +69,7 @@ class ProcessAllocationJob implements ShouldQueue
             return;
         }
 
-        $result = $registry->allocateWithFallback($this->engineId(), $orders, $vehicles, $this->allocationOptions());
+        $result = $registry->allocateWithFallback($this->engineId(), $orders, $vehicles, $this->allocationOptions() + $this->planOptions($orders));
 
         if (!empty($result['summary']['fallback_reason'])) {
             $this->logInfo(sprintf(
@@ -141,9 +141,15 @@ class ProcessAllocationJob implements ShouldQueue
         $settings = OrchestratorSettings::forCompany($this->companyUuid);
 
         return [
-            'max_travel_time'  => (int) $settings['max_travel_time_seconds'],
+            'max_travel_time'  => (int) $settings['max_driving_seconds_per_day'],
             'balance_workload' => (bool) $settings['balance_workload'],
         ];
+    }
+
+    /** The plan day (company time zone) of the orders, with the company's driving rules and depot. */
+    protected function planOptions($orders): array
+    {
+        return ['plan_context' => \Fleetbase\FleetOps\Orchestration\Support\PlanContext::forCompany($this->companyUuid, null, $orders)];
     }
 
     protected function findOrderByPublicId(string $publicId): ?Order

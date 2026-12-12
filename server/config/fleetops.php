@@ -89,6 +89,22 @@ return [
         'timeout' => env('VALHALLA_TIMEOUT', 5),
         // Let organization hosts point at private network addresses (self-hosted installs only).
         'allow_private_hosts' => env('VALHALLA_ALLOW_PRIVATE_HOSTS', false),
+        // Distance tables for route planning (sources_to_targets) can take several seconds.
+        'matrix_timeout' => env('VALHALLA_MATRIX_TIMEOUT', 20),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Geofence queue
+    |--------------------------------------------------------------------------
+    |
+    | Queue for the delayed dwell checks (CheckGeofenceDwell). The worker must
+    | read it (queue:work --queue=default,geofence). A second API on another
+    | image (a candidate) sets its own name so that only its own worker runs them.
+    |
+    */
+    'geofence' => [
+        'queue' => env('FLEETOPS_GEOFENCE_QUEUE', 'geofence'),
     ],
 
     /*

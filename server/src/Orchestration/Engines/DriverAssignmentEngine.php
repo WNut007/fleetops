@@ -2,6 +2,7 @@
 
 namespace Fleetbase\FleetOps\Orchestration\Engines;
 
+use Fleetbase\FleetOps\Orchestration\Support\PlanContext;
 use Fleetbase\FleetOps\Models\Driver;
 use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Models\Vehicle;
@@ -24,6 +25,8 @@ use Illuminate\Support\Collection;
  */
 class DriverAssignmentEngine
 {
+    protected ?PlanContext $plan = null;
+
     /**
      * Assign available drivers to vehicles with planned orders.
      *
@@ -36,6 +39,7 @@ class DriverAssignmentEngine
     public function assign(Collection $orders, Collection $vehicles, array $options = []): array
     {
         $requireActiveShift = $options['require_active_shift'] ?? false;
+        $this->plan         = ($options['plan_context'] ?? null) instanceof PlanContext ? $options['plan_context'] : null;
         $respectSkills      = $options['respect_skills'] ?? true;
 
         // Collect all company drivers — online status and vehicle linkage are
@@ -56,7 +60,7 @@ class DriverAssignmentEngine
                 }
 
                 // Has a schedule → must have an active shift right now
-                return $driver->activeShiftFor(now()) !== null;
+                return $this->hasShiftOnPlanDay($driver);
             });
         }
 
@@ -220,7 +224,7 @@ class DriverAssignmentEngine
             }
             // Active shift bonus — only meaningful if the driver has a schedule
             $hasSchedule = $driver->scheduleItems && $driver->scheduleItems->isNotEmpty();
-            if ($hasSchedule && $driver->activeShiftFor(now()) !== null) {
+            if ($hasSchedule && $this->hasShiftOnPlanDay($driver)) {
                 $score += 50;
             }
 
@@ -239,6 +243,12 @@ class DriverAssignmentEngine
         })->filter()->sortByDesc('score');
 
         return $scored->first()['driver'] ?? null;
+    }
+
+    /** Shift of the plan date (company time zone) when a plan is given, else the legacy "today" check. */
+    protected function hasShiftOnPlanDay(Driver $driver): bool
+    {
+        return $this->plan ? $this->plan->shiftFor($driver) !== null : $driver->activeShiftFor(now()) !== null;
     }
 
     protected function availableDriversForCompany(?string $companyUuid): Collection

@@ -333,6 +333,8 @@ function fleetopsOrchestrationDriver(string $publicId = 'driver_public'): Driver
         'uuid'      => $publicId . '-uuid',
         'public_id' => $publicId,
     ], true);
+    // no shift schedule: route plans use the company's default hours (no database here)
+    $driver->setRelation('scheduleItems', collect());
 
     return $driver;
 }
@@ -570,7 +572,9 @@ test('orchestration assign drivers augments orders from prior assignments before
         ->and($order->driver_assigned_uuid)->toBe('driver_one-uuid')
         ->and($order->vehicle->driver->public_id)->toBe('driver_one')
         ->and($order->driverAssigned->public_id)->toBe('driver_one')
-        ->and($controller->driverEngine->calls[0]['options'])->toBe(['respect_skills' => false]);
+        ->and(array_diff_key($controller->driverEngine->calls[0]['options'], ['plan_context' => true]))->toBe(['respect_skills' => false])
+        // the driver engine checks shifts on the plan day (company time zone), not on today in UTC
+        ->and($controller->driverEngine->calls[0]['options']['plan_context'])->toBeInstanceOf(Fleetbase\FleetOps\Orchestration\Support\PlanContext::class);
 });
 
 test('orchestration optimize routes hydrates missing vehicle relations before sequencing', function () {
@@ -1084,14 +1088,14 @@ test('orchestration run falls back to greedy and reports why when the selected e
             'engine'           => 'greedy',
             'requested_engine' => 'throwing',
             'fallback_reason'  => 'orchestration unavailable',
-            'metrics'          => 'estimated',
-            'distance'         => 0,
-            'duration'         => 0,
+            'driving_estimate' => 'straight_line',
         ])
         ->and($payload['warning'])->toBe('The "greedy" engine was used instead of "throwing": orchestration unavailable')
-        // the fallback still routes every order onto the one vehicle
-        ->and(array_column($payload['assignments'], 'order_id'))->toBe(['order_one', 'order_two'])
-        ->and($payload['assignments'][0])->toHaveKeys(['arrival', 'route_distance', 'route_duration']);
+        // F4: the fallback keeps the planning rules. Orders without coordinates are refused with a reason
+        // (the old greedy put them on the truck anyway) and a vehicle with no position and no depot is left out.
+        ->and($payload['assignments'])->toBe([])
+        ->and(array_column($payload['summary']['unassigned_reasons'], 'reason', 'order_id'))->toBe(['order_one' => 'no_coordinates', 'order_two' => 'no_coordinates'])
+        ->and($payload['summary']['excluded_vehicles'][0])->toMatchArray(['vehicle_id' => 'vehicle_one', 'reason' => 'no_start_point']);
 });
 
 test('orchestration optimize routes runs the selected solver once per vehicle', function () {

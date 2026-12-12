@@ -47,7 +47,7 @@
 
             {{! Commit / Discard / Run }}
             {{#if this.hasProposedPlan}}
-                <Button @icon="check" @text={{t "orchestrator.commit-plan"}} @type="success" @size="sm" @isLoading={{this.commitPlan.isRunning}} @onClick={{perform this.commitPlan}} />
+                <Button @icon="check" @text={{t "orchestrator.commit-plan"}} @type="success" @size="sm" @isLoading={{this.commitPlan.isRunning}} @onClick={{this.requestCommit}} data-test-orchestrator-commit />
                 <Button @icon="times" @text={{t "orchestrator.discard-plan"}} @type="default" @size="sm" @onClick={{this.discardPlan}} />
             {{else}}
                 <Button
@@ -313,6 +313,8 @@
                 <Orchestrator::PlanViewer
                     @planByVehicle={{this.planByVehicle}}
                     @unassignedAfterRun={{this.unassignedAfterRun}}
+                    @unassignedReasons={{this.unassignedReasons}}
+                    @fallbackPlan={{this.fallbackPlan}}
                     @runMessage={{this.orchestratorRunMessage}}
                     @hasDriverPhase={{this.hasDriverPhase}}
                     @onDropOnVehicle={{this.onDropOnVehicle}}

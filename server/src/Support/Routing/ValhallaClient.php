@@ -105,6 +105,72 @@ class ValhallaClient
     }
 
     /**
+     * Travel-time and distance tables for route planning, one per costing, fetched in parallel.
+     *
+     * Each table is square over $locations ([lng, lat] pairs). A cell Valhalla cannot route is null.
+     * Times are seconds, distances metres.
+     *
+     * @param array<int, array{0: float, 1: float}> $locations
+     * @param string[]                             $costings
+     *
+     * @return array<string, array{durations: array, distances: array}>
+     *
+     * @throws \RuntimeException when no server is configured or a request fails
+     */
+    public static function matrices(array $locations, array $costings, ?string $companyUuid = null): array
+    {
+        $connection = static::connection($companyUuid);
+        if (!$connection) {
+            throw new \RuntimeException('No Valhalla server is configured.');
+        }
+
+        $points   = array_map(fn (array $l) => ['lon' => (float) $l[0], 'lat' => (float) $l[1]], array_values($locations));
+        $costings = array_values(array_unique($costings));
+        $timeout  = (int) config('fleetops.valhalla.matrix_timeout', 20);
+
+        $responses = Http::pool(function ($pool) use ($costings, $connection, $points, $timeout) {
+            foreach ($costings as $costing) {
+                $request = $pool->as($costing)->timeout($timeout)->acceptJson();
+                if ($connection['api_key']) {
+                    $request = $request->withHeaders(['X-Api-Key' => $connection['api_key']]);
+                }
+                $request->post($connection['host'] . '/sources_to_targets', [
+                    'sources' => $points,
+                    'targets' => $points,
+                    'costing' => $costing,
+                    'units'   => 'kilometers',
+                ]);
+            }
+        });
+
+        $tables = [];
+        foreach ($costings as $costing) {
+            $response = $responses[$costing] ?? null;
+            if (!$response instanceof \Illuminate\Http\Client\Response || !$response->successful()) {
+                $status = $response instanceof \Illuminate\Http\Client\Response ? $response->status() : 'no response';
+                throw new \RuntimeException("Valhalla distance table ({$costing}) failed: {$status}");
+            }
+            $rows = data_get($response->json(), 'sources_to_targets');
+            if (!is_array($rows)) {
+                throw new \RuntimeException("Valhalla distance table ({$costing}) returned no table.");
+            }
+            $durations = [];
+            $distances = [];
+            foreach ($rows as $i => $row) {
+                foreach ($row as $j => $cell) {
+                    $time               = data_get($cell, 'time');
+                    $km                 = data_get($cell, 'distance');
+                    $durations[$i][$j]  = $time === null ? null : (int) round($time);
+                    $distances[$i][$j]  = $km === null ? null : (int) round($km * 1000);
+                }
+            }
+            $tables[$costing] = ['durations' => $durations, 'distances' => $distances];
+        }
+
+        return $tables;
+    }
+
+    /**
      * An organization override whose host the server must not call (a private,
      * loopback or metadata address) is dropped with its key, so the system
      * server is used instead.

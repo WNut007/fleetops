@@ -144,7 +144,7 @@ test('allocation job query helpers resolve orders vehicles and settings', functi
     expect($vehicles->pluck('uuid')->values()->all())->toBe(['vehicle-1']);
 
     expect($job->callProtected('engineId'))->toBe('greedy')
-        ->and($job->callProtected('allocationOptions'))->toBe(['max_travel_time' => 3600, 'balance_workload' => false]);
+        ->and($job->callProtected('allocationOptions'))->toBe(['max_travel_time' => 28800, 'balance_workload' => false]);
 
     expect($job->callProtected('findOrderByPublicId', 'order_a'))->toBeInstanceOf(Order::class)
         ->and($job->callProtected('findOrderByPublicId', 'missing'))->toBeNull()

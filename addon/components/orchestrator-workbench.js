@@ -76,6 +76,10 @@ export default class OrchestratorWorkbenchComponent extends Component {
     @tracked proposedPlan = null;
     @tracked routeSummaries = {};
     @tracked unassignedAfterRun = [];
+    /** Why each order stayed unassigned: [{ order_id, reason, text }] from summary.unassigned_reasons. */
+    @tracked unassignedReasons = [];
+    /** Set when the server planned with another engine than the one asked for (e.g. VROOM down → greedy). */
+    @tracked fallbackPlan = null;
     @tracked orchestratorRunMessage = null;
     @tracked runError = null;
     @tracked isCommitted = false;
@@ -385,6 +389,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
         this.manualOverrides = {};
         this.routeSummaries = {};
         this.unassignedAfterRun = [];
+        this.unassignedReasons = [];
+        this.fallbackPlan = null;
         this.orchestratorRunMessage = null;
         this.runError = null;
         const phasesToRun = this.phases.length > 0 ? this.phases : [this._legacyPhase()];
@@ -408,6 +414,11 @@ export default class OrchestratorWorkbenchComponent extends Component {
             yield this._runSinglePhase.perform(phase);
             // If phase has autoCommit, commit immediately before next phase
             if (phase.autoCommit && this.proposedPlan?.length) {
+                // a plan made by the fallback engine is never committed without a person saying so
+                if (this.fallbackPlan) {
+                    this.notifications.warning(this.intl.t('orchestrator.fallback-auto-commit-paused'), { autoClear: true, clearDuration: 10000 });
+                    break;
+                }
                 yield this.commitPlan.perform();
             }
         }
@@ -475,6 +486,14 @@ export default class OrchestratorWorkbenchComponent extends Component {
             yield this.ensureOrders.perform(merged.map((a) => a.order_id));
             this.proposedPlan = merged;
             this.unassignedAfterRun = result.unassigned ?? [];
+            this.unassignedReasons = result.summary?.unassigned_reasons ?? [];
+            if (result.summary?.requested_engine) {
+                this.fallbackPlan = {
+                    engine: result.summary.engine ?? null,
+                    requestedEngine: result.summary.requested_engine,
+                    reason: result.summary.fallback_reason ?? null,
+                };
+            }
             // Track which phase modes have been executed so the UI can adapt
             // (e.g. group by driver when assign_drivers has run).
             const ranTypes = new Set(this.ranPhaseTypes);
@@ -518,6 +537,30 @@ export default class OrchestratorWorkbenchComponent extends Component {
         }
     }
 
+    /**
+     * The commit button. A plan from the fallback engine (VROOM asked for, greedy used: straight-line estimates,
+     * no road distances) asks first, so it is never committed by mistake.
+     */
+    @action requestCommit() {
+        if (!this.fallbackPlan) {
+            return this.commitPlan.perform();
+        }
+        this.modalsManager.confirm({
+            title: this.intl.t('orchestrator.fallback-confirm-title'),
+            body: this.intl.t('orchestrator.fallback-confirm-body', {
+                engine: this.fallbackPlan.engine ?? '-',
+                requested: this.fallbackPlan.requestedEngine,
+                reason: this.fallbackPlan.reason ?? '-',
+            }),
+            acceptButtonText: this.intl.t('orchestrator.fallback-confirm-accept'),
+            declineButtonText: this.intl.t('orchestrator.cancel'),
+            confirm: (modal) => {
+                modal.done();
+                this.commitPlan.perform();
+            },
+        });
+    }
+
     /** Commit the (possibly modified) proposed plan and generate manifests. */
     @task *commitPlan() {
         if (!this.proposedPlan?.length) return;
@@ -536,6 +579,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
             this.isCommitted = true;
             this.proposedPlan = null;
             this.unassignedAfterRun = [];
+            this.unassignedReasons = [];
+            this.fallbackPlan = null;
             this.manualOverrides = {};
             this.routeSummaries = {};
             yield this.loadData.perform();
@@ -548,6 +593,8 @@ export default class OrchestratorWorkbenchComponent extends Component {
         this._clearRoutingControls();
         this.proposedPlan = null;
         this.unassignedAfterRun = [];
+        this.unassignedReasons = [];
+        this.fallbackPlan = null;
         this.manualOverrides = {};
         this.isCommitted = false;
         this.routeSummaries = {};

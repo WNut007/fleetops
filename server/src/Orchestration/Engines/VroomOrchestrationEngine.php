@@ -4,7 +4,11 @@ namespace Fleetbase\FleetOps\Orchestration\Engines;
 
 use Fleetbase\FleetOps\Orchestration\Contracts\OrchestrationEngineInterface;
 use Fleetbase\FleetOps\Orchestration\Support\OrchestrationPayloadBuilder;
+use Fleetbase\FleetOps\Orchestration\Support\PlanContext;
+use Fleetbase\FleetOps\Orchestration\Support\VehicleRoutingProfile;
 use Fleetbase\FleetOps\Support\Routing\HostPolicy;
+use Fleetbase\FleetOps\Support\Routing\ValhallaClient;
+use Fleetbase\FleetOps\Support\ServerText;
 use Fleetbase\Models\Setting;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -77,90 +81,397 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             return $this->allocateCapacityOnly($orders, $vehicles, $options);
         }
 
-        $tasks         = OrchestrationPayloadBuilder::buildRouteTasks($orders);
-        $vroomVehicles = OrchestrationPayloadBuilder::buildVehicles($vehicles);
+        $plan  = ($options['plan_context'] ?? null) instanceof PlanContext
+            ? $options['plan_context']
+            : PlanContext::forCompany($this->companyUuid, $options['plan_date'] ?? null, $orders);
+        $tasks = OrchestrationPayloadBuilder::buildRouteTasks($orders);
+        $built = OrchestrationPayloadBuilder::buildPlanVehicles($vehicles, $plan);
 
         [$routeTasks, $invalidTasks] = $this->partitionRouteTasks($tasks);
+        $invalidTasks                = array_map(fn (array $t) => $t + ['reason_code' => 'no_coordinates'], $invalidTasks);
 
-        if (empty($routeTasks)) {
-            return $this->mergeInvalidTasks([
+        // A run may force one profile for every vehicle (comparisons); normally each vehicle has its own.
+        $forced = in_array($options['profile'] ?? null, [VehicleRoutingProfile::AUTO, VehicleRoutingProfile::TRUCK], true) ? $options['profile'] : null;
+        $fleet  = array_map(fn (array $v) => $forced ? array_merge($v, ['profile' => $forced]) : $v, $built['vehicles']);
+
+        $context = [
+            'plan_date'         => $plan->date(),
+            'timezone'          => $plan->timezone,
+            'excluded_vehicles' => $built['excluded'],
+            'warnings'          => $built['warnings'],
+        ];
+
+        if (empty($routeTasks) || empty($fleet)) {
+            $reason = empty($fleet) ? 'no_vehicle' : null;
+
+            return $this->finishPlanResult([
                 'assignments' => [],
-                'unassigned'  => [],
-                'summary'     => [],
-            ], $invalidTasks);
+                'unassigned'  => $reason ? array_column($routeTasks, 'id') : [],
+                'summary'     => ['engine' => 'vroom'],
+            ], $invalidTasks, $routeTasks, $fleet, null, $plan, $context, $reason);
+        }
+
+        // ── Distance tables: one per profile, fetched once (VROOM then needs no router for them) ──
+        $index    = [];
+        $locate   = function (array $point) use (&$index): int {
+            $key = round($point[0], 6) . ',' . round($point[1], 6);
+
+            return $index[$key] ??= count($index);
+        };
+        foreach ($fleet as $v) {
+            $locate($v['start']);
+            if (isset($v['end'])) {
+                $locate($v['end']);
+            }
+        }
+        foreach ($routeTasks as $t) {
+            $locate($t['stops'][0]['location']);
+            $locate($t['stops'][count($t['stops']) - 1]['location']);
+        }
+        $locations = array_map(fn (string $k) => array_map('floatval', explode(',', $k)), array_flip($index));
+        ksort($locations);
+
+        $matrices = null;
+        try {
+            $matrices                  = ValhallaClient::matrices(array_values($locations), array_column($fleet, 'profile'), $this->companyUuid);
+            $context['distance_table'] = 'valhalla';
+        } catch (\Throwable $e) {
+            // Without tables VROOM asks its own router; points it cannot route then fail the whole solve.
+            Log::warning('[VroomOrchestrationEngine] distance table unavailable: ' . $e->getMessage());
+            $context['distance_table'] = 'vroom_router';
+            $context['warnings'][]     = ['code' => 'distance_table_unavailable', 'message' => $e->getMessage()];
+        }
+
+        if ($matrices) {
+            // Orders with a stop off the road network are refused on their own instead of failing every order.
+            $unroutable = $this->unroutableIndexes($matrices);
+            $keep       = [];
+            foreach ($routeTasks as $t) {
+                $first = $locate($t['stops'][0]['location']);
+                $last  = $locate($t['stops'][count($t['stops']) - 1]['location']);
+                if (isset($unroutable[$first]) || isset($unroutable[$last])) {
+                    $invalidTasks[] = $t + ['reason_code' => 'unroutable', 'reason' => ServerText::get('orchestrator.reason.unroutable')];
+                    continue;
+                }
+                $keep[] = $t;
+            }
+            $routeTasks = $keep;
+            $fleet      = array_values(array_filter($fleet, function (array $v) use ($locate, $unroutable, &$context) {
+                $bad = isset($unroutable[$locate($v['start'])]) || (isset($v['end']) && isset($unroutable[$locate($v['end'])]));
+                if ($bad) {
+                    $context['excluded_vehicles'][] = ['vehicle_id' => $v['id'], 'driver_id' => $v['driver_id'], 'reason' => 'unroutable_start'];
+                }
+
+                return !$bad;
+            }));
+            $matrices = $this->fillUnroutable($matrices);
+        }
+
+        if (empty($routeTasks) || empty($fleet)) {
+            return $this->finishPlanResult([
+                'assignments' => [],
+                'unassigned'  => empty($fleet) ? array_column($routeTasks, 'id') : [],
+                'summary'     => ['engine' => 'vroom'],
+            ], $invalidTasks, $routeTasks, $fleet, $matrices, $plan, $context, empty($fleet) ? 'no_vehicle' : null);
         }
 
         $jobIdReverse = [];
-        $profile      = $options['profile'] ?? env('VROOM_PROFILE', 'driving');
+        $payload      = $this->planPayload($routeTasks, $fleet, $matrices ? $locate : null, $matrices, $plan, $jobIdReverse, $options);
+        $result       = $this->callVroom($payload);
+        $result       = $this->enforceContinuousDriving($result, $payload, $plan, $context);
 
-        // Map normalized vehicle entries to VROOM vehicle objects.
-        // The 'driver_id' key is not part of the VROOM spec — we carry it in
-        // a description field and use it when mapping results back.
-        $vroomPayload = [
+        return $this->finishPlanResult(
+            $this->mapVroomResponse($result, $jobIdReverse),
+            $invalidTasks,
+            $routeTasks,
+            $fleet,
+            $matrices ? ['tables' => $matrices, 'locate' => $locate] : null,
+            $plan,
+            $context
+        );
+    }
+
+    /**
+     * VROOM request for one planning day. Each vehicle has its own profile, working hours and daily
+     * driving limit; tasks carry both a matrix index and coordinates (for geometry). Rests are added
+     * afterwards, only to routes that need them (enforceContinuousDriving): a rest fixed in advance
+     * makes VROOM move the start of short routes to fit it.
+     */
+    protected function planPayload(array $routeTasks, array $fleet, ?callable $locate, ?array $matrices, PlanContext $plan, array &$jobIdReverse, array $options = []): array
+    {
+        $payload = [
             'jobs'      => [],
             'shipments' => [],
-            'vehicles'  => array_map(function (array $v) use ($profile) {
+            'vehicles'  => array_map(function (array $v) use ($locate, $plan) {
                 $vehicle = [
-                    'id'          => crc32($v['id']), // VROOM requires integer IDs
-                    'description' => json_encode(['vehicle_id' => $v['id'], 'driver_id' => $v['driver_id']]),
-                    'start'       => $v['start'],
-                    'capacity'    => $v['capacity'],
+                    'id'              => crc32($v['id']), // VROOM requires integer IDs
+                    'description'     => json_encode(['vehicle_id' => $v['id'], 'driver_id' => $v['driver_id']]),
+                    'profile'         => $v['profile'],
+                    'start'           => $v['start'],
+                    'capacity'        => $v['capacity'],
+                    'time_window'     => $v['time_window'],
+                    'max_travel_time' => $v['max_travel_time'],
                 ];
-                if ($profile) {
-                    $vehicle['profile'] = $profile;
+                if ($locate) {
+                    $vehicle['start_index'] = $locate($v['start']);
                 }
                 if (isset($v['end'])) {
                     $vehicle['end'] = $v['end'];
+                    if ($locate) {
+                        $vehicle['end_index'] = $locate($v['end']);
+                    }
                 }
-                if (isset($v['time_window'])) {
-                    $vehicle['time_window'] = $v['time_window'];
+                foreach (['skills', 'max_tasks'] as $key) {
+                    if (isset($v[$key])) {
+                        $vehicle[$key] = $v[$key];
+                    }
                 }
-                if (isset($v['skills'])) {
-                    $vehicle['skills'] = $v['skills'];
-                }
-                if (isset($v['max_tasks'])) {
-                    $vehicle['max_tasks'] = $v['max_tasks'];
-                }
-                if (isset($v['max_travel_time'])) {
-                    $vehicle['max_travel_time'] = $v['max_travel_time'];
-                }
-
                 return $vehicle;
-            }, $vroomVehicles),
-            'options' => [
-                'g' => $options['geometry'] ?? false,
-            ],
+            }, $fleet),
+            'options' => ['g' => true],
         ];
 
         foreach ($routeTasks as $task) {
-            if (count($task['stops']) > 1) {
-                $shipment = $this->mapTaskToShipment($task, $jobIdReverse);
-                if ($shipment) {
-                    $vroomPayload['shipments'][] = $shipment;
-                }
-
+            $item = count($task['stops']) > 1 ? $this->mapTaskToShipment($task, $jobIdReverse) : $this->mapTaskToVroomJob($task, $jobIdReverse);
+            if (!$item) {
                 continue;
             }
+            if ($locate) {
+                foreach (['pickup', 'delivery'] as $end) {
+                    if (isset($item[$end])) {
+                        $item[$end]['location_index'] = $locate($item[$end]['location']);
+                    }
+                }
+                if (isset($item['location'])) {
+                    $item['location_index'] = $locate($item['location']);
+                }
+            }
+            $payload[count($task['stops']) > 1 ? 'shipments' : 'jobs'][] = $item;
+        }
 
-            $job = $this->mapTaskToVroomJob($task, $jobIdReverse);
-            if ($job) {
-                $vroomPayload['jobs'][] = $job;
+        if ($matrices) {
+            $payload['matrices'] = $matrices;
+        }
+        foreach (['jobs', 'shipments'] as $key) {
+            if (empty($payload[$key])) {
+                unset($payload[$key]);
             }
         }
 
-        if (empty($vroomPayload['jobs'])) {
-            unset($vroomPayload['jobs']);
-        }
-        if (empty($vroomPayload['shipments'])) {
-            unset($vroomPayload['shipments']);
+        return $payload;
+    }
+
+    /**
+     * Matrix indexes Valhalla cannot route: a point whose row or column is empty for most other points
+     * (in any profile). One empty cell between two good points is not enough: that pair just gets a huge cost.
+     *
+     * @return array<int, true>
+     */
+    protected function unroutableIndexes(array $matrices): array
+    {
+        $bad = [];
+        foreach ($matrices as $table) {
+            $durations = $table['durations'];
+            $n         = count($durations);
+            if ($n < 2) {
+                continue;
+            }
+            for ($i = 0; $i < $n; $i++) {
+                $rowNull = 0;
+                $colNull = 0;
+                for ($j = 0; $j < $n; $j++) {
+                    if ($i === $j) {
+                        continue;
+                    }
+                    $rowNull += $durations[$i][$j] === null ? 1 : 0;
+                    $colNull += $durations[$j][$i] === null ? 1 : 0;
+                }
+                if ($rowNull * 2 > $n - 1 || $colNull * 2 > $n - 1) {
+                    $bad[$i] = true;
+                }
+            }
         }
 
-        $result = $this->callVroom($vroomPayload);
+        return $bad;
+    }
 
-        return $this->mergeInvalidTasks(
-            $this->mapVroomResponse($result, $jobIdReverse),
-            $invalidTasks
-        );
+    /** Remaining empty cells get a cost no plan can afford, so VROOM never uses them. */
+    protected function fillUnroutable(array $matrices): array
+    {
+        foreach ($matrices as $profile => $table) {
+            foreach (['durations' => 30 * 86400, 'distances' => 50000000] as $key => $huge) {
+                foreach ($table[$key] as $i => $row) {
+                    foreach ($row as $j => $cell) {
+                        if ($cell === null) {
+                            $matrices[$profile][$key][$i][$j] = $i === $j ? 0 : $huge;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $matrices;
+    }
+
+    /**
+     * The 4 h / 30 min rule: a route with a driving stretch over the limit is solved again for that
+     * vehicle alone, with rests due every (limit - rest) from its actual start. The new route is kept
+     * only if it still carries every task; a stretch still over the limit is reported in `driving_violations`.
+     */
+    protected function enforceContinuousDriving(array $result, array $payload, PlanContext $plan, array &$context): array
+    {
+        $limit = $plan->maxContinuousDriving();
+        foreach ($result['routes'] ?? [] as $r => $route) {
+            if (PlanContext::drivingStretches($route)['longest'] > $limit) {
+                $vehicle = collect($payload['vehicles'])->firstWhere('id', $route['vehicle']);
+                $retry   = $vehicle ? $this->resolveWithRests($route, $vehicle, $payload, $plan) : null;
+                if ($retry) {
+                    $route = $retry;
+                }
+            }
+            $result['routes'][$r] = $route;
+
+            $driving = PlanContext::drivingStretches($route);
+            $desc    = json_decode($route['description'] ?? '{}', true);
+            $context['driving'][$desc['vehicle_id'] ?? $route['vehicle']] = [
+                'driving_seconds'         => $driving['total'],
+                'longest_stretch_seconds' => $driving['longest'],
+                'rests'                   => count($driving['rests']),
+            ];
+            if ($driving['longest'] > $limit) {
+                $context['driving_violations'][] = ['vehicle_id' => $desc['vehicle_id'] ?? null, 'longest_stretch_seconds' => $driving['longest'], 'limit_seconds' => $limit];
+            }
+        }
+
+        return $result;
+    }
+
+    protected function resolveWithRests(array $route, array $vehicle, array $payload, PlanContext $plan): ?array
+    {
+        $start = (int) ($route['steps'][0]['arrival'] ?? $vehicle['time_window'][0]);
+        $rests = [];
+        $from  = $start;
+        while (($rest = $plan->breakAfter(count($rests) + 1, $from, $vehicle['time_window'])) && count($rests) < 4) {
+            $rests[] = $rest;
+            $from    = $rest['time_windows'][0][1] + $rest['service'];
+        }
+        if (empty($rests)) {
+            return null;
+        }
+
+        $ids     = collect($route['steps'])->whereIn('type', ['job', 'pickup', 'delivery'])->pluck('id')->all();
+        $single  = array_merge($vehicle, ['breaks' => $rests]);
+        $request = ['vehicles' => [$single], 'options' => $payload['options']];
+        if (isset($payload['matrices'])) {
+            $request['matrices'] = $payload['matrices'];
+        }
+        $request['jobs']      = array_values(array_filter($payload['jobs'] ?? [], fn ($j) => in_array($j['id'], $ids, true)));
+        $request['shipments'] = array_values(array_filter($payload['shipments'] ?? [], fn ($s) => in_array($s['delivery']['id'], $ids, true)));
+        foreach (['jobs', 'shipments'] as $key) {
+            if (empty($request[$key])) {
+                unset($request[$key]);
+            }
+        }
+
+        try {
+            $solved = $this->callVroom($request);
+        } catch (\RuntimeException $e) {
+            return null;
+        }
+        $new = $solved['routes'][0] ?? null;
+        if (!$new || !empty($solved['unassigned'])) {
+            return null;
+        }
+
+        return $new;
+    }
+
+    /**
+     * Adds plan date, invalid orders, a reason for every unassigned order, excluded vehicles, warnings
+     * and driving figures to the result.
+     */
+    protected function finishPlanResult(array $result, array $invalidTasks, array $routeTasks, array $fleet, ?array $tables, PlanContext $plan, array $context, ?string $forcedReason = null): array
+    {
+        $result = $this->mergeInvalidTasks($result, $invalidTasks);
+
+        $byId    = collect($routeTasks)->keyBy('id');
+        $invalid = collect($invalidTasks)->keyBy('id');
+        $reasons = [];
+        foreach ($result['unassigned'] ?? [] as $orderId) {
+            $code = $invalid->has($orderId)
+                ? ($invalid[$orderId]['reason_code'] ?? 'no_coordinates')
+                : ($forcedReason ?? $this->diagnose($byId->get($orderId), $fleet, $tables));
+            $hours     = round($plan->settings['max_driving_seconds_per_day'] / 3600, 1);
+            $reasons[] = ['order_id' => $orderId, 'reason' => $code, 'text' => ServerText::get('orchestrator.reason.' . $code, ['hours' => $hours])];
+        }
+
+        $result['assignments'] = array_map(fn (array $a) => $a + ['plan_date' => $plan->date()], $result['assignments'] ?? []);
+        $result['summary']     = array_merge($result['summary'] ?? [], $context, [
+            'unassigned_reasons' => $reasons,
+            'driving_rules'      => [
+                'max_driving_seconds_per_day'    => (int) $plan->settings['max_driving_seconds_per_day'],
+                'max_continuous_driving_seconds' => $plan->maxContinuousDriving(),
+                'driving_break_seconds'          => $plan->breakSeconds(),
+            ],
+            'profiles'           => array_count_values(array_column($fleet, 'profile')),
+        ]);
+
+        return $result;
+    }
+
+    /**
+     * Why an order was left out: the first rule no vehicle can meet, else "no capacity or time left".
+     */
+    protected function diagnose(?array $task, array $fleet, ?array $tables): string
+    {
+        if (!$task) {
+            return 'no_vehicle_time';
+        }
+        $skills = $task['skills'] ?? [];
+        $fit    = array_filter($fleet, fn (array $v) => empty(array_diff($skills, $v['skills'] ?? [])));
+        if (empty($fit)) {
+            return 'skills';
+        }
+        $amount = $task['amount'] ?? [];
+        $fit    = array_filter($fit, function (array $v) use ($amount) {
+            foreach ($amount as $i => $need) {
+                if ($need > ($v['capacity'][$i] ?? 0)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+        if (empty($fit)) {
+            return 'capacity';
+        }
+        $window = $task['time_windows'][0] ?? null;
+        if ($window) {
+            $fit = array_filter($fit, fn (array $v) => $window[0] < $v['time_window'][1] && $window[1] > $v['time_window'][0]);
+            if (empty($fit)) {
+                return 'time_window';
+            }
+        }
+        if ($tables) {
+            $first = $tables['locate']($task['stops'][0]['location']);
+            $last  = $tables['locate']($task['stops'][count($task['stops']) - 1]['location']);
+            $fit   = array_filter($fit, function (array $v) use ($tables, $first, $last) {
+                $d     = $tables['tables'][$v['profile']]['durations'] ?? null;
+                $start = $tables['locate']($v['start']);
+                $end   = isset($v['end']) ? $tables['locate']($v['end']) : null;
+                if (!$d) {
+                    return true;
+                }
+                $driving = $d[$start][$first] + $d[$first][$last] + ($end !== null ? $d[$last][$end] : 0);
+
+                return $driving <= $v['max_travel_time'];
+            });
+            if (empty($fit)) {
+                return 'driving_limit';
+            }
+        }
+
+        return 'no_vehicle_time';
     }
 
     protected function allocateCapacityOnly(Collection $orders, Collection $vehicles, array $options = []): array

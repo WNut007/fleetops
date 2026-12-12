@@ -74,6 +74,11 @@ class FleetOpsProcessAllocationJobProbe extends ProcessAllocationJob
         return $this->options;
     }
 
+    protected function planOptions($orders): array
+    {
+        return []; // the plan context reads the company from the database
+    }
+
     protected function findOrderByPublicId(string $publicId): ?Order
     {
         return $this->ordersByPublicId[$publicId] ?? null;

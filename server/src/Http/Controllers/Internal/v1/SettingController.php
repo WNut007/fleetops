@@ -839,9 +839,25 @@ class SettingController extends Controller
      */
     public function getOrchestratorSettings()
     {
-        $settings = $this->lookupFromCompanySetting(OrchestratorSettings::KEY, OrchestratorSettings::defaults());
+        // Saved values over the defaults, so settings saved before a key existed still get its default.
+        $saved             = $this->lookupFromCompanySetting(OrchestratorSettings::KEY, []);
+        $settings          = array_merge(OrchestratorSettings::defaults(), array_filter(is_array($saved) ? $saved : [], fn ($value) => $value !== null && $value !== ''));
+        $settings['depot'] = $this->orchestratorDepot($settings['depot_place_uuid'] ?? null);
 
         return response()->json($settings);
+    }
+
+    /**
+     * The company depot for the settings page: id, name and address of the place, or null.
+     */
+    protected function orchestratorDepot(?string $placeUuid): ?array
+    {
+        if (!$placeUuid) {
+            return null;
+        }
+        $place = \Fleetbase\FleetOps\Models\Place::where('uuid', $placeUuid)->where('company_uuid', session('company'))->first();
+
+        return $place ? ['uuid' => $place->uuid, 'public_id' => $place->public_id, 'name' => $place->name, 'address' => $place->address] : null;
     }
 
     /**
@@ -851,14 +867,21 @@ class SettingController extends Controller
      */
     public function saveOrchestratorSettings(Request $request)
     {
-        $settings = [
-            'allocation_engine'           => $request->input('allocation_engine', OrchestratorSettings::DEFAULT_ENGINE),
-            'auto_allocate_on_create'     => (bool) $request->input('auto_allocate_on_create', false),
-            'auto_reallocate_on_complete' => (bool) $request->input('auto_reallocate_on_complete', false),
-            'max_travel_time_seconds'     => (int) $request->input('max_travel_time_seconds', 3600),
-            'balance_workload'            => (bool) $request->input('balance_workload', false),
-        ];
+        $settings = OrchestratorSettings::sanitize($request->all());
+
+        // The depot may be given by uuid or public id, and must be one of the company's own places.
+        if ($settings['depot_place_uuid']) {
+            $place = \Fleetbase\FleetOps\Models\Place::where('company_uuid', session('company'))
+                ->where(fn ($q) => $q->where('uuid', $settings['depot_place_uuid'])->orWhere('public_id', $settings['depot_place_uuid']))
+                ->first();
+            if (!$place) {
+                return response()->json(['errors' => [\Fleetbase\FleetOps\Support\ServerText::get('orchestrator.depot_not_found')]], 422);
+            }
+            $settings['depot_place_uuid'] = $place->uuid;
+        }
         $this->configureCompanySetting(OrchestratorSettings::KEY, $settings);
+
+        $settings['depot'] = $this->orchestratorDepot($settings['depot_place_uuid']);
 
         return response()->json($settings);
     }

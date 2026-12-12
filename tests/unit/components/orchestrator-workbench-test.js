@@ -73,6 +73,8 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
                     context.warnings.push(message);
                 }
 
+                success() {}
+
                 serverError(error) {
                     throw error;
                 }
@@ -163,6 +165,69 @@ module('Unit | Component | orchestrator-workbench', function (hooks) {
         assert.deepEqual(this.warnings, [this.runResult.warning]);
         assert.strictEqual(workbench.orchestratorRunMessage, this.runResult.warning);
         assert.deepEqual(workbench.routeSummaries, { vehicle_one: { duration: 900, distance: 4200 } });
+    });
+
+    test('a plan from the fallback engine asks before it is committed; a normal plan commits straight away', async function (assert) {
+        this.runResult = {
+            assignments: [{ order_id: 'order_one', vehicle_id: 'vehicle_one', sequence: 1, plan_date: '2026-12-14' }],
+            unassigned: ['order_two'],
+            summary: {
+                engine: 'greedy',
+                requested_engine: 'vroom',
+                fallback_reason: 'timeout',
+                unassigned_reasons: [{ order_id: 'order_two', reason: 'capacity', text: 'too heavy' }],
+            },
+        };
+        const workbench = await this.createWorkbench();
+        Object.defineProperty(workbench, 'loadData', { value: { perform: () => Promise.resolve() } });
+
+        await workbench._runSinglePhase.perform({ mode: 'assign_vehicles', engine: 'vroom' });
+        assert.deepEqual(workbench.fallbackPlan, { engine: 'greedy', requestedEngine: 'vroom', reason: 'timeout' });
+        assert.deepEqual(workbench.unassignedReasons, this.runResult.summary.unassigned_reasons);
+
+        workbench.requestCommit();
+        assert.strictEqual(this.confirms.length, 1, 'asks first');
+        assert.strictEqual(this.confirms[0].title, 'orchestrator.fallback-confirm-title');
+        assert.strictEqual(this.posts.length, 1, 'nothing committed yet');
+
+        this.runResult = { committed: ['order_one'] };
+        await new Promise((resolve) => {
+            this.confirms[0].confirm({ done: () => {} });
+            setTimeout(resolve, 0);
+        });
+        await workbench.commitPlan.last;
+        assert.strictEqual(this.posts[1].url, 'fleet-ops/orchestrator/commit');
+        assert.strictEqual(this.posts[1].payload.assignments[0].plan_date, '2026-12-14', 'the plan day goes to the manifest');
+        assert.strictEqual(workbench.fallbackPlan, null);
+
+        // a normal plan: no question
+        this.runResult = { assignments: [{ order_id: 'order_three', vehicle_id: 'vehicle_one', sequence: 1 }], unassigned: [], summary: { engine: 'vroom' } };
+        await workbench._runSinglePhase.perform({ mode: 'assign_vehicles', engine: 'vroom' });
+        this.runResult = { committed: ['order_three'] };
+        await workbench.requestCommit();
+        assert.strictEqual(this.confirms.length, 1);
+        assert.strictEqual(this.posts[3].url, 'fleet-ops/orchestrator/commit');
+    });
+
+    test('auto-commit phases stop at a fallback plan', async function (assert) {
+        this.runResult = {
+            assignments: [{ order_id: 'order_one', vehicle_id: 'vehicle_one', sequence: 1 }],
+            unassigned: [],
+            summary: { engine: 'greedy', requested_engine: 'vroom' },
+        };
+        const workbench = await this.createWorkbench();
+
+        await workbench._executePhases.perform([
+            { mode: 'assign_vehicles', engine: 'vroom', autoCommit: true },
+            { mode: 'assign_drivers', autoCommit: true },
+        ]);
+
+        assert.deepEqual(
+            this.posts.map((post) => post.url),
+            ['fleet-ops/orchestrator/run'],
+            'no commit, no second phase'
+        );
+        assert.deepEqual(this.warnings, ['orchestrator.fallback-auto-commit-paused']);
     });
 
     test('with orders ticked, a run uses exactly the selection (no id lookup)', async function (assert) {

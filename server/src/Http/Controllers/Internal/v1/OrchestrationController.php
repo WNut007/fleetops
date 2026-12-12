@@ -19,6 +19,7 @@ use Fleetbase\FleetOps\Orchestration\Engines\DriverAssignmentEngine;
 use Fleetbase\FleetOps\Orchestration\Engines\RouteSequencingEngine;
 use Fleetbase\FleetOps\Orchestration\OrchestrationEngineRegistry;
 use Fleetbase\FleetOps\Orchestration\Support\OrchestratorSettings;
+use Fleetbase\FleetOps\Orchestration\Support\PlanContext;
 use Fleetbase\FleetOps\Orchestration\Support\RouteMetrics;
 use Fleetbase\FleetOps\Support\Routing\RoutingProviderPolicy;
 use Fleetbase\FleetOps\Traits\AuthorizesMethods;
@@ -255,7 +256,8 @@ class OrchestrationController extends Controller
         $orderIds          = $request->input('order_ids', []);
         $vehicleIds        = $request->input('vehicle_ids', []);
         $driverIds         = $request->input('driver_ids', []);
-        $options           = $request->input('options', []);
+        $options           = (array) $request->input('options', []);
+        unset($options['plan_context']); // built on the server only
         // prior_assignments: assignments from previous phases that have not yet
         // been committed to the database. Keyed by order_id (public_id).
         $priorAssignments  = collect($request->input('prior_assignments', []))
@@ -403,10 +405,20 @@ class OrchestrationController extends Controller
             ? 'driver_assignment'
             : ($request->input('options.engine') ?: $this->orchestratorEngineSetting());
 
+        // ── Plan date (company time zone) ─────────────────────────────────────
+        // An explicit options.plan_date plans that day; otherwise each local day of the selected orders
+        // is planned on its own (routing-plan gap 2), with that day's shifts, driving rules and depot.
+        $planDate = PlanContext::validDate($options['plan_date'] ?? null);
+        $timezone = PlanContext::companyTimezone($companyUuid);
+        $days     = $planDate ? [$planDate => $orders] : PlanContext::groupOrdersByDay($orders, $timezone);
+        if (empty($days)) {
+            $days = [PlanContext::planDateFor($orders, $timezone) => $orders];
+        }
+
         try {
             if ($mode === 'assign_drivers') {
                 $engine = $this->driverAssignmentEngine();
-                $result = $engine->assign($orders, $vehicles, $options);
+                $result = $engine->assign($orders, $vehicles, $options + ['plan_context' => PlanContext::forCompany($companyUuid, $planDate, $orders)]);
             } elseif ($mode === 'optimize_routes') {
                 // optimize_routes sequences stops within each vehicle's already-assigned
                 // order group — it does NOT re-assign orders to different vehicles.
@@ -428,9 +440,14 @@ class OrchestrationController extends Controller
                         }
                     }
                 }
-                $result = $this->optimizeRoutes($engineId, $orders, $options);
+                $result = $this->optimizeRoutes($engineId, $orders, $options + ['plan_context' => PlanContext::forCompany($companyUuid, $planDate, $orders)]);
             } else {
-                $result = $this->registry->allocateWithFallback($engineId, $orders, $vehicles, $options);
+                $perDay = [];
+                foreach ($days as $date => $dayOrders) {
+                    $plan          = PlanContext::forCompany($companyUuid, $date, $dayOrders);
+                    $perDay[$date] = $this->registry->allocateWithFallback($engineId, $dayOrders, $vehicles, $options + ['plan_context' => $plan]);
+                }
+                $result = static::mergeDayResults($perDay);
             }
         } catch (\RuntimeException $e) {
             // Engine is unavailable (e.g. VROOM not reachable) and there is no
@@ -520,6 +537,62 @@ class OrchestrationController extends Controller
      * missing or unavailable is replaced; in both cases the built-in route
      * sequencer runs and the result says which engine ran and why.
      */
+    /**
+     * One result from the per-day results of a run. With one day the result is unchanged. With several,
+     * assignments and unassigned orders are joined, list fields of the summary are joined, counts are
+     * added up, a fallback on any day marks the whole run, and `days` keeps each day's own summary.
+     */
+    public static function mergeDayResults(array $perDay): array
+    {
+        if (count($perDay) === 1) {
+            return reset($perDay);
+        }
+
+        $merged = ['assignments' => [], 'unassigned' => [], 'summary' => ['days' => []]];
+        $lists  = ['unassigned_reasons', 'excluded_vehicles', 'warnings', 'invalid', 'driving_violations'];
+        $counts = ['assigned', 'unassigned', 'distance', 'duration'];
+        $notes  = [];
+        foreach ($perDay as $date => $result) {
+            $summary                          = $result['summary'] ?? [];
+            $merged['assignments']            = array_merge($merged['assignments'], $result['assignments'] ?? []);
+            $merged['unassigned']             = array_merge($merged['unassigned'], $result['unassigned'] ?? []);
+            $merged['summary']['days'][$date] = $summary;
+            foreach ($lists as $key) {
+                if (!empty($summary[$key])) {
+                    $merged['summary'][$key] = array_merge($merged['summary'][$key] ?? [], $summary[$key]);
+                }
+            }
+            foreach ($counts as $key) {
+                if (isset($summary[$key]) && is_numeric($summary[$key])) {
+                    $merged['summary'][$key] = ($merged['summary'][$key] ?? 0) + $summary[$key];
+                }
+            }
+            foreach (['engine', 'timezone', 'metrics', 'distance_table'] as $key) {
+                if (isset($summary[$key])) {
+                    $merged['summary'][$key] ??= $summary[$key];
+                }
+            }
+            if (!empty($summary['requested_engine'])) {
+                $merged['summary']['engine']           = $summary['engine'] ?? $merged['summary']['engine'] ?? null;
+                $merged['summary']['requested_engine'] = $summary['requested_engine'];
+                $merged['summary']['fallback_reason']  = $summary['fallback_reason'] ?? null;
+            }
+            if (!empty($result['warning'])) {
+                $notes[] = $date . ': ' . $result['warning'];
+            }
+            if (!empty($result['message'])) {
+                $merged['message'] = $result['message'];
+            }
+        }
+        $merged['unassigned']            = array_values(array_unique($merged['unassigned']));
+        $merged['summary']['plan_dates'] = array_keys($perDay);
+        if ($notes) {
+            $merged['warning'] = implode(' · ', $notes);
+        }
+
+        return $merged;
+    }
+
     protected function optimizeRoutes(string $engineId, $orders, array $options): array
     {
         $warn = true;
@@ -617,11 +690,14 @@ class OrchestrationController extends Controller
                     $failed[] = $assignment['order_id'] ?? 'unknown';
                     continue;
                 }
-                $byVehicle[$vehicleId][] = $assignment;
+                // One manifest per vehicle and plan date (a run over several days plans each day on its own).
+                $planDate                                 = PlanContext::validDate($assignment['plan_date'] ?? null) ?? '';
+                $byVehicle[$vehicleId . '|' . $planDate][] = $assignment;
             }
 
-            foreach ($byVehicle as $vehiclePublicId => $vehicleAssignments) {
-                $vehicle = $this->findVehicleByPublicId($vehiclePublicId);
+            foreach ($byVehicle as $groupKey => $vehicleAssignments) {
+                [$vehiclePublicId, $planDate] = explode('|', $groupKey, 2);
+                $vehicle                      = $this->findVehicleByPublicId($vehiclePublicId);
                 if (!$vehicle) {
                     foreach ($vehicleAssignments as $a) {
                         $failed[] = $a['order_id'];
@@ -644,7 +720,7 @@ class OrchestrationController extends Controller
                     'vehicle_uuid'     => $vehicle->uuid,
                     'driver_uuid'      => $driver?->uuid,
                     'status'           => 'draft',
-                    'scheduled_date'   => $scheduledDate,
+                    'scheduled_date'   => $planDate !== '' ? $planDate : $scheduledDate,
                     'total_distance_m' => $totalDistance,
                     'total_duration_s' => $totalDuration,
                     'stop_count'       => count($vehicleAssignments),

@@ -3,6 +3,9 @@
 namespace Fleetbase\FleetOps\Orchestration\Engines;
 
 use Fleetbase\FleetOps\Orchestration\Contracts\OrchestrationEngineInterface;
+use Fleetbase\FleetOps\Orchestration\Support\OrchestrationPayloadBuilder;
+use Fleetbase\FleetOps\Orchestration\Support\PlanContext;
+use Fleetbase\FleetOps\Support\ServerText;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,6 +43,10 @@ class GreedyOrchestrationEngine implements OrchestrationEngineInterface
      */
     public function allocate(Collection $orders, Collection $vehicles, array $options = []): array
     {
+        if (($options['plan_context'] ?? null) instanceof PlanContext) {
+            return $this->allocateForPlan($orders, $vehicles, $options['plan_context'], (bool) ($options['allow_multi_order'] ?? false));
+        }
+
         $allowMulti = (bool) ($options['allow_multi_order'] ?? false);
 
         // Sort orders: highest priority first, then earliest scheduled_at
@@ -138,6 +145,136 @@ class GreedyOrchestrationEngine implements OrchestrationEngineInterface
                 'unassigned' => count($unassigned),
             ],
         ];
+    }
+
+    /** Road distance ≈ straight line × this factor; driving speed for estimates (no road data here). */
+    public const DETOUR_FACTOR   = 1.3;
+    public const ESTIMATE_SPEED  = 40 / 3.6; // m/s
+
+    /**
+     * Greedy for one planning day (also the fallback when VROOM fails): vehicles start at the depot
+     * rules of PlanContext, and an order goes to the nearest vehicle that has the skills, the capacity left
+     * and the estimated driving time left for the trip and the way back. Every unassigned order gets a reason.
+     * Distances and times are straight-line estimates.
+     */
+    protected function allocateForPlan(Collection $orders, Collection $vehicles, PlanContext $plan, bool $allowMulti): array
+    {
+        $built = OrchestrationPayloadBuilder::buildPlanVehicles($vehicles, $plan);
+        $tasks = collect(OrchestrationPayloadBuilder::buildRouteTasks($orders))->keyBy('id');
+        $pool  = array_map(fn (array $v) => $v + ['at' => $v['start'], 'used' => array_fill(0, count($v['capacity']), 0), 'driving' => 0, 'count' => 0], $built['vehicles']);
+
+        $sorted = $orders->sortBy([
+            fn ($a, $b) => ($b->orchestrator_priority ?? 0) <=> ($a->orchestrator_priority ?? 0),
+            fn ($a, $b) => ($a->scheduled_at ?? now()) <=> ($b->scheduled_at ?? now()),
+        ])->values();
+
+        $assignments = [];
+        $reasons     = [];
+        foreach ($sorted as $order) {
+            $task = $tasks->get($order->public_id);
+            if (!$task || !empty($task['invalid'])) {
+                $reasons[$order->public_id] = 'no_coordinates';
+                continue;
+            }
+            $first = $task['stops'][0]['location'];
+            $last  = $task['stops'][count($task['stops']) - 1]['location'];
+            $trip  = $this->seconds($first, $last);
+
+            $best     = null;
+            $bestCost = PHP_INT_MAX;
+            $why      = empty($pool) ? 'no_vehicle' : 'skills';
+            foreach ($pool as $i => $v) {
+                if (!$allowMulti && $v['count'] > 0) {
+                    $why = $this->worse($why, 'no_vehicle_time');
+                    continue;
+                }
+                if (!empty(array_diff($task['skills'] ?? [], $v['skills'] ?? []))) {
+                    continue;
+                }
+                $fits = true;
+                foreach ($task['amount'] ?? [] as $k => $need) {
+                    if ($need > $v['capacity'][$k]) {
+                        $fits = false;
+                        $why  = $this->worse($why, 'capacity');
+                        break;
+                    }
+                    if ($need + $v['used'][$k] > $v['capacity'][$k]) {
+                        $fits = false;
+                        $why  = $this->worse($why, 'no_vehicle_time');
+                        break;
+                    }
+                }
+                if (!$fits) {
+                    continue;
+                }
+                $toFirst = $this->seconds($v['at'], $first);
+                $back    = isset($v['end']) ? $this->seconds($last, $v['end']) : 0;
+                if ($v['driving'] + $toFirst + $trip + $back > $v['max_travel_time']) {
+                    $alone = $this->seconds($v['start'], $first) + $trip + $back;
+                    $why   = $this->worse($why, $alone > $v['max_travel_time'] ? 'driving_limit' : 'no_vehicle_time');
+                    continue;
+                }
+                if ($toFirst < $bestCost) {
+                    $bestCost = $toFirst;
+                    $best     = $i;
+                }
+            }
+
+            if ($best === null) {
+                $reasons[$order->public_id] = $why;
+                continue;
+            }
+
+            $v                       = &$pool[$best];
+            $v['driving']           += $bestCost + $trip;
+            $v['at']                 = $last;
+            foreach ($task['amount'] ?? [] as $k => $need) {
+                $v['used'][$k] += $need;
+            }
+            $assignments[] = [
+                'order_id'   => $order->public_id,
+                'vehicle_id' => $v['id'],
+                'driver_id'  => $v['driver_id'],
+                'sequence'   => ++$v['count'],
+                'arrival'    => null,
+                'duration'   => null,
+                'distance'   => (int) round($bestCost * static::ESTIMATE_SPEED),
+                'plan_date'  => $plan->date(),
+            ];
+            unset($v);
+        }
+
+        $hours = round($plan->settings['max_driving_seconds_per_day'] / 3600, 1);
+
+        return [
+            'assignments' => $assignments,
+            'unassigned'  => array_keys($reasons),
+            'summary'     => [
+                'engine'             => 'greedy',
+                'assigned'           => count($assignments),
+                'unassigned'         => count($reasons),
+                'plan_date'          => $plan->date(),
+                'timezone'           => $plan->timezone,
+                'excluded_vehicles'  => $built['excluded'],
+                'warnings'           => $built['warnings'],
+                'unassigned_reasons' => array_map(fn ($id, $code) => ['order_id' => $id, 'reason' => $code, 'text' => ServerText::get('orchestrator.reason.' . $code, ['hours' => $hours])], array_keys($reasons), $reasons),
+                'driving_estimate'   => 'straight_line',
+            ],
+        ];
+    }
+
+    /** Estimated driving seconds between two [lng, lat] points. */
+    protected function seconds(array $from, array $to): int
+    {
+        return (int) round($this->haversineDistance($from[1], $from[0], $to[1], $to[0]) * static::DETOUR_FACTOR / static::ESTIMATE_SPEED);
+    }
+
+    /** Keep the most specific reason: a hard limit (skills, capacity, driving) over "no room left". */
+    protected function worse(string $current, string $candidate): string
+    {
+        $rank = ['skills' => 0, 'capacity' => 1, 'driving_limit' => 2, 'no_vehicle_time' => 3, 'no_vehicle' => 4];
+
+        return ($rank[$candidate] ?? 9) > ($rank[$current] ?? 9) ? $candidate : $current;
     }
 
     /**

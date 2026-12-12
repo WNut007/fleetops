@@ -407,10 +407,7 @@ class OrchestrationPayloadBuilder
                 $entry['max_tasks'] = (int) $vehicle->max_tasks;
             }
             if ($vehicle->time_window_start && $vehicle->time_window_end) {
-                $entry['time_window'] = [
-                    $vehicle->time_window_start->timestamp,
-                    $vehicle->time_window_end->timestamp,
-                ];
+                $entry['time_window'] = static::fixedHoursWindow($vehicle->time_window_start, $vehicle->time_window_end);
             }
             $skills = static::resolveSkills($vehicle->skills ?? [], $vehicle->custom_fields ?? []);
             if (!empty($skills)) {
@@ -465,10 +462,7 @@ class OrchestrationPayloadBuilder
             // --- Time window ---
             // Priority: driver.time_window_start/end columns → active shift → vehicle.time_window columns
             if ($driver?->time_window_start && $driver?->time_window_end) {
-                $entry['time_window'] = [
-                    $driver->time_window_start->timestamp,
-                    $driver->time_window_end->timestamp,
-                ];
+                $entry['time_window'] = static::fixedHoursWindow($driver->time_window_start, $driver->time_window_end);
             } else {
                 $activeShift = $driver?->activeShiftFor(now());
                 if ($activeShift) {
@@ -477,10 +471,7 @@ class OrchestrationPayloadBuilder
                         $activeShift->end_at->timestamp,
                     ];
                 } elseif ($vehicle->time_window_start && $vehicle->time_window_end) {
-                    $entry['time_window'] = [
-                        $vehicle->time_window_start->timestamp,
-                        $vehicle->time_window_end->timestamp,
-                    ];
+                    $entry['time_window'] = static::fixedHoursWindow($vehicle->time_window_start, $vehicle->time_window_end);
                 }
             }
 
@@ -495,6 +486,128 @@ class OrchestrationPayloadBuilder
 
             return $entry;
         })->filter()->values()->toArray();
+    }
+
+    /**
+     * [start, end] timestamps for fixed working hours. The columns are 'time' and arrive as "HH:MM:SS"
+     * strings (calling ->timestamp on them was a PHP error, routing-plan problem A); date objects still work.
+     * Strings are read as today's time; an end before the start is the next morning.
+     */
+    public static function fixedHoursWindow($start, $end): ?array
+    {
+        $at = function ($value) {
+            if ($value instanceof \DateTimeInterface) {
+                return $value->getTimestamp();
+            }
+            if (is_string($value) && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', trim($value))) {
+                return \Illuminate\Support\Carbon::parse('today ' . trim($value))->getTimestamp();
+            }
+
+            return null;
+        };
+        $from = $at($start);
+        $to   = $at($end);
+        if ($from === null || $to === null) {
+            return null;
+        }
+
+        return [$from, $to > $from || $start instanceof \DateTimeInterface ? $to : $to + 86400];
+    }
+
+    /** Capacity used for a blank capacity field (owner decision 6: blank = no limit, with a warning). */
+    public const NO_LIMIT = 1000000000;
+
+    /**
+     * Vehicles for one planning day (routing engines). Unlike buildVehicles():
+     * - working hours come from PlanContext (driver hours, that day's shift, vehicle hours, default hours);
+     *   vehicles without working time that day are returned in `excluded` with a reason;
+     * - start / end follow the company depot rules; every vehicle gets the daily driving limit;
+     * - each vehicle carries its Valhalla profile (`truck` from 6 wheels, else `auto`);
+     * - a blank capacity field is no limit, reported in `warnings`.
+     *
+     * @return array{vehicles: array, excluded: array, warnings: array}
+     */
+    public static function buildPlanVehicles(Collection $vehicles, PlanContext $plan): array
+    {
+        $entries  = [];
+        $excluded = [];
+        $warnings = [];
+
+        foreach ($vehicles as $vehicle) {
+            $driver = $vehicle->driver;
+            $hours  = $plan->vehicleWindow($vehicle, $driver);
+            if (!$hours['window']) {
+                $excluded[] = ['vehicle_id' => $vehicle->public_id, 'driver_id' => $driver?->public_id, 'reason' => $hours['reason']];
+                continue;
+            }
+
+            $start = $plan->startFor($vehicle, $driver);
+            if (!$start) {
+                $excluded[] = ['vehicle_id' => $vehicle->public_id, 'driver_id' => $driver?->public_id, 'reason' => 'no_start_point'];
+                continue;
+            }
+
+            [$capacity, $blank] = static::planCapacity($vehicle);
+            if ($blank) {
+                $warnings[] = ['code' => 'vehicle_capacity_blank', 'vehicle_id' => $vehicle->public_id, 'fields' => $blank];
+            }
+
+            $entry = [
+                'id'              => $vehicle->public_id,
+                'driver_id'       => $driver?->public_id,
+                'start'           => $start,
+                'capacity'        => $capacity,
+                'time_window'     => $hours['window'],
+                'hours_source'    => $hours['source'],
+                'max_travel_time' => $plan->maxDriving($vehicle, $driver),
+                'profile'         => VehicleRoutingProfile::for($vehicle),
+            ];
+            $end = $plan->endFor($vehicle, $start);
+            if ($end) {
+                $entry['end'] = $end;
+            }
+            if ($vehicle->max_tasks !== null && $vehicle->max_tasks > 0) {
+                $entry['max_tasks'] = (int) $vehicle->max_tasks;
+            }
+            $skills = array_values(array_unique(array_merge(
+                static::resolveSkills($vehicle->skills ?? [], $vehicle->custom_fields ?? []),
+                static::resolveSkills($driver?->skills ?? [], $driver?->custom_fields ?? [])
+            )));
+            if (!empty($skills)) {
+                $entry['skills'] = $skills;
+            }
+
+            $entries[] = $entry;
+        }
+
+        return ['vehicles' => $entries, 'excluded' => $excluded, 'warnings' => $warnings];
+    }
+
+    /**
+     * [kg, litres, pallets, parcels] with blank fields as no limit, plus the names of the blank fields.
+     *
+     * @return array{0: int[], 1: string[]}
+     */
+    protected static function planCapacity(Vehicle $vehicle): array
+    {
+        $fields = [
+            'weight'  => [$vehicle->payload_capacity ?? static::safeMeta($vehicle, 'max_weight_kg'), 1],
+            'volume'  => [$vehicle->payload_capacity_volume ?? static::safeMeta($vehicle, 'max_volume_m3'), 1000],
+            'pallets' => [$vehicle->payload_capacity_pallets ?? static::safeMeta($vehicle, 'max_pallets'), 1],
+            'parcels' => [$vehicle->payload_capacity_parcels ?? static::safeMeta($vehicle, 'max_parcels'), 1],
+        ];
+        $capacity = [];
+        $blank    = [];
+        foreach ($fields as $name => [$value, $factor]) {
+            if ($value === null || $value === '') {
+                $capacity[] = static::NO_LIMIT;
+                $blank[]    = $name;
+                continue;
+            }
+            $capacity[] = (int) round((float) $value * $factor);
+        }
+
+        return [$capacity, $blank];
     }
 
     /**
@@ -524,15 +637,9 @@ class OrchestrationPayloadBuilder
             }
 
             if ($driver?->time_window_start && $driver?->time_window_end) {
-                $entry['time_window'] = [
-                    $driver->time_window_start->timestamp,
-                    $driver->time_window_end->timestamp,
-                ];
+                $entry['time_window'] = static::fixedHoursWindow($driver->time_window_start, $driver->time_window_end);
             } elseif ($vehicle->time_window_start && $vehicle->time_window_end) {
-                $entry['time_window'] = [
-                    $vehicle->time_window_start->timestamp,
-                    $vehicle->time_window_end->timestamp,
-                ];
+                $entry['time_window'] = static::fixedHoursWindow($vehicle->time_window_start, $vehicle->time_window_end);
             }
 
             $skills = array_values(array_unique(array_merge(

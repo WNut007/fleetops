@@ -8,7 +8,12 @@ module('Unit | Controller | settings/orchestrator', function (hooks) {
     hooks.beforeEach(function () {
         const context = this;
         this.responses = {
-            'fleet-ops/settings/orchestrator-settings': { max_travel_time_seconds: 1800 },
+            'fleet-ops/settings/orchestrator-settings': {
+                max_driving_seconds_per_day: 21600,
+                default_shift_start: '07:00',
+                depot: { uuid: 'place-uuid', public_id: 'place_depot', name: 'Depot', address: 'Bang Phli' },
+                depot_place_uuid: 'place-uuid',
+            },
             'fleet-ops/orchestrator/engines': {
                 engines: [
                     { id: 'greedy', name: 'Greedy (built-in)' },
@@ -48,7 +53,13 @@ module('Unit | Controller | settings/orchestrator', function (hooks) {
         await controller.loadSettings.perform();
 
         assert.strictEqual(controller.allocationEngine, 'greedy');
-        assert.strictEqual(controller.maxTravelTimeSeconds, 1800);
+        assert.strictEqual(controller.maxDrivingSecondsPerDay, 21600);
+        assert.strictEqual(controller.maxContinuousDrivingSeconds, 14400, 'blank: the 4 h default');
+        assert.strictEqual(controller.drivingBreakSeconds, 1800);
+        assert.strictEqual(controller.defaultShiftStart, '07:00');
+        assert.strictEqual(controller.defaultShiftEnd, '18:00');
+        assert.strictEqual(controller.depotPlace.name, 'Depot');
+        assert.strictEqual(controller.payload.depot_place_uuid, 'place-uuid');
         assert.deepEqual(
             controller.engineOptions.map((engine) => engine.id),
             ['greedy', 'vroom']
@@ -64,5 +75,20 @@ module('Unit | Controller | settings/orchestrator', function (hooks) {
 
         assert.strictEqual(controller.allocationEngine, 'vroom');
         assert.deepEqual(controller.engineOptions, [{ id: 'vroom', name: 'VROOM' }]);
+    });
+
+    test('time inputs keep only HH:MM and the depot can be picked and cleared', function (assert) {
+        const controller = this.owner.lookup('controller:settings/orchestrator');
+
+        controller.setTime('defaultShiftStart', { target: { value: '06:30' } });
+        controller.setTime('defaultShiftEnd', { target: { value: '' } });
+        assert.strictEqual(controller.defaultShiftStart, '06:30');
+        assert.strictEqual(controller.defaultShiftEnd, '18:00');
+
+        controller.selectDepot({ id: 'place_x', uuid: 'uuid-x', name: 'Hub' });
+        assert.strictEqual(controller.payload.depot_place_uuid, 'uuid-x');
+        controller.clearDepot();
+        assert.strictEqual(controller.payload.depot_place_uuid, null);
+        assert.notOk('max_travel_time_seconds' in controller.payload);
     });
 });
