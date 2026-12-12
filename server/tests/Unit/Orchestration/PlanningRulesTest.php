@@ -334,3 +334,60 @@ test('the dwell check goes to the configured geofence queue', function () {
     config(['fleetops.geofence.queue' => 'geofence']);
     expect((new CheckGeofenceDwell('d', 'g', 'zone'))->queue)->toBe('geofence');
 });
+
+test('a route over the continuous limit is re-solved with rests; orders that no longer fit go to an idle vehicle', function () {
+    $route = fn (string $vehicle, int $id, array $legs, array $breaks = []) => [
+        'vehicle'     => $id,
+        'description' => json_encode(['vehicle_id' => $vehicle]),
+        'steps'       => array_merge(
+            [['type' => 'start', 'arrival' => 0, 'duration' => 0]],
+            array_map(fn ($leg) => ['type' => $leg[0], 'id' => $leg[1] ?? null, 'arrival' => 0, 'duration' => $leg[2]], $legs),
+        ),
+    ];
+    $engine = new class extends VroomOrchestrationEngine {
+        public array $answers  = [];
+        public array $requests = [];
+
+        protected function callVroom(array $payload): array
+        {
+            $this->requests[] = $payload;
+
+            return array_shift($this->answers);
+        }
+    };
+    // vehicle 1 (vehicle_big) drives 7 h without a rest; vehicle 2 (vehicle_idle) is unused
+    $result = ['routes' => [$route('vehicle_big', 1, [['delivery', 11, 3 * 3600], ['delivery', 12, 7 * 3600], ['end', null, 7 * 3600]])], 'unassigned' => []];
+    $payload = [
+        'vehicles'  => [['id' => 1, 'time_window' => [0, 36000]], ['id' => 2, 'time_window' => [0, 36000]]],
+        'shipments' => [['pickup' => ['id' => 21], 'delivery' => ['id' => 11]], ['pickup' => ['id' => 22], 'delivery' => ['id' => 12]]],
+        'options'   => ['g' => false],
+    ];
+    $engine->answers = [
+        // 1 strict rest: compliant but order 12 left out
+        ['routes' => [$route('vehicle_big', 1, [['delivery', 11, 3 * 3600], ['break', 1, 3 * 3600], ['end', null, 6 * 3600]])], 'unassigned' => [['id' => 12], ['id' => 22]]],
+        // 1 relaxed rest: keeps both but still 4.5 h in one stretch -> rejected
+        ['routes' => [$route('vehicle_big', 1, [['delivery', 11, 2 * 3600], ['break', 1, 2 * 3600], ['delivery', 12, 6.5 * 3600], ['end', null, 7 * 3600]])], 'unassigned' => []],
+        // 2 rests strict / relaxed: VROOM errors
+        null, null,
+        // second pass on the idle vehicle: order 12 with one rest
+        ['routes' => [$route('vehicle_idle', 2, [['pickup', 22, 0], ['break', 1, 2 * 3600], ['delivery', 12, 3.5 * 3600], ['end', null, 5 * 3600]])], 'unassigned' => []],
+    ];
+    $engine->answers = array_map(fn ($a) => $a ?? ['routes' => [], 'unassigned' => [['id' => 11]]], $engine->answers);
+
+    $context = [];
+    $method  = new ReflectionMethod($engine, 'enforceContinuousDriving');
+    $method->setAccessible(true);
+    $out = $method->invokeArgs($engine, [$result, $payload, planTestContext(), &$context]);
+
+    expect(array_column($out['routes'], 'vehicle'))->toBe([1, 2])
+        ->and($out['unassigned'])->toBe([])
+        ->and($context['_rest_dropped_ids'])->toBe([])
+        ->and($context['rest_second_pass'])->toBe(['placed' => 2, 'vehicles' => 1])
+        ->and($context['driving']['vehicle_big'])->toMatchArray(['longest_stretch_seconds' => 3 * 3600, 'rests' => 1])
+        ->and($context['driving']['vehicle_idle']['longest_stretch_seconds'])->toBeLessThanOrEqual(4 * 3600)
+        ->and($context)->not->toHaveKey('driving_violations')
+        // every rest re-solve sends one vehicle; the second pass offers only the dropped shipment to the idle one
+        ->and(count($engine->requests[0]['vehicles']))->toBe(1)
+        ->and(array_column(end($engine->requests)['vehicles'], 'id'))->toBe([2])
+        ->and(count(end($engine->requests)['shipments']))->toBe(1);
+});

@@ -232,7 +232,7 @@ test('vroom route allocation builds shipment payloads and maps delivery assignme
     ));
 
     $result = $engine->allocate(collect([$order]), collect([$vehicle]), [
-        'profile'  => 'cycling',
+        'profile'  => 'truck',
         'geometry' => true,
     ]);
 
@@ -247,7 +247,9 @@ test('vroom route allocation builds shipment payloads and maps delivery assignme
             'distance'   => 4200,
         ])
         ->and($result['unassigned'])->toBe([])
-        ->and($result['summary'])->toBe(['engine' => 'vroom', 'routes' => 1]);
+        ->and($result['summary'])->toMatchArray(['engine' => 'vroom', 'routes' => 1, 'unassigned_reasons' => [], 'rest_dropped' => []])
+        ->and($result['summary'])->not->toHaveKey('driving_violations')
+        ->and($result['summary']['driving']['vehicle_route']['longest_stretch_seconds'])->toBe(900);
 
     $payload = $engine->payloads[0];
 
@@ -263,7 +265,7 @@ test('vroom route allocation builds shipment payloads and maps delivery assignme
         ->and($payload['vehicles'][0])->toMatchArray([
             'start'           => [103.84, 1.27],
             'end'             => [103.84, 1.27],
-            'profile'         => 'cycling',
+            'profile'         => 'truck',
             'capacity'        => [1000, 2000, 4, 20],
             'max_tasks'       => 3,
             'max_travel_time' => 3600,

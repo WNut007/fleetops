@@ -446,6 +446,8 @@ class OrchestrationController extends Controller
                 foreach ($days as $date => $dayOrders) {
                     $plan          = PlanContext::forCompany($companyUuid, $date, $dayOrders);
                     $perDay[$date] = $this->registry->allocateWithFallback($engineId, $dayOrders, $vehicles, $options + ['plan_context' => $plan]);
+                    // estimated arrivals (greedy) start at the day's working hours, not at the moment of the run
+                    $perDay[$date] = RouteMetrics::annotate($perDay[$date], $dayOrders, $vehicles, max($plan->defaultWindow()[0], now()->timestamp));
                 }
                 $result = static::mergeDayResults($perDay);
             }

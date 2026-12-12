@@ -179,6 +179,8 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
         $payload      = $this->planPayload($routeTasks, $fleet, $matrices ? $locate : null, $matrices, $plan, $jobIdReverse, $options);
         $result       = $this->callVroom($payload);
         $result       = $this->enforceContinuousDriving($result, $payload, $plan, $context);
+        $context['rest_dropped'] = array_values(array_unique(array_map(fn ($id) => $jobIdReverse[$id] ?? $id, $context['_rest_dropped_ids'] ?? [])));
+        unset($context['_rest_dropped_ids']);
 
         return $this->finishPlanResult(
             $this->mapVroomResponse($result, $jobIdReverse),
@@ -326,7 +328,12 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
                 $vehicle = collect($payload['vehicles'])->firstWhere('id', $route['vehicle']);
                 $retry   = $vehicle ? $this->resolveWithRests($route, $vehicle, $payload, $plan) : null;
                 if ($retry) {
-                    $route = $retry;
+                    $route = $retry['route'];
+                    // orders the rested route cannot fit in the working day: refused with a reason, never driven unrested
+                    foreach ($retry['dropped'] as $task) {
+                        $result['unassigned'][]         = $task;
+                        $context['_rest_dropped_ids'][] = $task['id'];
+                    }
                 }
             }
             $result['routes'][$r] = $route;
@@ -343,47 +350,161 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             }
         }
 
+        if (!empty($context['_rest_dropped_ids'])) {
+            $result = $this->placeDroppedOnIdleVehicles($result, $payload, $plan, $context);
+        }
+
         return $result;
     }
 
-    protected function resolveWithRests(array $route, array $vehicle, array $payload, PlanContext $plan): ?array
+    /**
+     * Orders a rested route could not keep are offered to the vehicles the plan left idle, each with one
+     * rest (a second when its day is long enough). Kept only when every stretch meets the continuous limit.
+     */
+    protected function placeDroppedOnIdleVehicles(array $result, array $payload, PlanContext $plan, array &$context): array
     {
-        $start = (int) ($route['steps'][0]['arrival'] ?? $vehicle['time_window'][0]);
-        $rests = [];
-        $from  = $start;
-        while (($rest = $plan->breakAfter(count($rests) + 1, $from, $vehicle['time_window'])) && count($rests) < 4) {
-            $rests[] = $rest;
-            $from    = $rest['time_windows'][0][1] + $rest['service'];
-        }
-        if (empty($rests)) {
-            return null;
+        $limit = $plan->maxContinuousDriving();
+        $used  = array_column($result['routes'] ?? [], 'vehicle');
+        $idle  = array_values(array_filter($payload['vehicles'], fn ($v) => !in_array($v['id'], $used, true)));
+        $ids   = array_values(array_unique($context['_rest_dropped_ids']));
+        if (!$idle) {
+            return $result;
         }
 
-        $ids     = collect($route['steps'])->whereIn('type', ['job', 'pickup', 'delivery'])->pluck('id')->all();
-        $single  = array_merge($vehicle, ['breaks' => $rests]);
-        $request = ['vehicles' => [$single], 'options' => $payload['options']];
+        $request = ['options' => $payload['options']];
         if (isset($payload['matrices'])) {
             $request['matrices'] = $payload['matrices'];
         }
-        $request['jobs']      = array_values(array_filter($payload['jobs'] ?? [], fn ($j) => in_array($j['id'], $ids, true)));
-        $request['shipments'] = array_values(array_filter($payload['shipments'] ?? [], fn ($s) => in_array($s['delivery']['id'], $ids, true)));
-        foreach (['jobs', 'shipments'] as $key) {
-            if (empty($request[$key])) {
-                unset($request[$key]);
+        $jobs      = array_values(array_filter($payload['jobs'] ?? [], fn ($j) => in_array($j['id'], $ids, true)));
+        $shipments = array_values(array_filter($payload['shipments'] ?? [], fn ($s) => in_array($s['delivery']['id'], $ids, true) || in_array($s['pickup']['id'], $ids, true)));
+        if ($jobs) {
+            $request['jobs'] = $jobs;
+        }
+        if ($shipments) {
+            $request['shipments'] = $shipments;
+        }
+
+        foreach ([false, true] as $relaxed) {
+            $vehicles = array_map(function ($v) use ($plan, $relaxed) {
+                $start = (int) $v['time_window'][0];
+
+                return array_merge($v, ['breaks' => $this->restChain($plan, $start, $v['time_window'], 1, $relaxed)]);
+            }, $idle);
+            try {
+                $solved = $this->callVroom($request + ['vehicles' => $vehicles]);
+            } catch (\RuntimeException $e) {
+                continue;
+            }
+            $routes = array_filter($solved['routes'] ?? [], fn ($r) => PlanContext::drivingStretches($r)['longest'] <= $limit);
+            if (count($routes) !== count($solved['routes'] ?? [])) {
+                continue; // a route still drives too long without a rest
+            }
+            $placed = [];
+            foreach ($routes as $route) {
+                $result['routes'][] = $route;
+                $driving            = PlanContext::drivingStretches($route);
+                $desc               = json_decode($route['description'] ?? '{}', true);
+                $context['driving'][$desc['vehicle_id'] ?? $route['vehicle']] = [
+                    'driving_seconds'         => $driving['total'],
+                    'longest_stretch_seconds' => $driving['longest'],
+                    'rests'                   => count($driving['rests']),
+                ];
+                foreach ($route['steps'] as $step) {
+                    if (in_array($step['type'] ?? null, ['job', 'pickup', 'delivery'], true)) {
+                        $placed[] = $step['id'];
+                    }
+                }
+            }
+            $result['unassigned']          = array_values(array_filter($result['unassigned'] ?? [], fn ($u) => !in_array($u['id'], $placed, true)));
+            $context['_rest_dropped_ids']  = array_values(array_diff($ids, $placed));
+            $context['rest_second_pass']   = ['placed' => count(array_intersect($ids, $placed)), 'vehicles' => count($routes)];
+
+            return $result;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Re-solves one vehicle's route with rests so no stretch of driving exceeds the continuous limit.
+     * The number of rests comes from the route's own driving time (one more is tried too), each with a
+     * strict window (rest due before the limit even with no service time) and a relaxed one (checked
+     * afterwards). A result is used only when its measured stretches meet the limit. If none keeps every
+     * order, the compliant result with the fewest left out is used and those orders are returned as
+     * dropped, so they are refused with a reason instead of being driven without a rest.
+     *
+     * @return array{route: array, dropped: array}|null null: nothing compliant was found (the violation is reported)
+     */
+    protected function resolveWithRests(array $route, array $vehicle, array $payload, PlanContext $plan): ?array
+    {
+        $limit = $plan->maxContinuousDriving();
+        $start = (int) ($route['steps'][0]['arrival'] ?? $vehicle['time_window'][0]);
+        $total = PlanContext::drivingStretches($route)['total'];
+        $need  = max(1, (int) ceil($total / max(1, $limit)) - 1);
+
+        $ids     = collect($route['steps'])->whereIn('type', ['job', 'pickup', 'delivery'])->pluck('id')->all();
+        $request = ['options' => $payload['options']];
+        if (isset($payload['matrices'])) {
+            $request['matrices'] = $payload['matrices'];
+        }
+        $jobs      = array_values(array_filter($payload['jobs'] ?? [], fn ($j) => in_array($j['id'], $ids, true)));
+        $shipments = array_values(array_filter($payload['shipments'] ?? [], fn ($s) => in_array($s['delivery']['id'], $ids, true)));
+        if ($jobs) {
+            $request['jobs'] = $jobs;
+        }
+        if ($shipments) {
+            $request['shipments'] = $shipments;
+        }
+
+        $best = null;
+        foreach ([[$need, false], [$need, true], [$need + 1, false], [$need + 1, true]] as [$count, $relaxed]) {
+            $rests = $this->restChain($plan, $start, $vehicle['time_window'], $count, $relaxed);
+            if (count($rests) < $count) {
+                continue;
+            }
+            try {
+                $solved = $this->callVroom($request + ['vehicles' => [array_merge($vehicle, ['breaks' => $rests])]]);
+            } catch (\RuntimeException $e) {
+                continue;
+            }
+            $new = $solved['routes'][0] ?? null;
+            if (!$new || PlanContext::drivingStretches($new)['longest'] > $limit) {
+                continue;
+            }
+            $dropped = $solved['unassigned'] ?? [];
+            if (!$dropped) {
+                return ['route' => $new, 'dropped' => []];
+            }
+            if (!$best || count($dropped) < count($best['dropped'])) {
+                $best = ['route' => $new, 'dropped' => $dropped];
             }
         }
 
-        try {
-            $solved = $this->callVroom($request);
-        } catch (\RuntimeException $e) {
-            return null;
-        }
-        $new = $solved['routes'][0] ?? null;
-        if (!$new || !empty($solved['unassigned'])) {
-            return null;
+        return $best;
+    }
+
+    /** $count rests from $from: strict windows from PlanContext::breakAfter, relaxed ones from 1 h to the limit after the last. */
+    protected function restChain(PlanContext $plan, int $from, array $window, int $count, bool $relaxed): array
+    {
+        $rests = [];
+        while (count($rests) < $count) {
+            $id = count($rests) + 1;
+            if ($relaxed) {
+                $latest = min($from + $plan->maxContinuousDriving(), $window[1] - $plan->breakSeconds());
+                $rest   = $latest > $from + 3600
+                    ? ['id' => $id, 'service' => $plan->breakSeconds(), 'time_windows' => [[$from + 3600, $latest]], 'description' => 'driving_rest']
+                    : null;
+            } else {
+                $rest = $plan->breakAfter($id, $from, $window);
+            }
+            if (!$rest) {
+                break;
+            }
+            $rests[] = $rest;
+            $from    = $rest['time_windows'][0][1] + $rest['service'];
         }
 
-        return $new;
+        return $rests;
     }
 
     /**
@@ -398,9 +519,11 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
         $invalid = collect($invalidTasks)->keyBy('id');
         $reasons = [];
         foreach ($result['unassigned'] ?? [] as $orderId) {
-            $code = $invalid->has($orderId)
-                ? ($invalid[$orderId]['reason_code'] ?? 'no_coordinates')
-                : ($forcedReason ?? $this->diagnose($byId->get($orderId), $fleet, $tables));
+            $code = match (true) {
+                $invalid->has($orderId)                                  => $invalid[$orderId]['reason_code'] ?? 'no_coordinates',
+                in_array($orderId, $context['rest_dropped'] ?? [], true) => 'driving_rest',
+                default                                                  => $forcedReason ?? $this->diagnose($byId->get($orderId), $fleet, $tables),
+            };
             $hours     = round($plan->settings['max_driving_seconds_per_day'] / 3600, 1);
             $reasons[] = ['order_id' => $orderId, 'reason' => $code, 'text' => ServerText::get('orchestrator.reason.' . $code, ['hours' => $hours])];
         }
