@@ -354,6 +354,22 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             $result = $this->placeDroppedOnIdleVehicles($result, $payload, $plan, $context);
         }
 
+        return $this->totalsFromRoutes($result);
+    }
+
+    /** Summary totals of the routes as they finally stand (after rest re-solves and the second pass). */
+    protected function totalsFromRoutes(array $result): array
+    {
+        $routes  = $result['routes'] ?? [];
+        $summary = $result['summary'] ?? [];
+        foreach (['distance', 'duration', 'service', 'waiting_time'] as $key) {
+            if (array_key_exists($key, $summary) || $routes) {
+                $summary[$key] = (int) array_sum(array_map(fn ($r) => (int) ($r[$key] ?? 0), $routes));
+            }
+        }
+        $summary['routes'] = count($routes);
+        $result['summary'] = $summary;
+
         return $result;
     }
 

@@ -14,72 +14,68 @@ use Fleetbase\LaravelMysqlSpatial\Types\Point;
 use Fleetbase\FleetOps\Models\Order;
 use Illuminate\Support\Collection;
 
-if (!function_exists('orchestrationTestPlace')) {
-    function orchestrationTestPlace($lng, $lat)
-    {
-        return new class($lng, $lat) {
-            public $location;
-    
-            public function __construct($lng, $lat)
-            {
-                $this->location = new class($lng, $lat) {
-                    public function __construct(private $lng, private $lat)
-                    {
-                    }
-    
-                    public function getLng()
-                    {
-                        return $this->lng;
-                    }
-    
-                    public function getLat()
-                    {
-                        return $this->lat;
-                    }
-                };
-            }
-        };
-    }
+function planTestPlace($lng, $lat)
+{
+    return new class($lng, $lat) {
+        public $location;
+
+        public function __construct($lng, $lat)
+        {
+            $this->location = new class($lng, $lat) {
+                public function __construct(private $lng, private $lat)
+                {
+                }
+
+                public function getLng()
+                {
+                    return $this->lng;
+                }
+
+                public function getLat()
+                {
+                    return $this->lat;
+                }
+            };
+        }
+    };
 }
 
-if (!function_exists('orchestrationTestOrder')) {
-    function orchestrationTestOrder($pickup = null, $dropoff = null, array $waypoints = []): Order
-    {
-        $payload = new class($pickup, $dropoff, $waypoints) {
-            public Collection $entities;
-            public Collection $waypointMarkers;
-    
-            public function __construct(public $pickup, public $dropoff, array $waypoints)
-            {
-                $this->entities         = collect();
-                $this->waypointMarkers  = collect($waypoints)->map(function ($place, $index) {
-                    return new class($place, $index) {
-                        public string $public_id;
-                        public string $uuid;
-                        public int $order;
-    
-                        public function __construct(public $place, int $index)
-                        {
-                            $this->public_id = 'waypoint_' . $index;
-                            $this->uuid      = 'internal-waypoint-' . $index;
-                            $this->order     = $index;
-                        }
-                    };
-                });
-            }
-    
-            public function relationLoaded(string $relation): bool
-            {
-                return $relation === 'waypointMarkers';
-            }
-        };
-    
-        $order            = new Order();
-        $order->public_id = 'order_test';
-        $order->setRelation('payload', $payload);
-    
-        return $order;
-    }
+function planTestOrder($pickup = null, $dropoff = null, array $waypoints = []): Order
+{
+    $payload = new class($pickup, $dropoff, $waypoints) {
+        public Collection $entities;
+        public Collection $waypointMarkers;
+
+        public function __construct(public $pickup, public $dropoff, array $waypoints)
+        {
+            $this->entities         = collect();
+            $this->waypointMarkers  = collect($waypoints)->map(function ($place, $index) {
+                return new class($place, $index) {
+                    public string $public_id;
+                    public string $uuid;
+                    public int $order;
+
+                    public function __construct(public $place, int $index)
+                    {
+                        $this->public_id = 'waypoint_' . $index;
+                        $this->uuid      = 'internal-waypoint-' . $index;
+                        $this->order     = $index;
+                    }
+                };
+            });
+        }
+
+        public function relationLoaded(string $relation): bool
+        {
+            return $relation === 'waypointMarkers';
+        }
+    };
+
+    $order            = new Order();
+    $order->public_id = 'order_test';
+    $order->setRelation('payload', $payload);
+
+    return $order;
 }
 
 // F4 (fleetbase docs/routing-plan.md 9.1): plan date, shifts, depot, driving limits, truck vs auto, unroutable stops.
@@ -305,7 +301,7 @@ test('orders are grouped by their local date in the company time zone', function
 test('the fallback greedy keeps capacity and the daily driving limit and gives reasons', function () {
     $plan  = planTestContext();
     $order = function (string $id, float $lng, float $lat, float $kg) {
-        $o            = orchestrationTestOrder(orchestrationTestPlace(100.73, 13.61), orchestrationTestPlace($lng, $lat));
+        $o            = planTestOrder(planTestPlace(100.73, 13.61), planTestPlace($lng, $lat));
         $o->public_id = $id;
         $o->payload->entities = collect([(object) ['weight' => $kg, 'weight_unit' => 'kg']]);
 
@@ -390,4 +386,66 @@ test('a route over the continuous limit is re-solved with rests; orders that no 
         ->and(count($engine->requests[0]['vehicles']))->toBe(1)
         ->and(array_column(end($engine->requests)['vehicles'], 'id'))->toBe([2])
         ->and(count(end($engine->requests)['shipments']))->toBe(1);
+});
+
+test('greedy plans a rest when continuous driving reaches the limit, and its arrivals and totals use the same estimate', function () {
+    planTestDb();
+    // 10 h a day so a long single trip is allowed; 4 h continuous then a 30 min rest
+    $plan = planTestContext('2026-12-14', [100.73, 13.61], '2026-12-13 10:00:00', ['max_driving_seconds_per_day' => 36000, 'default_shift_end' => '23:00']);
+    $far  = planTestOrder(planTestPlace(100.73, 13.61), planTestPlace(101.30, 14.70)); // ~4.5 h each way (straight-line estimate)
+    $far->public_id = 'order_far';
+    $truck = planTestVehicle(['public_id' => 'vehicle_truck', 'payload_capacity' => 5000, 'payload_capacity_volume' => 30, 'payload_capacity_pallets' => 0, 'payload_capacity_parcels' => 100]);
+
+    $engine = new GreedyOrchestrationEngine();
+    $result = $engine->allocate(collect([$far]), collect([$truck]), ['plan_context' => $plan]);
+    $a      = $result['assignments'][0];
+    $leg    = (new ReflectionMethod($engine, 'seconds'))->invoke($engine, [100.73, 13.61], [101.30, 14.70]);
+    $start  = CarbonImmutable::parse('2026-12-14 08:00', 'Asia/Bangkok')->getTimestamp();
+    $driving = $result['summary']['driving']['vehicle_truck'];
+
+    expect($leg)->toBeGreaterThan(4 * 3600)
+        // one rest on the way out: arrival = start + leg + 30 min
+        ->and($a['arrival'])->toBe($start + $leg + 1800)
+        ->and($a['duration'])->toBe($leg)
+        // the route is there and back; the totals shown are those the 10 h check used
+        ->and($a['route_duration'])->toBe(2 * $leg)
+        ->and($result['summary']['duration'])->toBe(2 * $leg)
+        ->and($result['summary']['distance'])->toBe($a['route_distance'])
+        ->and($driving['longest_stretch_seconds'])->toBeLessThanOrEqual(4 * 3600)
+        ->and($driving['rests'])->toBeGreaterThanOrEqual(2);
+});
+
+test('greedy says an order is over the daily limit only when no empty vehicle could drive it', function () {
+    planTestDb();
+    $plan  = planTestContext();
+    $order = function (string $id, float $lng, float $lat) {
+        $o            = planTestOrder(planTestPlace(100.73, 13.61), planTestPlace($lng, $lat));
+        $o->public_id = $id;
+
+        return $o;
+    };
+    $vehicle = planTestVehicle(['public_id' => 'vehicle_one', 'payload_capacity' => 5000, 'payload_capacity_volume' => 30, 'payload_capacity_pallets' => 0, 'payload_capacity_parcels' => 100]);
+
+    $result  = (new GreedyOrchestrationEngine())->allocate(collect([
+        $order('order_mid', 100.85, 14.52),  // ~3.3 h each way: fits alone, uses most of the 8 h
+        $order('order_mid2', 100.70, 12.70), // south, ~3.3 h from the depot: an empty vehicle could, this one cannot
+        $order('order_cm', 98.98, 18.79),    // Chiang Mai: no vehicle could within 8 h
+    ]), collect([$vehicle]), ['plan_context' => $plan, 'allow_multi_order' => true]);
+    $reasons = collect($result['summary']['unassigned_reasons'])->pluck('reason', 'order_id')->all();
+
+    expect(array_column($result['assignments'], 'order_id'))->toBe(['order_mid'])
+        ->and($reasons)->toBe(['order_mid2' => 'no_vehicle_time', 'order_cm' => 'driving_limit']);
+});
+
+test('VROOM summary totals come from the final routes', function () {
+    $engine = new VroomOrchestrationEngine();
+    $totals = new ReflectionMethod($engine, 'totalsFromRoutes');
+    $totals->setAccessible(true);
+    $out = $totals->invoke($engine, [
+        'routes'     => [['distance' => 132000, 'duration' => 14000, 'service' => 600], ['distance' => 315000, 'duration' => 17200, 'service' => 600]],
+        'unassigned' => [],
+        'summary'    => ['distance' => 941000, 'duration' => 1, 'cost' => 7, 'routes' => 1],
+    ]);
+
+    expect($out['summary'])->toMatchArray(['distance' => 447000, 'duration' => 31200, 'service' => 1200, 'routes' => 2, 'cost' => 7]);
 });
