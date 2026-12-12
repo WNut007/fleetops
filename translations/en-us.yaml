@@ -4184,6 +4184,9 @@ orchestrator:
   no-assignments-returned: The orchestrator could not assign any orders. Check that vehicles have sufficient capacity and drivers are on shift.
   # Stop list labels
   stop-type-pickup: Pickup
+  profile-truck: Truck route
+  profile-auto: Car route
+  profile-hint: "Road rules used to plan this vehicle's route (truck: 6 wheels and up; car: smaller vehicles)"
   stop-type-dropoff: Dropoff
   pod-required: POD
   no-pod: No POD

@@ -135,6 +135,7 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
         try {
             $matrices                  = ValhallaClient::matrices(array_values($locations), array_column($fleet, 'profile'), $this->companyUuid);
             $context['distance_table'] = 'valhalla';
+            $context['distance_table_cache'] = ValhallaClient::$lastCache;
         } catch (\Throwable $e) {
             // Without tables VROOM asks its own router; points it cannot route then fail the whole solve.
             Log::warning('[VroomOrchestrationEngine] distance table unavailable: ' . $e->getMessage());
@@ -207,7 +208,7 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             'vehicles'  => array_map(function (array $v) use ($locate, $plan) {
                 $vehicle = [
                     'id'              => crc32($v['id']), // VROOM requires integer IDs
-                    'description'     => json_encode(['vehicle_id' => $v['id'], 'driver_id' => $v['driver_id']]),
+                    'description'     => json_encode(['vehicle_id' => $v['id'], 'driver_id' => $v['driver_id'], 'profile' => $v['profile']]),
                     'profile'         => $v['profile'],
                     'start'           => $v['start'],
                     'capacity'        => $v['capacity'],
@@ -400,15 +401,12 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             $request['shipments'] = $shipments;
         }
 
-        foreach ([false, true] as $relaxed) {
-            $vehicles = array_map(function ($v) use ($plan, $relaxed) {
-                $start = (int) $v['time_window'][0];
-
-                return array_merge($v, ['breaks' => $this->restChain($plan, $start, $v['time_window'], 1, $relaxed)]);
-            }, $idle);
-            try {
-                $solved = $this->callVroom($request + ['vehicles' => $vehicles]);
-            } catch (\RuntimeException $e) {
+        $requests = array_map(fn (bool $relaxed) => $request + ['vehicles' => array_map(
+            fn ($v) => array_merge($v, ['breaks' => $this->restChain($plan, (int) $v['time_window'][0], $v['time_window'], 1, $relaxed)]),
+            $idle
+        )], [false, true]);
+        foreach ($this->callVroomMany($requests) as $solved) {
+            if (!is_array($solved)) {
                 continue;
             }
             $routes = array_filter($solved['routes'] ?? [], fn ($r) => PlanContext::drivingStretches($r)['longest'] <= $limit);
@@ -472,16 +470,18 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             $request['shipments'] = $shipments;
         }
 
-        $best = null;
+        $candidates = [];
         foreach ([[$need, false], [$need, true], [$need + 1, false], [$need + 1, true]] as [$count, $relaxed]) {
             $rests = $this->restChain($plan, $start, $vehicle['time_window'], $count, $relaxed);
-            if (count($rests) < $count) {
-                continue;
+            if (count($rests) >= $count) {
+                $candidates[] = $request + ['vehicles' => [array_merge($vehicle, ['breaks' => $rests])]];
             }
-            try {
-                $solved = $this->callVroom($request + ['vehicles' => [array_merge($vehicle, ['breaks' => $rests])]]);
-            } catch (\RuntimeException $e) {
-                continue;
+        }
+
+        $best = null;
+        foreach ($this->callVroomMany($candidates) as $solved) {
+            if (!is_array($solved)) {
+                continue; // that candidate failed
             }
             $new = $solved['routes'][0] ?? null;
             if (!$new || PlanContext::drivingStretches($new)['longest'] > $limit) {
@@ -829,6 +829,7 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
                     'distance'       => $step['distance'] ?? null,
                     'route_distance' => $route['distance'] ?? null,
                     'route_duration' => $route['duration'] ?? null,
+                    'profile'        => $vehicleDesc['profile'] ?? null,
                 ];
             }
         }
@@ -958,12 +959,63 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
         return $result;
     }
 
+    /**
+     * Several solves, answered in the order given. They are sent together (one round trip) unless a
+     * subclass replaces callVroom, in which case they go through it one by one and only as far as the
+     * caller reads. A failed solve yields null.
+     *
+     * @return iterable<int, array|null>
+     */
+    protected function callVroomMany(array $payloads): iterable
+    {
+        $own = (new \ReflectionMethod($this, 'callVroom'))->getDeclaringClass()->getName() === self::class;
+        if (!$own || count($payloads) < 2) {
+            foreach ($payloads as $payload) {
+                try {
+                    yield $this->callVroom($payload);
+                } catch (\RuntimeException $e) {
+                    yield null;
+                }
+            }
+
+            return;
+        }
+
+        $url       = $this->vroomSolveUrl();
+        $timeout   = $this->vroomTimeout();
+        $responses = Http::pool(function ($pool) use ($payloads, $url, $timeout) {
+            foreach ($payloads as $i => $payload) {
+                $pool->as((string) $i)->timeout($timeout)->post($url, $payload);
+            }
+        });
+        foreach (array_keys($payloads) as $i) {
+            $response = $responses[(string) $i] ?? null;
+            yield $response instanceof \Illuminate\Http\Client\Response && $response->successful() ? $response->json() : null;
+        }
+    }
+
+    protected function vroomTimeout(): int
+    {
+        return (int) env('VROOM_TIMEOUT', 30);
+    }
+
+    protected function vroomSolveUrl(): string
+    {
+        $url = rtrim($this->resolveVroomBaseUri(), '/');
+        if ($this->resolveVroomEndpointMode() !== 'binary') {
+            $url .= '/solve';
+        }
+        $apiKey = $this->resolveVroomApiKey();
+
+        return $apiKey ? $url . '?api_key=' . urlencode($apiKey) : $url;
+    }
+
     protected function callVroom(array $vroomPayload): array
     {
         // ── Resolve connection config ─────────────────────────────────────────
         $baseUri      = $this->resolveVroomBaseUri();
         $endpointMode = $this->resolveVroomEndpointMode();
-        $timeout      = (int) env('VROOM_TIMEOUT', 30);
+        $timeout      = $this->vroomTimeout();
 
         $apiKey = $this->resolveVroomApiKey();
 

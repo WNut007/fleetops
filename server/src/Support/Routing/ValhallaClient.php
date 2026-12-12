@@ -27,6 +27,9 @@ class ValhallaClient
 
     public const CACHE_TTL = 30;
 
+    /** Which profiles the last matrices() call served from the cache (hit) and fetched (miss). */
+    public static array $lastCache = ['hit' => [], 'miss' => []];
+
     /**
      * The first usable host with the key configured beside it, or null when
      * only a public server (or nothing) is configured.
@@ -128,8 +131,26 @@ class ValhallaClient
         $costings = array_values(array_unique($costings));
         $timeout  = (int) config('fleetops.valhalla.matrix_timeout', 20);
 
-        $responses = Http::pool(function ($pool) use ($costings, $connection, $points, $timeout) {
+        // Same server, profile and point list (in the same order) -> the same table: served from the cache.
+        $ttl      = (int) config('fleetops.valhalla.matrix_cache_ttl', 21600);
+        $cacheKey = fn (string $costing) => 'fleetops:valhalla-matrix:' . sha1(json_encode([$connection['host'], $costing, $points]));
+        $tables   = [];
+        if ($ttl > 0) {
             foreach ($costings as $costing) {
+                $cached = Cache::get($cacheKey($costing));
+                if (is_array($cached) && isset($cached['durations'], $cached['distances'])) {
+                    $tables[$costing] = $cached;
+                }
+            }
+        }
+        $missing           = array_values(array_diff($costings, array_keys($tables)));
+        static::$lastCache = ['hit' => array_keys($tables), 'miss' => $missing];
+        if (!$missing) {
+            return static::inOrder($tables, $costings);
+        }
+
+        $responses = Http::pool(function ($pool) use ($missing, $connection, $points, $timeout) {
+            foreach ($missing as $costing) {
                 $request = $pool->as($costing)->timeout($timeout)->acceptJson();
                 if ($connection['api_key']) {
                     $request = $request->withHeaders(['X-Api-Key' => $connection['api_key']]);
@@ -143,8 +164,7 @@ class ValhallaClient
             }
         });
 
-        $tables = [];
-        foreach ($costings as $costing) {
+        foreach ($missing as $costing) {
             $response = $responses[$costing] ?? null;
             if (!$response instanceof \Illuminate\Http\Client\Response || !$response->successful()) {
                 $status = $response instanceof \Illuminate\Http\Client\Response ? $response->status() : 'no response';
@@ -165,9 +185,23 @@ class ValhallaClient
                 }
             }
             $tables[$costing] = ['durations' => $durations, 'distances' => $distances];
+            if ($ttl > 0) {
+                Cache::put($cacheKey($costing), $tables[$costing], $ttl);
+            }
         }
 
-        return $tables;
+        return static::inOrder($tables, $costings);
+    }
+
+    /** Tables keyed by profile in the order the profiles were asked for. */
+    protected static function inOrder(array $tables, array $costings): array
+    {
+        $out = [];
+        foreach ($costings as $costing) {
+            $out[$costing] = $tables[$costing];
+        }
+
+        return $out;
     }
 
     /**

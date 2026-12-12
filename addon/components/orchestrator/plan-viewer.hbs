@@ -116,6 +116,12 @@
                             {{/if}}
                         </div>
                         <div class="flex items-center space-x-1 flex-shrink-0">
+                            {{#if group.profile}}
+                                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs leading-none {{if (eq group.profile 'truck') 'text-amber-500 bg-amber-900/20' 'text-sky-500 bg-sky-900/20'}}" title={{t "orchestrator.profile-hint"}} data-test-route-profile={{group.profile}}>
+                                    <FaIcon @icon={{if (eq group.profile 'truck') 'truck' 'car'}} @size="xs" />
+                                    {{if (eq group.profile 'truck') (t "orchestrator.profile-truck") (t "orchestrator.profile-auto")}}
+                                </span>
+                            {{/if}}
                             <span class="text-xs text-gray-400">{{group.orders.length}} {{t "orchestrator.stops"}}</span>
                             {{#if group.summary.duration}}
                                 <span class="text-xs text-gray-500">·</span>
@@ -142,6 +148,12 @@
                                         <span class="text-xs font-mono font-semibold dark:text-gray-300 truncate">
                                             {{or item.order.tracking item.order.public_id}}
                                         </span>
+                                        {{#if item.profile}}
+                                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs leading-none {{if (eq item.profile 'truck') 'text-amber-500 bg-amber-900/20' 'text-sky-500 bg-sky-900/20'}}" title={{t "orchestrator.profile-hint"}} data-test-route-profile={{item.profile}}>
+                                                <FaIcon @icon={{if (eq item.profile 'truck') 'truck' 'car'}} @size="xs" />
+                                                {{if (eq item.profile 'truck') (t "orchestrator.profile-truck") (t "orchestrator.profile-auto")}}
+                                            </span>
+                                        {{/if}}
                                         {{#if item.order.type}}
                                             <span class="ml-auto text-xs text-gray-500 capitalize truncate">{{item.order.type}}</span>
                                         {{/if}}

@@ -1199,14 +1199,17 @@ export default class OrchestratorWorkbenchComponent extends Component {
                 const vehicle = this.availableVehicles.find((v) => v.public_id === vehicle_id);
                 // vehicle.driver is an async belongsTo proxy — resolve from availableDrivers by driver_id
                 const driver = this.availableDrivers.find((d) => d.public_id === assignment.driver_id) ?? this.availableDrivers.find((d) => d.vehicle_id === vehicle_id);
-                groups[vehicle_id] = { vehicle, driver, orders: [] };
+                groups[vehicle_id] = { vehicle, driver, orders: [], profile: null };
             }
+            // Road profile the planner used for this vehicle (truck: 6 wheels and up, auto: smaller); one per vehicle.
+            groups[vehicle_id].profile ??= assignment.profile ?? null;
             const order = this.orderById(assignment.order_id);
             if (order) {
                 groups[vehicle_id].orders.push({
                     order,
                     sequence: assignment.sequence,
                     arrival: assignment.arrival,
+                    profile: assignment.profile ?? null,
                     _overridden: assignment._overridden ?? false,
                 });
             }

@@ -4057,6 +4057,9 @@ orchestrator:
   change-resources: เปลี่ยนทรัพยากร
   no-assignments-returned: Orchestrator มอบหมายออเดอร์ไม่ได้เลย ตรวจสอบว่ารถมีความจุพอและคนขับอยู่ในกะ
   stop-type-pickup: จุดรับ
+  profile-truck: เส้นทางรถบรรทุก
+  profile-auto: เส้นทางรถเล็ก
+  profile-hint: "กฎถนนที่ใช้วางเส้นทางของรถคันนี้ (รถบรรทุก: 6 ล้อขึ้นไป, รถเล็ก: ต่ำกว่า 6 ล้อ)"
   stop-type-dropoff: จุดส่ง
   pod-required: POD
   no-pod: ไม่มี POD

@@ -91,6 +91,9 @@ return [
         'allow_private_hosts' => env('VALHALLA_ALLOW_PRIVATE_HOSTS', false),
         // Distance tables for route planning (sources_to_targets) can take several seconds.
         'matrix_timeout' => env('VALHALLA_MATRIX_TIMEOUT', 20),
+        // A table is kept for this many seconds per server, profile and exact point list, so a re-run of the
+        // same orders skips Valhalla. 0 turns the cache off.
+        'matrix_cache_ttl' => env('VALHALLA_MATRIX_CACHE_TTL', 21600),
     ],
 
     /*
