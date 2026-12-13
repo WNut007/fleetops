@@ -24,6 +24,7 @@
                 PurchaseRate=(component "order/details/purchase-rate" resource=@resource isLoading=@isLoading)
                 Tracking=(component "order/details/tracking" resource=@resource isLoading=@isLoading)
                 Proof=(component "order/details/proof" resource=@resource reloadToken=this.effectiveProofReloadToken isLoading=@isLoading)
+                RecipientLinks=(component "order/details/recipient-links" resource=@resource isLoading=@isLoading)
                 Notes=(component "order/details/notes" resource=@resource onChange=@onNotesChanged isLoading=@isLoading)
                 IntegratedVendorDetails=(component "order/details/integrated-vendor-details" resource=@resource isLoading=@isLoading)
                 Route=(component "order/details/route" resource=@resource onChange=@onRouteChanged isLoading=@isLoading)
@@ -86,6 +87,7 @@
         <Order::Details::PurchaseRate @resource={{@resource}} @isLoading={{@isLoading}} />
         <Order::Details::Tracking @resource={{@resource}} @isLoading={{@isLoading}} />
         <Order::Details::Proof @resource={{@resource}} @reloadToken={{this.effectiveProofReloadToken}} @isLoading={{@isLoading}} />
+        <Order::Details::RecipientLinks @resource={{@resource}} @isLoading={{@isLoading}} />
         <Order::Details::Notes @resource={{@resource}} @onChange={{@onNotesChanged}} @isLoading={{@isLoading}} />
         <Order::Details::IntegratedVendorDetails @resource={{@resource}} @isLoading={{@isLoading}} />
         <Order::Details::Route @resource={{@resource}} @onChange={{@onRouteChanged}} @isLoading={{@isLoading}} />
