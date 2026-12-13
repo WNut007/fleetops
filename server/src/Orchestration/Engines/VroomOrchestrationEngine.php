@@ -405,7 +405,7 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
             fn ($v) => array_merge($v, ['breaks' => $this->restChain($plan, (int) $v['time_window'][0], $v['time_window'], 1, $relaxed)]),
             $idle
         )], [false, true]);
-        foreach ($this->callVroomMany($requests) as $solved) {
+        foreach ($this->callVroomMany($requests, 'idle_vehicle') as $solved) {
             if (!is_array($solved)) {
                 continue;
             }
@@ -479,7 +479,7 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
         }
 
         $best = null;
-        foreach ($this->callVroomMany($candidates) as $solved) {
+        foreach ($this->callVroomMany($candidates, 'rest') as $solved) {
             if (!is_array($solved)) {
                 continue; // that candidate failed
             }
@@ -962,18 +962,28 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
     /**
      * Several solves, answered in the order given. They are sent together (one round trip) unless a
      * subclass replaces callVroom, in which case they go through it one by one and only as far as the
-     * caller reads. A failed solve yields null.
+     * caller reads. A failed solve yields null and is logged (one warning per batch, saying why each one
+     * failed); a batch slower than VROOM_SLOW_BATCH_MS (default 5000) is logged at info.
+     *
+     * @param string $purpose what the batch is for, only for the log (rest, idle_vehicle)
      *
      * @return iterable<int, array|null>
      */
-    protected function callVroomMany(array $payloads): iterable
+    protected function callVroomMany(array $payloads, string $purpose = 'batch'): iterable
     {
         $own = (new \ReflectionMethod($this, 'callVroom'))->getDeclaringClass()->getName() === self::class;
         if (!$own || count($payloads) < 2) {
-            foreach ($payloads as $payload) {
+            foreach ($payloads as $i => $payload) {
                 try {
                     yield $this->callVroom($payload);
                 } catch (\RuntimeException $e) {
+                    Log::warning('[VroomOrchestrationEngine] solve failed', [
+                        'purpose' => $purpose,
+                        'index'   => $i,
+                        'of'      => count($payloads),
+                        'failure' => $this->maskSecrets(mb_substr($e->getMessage(), 0, 300)),
+                        'size'    => $this->solveSize($payload),
+                    ]);
                     yield null;
                 }
             }
@@ -983,20 +993,82 @@ class VroomOrchestrationEngine implements OrchestrationEngineInterface
 
         $url       = $this->vroomSolveUrl();
         $timeout   = $this->vroomTimeout();
+        $started   = microtime(true);
         $responses = Http::pool(function ($pool) use ($payloads, $url, $timeout) {
             foreach ($payloads as $i => $payload) {
                 $pool->as((string) $i)->timeout($timeout)->post($url, $payload);
             }
         });
+        $elapsedMs = (int) round((microtime(true) - $started) * 1000);
+
+        $answers  = [];
+        $failures = [];
         foreach (array_keys($payloads) as $i) {
             $response = $responses[(string) $i] ?? null;
-            yield $response instanceof \Illuminate\Http\Client\Response && $response->successful() ? $response->json() : null;
+            if ($response instanceof \Illuminate\Http\Client\Response && $response->successful()) {
+                $answers[$i] = $response->json();
+                continue;
+            }
+            $answers[$i] = null;
+            $failures[]  = ['index' => $i, 'failure' => $this->describeFailedSolve($response), 'size' => $this->solveSize($payloads[$i])];
         }
+
+        $context = ['purpose' => $purpose, 'batch' => count($payloads), 'elapsed_ms' => $elapsedMs, 'timeout_s' => $timeout];
+        if ($failures) {
+            Log::warning('[VroomOrchestrationEngine] ' . count($failures) . ' of ' . count($payloads) . ' parallel solves failed', $context + ['failed' => $failures]);
+        } elseif ($elapsedMs > $this->vroomSlowBatchMs()) {
+            Log::info('[VroomOrchestrationEngine] slow parallel solve batch', $context);
+        }
+
+        foreach ($answers as $answer) {
+            yield $answer;
+        }
+    }
+
+    /** Why one solve of a batch failed: the exception (timeout, refused) or the HTTP status with VROOM's error text. */
+    protected function describeFailedSolve($response): string
+    {
+        if ($response instanceof \Throwable) {
+            return class_basename($response) . ': ' . $this->maskSecrets(mb_substr($response->getMessage(), 0, 300));
+        }
+        if ($response instanceof \Illuminate\Http\Client\Response) {
+            $error = $response->json('error');
+
+            return 'HTTP ' . $response->status() . ': ' . $this->maskSecrets(mb_substr(is_string($error) ? $error : $response->body(), 0, 300));
+        }
+
+        return 'no response';
+    }
+
+    /** Counts only (no coordinates, ids or addresses), so a failed solve can be sized from the log. */
+    protected function solveSize(array $payload): array
+    {
+        $matrix = is_array($payload['matrices'] ?? null) ? reset($payload['matrices']) : null;
+
+        return [
+            'jobs'          => count($payload['jobs'] ?? []),
+            'shipments'     => count($payload['shipments'] ?? []),
+            'vehicles'      => count($payload['vehicles'] ?? []),
+            'breaks'        => array_sum(array_map(fn ($v) => count($v['breaks'] ?? []), $payload['vehicles'] ?? [])),
+            'matrix_points' => is_array($matrix) ? count($matrix['durations'] ?? []) : 0,
+        ];
+    }
+
+    /** The solve URL can carry ?api_key=…; HTTP client errors repeat the URL. */
+    protected function maskSecrets(string $text): string
+    {
+        return preg_replace('/(api_key|key|token)=[^&\s"\']+/i', '$1=***', $text);
     }
 
     protected function vroomTimeout(): int
     {
         return (int) env('VROOM_TIMEOUT', 30);
+    }
+
+    /** A parallel batch slower than this (ms) is logged even when every solve worked. */
+    protected function vroomSlowBatchMs(): int
+    {
+        return (int) env('VROOM_SLOW_BATCH_MS', 5000);
     }
 
     protected function vroomSolveUrl(): string

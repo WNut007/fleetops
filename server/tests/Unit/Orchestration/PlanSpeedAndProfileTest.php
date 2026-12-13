@@ -149,3 +149,103 @@ test('every VROOM assignment carries the road profile its vehicle was planned wi
     ]], [7 => 'order_a', 8 => 'order_b']);
     expect(array_column($result['assignments'], 'profile', 'order_id'))->toBe(['order_a' => 'truck', 'order_b' => 'auto']);
 });
+
+test('a failed solve in a batch is logged with its reason and size, and the API key is masked', function () {
+    $logged = [];
+    app()->instance('log', new class($logged) {
+        public function __construct(private array &$logged)
+        {
+        }
+
+        public function __call($method, $arguments)
+        {
+            $this->logged[] = [$method, ...$arguments];
+        }
+    });
+    Illuminate\Support\Facades\Log::clearResolvedInstance('log');
+
+    Http::swap(new Illuminate\Http\Client\Factory());
+    Http::fake(function ($request) {
+        $mark = $request->data()['mark'];
+        if ($mark === 'c') {
+            throw new Illuminate\Http\Client\ConnectionException('cURL error 28: timed out for http://vroom.test:3000?api_key=s3cret');
+        }
+
+        return $mark === 'b' ? Http::response(['code' => 2, 'error' => 'Invalid vehicles'], 400) : Http::response(['answer' => $mark], 200);
+    });
+    $engine = new class extends VroomOrchestrationEngine {
+        protected function vroomSolveUrl(): string
+        {
+            return 'http://vroom.test:3000?api_key=s3cret';
+        }
+
+        protected function vroomTimeout(): int
+        {
+            return 5;
+        }
+    };
+    $many = (new ReflectionMethod($engine, 'callVroomMany'))->getClosure($engine);
+
+    $payload = fn (string $mark) => ['mark' => $mark, 'jobs' => [['id' => 1], ['id' => 2]], 'vehicles' => [['id' => 9, 'breaks' => [['id' => 1]]]]];
+    $answers = iterator_to_array($many([$payload('a'), $payload('b'), $payload('c')], 'rest'), false);
+    expect($answers)->toBe([['answer' => 'a'], null, null]);
+
+    $warnings = array_values(array_filter($logged, fn ($l) => $l[0] === 'warning'));
+    expect($warnings)->toHaveCount(1);
+    [, $message, $context] = $warnings[0];
+    expect($message)->toContain('2 of 3 parallel solves failed')
+        ->and($context['purpose'])->toBe('rest')
+        ->and($context['batch'])->toBe(3)
+        ->and($context)->toHaveKeys(['elapsed_ms', 'timeout_s'])
+        ->and(array_column($context['failed'], 'index'))->toBe([1, 2])
+        ->and($context['failed'][0]['failure'])->toBe('HTTP 400: Invalid vehicles')
+        ->and($context['failed'][0]['size'])->toMatchArray(['jobs' => 2, 'vehicles' => 1, 'breaks' => 1])
+        ->and($context['failed'][1]['failure'])->toContain('ConnectionException')
+        ->and(json_encode($logged))->not->toContain('s3cret');
+});
+
+test('a batch where every solve works logs nothing unless it is slow', function () {
+    $logged = [];
+    app()->instance('log', new class($logged) {
+        public function __construct(private array &$logged)
+        {
+        }
+
+        public function __call($method, $arguments)
+        {
+            $this->logged[] = [$method, ...$arguments];
+        }
+    });
+    Illuminate\Support\Facades\Log::clearResolvedInstance('log');
+    Http::swap(new Illuminate\Http\Client\Factory());
+    Http::fake(fn ($request) => Http::response(['answer' => $request->data()['mark']], 200));
+    $engine = new class extends VroomOrchestrationEngine {
+        public int $slowMs = 60000;
+
+        protected function vroomSolveUrl(): string
+        {
+            return 'http://vroom.test:3000';
+        }
+
+        protected function vroomTimeout(): int
+        {
+            return 5;
+        }
+
+        protected function vroomSlowBatchMs(): int
+        {
+            return $this->slowMs;
+        }
+    };
+    $many = (new ReflectionMethod($engine, 'callVroomMany'))->getClosure($engine);
+
+    iterator_to_array($many([['mark' => 'a'], ['mark' => 'b']]), false);
+    expect($logged)->toBe([]);
+
+    $engine->slowMs = -1;
+    iterator_to_array($many([['mark' => 'a'], ['mark' => 'b']], 'idle_vehicle'), false);
+    expect($logged)->toHaveCount(1)
+        ->and($logged[0][0])->toBe('info')
+        ->and($logged[0][1])->toContain('slow parallel solve batch')
+        ->and($logged[0][2]['purpose'])->toBe('idle_vehicle');
+});
