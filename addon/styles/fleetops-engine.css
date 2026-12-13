@@ -22672,3 +22672,38 @@ body[data-theme='dark'] .report-notice.is-error {
         flex-wrap: wrap;
     }
 }
+
+/* Live map: the socket is not delivering positions (no token, server down); the map reloads every minute. */
+.live-map-component {
+    position: relative;
+}
+
+.live-map-component .live-map-live-off {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    padding: 4px 10px;
+    transform: translateX(-50%);
+    border: 1px solid var(--pending-border, var(--border));
+    border-radius: var(--radius);
+    background: var(--pending-bg, var(--surface));
+    box-shadow: var(--shadow-sm);
+    color: var(--pending, var(--text));
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    pointer-events: none;
+}
+
+.live-map-component .live-map-live-off__dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}

@@ -3498,6 +3498,7 @@ live-map:
     service-area: Service Area
     edit-boundaries: 'Edit Boundaries: {resource}'
     zone: Zone
+    live-off: Live updates are off. The map refreshes every minute.
 
 order-config:
     create-new-title: Create a new order configuration

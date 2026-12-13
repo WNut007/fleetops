@@ -3392,6 +3392,7 @@ live-map:
   service-area: พื้นที่ให้บริการ
   edit-boundaries: 'แก้ไขขอบเขต: {resource}'
   zone: โซน
+  live-off: อัปเดตสดหยุดอยู่ แผนที่จะรีเฟรชทุก 1 นาที
 order-config:
   create-new-title: สร้าง Order Config ใหม่
   warning-message: Order Config ต้องมีชื่อ

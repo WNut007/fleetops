@@ -45,6 +45,7 @@ export default class MapLeafletLiveMapComponent extends Component {
     @service('universe/menu-service') menuService;
     @service geofenceEventBus;
     @service currentUser;
+    @service liveConnection;
 
     /** properties */
     id = guidFor(this);
@@ -117,10 +118,16 @@ export default class MapLeafletLiveMapComponent extends Component {
         if (!this.shouldUseGoogleMaps && !this.leafletPluginsReady) {
             this.prepareLeafletPlugins();
         }
+
+        // Socket not delivering (no token, server down): reload drivers and vehicles now and every minute,
+        // and once more when it is live again, so markers never stand still without a sign.
+        this._unwatchLiveConnection = this.liveConnection.watch(() => this.reloadResourcesInViewport.perform());
     }
 
     willDestroy() {
         super.willDestroy();
+        this._unwatchLiveConnection?.();
+        this._unwatchLiveConnection = null;
         if (this._hidden) {
             this.resumeViewportReload('hidden');
             this.movementTracker.resume([...this._trackedModels]);
