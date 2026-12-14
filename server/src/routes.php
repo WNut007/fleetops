@@ -535,6 +535,9 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                     ],
                     function ($router) {
                         $router->get('search', 'SearchController@search');
+                        // The signed-in user's own console menu order (users.options; docs/cc-menu-redesign.md §4).
+                        $router->get('ui-preferences/nav-order', 'UiPreferenceController@navOrder');
+                        $router->put('ui-preferences/nav-order', 'UiPreferenceController@saveNavOrder');
 
                         $router->fleetbaseRoutes(
                             'contacts',
