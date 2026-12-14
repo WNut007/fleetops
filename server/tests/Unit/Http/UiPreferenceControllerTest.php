@@ -33,7 +33,7 @@ class UiPrefTestUser
 
 function uiPrefRequest(string $method, ?UiPrefTestUser $user, array $body = []): Request
 {
-    $request = Request::create('/fleet-ops/int/v1/ui-preferences/nav-order', $method, [], [], [], ['CONTENT_TYPE' => 'application/json'], $body ? json_encode($body) : null);
+    $request = Request::create('/int/v1/ui-preferences/nav-order', $method, [], [], [], ['CONTENT_TYPE' => 'application/json'], $body ? json_encode($body) : null);
     $request->setUserResolver(fn () => $user);
 
     return $request;

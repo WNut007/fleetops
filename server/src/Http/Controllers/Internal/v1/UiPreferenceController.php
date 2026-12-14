@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  */
 class UiPreferenceController extends Controller
 {
-    /** GET fleet-ops/int/v1/ui-preferences/nav-order: {order: {...}|null}. */
+    /** GET int/v1/ui-preferences/nav-order: {order: {...}|null}. */
     public function navOrder(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -25,7 +25,7 @@ class UiPreferenceController extends Controller
         return response()->json(['order' => NavOrderPreference::fromOptions($user->options)]);
     }
 
-    /** PUT fleet-ops/int/v1/ui-preferences/nav-order with {order: {...}|null}; null clears it (reset to default). */
+    /** PUT int/v1/ui-preferences/nav-order with {order: {...}|null}; null clears it (reset to default). */
     public function saveNavOrder(Request $request): JsonResponse
     {
         $user = $request->user();
