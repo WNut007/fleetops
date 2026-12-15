@@ -96,13 +96,48 @@
                             <PhIcon @name={{if (eq this.mode "newest") "sort-descending" "sort-ascending"}} @size="12" />
                         </button>
                     </th>
-                    <th>{{t "order-entry.grid.col.item"}}</th>
-                    <th class="ig-col-num">{{t "order-entry.grid.col.quantity"}}</th>
-                    <th class="ig-col-unit">{{t "order-entry.grid.col.unit"}}</th>
-                    <th class="ig-col-num">{{t "order-entry.grid.col.unit-weight"}}</th>
-                    <th class="ig-col-num">{{t "order-entry.grid.col.weight"}}</th>
-                    <th class="ig-col-stop">{{t "order-entry.grid.col.stop"}}</th>
-                    <th class="ig-col-temp">{{t "order-entry.grid.col.temperature"}}</th>
+                    <th aria-sort={{get (get this.headers "item") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "item")}} data-test-item-grid-sort-by="item">{{t
+                                "order-entry.grid.col.item"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "item") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "item") "mark"}}</span></button>
+                    </th>
+                    <th class="ig-col-num" aria-sort={{get (get this.headers "quantity") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "quantity")}} data-test-item-grid-sort-by="quantity">{{t
+                                "order-entry.grid.col.quantity"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "quantity") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "quantity") "mark"}}</span></button>
+                    </th>
+                    <th class="ig-col-unit" aria-sort={{get (get this.headers "unit") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "unit")}} data-test-item-grid-sort-by="unit">{{t
+                                "order-entry.grid.col.unit"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "unit") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "unit") "mark"}}</span></button>
+                    </th>
+                    <th class="ig-col-num" aria-sort={{get (get this.headers "unit-weight") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "unit-weight")}} data-test-item-grid-sort-by="unit-weight">{{t
+                                "order-entry.grid.col.unit-weight"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "unit-weight") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "unit-weight") "mark"}}</span></button>
+                    </th>
+                    <th class="ig-col-num" aria-sort={{get (get this.headers "weight") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "weight")}} data-test-item-grid-sort-by="weight">{{t
+                                "order-entry.grid.col.weight"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "weight") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "weight") "mark"}}</span></button>
+                    </th>
+                    <th class="ig-col-stop" aria-sort={{get (get this.headers "stop") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "stop")}} data-test-item-grid-sort-by="stop">{{t
+                                "order-entry.grid.col.stop"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "stop") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "stop") "mark"}}</span></button>
+                    </th>
+                    <th class="ig-col-temp" aria-sort={{get (get this.headers "temperature") "aria"}}>
+                        <button type="button" class="ig-sort" title={{t "ember-ui.components.entry-grid.sort"}} {{on "click" (fn this.sortLines "temperature")}} data-test-item-grid-sort-by="temperature">{{t
+                                "order-entry.grid.col.temperature"
+                            }}
+                            <span class="ig-sort-mark {{if (get (get this.headers "temperature") "on") 'is-on'}}" aria-hidden="true">{{get (get this.headers "temperature") "mark"}}</span></button>
+                    </th>
                     <th class="ig-col-menu"><span class="sr-only">{{t "order-entry.grid.col.actions"}}</span></th>
                 </tr>
                 {{! entry row: pinned under the header on every page; Enter adds, focus stays here }}
@@ -225,13 +260,29 @@
             </thead>
             <tbody>
                 {{#each this.view.rows key="key" as |row|}}
-                    <tr class="ig-row {{if row.selected 'is-selected'}} {{if row.flash 'is-new'}} {{if row.editingField 'is-editing'}}" data-ig-row={{row.key}} data-test-item-grid-row={{row.line}}>
+                    {{! template-lint-disable no-invalid-interactive }}
+                    <tr
+                        class="ig-row
+                            {{if row.selected 'is-selected'}}
+                            {{if row.flash 'is-new'}}
+                            {{if row.editingField 'is-editing'}}
+                            {{if row.dragging 'is-dragging'}}
+                            {{if row.dropBefore 'is-drop-before'}}"
+                        draggable={{if (and this.canDrag (not row.editingField)) "true" "false"}}
+                        {{on "click" (fn this.onRowClick row.key)}}
+                        {{on "dragstart" (fn this.onDragStart row.key)}}
+                        {{on "dragend" this.onDragEnd}}
+                        {{on "dragover" (fn this.onDragOver row.key)}}
+                        {{on "drop" (fn this.onDrop row.key)}}
+                        data-ig-row={{row.key}}
+                        data-test-item-grid-row={{row.line}}
+                    >
                         <td class="ig-col-check">
                             <input type="checkbox" aria-label={{t "order-entry.grid.select-row" line=row.line}} checked={{row.selected}} {{on "click" (fn this.toggleRow row.key)}} data-test-item-grid-check={{row.line}} />
                         </td>
-                        <td class="ig-col-line">{{row.line}}</td>
+                        <td class="ig-col-line">{{#if this.canDrag}}<span class="ig-handle" title={{t "ember-ui.components.entry-grid.drag"}} aria-hidden="true">⋮⋮</span>{{/if}}{{row.line}}</td>
                         <td class="ig-cell {{if row.editedName 'is-edited'}}" data-ig-field="name">
-                            {{#if (eq row.editingField "name")}}
+                            {{#if row.editingField}}
                                 <input
                                     type="text"
                                     class="form-input form-input-sm w-full"
@@ -250,7 +301,7 @@
                             {{/if}}
                         </td>
                         <td class="ig-cell ig-col-num {{if row.editedQuantity 'is-edited'}}" data-ig-field="quantity">
-                            {{#if (eq row.editingField "quantity")}}
+                            {{#if row.editingField}}
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -282,7 +333,7 @@
                             />
                         </td>
                         <td class="ig-cell ig-col-num {{if row.editedUnitWeight 'is-edited'}}" data-ig-field="unit_weight">
-                            {{#if (eq row.editingField "unit_weight")}}
+                            {{#if row.editingField}}
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -371,6 +422,11 @@
             <Order::ItemGrid::Combo @label={{t "order-entry.grid.page-size"}} @options={{this.pageSizeOptions}} @value={{this.pageSize}} @onSelect={{this.setPageSize}} class="ig-pagesize" />
         </div>
     {{/if}}
+
+    <div class="sc-entry-foot">
+        <button type="button" class="sc-entry-add" {{on "click" this.addRow}} data-test-item-grid-add-row><PhIcon @name="plus" @size="13" />{{t "ember-ui.components.entry-grid.add"}}</button>
+        <span class="sc-entry-hint">{{t "ember-ui.components.entry-grid.hint"}}</span>
+    </div>
 
     <div class="ig-totals" data-test-item-grid-totals>
         <span>{{t "order-entry.grid.total-lines" count=this.totals.lines}}</span>

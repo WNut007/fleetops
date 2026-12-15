@@ -21296,58 +21296,6 @@ body[data-theme] .issue-timeline-event.tone-indigo .issue-timeline-marker {
 /* cc-review-1 §5: maintenance "อะไหล่และบริการ" line items fit the panel — no horizontal scroll. Description takes the
    rest, qty 64px, unit price 120px, total right-aligned, ghost icon actions; under 460px each row wraps onto two lines
    (description on the first, qty / price / total / actions on the second). */
-.sc-line-items-wrap {
-    container-type: inline-size;
-    max-width: 100%;
-    overflow: hidden;
-}
-
-.sc-line-items .sc-line-items-qty {
-    width: 64px;
-}
-
-.sc-line-items .sc-line-items-price {
-    width: 120px;
-}
-
-.sc-line-items .sc-line-items-total {
-    width: 96px;
-}
-
-.sc-line-items .sc-line-items-actions {
-    width: 64px;
-}
-
-.sc-line-items-btns {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-}
-
-@container (max-width: 460px) {
-    .sc-line-items colgroup,
-    .sc-line-items thead {
-        display: none;
-    }
-
-    .sc-line-items tr {
-        display: grid;
-        grid-template-columns: 64px minmax(0, 1fr) auto auto;
-        gap: 4px 8px;
-        align-items: center;
-        padding: 6px 0;
-    }
-
-    .sc-line-items tr > td:first-child {
-        grid-column: 1 / -1;
-    }
-
-    .sc-line-items tr > td {
-        padding: 0;
-    }
-}
-
 /* ── Place combobox (จุดรับ / จุดส่ง / จุดส่งคืน; oe_full.png ②): one line, actions inside the field ───────────── */
 .sc-place-field {
     position: relative;
@@ -22628,4 +22576,53 @@ body[data-theme='dark'] .report-notice.is-error {
     height: 26px;
     border-radius: 50%;
     object-fit: cover;
+}
+
+/* line grids as in ShipCode QMS: drag handle, open row, sort marks, stops read as text until one is opened */
+.ig-handle {
+    margin-right: 6px;
+    color: var(--text-muted);
+    cursor: grab;
+}
+.ig-row.is-editing td {
+    background: var(--accent-bg);
+}
+.ig-row.is-dragging {
+    opacity: 0.4;
+}
+.ig-row.is-drop-before td {
+    box-shadow: inset 0 2px 0 var(--accent);
+}
+.ig-sort-mark {
+    opacity: 0.35;
+}
+.ig-sort-mark.is-on {
+    opacity: 1;
+    color: var(--accent);
+}
+.sc-stop-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    width: 100%;
+    padding: 4px 12px;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+}
+.sc-stop-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sc-stop-text > span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.sc-stop-text:hover {
+    background: var(--surface-2);
 }

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
-import { render, fillIn, click, triggerKeyEvent, findAll } from '@ember/test-helpers';
+import { render, fillIn, click, triggerKeyEvent, triggerEvent, findAll } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { A } from '@ember/array';
 
@@ -73,6 +73,62 @@ module('Integration | Component | order/item-grid', function (hooks) {
         await triggerKeyEvent('[data-test-item-grid-row="1"] [data-ig-field="name"] input', 'keydown', 'Escape');
 
         assert.strictEqual(this.order.payload.entities.objectAt(0).name, 'Item 1');
+    });
+
+    test('a row opens with every field; a click outside closes it and keeps what was typed', async function (assert) {
+        this.addLines(2);
+        await render(hbs`<p class="outside">x</p><Order::ItemGrid @resource={{this.order}} />`);
+
+        await click('[data-test-item-grid-row="1"] [data-test-item-grid-weight]');
+        assert.dom('[data-test-item-grid-row="1"] input:not([type="checkbox"])').exists({ count: 3 });
+        assert.dom('[data-test-item-grid-row="1"] [data-ig-field="name"] input').isFocused();
+
+        await click('[data-test-item-grid-row="2"] [data-test-item-grid-weight]');
+        assert.dom('tr.is-editing').exists({ count: 1 });
+        const input = document.querySelector('[data-test-item-grid-row="2"] [data-ig-field="name"] input');
+        input.value = 'น้ำ';
+        await click('.outside');
+        assert.dom('tr.is-editing').doesNotExist();
+        assert.strictEqual(this.order.payload.entities.objectAt(1).name, 'น้ำ');
+    });
+
+    test('"+ เพิ่มแถว" opens a row at the end; left without a name it is dropped', async function (assert) {
+        this.addLines(1);
+        await render(hbs`<p class="outside">x</p><Order::ItemGrid @resource={{this.order}} />`);
+
+        await click('[data-test-item-grid-add-row]');
+        assert.dom('[data-test-item-grid-row="2"]').hasClass('is-editing');
+        await click('.outside');
+        assert.strictEqual(this.order.payload.entities.length, 1);
+
+        await click('[data-test-item-grid-add-row]');
+        await fillIn('[data-test-item-grid-row="2"] [data-ig-field="name"] input', 'ใหม่');
+        await triggerKeyEvent('[data-test-item-grid-row="2"] [data-ig-field="name"] input', 'keydown', 'Enter');
+        assert.deepEqual(
+            this.order.payload.entities.map((e) => e.name),
+            ['Item 1', 'ใหม่']
+        );
+        await click('[data-test-item-grid-undo]');
+        assert.strictEqual(this.order.payload.entities.length, 1);
+    });
+
+    test('a header sorts the lines themselves and a line can be dragged; undo restores the order', async function (assert) {
+        this.addLines(11);
+        await render(hbs`<Order::ItemGrid @resource={{this.order}} />`);
+        const names = () => this.order.payload.entities.map((e) => e.name);
+
+        await click('[data-test-item-grid-sort-by="item"]');
+        assert.strictEqual(names()[10], 'Item 11', 'numbers by value');
+        await click('[data-test-item-grid-sort-by="item"]');
+        assert.strictEqual(names()[0], 'Item 11');
+        assert.strictEqual(names().length, 11);
+        await click('[data-test-item-grid-undo]');
+        assert.strictEqual(names()[0], 'Item 1');
+
+        await triggerEvent('[data-test-item-grid-row="3"]', 'dragstart');
+        await triggerEvent('[data-test-item-grid-row="1"]', 'dragover');
+        await triggerEvent('[data-test-item-grid-row="1"]', 'drop');
+        assert.deepEqual(names().slice(0, 3), ['Item 3', 'Item 1', 'Item 2']);
     });
 
     test('delete has no confirm and Ctrl+Z brings the line back in place', async function (assert) {

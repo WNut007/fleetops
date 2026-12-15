@@ -6,6 +6,7 @@ import { task } from 'ember-concurrency';
 import { colorForId, routeColorForStatus, routeStyleForStatus } from '../../../utils/route-colors';
 import { buildRoutePointMarkerPresentation, buildRoutePointsFromPayload, describeRoutePoint } from '../../../utils/route-visualization';
 import preparePlaceForSave from '../../../utils/prepare-place-for-save';
+import ActiveRow from '@fleetbase/ember-ui/utils/active-row';
 
 const ORDER_ROUTE_PREVIEW_PADDING_BOTTOM_RIGHT = [420, 0];
 const ORDER_ROUTE_PREVIEW_MAX_ZOOM_TWO_POINTS = 13;
@@ -13,6 +14,9 @@ const ORDER_ROUTE_PREVIEW_MAX_ZOOM_MULTI_POINTS = 12;
 const ORDER_ROUTE_PREVIEW_SINGLE_POINT_PANBY = [10, 0];
 
 export default class OrderFormRouteComponent extends Component {
+    /** one stop at a time shows its controls, the others read as text (QMS line grids) */
+    openStop = new ActiveRow();
+
     @service intl;
     @service mapManager;
     @service routeEngine;
@@ -108,8 +112,13 @@ export default class OrderFormRouteComponent extends Component {
         return index < 2;
     }
 
+    @action registerStops(element) {
+        this.openStop.register(element);
+    }
+
     willDestroy() {
         super.willDestroy(...arguments);
+        this.openStop.release();
         if (this.routingControl) {
             this.mapManager.removeRoutingControl(this.routingControl);
         }
@@ -171,6 +180,7 @@ export default class OrderFormRouteComponent extends Component {
 
         const waypoint = this.store.createRecord('waypoint', { ...properties, type: 'dropoff' });
         this.args.resource.payload.waypoints.pushObject(waypoint);
+        if (!waypoint.place) this.openStop.open(waypoint);
 
         this.previewRoute();
         this.requestServiceQuoteRefresh('route.waypoint.added');

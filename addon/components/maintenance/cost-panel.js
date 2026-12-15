@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { isArray } from '@ember/array';
@@ -34,20 +33,15 @@ export default class MaintenanceCostPanelComponent extends Component {
     @service currentUser;
     @service intl;
 
-    /** Whether the "Add line item" row is currently visible */
-    @tracked isAddingItem = false;
-
-    /** Tracks which line item index is currently being edited (null = none) */
-    @tracked editingIndex = null;
-
-    /**
-     * Draft values for the add/edit form row.
-     * `draftUnitCost` is stored in **cents** (integer) to match the backend
-     * Money::class cast and the MoneyInput component's expected input/output format.
-     */
-    @tracked draftDescription = '';
-    @tracked draftQuantity = 1;
-    @tracked draftUnitCost = 0;
+    get columns() {
+        const label = (key) => this.intl.t(`fleetops-ui.components.maintenance.cost-panel.${key}`);
+        return [
+            { key: 'description', label: label('description') },
+            { key: 'quantity', label: label('qty'), align: 'right', width: '72px' },
+            { key: 'unit_cost', label: label('unit-cost'), align: 'right', width: '130px' },
+            { key: 'total', label: label('total'), align: 'right', width: '110px', sortValue: (item) => this.lineTotal(item) },
+        ];
+    }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
@@ -90,26 +84,8 @@ export default class MaintenanceCostPanelComponent extends Component {
         return this.laborCost + this.partsCost + this.tax;
     }
 
-    /**
-     * Live preview of the draft line total (in cents).
-     * Displayed via `format-currency` which also expects cents.
-     */
-    get draftLineTotal() {
-        return (parseInt(this.draftQuantity, 10) || 0) * this._toCents(this.draftUnitCost);
-    }
-
     get isDisabled() {
         return this.args.disabled ?? false;
-    }
-
-    // ─── Draft unit cost setter ───────────────────────────────────────────────
-
-    /**
-     * Called by MoneyInput's `@onChange`. The value is already in cents.
-     */
-    @action
-    setDraftUnitCost(cents) {
-        this.draftUnitCost = cents ?? 0;
     }
 
     // ─── Line item helpers ────────────────────────────────────────────────────
@@ -129,114 +105,54 @@ export default class MaintenanceCostPanelComponent extends Component {
     /**
      * Write a new copy of the line items array back onto the resource so
      * Ember Data tracks the change and includes it in the next save().
+     * parts_cost and total_cost follow at once, without a server round-trip.
      */
-    _commitItems(items) {
+    @action
+    commitItems(items) {
         this.args.resource.set('line_items', [...items]);
-        // Recompute parts_cost and total_cost locally so the summary updates
-        // immediately without waiting for a server round-trip.
-        const partsCost = items.reduce((sum, item) => {
-            return sum + (parseInt(item.quantity, 10) || 0) * this._toCents(item.unit_cost);
-        }, 0);
-        this.args.resource.set('parts_cost', String(partsCost));
-        this.args.resource.set('total_cost', String(this.laborCost + partsCost + this.tax));
-    }
-
-    // ─── Add item ────────────────────────────────────────────────────────────
-
-    @action
-    showAddRow() {
-        this.isAddingItem = true;
-        this.editingIndex = null;
-        this._resetDraft();
-    }
-
-    @action
-    cancelAdd() {
-        this.isAddingItem = false;
-        this._resetDraft();
+        this.args.resource.set('parts_cost', String(this.partsCost));
+        this.args.resource.set('total_cost', String(this.totalCost));
     }
 
     @action
     addLineItem() {
-        if (!this.draftDescription?.trim()) {
+        this.commitItems([...this.lineItems, { description: '', quantity: 1, unit_cost: 0, currency: this.currency }]);
+    }
+
+    #change(item, attrs) {
+        this.commitItems(this.lineItems.map((row) => (row === item ? { ...row, ...attrs, currency: this.currency } : row)));
+    }
+
+    @action
+    setField(item, key, event) {
+        const { value } = event.target;
+        if (key === 'quantity') {
+            const quantity = parseInt(value, 10) || 1;
+            event.target.value = quantity;
+            return this.#change(item, { quantity });
+        }
+        this.#change(item, { [key]: value.trim() });
+    }
+
+    /** `cents` comes from MoneyInput's @onChange */
+    @action
+    setUnitCost(item, cents) {
+        if (this._toCents(cents) !== this._toCents(item.unit_cost)) this.#change(item, { unit_cost: cents ?? 0 });
+    }
+
+    @action
+    removeLineItem(item) {
+        this.commitItems(this.lineItems.filter((row) => row !== item));
+    }
+
+    /** A row left without a description: dropped when nothing else was filled in, else the person is told. */
+    @action
+    closeLineItem(item) {
+        if (!item || item.description?.trim()) return;
+        if (this._toCents(item.unit_cost)) {
             this.notifications.warning(this.intl.t('fleetops-ui.js.components.maintenance.cost-panel.please-enter-a-description-for-the'));
-            return;
+        } else {
+            this.removeLineItem(item);
         }
-
-        const newItem = {
-            description: this.draftDescription.trim(),
-            quantity: parseInt(this.draftQuantity, 10) || 1,
-            unit_cost: this.draftUnitCost,
-            currency: this.currency,
-        };
-
-        this._commitItems([...this.lineItems, newItem]);
-        this.isAddingItem = false;
-        this._resetDraft();
-    }
-
-    // ─── Edit item ───────────────────────────────────────────────────────────
-
-    @action
-    startEdit(index) {
-        const item = this.lineItems[index];
-        if (!item) return;
-        this.editingIndex = index;
-        this.isAddingItem = false;
-        this.draftDescription = item.description ?? '';
-        this.draftQuantity = item.quantity ?? 1;
-        // unit_cost from the record is already in cents
-        this.draftUnitCost = this._toCents(item.unit_cost);
-    }
-
-    @action
-    cancelEdit() {
-        this.editingIndex = null;
-        this._resetDraft();
-    }
-
-    @action
-    saveEdit() {
-        if (!this.draftDescription?.trim()) {
-            this.notifications.warning(this.intl.t('fleetops-ui.js.components.maintenance.cost-panel.please-enter-a-description-for-the'));
-            return;
-        }
-
-        const index = this.editingIndex;
-        const updatedItems = this.lineItems.map((item, i) => {
-            if (i !== index) return item;
-            return {
-                ...item,
-                description: this.draftDescription.trim(),
-                quantity: parseInt(this.draftQuantity, 10) || 1,
-                unit_cost: this.draftUnitCost,
-                currency: this.currency,
-            };
-        });
-
-        this._commitItems(updatedItems);
-        this.editingIndex = null;
-        this._resetDraft();
-    }
-
-    // ─── Remove item ─────────────────────────────────────────────────────────
-
-    @action
-    removeLineItem(index) {
-        const updatedItems = this.lineItems.filter((_, i) => i !== index);
-        this._commitItems(updatedItems);
-        // If we were editing this item, close the edit row
-        if (this.editingIndex === index) {
-            this.editingIndex = null;
-            this._resetDraft();
-        }
-    }
-
-    // ─── Private helpers ─────────────────────────────────────────────────────
-
-    _resetDraft() {
-        this.draftDescription = '';
-        this.draftQuantity = 1;
-        this.draftUnitCost = 0;
     }
 }

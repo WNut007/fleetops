@@ -29,6 +29,7 @@ import { floatLayer } from './item-grid/combo';
 
 const TOAST_MS = 10000;
 const FLASH_MS = 1200;
+const SORT_COLUMNS = ['item', 'quantity', 'unit', 'unit-weight', 'weight', 'stop', 'temperature'];
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 function blankDraft(keep = {}) {
@@ -53,7 +54,11 @@ export default class OrderItemGridComponent extends Component {
     @tracked pageSize = DEFAULT_PAGE_SIZE;
     @tracked query = '';
     @tracked selected = new Set();
-    @tracked editing = null; // { key, field }
+    @tracked editing = null; // { key, field }: the open row and the cell that has the focus
+    @tracked dragging = null;
+    @tracked dropBefore = null;
+    @tracked sorted = null; // { column, ascending }
+    blankKey = null; // the row "+ เพิ่มแถว" just added, until it is closed
     @tracked edited = new Set(); // `${key}:${field}`
     @tracked flashKey = null;
     @tracked toast = null; // { label }
@@ -72,6 +77,7 @@ export default class OrderItemGridComponent extends Component {
     willDestroy() {
         super.willDestroy(...arguments);
         document.removeEventListener('pointerdown', this.onDocumentPointer, true);
+        document.removeEventListener('click', this.onDocumentClick, true);
         clearTimeout(this.#toastTimer);
         clearTimeout(this.#flashTimer);
     }
@@ -99,6 +105,8 @@ export default class OrderItemGridComponent extends Component {
                 selected: this.selected.has(key),
                 flash: this.flashKey === key,
                 editingField: this.editing?.key === key ? this.editing.field : null,
+                dragging: this.dragging === key,
+                dropBefore: this.dropBefore === key,
                 editedName: this.edited.has(`${key}:name`),
                 editedQuantity: this.edited.has(`${key}:quantity`),
                 editedUnit: this.edited.has(`${key}:unit`),
@@ -316,6 +324,7 @@ export default class OrderItemGridComponent extends Component {
     @action registerElement(element) {
         this.element = element;
         document.addEventListener('pointerdown', this.onDocumentPointer, true);
+        document.addEventListener('click', this.onDocumentClick, true);
     }
 
     /** with rows selected, a press on empty space (not a row, a control, the bar, a list or the toast) clears it */
@@ -478,12 +487,148 @@ export default class OrderItemGridComponent extends Component {
 
     /* ── inline edit ────────────────────────────────────────────────────── */
 
+    /** QMS: the row opens with every field, one row at a time */
     @action startEdit(key, field) {
+        if (this.editing && this.editing.key !== key) this.closeRow();
         this.editing = { key, field };
+    }
+
+    /** a click anywhere on a row opens it; its own controls keep their click */
+    @action onRowClick(key, event) {
+        if (this.editing?.key === key || event.target.closest('button, input, a, label')) return;
+        this.startEdit(key, 'name');
+    }
+
+    /** a click outside the open row closes it, before the click does its own work (a save button) */
+    @action onDocumentClick(event) {
+        const { target } = event;
+        if (!this.editing || !(target instanceof Element)) return;
+        if (target.closest('[data-ig-row]')?.dataset.igRow === this.editing.key || target.closest('.ig-float, .flb--modal')) return;
+        this.closeRow();
+    }
+
+    /** what is being typed counts; a new row left without a name is dropped */
+    @action closeRow() {
+        const key = this.editing?.key;
+        if (!key) return;
+        const active = document.activeElement;
+        if (active?.closest?.('[data-ig-row]')?.dataset.igRow === key) active.blur();
+        this.editing = null;
+        if (this.blankKey !== key) return;
+        this.blankKey = null;
+        const entity = this.#entityByKey(key);
+        if (!entity) return;
+        if (!String(entity.name ?? '').trim()) return this.#drop(entity);
+        this.#record(this.intl.t('order-entry.grid.undo-added', { name: entity.name }), () => this.#drop(entity));
+        this.#changed('entity.added');
+    }
+
+    #drop(entity) {
+        this.#remove(entity);
+        if (entity.isNew && typeof entity.unloadRecord === 'function') entity.unloadRecord();
+    }
+
+    /** "+ เพิ่มแถว": a row at the end, open */
+    @action addRow() {
+        this.closeRow();
+        const entity = this.#newEntity({ name: '', meta: { quantity: 1, unit: UNITS[0] } });
+        this.#push(entity);
+        this.query = '';
+        this.mode = 'line';
+        this.page = Number.MAX_SAFE_INTEGER; // the last one
+        this.blankKey = guidFor(entity);
+        this.startEdit(this.blankKey, 'name');
+    }
+
+    /* ── order of the lines (saved) ─────────────────────────────────────── */
+
+    /** dragging needs the real order on screen */
+    get canDrag() {
+        return this.mode === 'line' && !this.query;
+    }
+
+    get headers() {
+        const { sorted } = this;
+        const mark = (column) => {
+            if (sorted?.column !== column) return { mark: '↕', aria: 'none' };
+            return sorted.ascending ? { mark: '↑', aria: 'ascending', on: true } : { mark: '↓', aria: 'descending', on: true };
+        };
+        return Object.fromEntries(SORT_COLUMNS.map((column) => [column, mark(column)]));
+    }
+
+    #put(wanted) {
+        wanted.forEach((entity, index) => {
+            if (Array.from(this.entities)[index] === entity) return;
+            this.#remove(entity);
+            this.#insertAt(index, entity);
+        });
+    }
+
+    #reorder(ordered) {
+        const before = Array.from(this.entities);
+        if (before.every((entity, index) => entity === ordered[index])) return;
+        this.#put(ordered);
+        this.#record(this.intl.t('order-entry.grid.undo-reordered'), () => {
+            this.sorted = null;
+            this.#put(before);
+        });
+    }
+
+    /** QMS: a header sorts the lines themselves, Thai order and numbers by value */
+    @action sortLines(column) {
+        this.closeRow();
+        const ascending = this.sorted?.column === column ? !this.sorted.ascending : true;
+        const stops = new Map(this.stopOptions.map((option) => [option.value, option.label]));
+        const read = {
+            item: (row) => row.entity.name,
+            quantity: (row) => row.quantity,
+            unit: (row) => row.unit,
+            'unit-weight': (row) => row.unitWeight,
+            weight: (row) => row.weight,
+            stop: (row) => stops.get(row.destination),
+            temperature: (row) => TEMPERATURES.findIndex((option) => option.value === row.temperature),
+        }[column];
+        const value = (row) => String(read(row) ?? '');
+        const rows = [...this.rows].sort((a, b) => value(a).localeCompare(value(b), 'th', { numeric: true }) * (ascending ? 1 : -1));
+        this.#reorder(rows.map((row) => row.entity));
+        this.sorted = { column, ascending };
+        this.setMode('line');
+    }
+
+    @action onDragStart(key, event) {
+        this.dragging = key;
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+    }
+
+    @action onDragEnd() {
+        this.dragging = null;
+        this.dropBefore = null;
+    }
+
+    @action onDragOver(key, event) {
+        if (!this.dragging) return;
+        event.preventDefault();
+        if (this.dropBefore !== key) this.dropBefore = key;
+    }
+
+    /** the dragged line lands before the one it is dropped on */
+    @action onDrop(key, event) {
+        const moved = this.#entityByKey(this.dragging);
+        const target = this.#entityByKey(key);
+        if (!moved) return;
+        event.preventDefault();
+        this.onDragEnd();
+        if (!target || moved === target) return;
+        const list = Array.from(this.entities).filter((entity) => entity !== moved);
+        list.splice(list.indexOf(target), 0, moved);
+        this.closeRow();
+        this.sorted = null;
+        this.#reorder(list);
     }
 
     /* after render: focusing inside a render would blur the entry row / a choice cell while their state is read */
     @action focusEditor(element) {
+        if (element.closest('[data-ig-field]')?.dataset.igField !== this.editing?.field) return;
         scheduleOnce('afterRender', this, this.#focusNow, element);
     }
 
@@ -497,25 +642,27 @@ export default class OrderItemGridComponent extends Component {
     @action onEditKeydown(key, field, event) {
         if (event.key === 'Enter') {
             event.preventDefault();
-            this.commitEdit(key, field, event.target.value);
+            this.closeRow();
         } else if (event.key === 'Escape') {
             event.preventDefault();
             event.stopPropagation();
-            this.editing = null;
+            event.target.value = this.#textOf(key, field); // what was typed in this cell is dropped
+            this.closeRow();
         } else if (event.key === 'Tab') {
             event.preventDefault();
-            this.commitEdit(key, field, event.target.value);
             this.moveEdit(key, field, event.shiftKey ? -1 : 1);
         }
     }
 
     @action onEditBlur(key, field, event) {
-        if (this.editing?.key === key && this.editing?.field === field) this.commitEdit(key, field, event.target.value);
+        const { value } = event.target;
+        if (this.editing?.key === key && value !== this.#textOf(key, field)) this.setField(key, field, value);
     }
 
-    @action commitEdit(key, field, value) {
-        this.editing = null;
-        this.setField(key, field, value);
+    #textOf(key, field) {
+        const entity = this.#entityByKey(key);
+        if (!entity) return '';
+        return String((field === 'name' ? entity.name : field === 'quantity' ? quantityOf(entity) : unitWeightOf(entity)) ?? '');
     }
 
     /** Tab / Shift+Tab: next editable cell in the row; text cells open an editor, choice cells take focus */
@@ -523,15 +670,14 @@ export default class OrderItemGridComponent extends Component {
         const index = EDIT_FIELDS.indexOf(field) + step;
         const next = EDIT_FIELDS[index];
         if (!next) return;
-        if (['unit', 'destination', 'temperature'].includes(next)) {
-            scheduleOnce('afterRender', this, this.#focusCell, key, next);
-        } else {
-            this.editing = { key, field: next };
-        }
+        this.startEdit(key, next);
+        scheduleOnce('afterRender', this, this.#focusCell, key, next);
     }
 
     #focusCell(key, field) {
-        this.element?.querySelector(`[data-ig-row="${key}"] [data-ig-field="${field}"] button`)?.focus();
+        const cell = this.element?.querySelector(`[data-ig-row="${key}"] [data-ig-field="${field}"] :is(input, button)`);
+        cell?.focus();
+        cell?.select?.();
     }
 
     @action setField(key, field, value) {
@@ -559,6 +705,11 @@ export default class OrderItemGridComponent extends Component {
     /* ── row actions ────────────────────────────────────────────────────── */
 
     @action deleteRow(key) {
+        if (this.editing?.key === key) this.editing = null;
+        if (this.blankKey === key) {
+            this.blankKey = null;
+            return this.#drop(this.#entityByKey(key));
+        }
         this.#deleteKeys([key]);
     }
 
@@ -736,6 +887,7 @@ export default class OrderItemGridComponent extends Component {
     /* ── order, search, paging ──────────────────────────────────────────── */
 
     @action setMode(mode) {
+        this.closeRow();
         this.mode = mode;
         this.page = 1;
     }

@@ -23,129 +23,39 @@
         {{t "fleetops-ui.components.maintenance.cost-panel.parts-services"}}
     </div>
 
-    {{! cc-review-1 §5: rows fit the panel (no horizontal scroll): description flexible, qty 64px, unit price 120px,
-        total right-aligned, ghost icon actions; narrow panels wrap each row onto two lines (fleetops-engine.css). }}
-    <div class="sc-line-items-wrap">
-        <table class="w-full text-xs border-collapse mb-2 table-fixed sc-line-items">
-            <colgroup>
-                <col />
-                <col class="sc-line-items-qty" />
-                <col class="sc-line-items-price" />
-                <col class="sc-line-items-total" />
-                {{#unless this.isDisabled}}
-                    <col class="sc-line-items-actions" />
-                {{/unless}}
-            </colgroup>
-            <thead>
-                <tr class="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 text-left">
-                    <th class="pb-1 pr-2 font-medium">{{t "fleetops-ui.components.maintenance.cost-panel.description"}}</th>
-                    <th class="pb-1 pr-2 font-medium text-right">{{t "fleetops-ui.components.maintenance.cost-panel.qty"}}</th>
-                    <th class="pb-1 pr-2 font-medium text-right">{{t "fleetops-ui.components.maintenance.cost-panel.unit-cost"}}</th>
-                    <th class="pb-1 pr-2 font-medium text-right">{{t "fleetops-ui.components.maintenance.cost-panel.total"}}</th>
-                    {{#unless this.isDisabled}}
-                        <th class="pb-1"></th>
-                    {{/unless}}
-                </tr>
-            </thead>
-            <tbody>
-                {{#each this.lineItems as |item index|}}
-                    {{#if (eq this.editingIndex index)}}
-                        {{! ── Inline edit row ── }}
-                        <tr class="border-b border-gray-100 dark:border-gray-800">
-                            <td class="py-1 pr-2">
-                                <Input @value={{this.draftDescription}} class="form-input w-full text-xs" placeholder={{t "fleetops-ui.components.maintenance.cost-panel.description"}} />
-                            </td>
-                            <td class="py-1 pr-2">
-                                <Input @value={{this.draftQuantity}} @type="number" class="form-input w-full text-xs text-right" min="0" />
-                            </td>
-                            <td class="py-1 pr-2">
-                                <MoneyInput class="w-full" @value={{this.draftUnitCost}} @currency={{this.currency}} @onChange={{this.setDraftUnitCost}} />
-                            </td>
-                            <td class="py-1 pr-2 text-right text-gray-500 dark:text-gray-400">
-                                {{format-currency this.draftLineTotal this.currency}}
-                            </td>
-                            <td class="py-1">
-                                <div class="sc-line-items-btns">
-                                    <IconButton @icon="check" @size="sm" @variant="ghost" @label={{t "fleetops-ui.components.maintenance.cost-panel.save"}} @onClick={{this.saveEdit}} />
-                                    <IconButton @icon="x" @size="sm" @variant="ghost" @label={{t "fleetops-ui.components.maintenance.cost-panel.cancel"}} @onClick={{this.cancelEdit}} />
-                                </div>
-                            </td>
-                        </tr>
-                    {{else}}
-                        {{! ── Read row ── }}
-                        <tr class="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 group">
-                            <td class="py-1.5 pr-2 text-gray-800 dark:text-gray-200 truncate">{{item.description}}</td>
-                            <td class="py-1.5 pr-2 text-right text-gray-600 dark:text-gray-400">{{item.quantity}}</td>
-                            <td class="py-1.5 pr-2 text-right text-gray-600 dark:text-gray-400">
-                                {{format-currency (this._toCents item.unit_cost) this.currency}}
-                            </td>
-                            <td class="py-1.5 pr-2 text-right font-medium text-gray-800 dark:text-gray-200">
-                                {{format-currency (this.lineTotal item) this.currency}}
-                            </td>
-                            {{#unless this.isDisabled}}
-                                <td class="py-1.5">
-                                    <div class="sc-line-items-btns">
-                                        <IconButton
-                                            @icon="pencil-simple"
-                                            @size="sm"
-                                            @variant="ghost"
-                                            @label={{t "fleetops-ui.components.maintenance.cost-panel.edit"}}
-                                            @onClick={{fn this.startEdit index}}
-                                        />
-                                        <IconButton
-                                            @icon="trash"
-                                            @size="sm"
-                                            @variant="ghost"
-                                            @label={{t "fleetops-ui.components.maintenance.cost-panel.remove"}}
-                                            @onClick={{fn this.removeLineItem index}}
-                                        />
-                                    </div>
-                                </td>
-                            {{/unless}}
-                        </tr>
-                    {{/if}}
-                {{/each}}
-
-                {{! ── Add new item row ── }}
-                {{#if this.isAddingItem}}
-                    <tr class="border-b border-gray-100 dark:border-gray-800">
-                        <td class="py-1 pr-2">
-                            <Input @value={{this.draftDescription}} class="form-input w-full text-xs" placeholder={{t "fleetops-ui.components.maintenance.cost-panel.description"}} />
-                        </td>
-                        <td class="py-1 pr-2">
-                            <Input @value={{this.draftQuantity}} @type="number" class="form-input w-full text-xs text-right" min="0" />
-                        </td>
-                        <td class="py-1 pr-2">
-                            <MoneyInput class="w-full" @value={{this.draftUnitCost}} @currency={{this.currency}} @onChange={{this.setDraftUnitCost}} />
-                        </td>
-                        <td class="py-1 pr-2 text-right text-gray-500 dark:text-gray-400">
-                            {{format-currency this.draftLineTotal this.currency}}
-                        </td>
-                        <td class="py-1">
-                            <div class="sc-line-items-btns">
-                                <IconButton @icon="check" @size="sm" @variant="ghost" @label={{t "fleetops-ui.components.maintenance.cost-panel.add"}} @onClick={{this.addLineItem}} />
-                                <IconButton @icon="x" @size="sm" @variant="ghost" @label={{t "fleetops-ui.components.maintenance.cost-panel.cancel"}} @onClick={{this.cancelAdd}} />
-                            </div>
-                        </td>
-                    </tr>
-                {{/if}}
-            </tbody>
-        </table>
-    </div>
-
-    {{! ── Add item button ── }}
-    {{#unless this.isDisabled}}
-        {{#unless this.isAddingItem}}
-            <button
-                type="button"
-                class="sc-btn sc-btn--primary mb-3"
-                {{on "click" this.showAddRow}}
-            >
-                <FaIcon @icon="plus" @size="xs" />
-                <span>{{t "fleetops-ui.components.maintenance.cost-panel.add-line-item"}}</span>
-            </button>
-        {{/unless}}
-    {{/unless}}
+    <EntryGrid
+        @rows={{this.lineItems}}
+        @columns={{this.columns}}
+        @readOnly={{this.isDisabled}}
+        @onAdd={{this.addLineItem}}
+        @onRemove={{this.removeLineItem}}
+        @onReorder={{this.commitItems}}
+        @onClose={{this.closeLineItem}}
+        class="mb-3"
+        as |item column active|
+    >
+        {{#if (eq column.key "total")}}
+            {{format-currency (this.lineTotal item) this.currency}}
+        {{else if (eq column.key "unit_cost")}}
+            {{#if active}}
+                <MoneyInput class="w-full" @value={{this._toCents item.unit_cost}} @currency={{this.currency}} @onChange={{fn this.setUnitCost item}} aria-label={{column.label}} />
+            {{else}}
+                {{format-currency (this._toCents item.unit_cost) this.currency}}
+            {{/if}}
+        {{else if active}}
+            <input
+                type={{if (eq column.key "quantity") "number" "text"}}
+                min={{if (eq column.key "quantity") "0"}}
+                value={{get item column.key}}
+                placeholder={{column.label}}
+                aria-label={{column.label}}
+                class="form-input w-full"
+                {{on "change" (fn this.setField item column.key)}}
+            />
+        {{else}}
+            {{get item column.key}}
+        {{/if}}
+    </EntryGrid>
 
     {{! ── Totals summary ── }}
     <div class="border-t border-gray-200 dark:border-gray-700 pt-2 mt-1 space-y-1 text-xs">

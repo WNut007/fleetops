@@ -89,7 +89,7 @@
 
         <div class="fleetops-route-editor-section__body">
             {{#if this.intermediateWaypoints.length}}
-                <DragSortList class="overflow-visible" @items={{this.intermediateWaypoints}} @dragEndAction={{this.sortWaypoints}} as |waypoint index|>
+                <DragSortList {{did-insert this.registerStops}} class="overflow-visible" @items={{this.intermediateWaypoints}} @dragEndAction={{this.sortWaypoints}} as |waypoint index|>
                     {{#let (get this.intermediateRouteStops index) as |stop|}}
                         <div id={{concat "waypoint_" (add index 1)}} class="fleetops-route-editor-stop-row">
                             <div class="fleetops-route-editor-stop-row__grip cursor-move">
@@ -103,6 +103,12 @@
 
                             <div class="fleetops-route-editor-stop-row__field">
                                 {{#let (or waypoint.place waypoint) as |waypointPlace|}}
+                                    {{#if (and waypointPlace.address (not (eq this.openStop.key waypoint)))}}
+                                    <button type="button" class="sc-stop-text" {{on "click" (fn this.openStop.open waypoint)}} data-test-stop-text={{add index 1}}>
+                                        <strong>{{or waypointPlace.name waypointPlace.address}}</strong>
+                                        {{#if waypointPlace.name}}<span>{{waypointPlace.address}}</span>{{/if}}
+                                    </button>
+                                    {{else}}
                                     <ModelSelect
                                         @modelName="place"
                                         @selectedItemComponent={{component "select-option/place" compact=true}}
@@ -117,6 +123,7 @@
                                     >
                                         <SelectOption::Place @option={{place}} />
                                     </ModelSelect>
+                                    {{/if}}
 
                                     {{#if waypointPlace.hasInvalidCoordinates}}
                                         <div class="leading-5 text-sm text-red-400 mt-2">

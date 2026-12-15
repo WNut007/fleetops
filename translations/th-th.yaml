@@ -11127,6 +11127,7 @@ order-entry:
     undo: "เลิกทำ"
     close: "ปิด"
     undo-added: "เพิ่ม \"{name}\" แล้ว"
+    undo-reordered: เรียงลำดับรายการใหม่
     undo-edited: "แก้ไขบรรทัด {line} แล้ว"
     undo-deleted-one: "ลบบรรทัด {line} แล้ว"
     undo-deleted: "ลบ {count} รายการแล้ว"

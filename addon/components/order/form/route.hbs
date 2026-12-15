@@ -37,7 +37,7 @@
     </div>
 
     {{#if this.multipleWaypoints}}
-        <DragSortList class="multi-drop-select-container overflow-visible" @items={{@resource.payload.waypoints}} @dragEndAction={{this.sortWaypoints}} as |waypoint index|>
+        <DragSortList {{did-insert this.registerStops}} class="multi-drop-select-container overflow-visible" @items={{@resource.payload.waypoints}} @dragEndAction={{this.sortWaypoints}} as |waypoint index|>
             {{#let (get this.waypointRouteStops index) as |stop|}}
                 <div
                     id={{concat "waypoint_" (add index 1)}}
@@ -55,6 +55,17 @@
                             <span class="index-count fleetops-route-stop-badge fleetops-order-form-waypoint__badge" style={{stop.badgeStyle}}>{{stop.label}}</span>
                         </div>
 
+                        {{#if (and waypoint.place (not (eq this.openStop.key waypoint)))}}
+                            <button type="button" class="sc-stop-text" {{on "click" (fn this.openStop.open waypoint)}} data-test-waypoint-text={{add index 1}}>
+                                <strong>{{or waypoint.place.name waypoint.place.address}}</strong>
+                                {{#if waypoint.place.name}}<span>{{waypoint.place.address}}</span>{{/if}}
+                                <span>{{#if waypoint.customer.name}}{{waypoint.customer.name}} · {{/if}}{{if
+                                        (eq waypoint.type "pickup")
+                                        (t "fleetops-ui.components.order.form.route.pickup")
+                                        (t "fleetops-ui.components.order.form.route.dropoff")
+                                    }}</span>
+                            </button>
+                        {{else}}
                         <div class="flex-1 flex-col px-3">
                             <div class="mb-2">
                                 <ModelSelect
@@ -135,6 +146,7 @@
                                 </div>
                             </div>
                         </div>
+                        {{/if}}
 
                         <div class="flex items-center space-x-2">
                             {{#if waypoint.place}}

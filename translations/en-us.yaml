@@ -11255,6 +11255,7 @@ order-entry:
         undo: "Undo"
         close: "Close"
         undo-added: "Added \"{name}\""
+        undo-reordered: Items reordered
         undo-edited: "Line {line} edited"
         undo-deleted-one: "Line {line} deleted"
         undo-deleted: "{count} items deleted"
