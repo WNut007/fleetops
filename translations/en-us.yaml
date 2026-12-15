@@ -1840,9 +1840,7 @@ order-config-manager:
 place:
   address-form:
     section-name: Name and country
-    section-area: Area
-    section-area-hint: start with the postcode, or pick the province first
-    section-address: Address
+    section-address: Address and contact
     place-name: Place name
     tambon: Sub-district
     tambon-only: Sub-district (tambon)
@@ -1854,19 +1852,13 @@ place:
     postcode-other: Postcode
     city-other: City
     state-other: State
-    pick-or-search: Pick or type to search
-    search-tambon: Type a sub-district name to search the whole country
-    no-matches: No matches
-    autofilled: Filled automatically
-    postcode-unknown: Postcode not found
-    postcode-group: "Postcode {code} has {count, plural, one {# sub-district} other {# sub-districts}}"
-    mismatch: The area doesn't match the postcode
-    street: House no. / street / soi
-    street-placeholder: e.g. 30 Vibhavadi Rangsit Road
+    street: Address (no., moo, soi, road)
+    street-placeholder: e.g. 99/1 Moo 5, Bangna-Trad Rd. km 23
     unit: Building / floor / room
     unit-placeholder: e.g. Building A, 3rd floor
-    preview: Full address
     edit-title: "Edit place: {name}"
+    area-hint: Type a postcode, sub-district or district and pick one; the other boxes fill in
+    postcode-digits: The postcode has 5 digits
     fields:
         pick-tambon: "This postcode covers several sub-districts, pick one:"
         details: Place Details

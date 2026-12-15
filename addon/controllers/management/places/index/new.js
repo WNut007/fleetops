@@ -14,6 +14,8 @@ export default class ManagementPlacesIndexNewController extends Controller {
     @tracked place = this.placeActions.createNewInstance();
 
     @task *save(place) {
+        if (!this.placeActions.validate(place)) return;
+
         try {
             yield place.save();
             this.events.trackResourceCreated(place);

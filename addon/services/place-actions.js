@@ -2,6 +2,9 @@ import ResourceActionService from '@fleetbase/ember-core/services/resource-actio
 import leafletIcon from '@fleetbase/ember-core/utils/leaflet-icon';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { task } from 'ember-concurrency';
+import { isThai } from './thai-address';
+import { isPostcodeValid } from '../utils/thai-address-entry';
 import { PANEL_DEFAULTS, swapPanelThen, registeredPanelTabs } from '../utils/context-panel';
 
 export default class PlaceActionsService extends ResourceActionService {
@@ -19,6 +22,22 @@ export default class PlaceActionsService extends ResourceActionService {
         return place?.name || this.thaiAddress.addressLine(place) || place?.street1 || '';
     }
 
+    /** A Thai postcode is empty or 5 digits, as in QMS; otherwise says so and the place is not saved. */
+    validate(place) {
+        if (!isThai(place?.country) || isPostcodeValid(place?.postal_code)) return true;
+        this.notifications.warning(this.intl.t('place.address-form.postcode-digits'));
+        return false;
+    }
+
+    /** saveTask behind the postcode check; from a drawer it also closes that drawer. */
+    @task *savePlaceTask(place, options = {}) {
+        if (!this.validate(place)) return;
+        const saved = yield this.saveTask.perform(place, options);
+        const overlayId = options.overlay?.id;
+        if (overlayId) this.resourceContextPanel.close(overlayId);
+        return saved;
+    }
+
     transition = {
         view: (place) => this.transitionTo('management.places.index.details', place),
         edit: (place) => this.transitionTo('management.places.index.edit', place),
@@ -31,7 +50,7 @@ export default class PlaceActionsService extends ResourceActionService {
             return this.resourceContextPanel.open({
                 content: 'place/form',
                 title: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.place')?.toLowerCase() }),
-                useDefaultSaveTask: true,
+                saveTask: this.savePlaceTask,
                 saveOptions: {
                     callback: this.refresh,
                 },
@@ -46,7 +65,7 @@ export default class PlaceActionsService extends ResourceActionService {
             return this.resourceContextPanel.open({
                 content: 'place/form',
                 title: this.intl.t('place.address-form.edit-title', { name: this.titleOf(place) }),
-                useDefaultSaveTask: true,
+                saveTask: this.savePlaceTask,
                 place,
             });
         },
@@ -75,7 +94,7 @@ export default class PlaceActionsService extends ResourceActionService {
                 title: this.intl.t('common.create-a-new-resource', { resource: this.intl.t('resource.place')?.toLowerCase() }),
                 acceptButtonText: this.intl.t('common.create-resource', { resource: this.intl.t('resource.place') }),
                 component: 'place/form',
-                confirm: (modal) => this.modalTask.perform(modal, 'saveTask', place, { refresh: true, ...saveOptions }),
+                confirm: (modal) => this.modalTask.perform(modal, 'savePlaceTask', place, { refresh: true, ...saveOptions }),
                 ...options,
             });
         },
@@ -90,7 +109,7 @@ export default class PlaceActionsService extends ResourceActionService {
                 acceptButtonText: this.intl.t('common.save-changes'),
                 saveButtonIcon: 'save',
                 component: 'place/form',
-                confirm: (modal) => this.modalTask.perform(modal, 'saveTask', place, { refresh: true, ...saveOptions }),
+                confirm: (modal) => this.modalTask.perform(modal, 'savePlaceTask', place, { refresh: true, ...saveOptions }),
                 ...options,
             });
         },

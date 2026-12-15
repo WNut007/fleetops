@@ -1,0 +1,46 @@
+<div class="sc-addr-row sc-addr-row-area" data-test-place-area="th" ...attributes>
+    {{#each this.boxes as |box|}}
+        <div class="sc-addr-field">
+            <label class="sc-addr-label" for={{box.id}}>{{get this.labels box.kind}}</label>
+            <div class="sc-addr-ac">
+                {{! template-lint-disable no-redundant-role }}
+                <input
+                    id={{box.id}}
+                    type="text"
+                    class="form-input w-full {{if (eq box.kind 'post') 'sc-addr-mono'}}"
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-controls={{box.listId}}
+                    aria-expanded={{if (eq this.openKind box.kind) "true" "false"}}
+                    aria-invalid={{if (and (eq box.kind "post") this.postcodeError) "true"}}
+                    inputmode={{if (eq box.kind "post") "numeric"}}
+                    maxlength={{if (eq box.kind "post") "5" "100"}}
+                    value={{get this.values box.kind}}
+                    disabled={{@disabled}}
+                    data-test-place-field={{box.kind}}
+                    {{on "input" (fn this.onInput box.kind)}}
+                    {{on "focus" (fn this.onFocus box.kind)}}
+                    {{on "blur" (fn this.onBlur box.kind)}}
+                    {{on "keydown" (fn this.onKeydown box.kind)}}
+                />
+                {{#if (eq this.openKind box.kind)}}
+                    <div id={{box.listId}} class="sc-addr-ac-list" role="listbox" aria-label={{get this.labels box.kind}} data-test-place-suggestions={{box.kind}}>
+                        {{#each this.items as |item index|}}
+                            {{! template-lint-disable no-pointer-down-event-binding }}
+                            <div
+                                class="sc-addr-ac-item {{if (eq index this.selected) 'on'}}"
+                                role="option"
+                                aria-selected={{if (eq index this.selected) "true" "false"}}
+                                {{on "mousedown" (fn this.pickWithMouse box.kind index)}}
+                            ><span class={{if (eq box.kind "post") "sc-addr-mono"}}>{{item.text}}</span><span class="sc-addr-ac-sub">{{item.sub}}</span></div>
+                        {{/each}}
+                    </div>
+                {{/if}}
+            </div>
+            {{#if (and (eq box.kind "post") this.postcodeError)}}
+                <span class="sc-addr-error" role="alert" data-test-place-postcode-error>{{t "place.address-form.postcode-digits"}}</span>
+            {{/if}}
+        </div>
+    {{/each}}
+</div>

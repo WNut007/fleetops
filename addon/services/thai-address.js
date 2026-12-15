@@ -38,6 +38,7 @@ export default class ThaiAddressService extends Service {
     #byPostcode = null;
     #loading = null;
     #provinceList = null;
+    #entryRows = [];
 
     /** Load the dataset (once). Resolves to true when it is there. */
     load(fetchImpl = (url) => fetch(url).then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))) {
@@ -67,8 +68,18 @@ export default class ThaiAddressService extends Service {
             this.#byPostcode.set(row[0], list);
         }
         this.#provinceList = null;
+        this.#entryRows = (data.rows ?? []).map(([z, sub, , districtIndex, , lat, lng]) => {
+            const [d, , provinceIndex] = data.districts[districtIndex];
+            const [p, pe] = data.provinces[provinceIndex];
+            return { p, pe, d, s: sub, z, lat, lng };
+        });
         this.loaded = true;
         this.failed = false;
+    }
+
+    /** One flat row per ตำบล for utils/thai-address-entry.js. Empty until loaded. */
+    get entryRows() {
+        return this.loaded ? this.#entryRows : [];
     }
 
     #entry(row) {

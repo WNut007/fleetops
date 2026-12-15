@@ -1,5 +1,5 @@
 <div class="form-wrapper" ...attributes>
-    {{! Round 2 §F (addr.png): name + country, then area (postcode first, or province first), then address }}
+    {{! Name + country, then the address as ShipCode QMS lays it out (Views/Partners/Edit.cshtml), then what only TMS has }}
     <ContentPanel @title={{t "place.fields.details"}} @open={{true}} @wrapperClass="bordered-top">
         <div class="sc-place-form" data-test-place-form>
             <section class="sc-addr-section">
@@ -23,131 +23,44 @@
             </section>
 
             <section class="sc-addr-section">
-                <h4 class="sc-addr-step"><span>2</span>{{t "place.address-form.section-area"}}{{#if this.isThai}}<em>· {{t "place.address-form.section-area-hint"}}</em>{{/if}}</h4>
+                <h4 class="sc-addr-step"><span>2</span>{{t "place.address-form.section-address"}}{{#if this.isThai}}<em>{{t "place.address-form.area-hint"}}</em>{{/if}}</h4>
+                <div class="sc-addr-field">
+                    <span class="sc-addr-label">{{t "place.address-form.street"}}</span>
+                    <AutocompleteInput
+                        @value={{@resource.street1}}
+                        @fetchUrl="places/lookup"
+                        @onSelect={{this.onAutocomplete}}
+                        disabled={{cannot-write @resource}}
+                        maxlength="255"
+                        placeholder={{t "place.address-form.street-placeholder"}}
+                        class="w-full"
+                        as |result|
+                    >
+                        {{result.address}}
+                    </AutocompleteInput>
+                </div>
                 {{#if this.isThai}}
-                    <div class="sc-addr-row sc-addr-row-area" data-test-place-area="th">
-                        <label class="sc-addr-field">
-                            <span class="sc-addr-label">{{t "place.fields.postal-code"}}{{#if (get this.auto "postal_code")}}<span class="sc-addr-auto" data-test-place-auto="postal_code"><PhIcon @name="check" @size="12" />{{t "place.address-form.autofilled"}}</span>{{/if}}</span>
-                            <span class="sc-addr-postcode">
-                                <input
-                                    type="text"
-                                    inputmode="numeric"
-                                    maxlength="5"
-                                    autocomplete="nope"
-                                    class="form-input w-full {{if (get this.auto 'postal_code') 'is-auto'}}"
-                                    value={{@resource.postal_code}}
-                                    disabled={{cannot-write @resource}}
-                                    aria-invalid={{if this.postcodeUnknown "true"}}
-                                    data-test-place-postcode
-                                    {{on "input" this.onPostcodeInput}}
-                                />
-                                <PhIcon @name="magnifying-glass" @size="16" />
-                            </span>
-                            {{#if this.postcodeUnknown}}
-                                <span class="sc-addr-error" role="alert" data-test-place-postcode-unknown>{{t "place.address-form.postcode-unknown"}}</span>
-                            {{/if}}
-                        </label>
-                        <div class="sc-addr-field">
-                            <span class="sc-addr-label">{{this.tambonLabel}}{{#if (get this.auto "neighborhood")}}<span class="sc-addr-auto" data-test-place-auto="neighborhood"><PhIcon @name="check" @size="12" />{{t "place.address-form.autofilled"}}</span>{{/if}}</span>
-                            <PowerSelect
-                                @options={{this.tambonOptions}}
-                                @selected={{this.selectedTambon}}
-                                @onChange={{this.selectTambon}}
-                                @search={{this.searchTambon}}
-                                @searchEnabled={{true}}
-                                @searchPlaceholder={{t "place.address-form.search-tambon"}}
-                                @searchMessage={{t "place.address-form.search-tambon"}}
-                                @noMatchesMessage={{t "place.address-form.no-matches"}}
-                                @placeholder={{t "place.address-form.pick-or-search"}}
-                                @registerAPI={{this.registerTambonSelect}}
-                                @triggerClass="form-select form-input sc-addr-select {{if (get this.auto 'neighborhood') 'is-auto'}}"
-                                @dropdownClass="sc-addr-dropdown"
-                                @disabled={{cannot-write @resource}}
-                                data-test-place-tambon
-                                as |option|
-                            >
-                                <span class="sc-addr-option"><b>{{option.label}}</b> {{#if option.sub}}<span class="hide-from-trigger">{{option.sub}}</span>{{/if}}</span>
-                            </PowerSelect>
-                        </div>
-                        <div class="sc-addr-field">
-                            <span class="sc-addr-label">{{this.amphoeLabel}}{{#if (get this.auto "city")}}<span class="sc-addr-auto" data-test-place-auto="city"><PhIcon @name="check" @size="12" />{{t "place.address-form.autofilled"}}</span>{{/if}}</span>
-                            <PowerSelect
-                                @options={{this.districtOptions}}
-                                @selected={{this.selectedDistrict}}
-                                @onChange={{this.selectDistrict}}
-                                @searchEnabled={{true}}
-                                @searchField="name"
-                                @noMatchesMessage={{t "place.address-form.no-matches"}}
-                                @placeholder={{t "place.address-form.pick-or-search"}}
-                                @triggerClass="form-select form-input sc-addr-select {{if (get this.auto 'city') 'is-auto'}}"
-                                @dropdownClass="sc-addr-dropdown"
-                                @disabled={{cannot-write @resource}}
-                                data-test-place-amphoe
-                                as |option|
-                            >
-                                <span class="sc-addr-option"><b>{{option.label}}</b> {{#unless this.hasProvince}}<span class="hide-from-trigger">{{option.sub}}</span>{{/unless}}</span>
-                            </PowerSelect>
-                        </div>
-                        <div class="sc-addr-field">
-                            <span class="sc-addr-label">{{t "place.address-form.province"}}{{#if (get this.auto "province")}}<span class="sc-addr-auto" data-test-place-auto="province"><PhIcon @name="check" @size="12" />{{t "place.address-form.autofilled"}}</span>{{/if}}</span>
-                            <PowerSelect
-                                @options={{this.provinceOptions}}
-                                @selected={{this.selectedProvince}}
-                                @onChange={{this.selectProvince}}
-                                @searchEnabled={{true}}
-                                @searchField="name"
-                                @noMatchesMessage={{t "place.address-form.no-matches"}}
-                                @placeholder={{t "place.address-form.pick-or-search"}}
-                                @triggerClass="form-select form-input sc-addr-select {{if (get this.auto 'province') 'is-auto'}}"
-                                @dropdownClass="sc-addr-dropdown"
-                                @disabled={{cannot-write @resource}}
-                                data-test-place-province
-                                as |option|
-                            >
-                                <span class="sc-addr-option"><b>{{option.name}}</b></span>
-                            </PowerSelect>
-                        </div>
-                    </div>
-                    {{#if this.mismatch}}
-                        <div class="sc-addr-warning" role="status" data-test-place-mismatch>
-                            <PhIcon @name="warning" @size="16" />
-                            <span>{{t "place.address-form.mismatch"}}</span>
-                        </div>
-                    {{/if}}
+                    <Place::ThaiArea @resource={{@resource}} @disabled={{cannot-write @resource}} @onFill={{this.onAreaFilled}} />
                 {{else}}
                     <div class="sc-addr-row sc-addr-row-area" data-test-place-area="other">
                         <label class="sc-addr-field">
+                            <span class="sc-addr-label">{{t "place.address-form.state-other"}}</span>
+                            <input type="text" autocomplete="nope" class="form-input w-full" value={{@resource.province}} disabled={{cannot-write @resource}} {{on "input" (fn this.setArea "province")}} data-test-place-state />
+                        </label>
+                        <label class="sc-addr-field">
                             <span class="sc-addr-label">{{t "place.address-form.postcode-other"}}</span>
-                            <input type="text" autocomplete="nope" class="form-input w-full" value={{@resource.postal_code}} disabled={{cannot-write @resource}} {{on "input" (fn this.setArea "postal_code")}} data-test-place-postcode />
+                            <input type="text" autocomplete="nope" class="form-input w-full sc-addr-mono" value={{@resource.postal_code}} disabled={{cannot-write @resource}} {{on "input" (fn this.setArea "postal_code")}} data-test-place-postcode />
                         </label>
                         <label class="sc-addr-field">
                             <span class="sc-addr-label">{{t "place.address-form.city-other"}}</span>
                             <input type="text" autocomplete="nope" class="form-input w-full" value={{@resource.city}} disabled={{cannot-write @resource}} {{on "input" (fn this.setArea "city")}} data-test-place-city />
                         </label>
-                        <label class="sc-addr-field">
-                            <span class="sc-addr-label">{{t "place.address-form.state-other"}}</span>
-                            <input type="text" autocomplete="nope" class="form-input w-full" value={{@resource.province}} disabled={{cannot-write @resource}} {{on "input" (fn this.setArea "province")}} data-test-place-state />
-                        </label>
                     </div>
                 {{/if}}
-            </section>
-
-            <section class="sc-addr-section">
-                <h4 class="sc-addr-step"><span>3</span>{{t "place.address-form.section-address"}}</h4>
-                <div class="sc-addr-row sc-addr-row-street">
+                <div class="sc-addr-row sc-addr-row-extra">
                     <div class="sc-addr-field">
-                        <span class="sc-addr-label">{{t "place.address-form.street"}}</span>
-                        <AutocompleteInput
-                            @value={{@resource.street1}}
-                            @fetchUrl="places/lookup"
-                            @onSelect={{this.onAutocomplete}}
-                            disabled={{cannot-write @resource}}
-                            placeholder={{t "place.address-form.street-placeholder"}}
-                            class="w-full"
-                            as |result|
-                        >
-                            {{result.address}}
-                        </AutocompleteInput>
+                        <span class="sc-addr-label">{{t "place.fields.phone"}}</span>
+                        <PhoneInput @value={{@resource.phone}} @autocomplete="nope" @onInput={{fn (mut @resource.phone)}} disabled={{cannot-write @resource}} class="form-input w-full" />
                     </div>
                     <label class="sc-addr-field">
                         <span class="sc-addr-label">{{t "place.address-form.unit"}}</span>
@@ -159,27 +72,15 @@
                             <Input @value={{@resource.building}} @type="text" autocomplete="nope" class="w-full form-input" disabled={{cannot-write @resource}} />
                         </label>
                     {{/if}}
-                </div>
-                <div class="sc-addr-row sc-addr-row-extra">
                     <div class="sc-addr-field">
                         <span class="sc-addr-label">{{t "place.fields.coordinates"}}</span>
                         <ModelCoordinatesInput @model={{@resource}} @disabled={{cannot-write @resource}} @autocomplete="all" @onInputReady={{fn (mut this.coordinatesInput)}} />
-                    </div>
-                    <div class="sc-addr-field">
-                        <span class="sc-addr-label">{{t "place.fields.phone"}}</span>
-                        <PhoneInput @value={{@resource.phone}} @autocomplete="nope" @onInput={{fn (mut @resource.phone)}} disabled={{cannot-write @resource}} class="form-input w-full" />
                     </div>
                     <label class="sc-addr-field">
                         <span class="sc-addr-label">{{t "place.fields.security-access-code"}}</span>
                         <Input @value={{@resource.security_access_code}} @type="text" autocomplete="nope" class="w-full form-input" placeholder={{t "place.fields.security-access-code"}} disabled={{cannot-write @resource}} />
                     </label>
                 </div>
-                {{#if this.previewLine}}
-                    <div class="sc-addr-preview" data-test-place-preview>
-                        <PhIcon @name="eye" @size="16" />
-                        <span><b>{{t "place.address-form.preview"}}:</b> {{this.previewLine}}</span>
-                    </div>
-                {{/if}}
             </section>
         </div>
     </ContentPanel>

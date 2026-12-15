@@ -25,6 +25,8 @@ export default class ManagementPlacesIndexEditController extends Controller {
     }
 
     @task *save(place) {
+        if (!this.placeActions.validate(place)) return;
+
         try {
             yield place.save();
             this.events.trackResourceUpdated(place);

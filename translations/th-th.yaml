@@ -1807,9 +1807,7 @@ order-config-manager:
 place:
   address-form:
     section-name: ชื่อและประเทศ
-    section-area: พื้นที่
-    section-area-hint: เริ่มจากรหัสไปรษณีย์ หรือเลือกจังหวัดก่อนก็ได้
-    section-address: ที่อยู่
+    section-address: ที่อยู่และการติดต่อ
     place-name: ชื่อสถานที่
     tambon: ตำบล / แขวง
     tambon-only: ตำบล
@@ -1821,19 +1819,13 @@ place:
     postcode-other: Postcode
     city-other: City
     state-other: State
-    pick-or-search: เลือกหรือพิมพ์ค้นหา
-    search-tambon: พิมพ์ชื่อตำบล ค้นได้ทั้งประเทศ
-    no-matches: ไม่พบ
-    autofilled: เติมอัตโนมัติ
-    postcode-unknown: ไม่พบรหัสไปรษณีย์นี้
-    postcode-group: "รหัส {code} มี {count} ตำบล/แขวง"
-    mismatch: ข้อมูลพื้นที่ไม่ตรงกับรหัสไปรษณีย์
-    street: บ้านเลขที่ / ถนน / ซอย
-    street-placeholder: เช่น 30 ถนนวิภาวดีรังสิต
+    street: ที่อยู่ (เลขที่ หมู่ ซอย ถนน)
+    street-placeholder: เช่น 99/1 หมู่ 5 ถ.บางนา-ตราด กม.23
     unit: อาคาร / ชั้น / ห้อง
     unit-placeholder: เช่น อาคาร A ชั้น 3
-    preview: ที่อยู่เต็ม
     edit-title: "แก้ไขสถานที่: {name}"
+    area-hint: พิมพ์รหัสไปรษณีย์ ตำบล หรืออำเภอ แล้วเลือก ระบบเติมช่องอื่นให้
+    postcode-digits: รหัสไปรษณีย์ 5 หลัก
   fields:
     details: รายละเอียดสถานที่
     pick-tambon: "รหัสไปรษณีย์นี้มีหลายตำบล เลือกหนึ่ง:"
