@@ -1,10 +1,10 @@
 <div class="fleet-ops-widget fleet-ops-fuel-efficiency flex flex-col h-full {{@class}}" ...attributes>
-    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t-md">
+    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t">
         <span class="sc-widget-label">{{t "widget.fuel-efficiency.title"}}</span>
         <FaIcon @icon="gas-pump" class="text-gray-400" />
     </div>
 
-    <div class="flex-1 flex flex-col p-2.5 sc-widget-body rounded-b-md min-h-0">
+    <div class="flex-1 flex flex-col p-2.5 sc-widget-body rounded-b min-h-0">
         {{#if this.load.isRunning}}
             <div class="flex items-center justify-center h-full"><Spinner /></div>
         {{else if this.error}}

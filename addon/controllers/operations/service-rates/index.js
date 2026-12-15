@@ -12,7 +12,7 @@ export default class OperationsServiceRatesIndexController extends Controller {
     /** query params */
     @tracked queryParams = this.serviceRateActions.queryParamsFor(['page', 'query', 'limit', 'sort', 'zone', 'service_area']);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked query;
     @tracked sort = '-created_at';
 

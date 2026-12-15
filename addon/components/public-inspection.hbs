@@ -9,7 +9,7 @@
 <div class="public-inspection-page min-h-screen bg-gray-50 dark:bg-gray-900 py-4 px-3 sm:py-8 sm:px-4">
     <div class="max-w-3xl mx-auto">
         {{#if (and this.pinRequired (not this.form))}}
-            <div class="public-inspection-pin mx-auto max-w-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 sm:p-8 text-center">
+            <div class="public-inspection-pin mx-auto max-w-sm rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 sm:p-8 text-center">
                 <FaIcon @icon="lock" @size="2x" class="text-blue-500 mb-4" />
                 <h1 class="text-lg font-semibold text-gray-900 dark:text-white">{{t "inspection.public.pin-title"}}</h1>
                 <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{t "inspection.public.pin-help"}}</p>
@@ -51,7 +51,7 @@
             </div>
 
         {{else if this.submission}}
-            <div class="rounded-lg border border-green-200 dark:border-green-800 bg-white dark:bg-gray-800 p-8 text-center">
+            <div class="rounded border border-green-200 dark:border-green-800 bg-white dark:bg-gray-800 p-8 text-center">
                 <FaIcon @icon="circle-check" @size="2x" class="text-green-500 mb-4" />
                 <h1 class="text-lg font-semibold text-gray-900 dark:text-white">{{t "inspection.public.submitted-title"}}</h1>
                 <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{t "inspection.public.submitted-body"}}</p>
@@ -59,7 +59,7 @@
             </div>
 
         {{else if (and this.error (not this.form))}}
-            <div class="rounded-lg border border-red-200 dark:border-red-800 bg-white dark:bg-gray-800 p-8 text-center">
+            <div class="rounded border border-red-200 dark:border-red-800 bg-white dark:bg-gray-800 p-8 text-center">
                 <FaIcon @icon="triangle-exclamation" @size="2x" class="text-red-500 mb-4" />
                 <h1 class="text-lg font-semibold text-gray-900 dark:text-white">{{t "inspection.public.unavailable-title"}}</h1>
                 <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{this.error}}</p>
@@ -145,7 +145,7 @@
             </div>
 
             {{#if this.error}}
-                <div class="mt-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-300">{{this.error}}</div>
+                <div class="mt-4 rounded border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-300">{{this.error}}</div>
             {{/if}}
 
             <div class="public-inspection-submit mt-4 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

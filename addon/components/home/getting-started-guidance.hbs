@@ -1,7 +1,7 @@
 {{#unless this.isComplete}}
     <section class="fleet-ops-home-guidance px-4 pt-4 lg:px-6 {{@class}}" ...attributes>
         <div class="fleet-ops-home-guidance-grid">
-            <div class="fleet-ops-get-started rounded-md border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800">
+            <div class="fleet-ops-get-started rounded border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center justify-between border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                     <div class="min-w-0">
                         <div class="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{{t "widget.get-started.title"}}</div>
@@ -34,7 +34,7 @@
                                 {{#each this.steps as |step index|}}
                                     <button
                                         type="button"
-                                        class="fleet-ops-get-started-step flex min-h-[58px] w-full items-center gap-2 rounded-md border p-2 text-left transition
+                                        class="fleet-ops-get-started-step flex min-h-[58px] w-full items-center gap-2 rounded border p-2 text-left transition
                                             {{if step.completed 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/70'}}
                                             {{if (this.isActiveStep step) 'border-blue-500 bg-blue-50 shadow-sm dark:border-blue-400 dark:bg-blue-950/30'}}
                                             {{if (this.isInactiveStep step) 'border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600'}}"
@@ -70,7 +70,7 @@
                 </div>
             </div>
 
-            <div class="fleet-ops-recommended-features rounded-md border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800">
+            <div class="fleet-ops-recommended-features rounded border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800">
                 <div class="border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                     <div class="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{{t "widget.recommended-features.title"}}</div>
                     <div class="truncate text-[11px] text-gray-500 dark:text-gray-400">{{t "widget.recommended-features.subtitle"}}</div>
@@ -88,10 +88,10 @@
                                     type="button"
                                     class="fleet-ops-recommended-feature
                                         {{this.accentClass feature}}
-                                        group flex min-h-[92px] items-start gap-3 rounded-md border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-gray-300 hover:bg-white hover:shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600 dark:hover:bg-gray-700"
+                                        group flex min-h-[92px] items-start gap-3 rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-gray-300 hover:bg-white hover:shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600 dark:hover:bg-gray-700"
                                     {{on "click" (fn this.openFeature feature)}}
                                 >
-                                    <div class="fleet-ops-recommended-feature-icon flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md">
+                                    <div class="fleet-ops-recommended-feature-icon flex h-9 w-9 flex-shrink-0 items-center justify-center rounded">
                                         <FaIcon @icon={{feature.icon}} />
                                     </div>
                                     <div class="flex min-h-0 flex-1 flex-col">

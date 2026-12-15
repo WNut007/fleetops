@@ -4,7 +4,7 @@
             <a
                 href="javascript:;"
                 {{on "click" (fn @options.selectPaymentMethod paymentMethod)}}
-                class="flex items-center justify-between px-3 py-2 shadow-sm rounded-md border border-gray-900
+                class="flex items-center justify-between px-3 py-2 shadow-sm rounded border border-gray-900
                     {{if (eq @options.selectedPaymentMethod.id paymentMethod.id) 'border-blue-500 shadow-outline-blue'}}"
             >
                 <div class="flex items-center dark:text-gray-100">

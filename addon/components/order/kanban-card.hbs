@@ -66,7 +66,7 @@
                         <Image
                             src={{resource-image @card.customer.photo_url "customer"}}
                             @fallbackSrc={{(placeholder-image "customer")}}
-                            class="w-5 h-5 rounded-lg shadow-sm"
+                            class="w-5 h-5 rounded shadow-sm"
                             alt={{@card.customer.name}}
                         />
                     </div>
@@ -83,7 +83,7 @@
                         <Image
                             src={{resource-image @card.driver_assigned.photo_url "driver"}}
                             @fallbackSrc={{(placeholder-image "driver")}}
-                            class="w-5 h-5 rounded-lg shadow-sm"
+                            class="w-5 h-5 rounded shadow-sm"
                             alt={{@card.driver_assigned.name}}
                         />
                         <FaIcon @icon="circle" @size="2xs" class="absolute left-0 top-0 h-2 w-2 -ml-1 -mt-1 {{if @card.driver_assigned.online 'text-status-online' 'text-status-offline'}}" />

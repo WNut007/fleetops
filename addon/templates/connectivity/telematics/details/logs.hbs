@@ -12,14 +12,14 @@
             <div
                 class="fleet-ops-widget fleet-ops-kpi-tile fleetops-connectivity-kpi-tile
                     {{metric.accentClass}}
-                    relative min-h-[102px] overflow-hidden rounded-md border bg-white shadow-sm dark:bg-gray-800"
+                    relative min-h-[102px] overflow-hidden rounded border bg-white shadow-sm dark:bg-gray-800"
             >
                 <div class="flex h-full items-start justify-between gap-3 p-3">
                     <div class="min-w-0">
                         <div class="truncate text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400">{{metric.label}}</div>
                         <div class="mt-2 text-2xl font-extrabold leading-none text-gray-900 dark:text-gray-50">{{metric.value}}</div>
                     </div>
-                    <div class="fleetops-connectivity-kpi-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-[13px]">
+                    <div class="fleetops-connectivity-kpi-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded text-[13px]">
                         <FaIcon @icon={{metric.icon}} />
                     </div>
                 </div>
@@ -27,7 +27,7 @@
         {{/each}}
     </section>
 
-    <section class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <section class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.templates.connectivity.telematics.details.logs.saved-activity"}}</h3>
             <p class="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-300">{{t "fleetops-ui.templates.connectivity.telematics.details.logs.operational-server-logs-are-not-shown"}}</p>
@@ -38,7 +38,7 @@
                 {{#each this.logs as |log|}}
                     <article class="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-start md:justify-between">
                         <div class="flex min-w-0 items-start gap-3">
-                            <div class="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-900 dark:text-gray-300">
+                            <div class="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded bg-gray-100 text-gray-600 dark:bg-gray-900 dark:text-gray-300">
                                 <FaIcon @icon={{or log.icon "circle-info"}} />
                             </div>
                             <div class="min-w-0">

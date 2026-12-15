@@ -35,7 +35,7 @@ export default class MaintenanceSchedulesIndexController extends Controller {
 
     @tracked queryParams = this.maintenanceScheduleActions.queryParamsFor(['status', 'page', 'limit', 'sort', 'query', 'public_id', 'created_at', 'updated_at']);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked status;

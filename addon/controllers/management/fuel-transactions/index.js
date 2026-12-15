@@ -16,7 +16,7 @@ export default class ManagementFuelTransactionsIndexController extends Controlle
 
     @tracked queryParams = ['page', 'limit', 'sort', 'query', 'provider', 'sync_status', 'vehicle', 'connection', 'transaction_at'];
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-transaction_at';
     @tracked query;
     @tracked provider;

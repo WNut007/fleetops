@@ -24,7 +24,7 @@ export default class ConnectivityTelematicsDetailsEventsController extends Contr
     @tracked queryParams = ['page', 'limit', 'sort', 'query', 'event_type', 'severity', 'device_uuid', 'provider', 'processed', 'occurred_at', 'created_at'];
     @tracked telematic;
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked query;
     @tracked event_type;

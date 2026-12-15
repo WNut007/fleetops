@@ -38,7 +38,7 @@ export default class ConnectivityDevicesIndexController extends Controller {
         'updated_at',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked name;

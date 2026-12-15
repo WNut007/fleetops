@@ -15,7 +15,7 @@ module('Unit | Utility | map chip and stop tooltip', function () {
     test('the chip is text, not HTML, and sits above the marker', function (assert) {
         const el = mapChip({ icon: 'truck', text: '<img src=x onerror=alert(1)>' });
         assert.strictEqual(el.className, 'sc-map-chip');
-        assert.ok(el.querySelector('svg.ph-truck'), 'Phosphor icon');
+        assert.ok(el.querySelector('svg.ph-truck'), 'the truck icon');
         assert.notOk(el.querySelector('img'), 'no injected element');
         assert.strictEqual(el.querySelector('.sc-map-chip-text').textContent, '<img src=x onerror=alert(1)>');
 

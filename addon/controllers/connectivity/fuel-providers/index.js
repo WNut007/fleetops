@@ -14,7 +14,7 @@ export default class ConnectivityFuelProvidersIndexController extends Controller
 
     @tracked queryParams = ['page', 'limit', 'sort', 'query', 'provider', 'status', 'environment'];
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-updated_at';
     @tracked query;
     @tracked provider;

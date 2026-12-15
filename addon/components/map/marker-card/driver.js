@@ -16,7 +16,7 @@ function toNumber(value) {
 
 /**
  * Driver card: the live-map click popup and the dashboard Live Fleet widget popup, in the vehicle card's design
- * (fleetops-engine.css "Vehicle card" classes: theme tokens, Anuphan, Phosphor). Fields without a value are left out.
+ * (fleetops-engine.css "Vehicle card" classes: theme tokens, Anuphan, Bootstrap Icons). Fields without a value are left out.
  *
  * @driver         a driver model or its index payload (name, phone, online, speed, heading, vehicle_name, meta...)
  * @onClose        shows the close button
@@ -92,8 +92,8 @@ export default class MapMarkerCardDriverComponent extends Component {
     }
 
     get arrowStyle() {
-        // navigation-arrow points north-west (-45 deg) in the Phosphor drawing
-        return htmlSafe(`transform: rotate(${(this.headingValue ?? 0) + 45}deg)`);
+        // the arrow (bi-cursor-fill) is drawn pointing north-east (45 deg)
+        return htmlSafe(`transform: rotate(${(this.headingValue ?? 0) - 45}deg)`);
     }
 
     get vehicleName() {

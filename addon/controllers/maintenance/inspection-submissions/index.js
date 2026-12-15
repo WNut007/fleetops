@@ -24,7 +24,7 @@ export default class MaintenanceInspectionSubmissionsIndexController extends Con
         'updated_at',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked status;

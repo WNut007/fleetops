@@ -1,7 +1,7 @@
 {{! template-lint-disable require-context-role }}
 <div class="next-dd-menu overflow-visible">
     <div class="px-1">
-        <div class="text-sm flex flex-row items-center px-3 py-0.5 rounded-md my-1 text-gray-800 dark:text-gray-300">
+        <div class="text-sm flex flex-row items-center px-3 py-0.5 rounded my-1 text-gray-800 dark:text-gray-300">
             {{t "map.visibility-controls.title"}}
         </div>
     </div>
@@ -21,7 +21,7 @@
                 </span>
             </div>
             <div>
-                <Badge @status="info" @hideStatusDot={{true}} @spanClass="rounded-full -mr-2">{{this.places.length}}</Badge>
+                <Badge @status="info" @hideStatusDot={{true}} @spanClass="-mr-2">{{this.places.length}}</Badge>
             </div>
         </button>
 
@@ -40,14 +40,14 @@
                     </span>
                 </div>
                 <div>
-                    <Badge @status="info" @hideStatusDot={{true}} @spanClass="rounded-full -mr-2">{{this.drivers.length}}</Badge>
+                    <Badge @status="info" @hideStatusDot={{true}} @spanClass="-mr-2">{{this.drivers.length}}</Badge>
                 </div>
             </dd.Trigger>
 
             <dd.Content>
                 <div class="next-dd-menu" role="menu">
                     <div class="px-1">
-                        <div class="text-sm flex flex-row items-center px-3 py-0.5 rounded-md my-1 text-gray-800 dark:text-gray-300 truncate">
+                        <div class="text-sm flex flex-row items-center px-3 py-0.5 rounded my-1 text-gray-800 dark:text-gray-300 truncate">
                             <FaIcon @icon="binoculars" class="mr-2" />
                             <span>{{t "map.visibility-controls.driver-visibility-controls"}}</span>
                         </div>
@@ -91,14 +91,14 @@
                     </span>
                 </div>
                 <div>
-                    <Badge @status="info" @hideStatusDot={{true}} @spanClass="rounded-full -mr-2">{{this.vehicles.length}}</Badge>
+                    <Badge @status="info" @hideStatusDot={{true}} @spanClass="-mr-2">{{this.vehicles.length}}</Badge>
                 </div>
             </dd.Trigger>
 
             <dd.Content>
                 <div class="next-dd-menu" role="menu">
                     <div class="px-1">
-                        <div class="text-sm flex flex-row items-center px-3 py-0.5 rounded-md my-1 text-gray-800 dark:text-gray-300 truncate">
+                        <div class="text-sm flex flex-row items-center px-3 py-0.5 rounded my-1 text-gray-800 dark:text-gray-300 truncate">
                             <FaIcon @icon="binoculars" class="mr-2" />
                             <span>{{t "map.visibility-controls.vehicle-visibility-controls"}}</span>
                         </div>

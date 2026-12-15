@@ -68,7 +68,7 @@
 
     <ContentPanel @title={{t "fleetops-ui.components.place.details.map"}} @open={{true}} @wrapperClass="bordered-top">
         <LeafletMap
-            class="w-full h-48 rounded-md shadow-md border border-gray-200 dark:border-gray-700"
+            class="w-full h-48 rounded shadow-md border border-gray-200 dark:border-gray-700"
             @lat={{@resource.latitude}}
             @lng={{@resource.longitude}}
             @zoom={{17}}
@@ -96,7 +96,7 @@
 
     <ContentPanel @title={{t "avatar-picker.avatar"}} @open={{true}} @wrapperClass="bordered-top">
         <div class="flex px-1">
-            <div class="border border-dashed border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-600 rounded-lg flex items-center justify-center">
+            <div class="border border-dashed border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-600 rounded flex items-center justify-center">
                 <div class="flex items-center justify-center h-20 w-24">
                     <Image alt={{@resource.displayName}} src={{or @resource.avatar_custom_url @resource.avatar_url}} @fallbackSrc={{config "defaultValues.placeAvatar"}} class="w-12 h-12" />
                 </div>

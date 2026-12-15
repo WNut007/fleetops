@@ -81,7 +81,7 @@ export default class ConnectivitySensorsIndexController extends Controller {
         'updated_at',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked query;
     @tracked telematic;

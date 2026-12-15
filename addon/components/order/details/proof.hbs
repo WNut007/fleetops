@@ -5,12 +5,12 @@
                 <div data-test-proof-card>
                     {{#if (eq proof.type "photo")}}
                         <a href={{proof.url}} target={{proof.id}}>
-                            <Image src={{proof.url}} class="w-48 h-48 rounded-md shadow-sm mb-2" />
+                            <Image src={{proof.url}} class="w-48 h-48 rounded shadow-sm mb-2" />
                         </a>
                     {{/if}}
                     {{#if (eq proof.type "signature")}}
                         <a href={{proof.raw}} target={{proof.id}} download>
-                            <Image src={{proof.raw}} class="w-48 h-48 rounded-md shadow-sm mb-2" />
+                            <Image src={{proof.raw}} class="w-48 h-48 rounded shadow-sm mb-2" />
                         </a>
                     {{/if}}
                     {{#if (eq proof.type "scan")}}
@@ -28,7 +28,7 @@
                     <div class="text-xs">{{n-a (format-table-date proof.created_at)}}</div>
                     {{#each proof.photos as |photo|}}
                         <a href={{photo.url}} target={{photo.id}} class="block mt-2">
-                            <Image src={{photo.url}} class="w-48 h-48 rounded-md shadow-sm mb-2" />
+                            <Image src={{photo.url}} class="w-48 h-48 rounded shadow-sm mb-2" />
                         </a>
                         <div class="font-semibold text-sm mb-0.5">{{#if photo.labelKey}}{{t photo.labelKey}}{{else}}{{photo.remarks}}{{/if}}</div>
                         <div class="text-xs">{{photo.public_id}}</div>
@@ -38,7 +38,7 @@
         </div>
     {{else}}
         <div class="min-h-24 p-4">
-            <div class="flex items-center justify-center border border-dashed border-gray-300 dark:border-gray-600 p-6 rounded-xl bg-gray-50 dark:bg-gray-800">
+            <div class="flex items-center justify-center border border-dashed border-gray-300 dark:border-gray-600 p-6 rounded bg-gray-50 dark:bg-gray-800">
                 <div class="text-center">
                     <FaIcon @icon="camera-retro" @size="2x" class="text-gray-400 mb-2" />
                     <div class="text-sm text-gray-600 dark:text-gray-400 font-medium">

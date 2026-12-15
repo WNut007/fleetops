@@ -73,7 +73,7 @@ function buildMetaCell(label, value, valueClass = '') {
 }
 
 function buildLiveMapCard(content, framed = false) {
-    const frameClasses = framed ? 'relative rounded-lg bg-gray-900 shadow-lg p-1.5 text-white' : '';
+    const frameClasses = framed ? 'relative rounded bg-gray-900 shadow-lg p-1.5 text-white' : '';
     const closeButton = framed ? '<button type="button" class="fleetops-google-popover__close" data-fleetops-google-popover-close aria-label="Close">&times;</button>' : '';
 
     return `<div class="w-[280px] max-w-[calc(100vw-2rem)] ${frameClasses}">${closeButton}${content}</div>`;

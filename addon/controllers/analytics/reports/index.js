@@ -10,7 +10,7 @@ export default class AnalyticsReportsIndexController extends Controller {
     /** query params */
     @tracked queryParams = this.reportActions.queryParamsFor(['page', 'limit', 'sort', 'query', 'public_id', 'name', 'created_at']);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked name;

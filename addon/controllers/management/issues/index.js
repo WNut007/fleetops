@@ -31,7 +31,7 @@ export default class ManagementIssuesIndexController extends Controller {
         'type',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked status;

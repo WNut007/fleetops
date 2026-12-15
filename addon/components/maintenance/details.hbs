@@ -126,36 +126,38 @@
     {{! ===== PARTS & SERVICES (invoice-style line items + totals) ===== }}
     <ContentPanel @title={{t "fleetops-ui.components.maintenance.details.parts-services"}} @open={{true}} @wrapperClass="bordered-top" @panelBodyWrapperClass="px-0i">
         {{#if @resource.line_items.length}}
-            <table class="w-full text-xs">
-                <colgroup>
-                    <col class="w-[45%]" />
-                    <col class="w-[10%]" />
-                    <col class="w-[20%]" />
-                    <col class="w-[25%]" />
-                </colgroup>
-                <thead>
-                    <tr class="border-b border-gray-200 dark:border-gray-700">
-                        <th class="text-left text-[10px] text-gray-400 dark:text-gray-500 font-semibold pb-1 px-4">{{t "fleetops-ui.components.maintenance.details.description"}}</th>
-                        <th class="text-right text-[10px] text-gray-400 dark:text-gray-500 font-semibold pb-1 px-2">{{t "fleetops-ui.components.maintenance.details.qty"}}</th>
-                        <th class="text-right text-[10px] text-gray-400 dark:text-gray-500 font-semibold pb-1 px-2">{{t "fleetops-ui.components.maintenance.details.unit-cost"}}</th>
-                        <th class="text-right text-[10px] text-gray-400 dark:text-gray-500 font-semibold pb-1 px-4">{{t "fleetops-ui.components.maintenance.details.total"}}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#each @resource.line_items as |item|}}
-                        <tr class="border-b border-gray-100 dark:border-gray-800">
-                            <td class="py-1.5 px-4 text-gray-700 dark:text-gray-200">{{n-a item.description}}</td>
-                            <td class="py-1.5 px-2 text-right text-gray-500 dark:text-gray-400">{{n-a item.quantity}}</td>
-                            <td class="py-1.5 px-2 text-right text-gray-500 dark:text-gray-400">
-                                {{format-currency item.unit_cost (or item.currency @resource.currency)}}
-                            </td>
-                            <td class="py-1.5 px-4 text-right text-gray-700 dark:text-gray-200 font-medium">
-                                {{format-currency (mult item.quantity item.unit_cost) (or item.currency @resource.currency)}}
-                            </td>
+            <div class="table-wrapper table-fluid is-panel">
+                <table>
+                    <colgroup>
+                        <col class="w-[45%]" />
+                        <col class="w-[10%]" />
+                        <col class="w-[20%]" />
+                        <col class="w-[25%]" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>{{t "fleetops-ui.components.maintenance.details.description"}}</th>
+                            <th class="sc-cell-number">{{t "fleetops-ui.components.maintenance.details.qty"}}</th>
+                            <th class="sc-cell-number">{{t "fleetops-ui.components.maintenance.details.unit-cost"}}</th>
+                            <th class="sc-cell-number">{{t "fleetops-ui.components.maintenance.details.total"}}</th>
                         </tr>
-                    {{/each}}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {{#each @resource.line_items as |item|}}
+                            <tr>
+                                <td>{{n-a item.description}}</td>
+                                <td class="sc-cell-number">{{n-a item.quantity}}</td>
+                                <td class="sc-cell-number">
+                                    {{format-currency item.unit_cost (or item.currency @resource.currency)}}
+                                </td>
+                                <td class="sc-cell-number">
+                                    {{format-currency (mult item.quantity item.unit_cost) (or item.currency @resource.currency)}}
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
         {{else}}
             <div class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 italic">{{t "fleetops-ui.components.maintenance.details.no-line-items-recorded"}}</div>
         {{/if}}

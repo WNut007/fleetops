@@ -160,7 +160,7 @@
                                                     </div>
                                                     <div>
                                                         <div
-                                                            class="rounded-md
+                                                            class="rounded
                                                                 {{if order.has_driver_assigned 'bg-green-300 text-green-900' 'bg-yellow-300 text-yellow-900'}}
                                                                 px-2 py-0.5 text-xs flex-grow-0"
                                                         >
@@ -265,7 +265,7 @@
                                                                     <div class="flex flex-col items-end flex-grow-0 space-y-1">
                                                                         <ClickToCopy
                                                                             @value={{group.waypoint.tracking}}
-                                                                            class="rounded-md bg-yellow-300 text-yellow-900 px-2 py-0.5 text-xs flex-grow-0 truncate"
+                                                                            class="rounded bg-yellow-300 text-yellow-900 px-2 py-0.5 text-xs flex-grow-0 truncate"
                                                                         >
                                                                             <span>{{t "order.fields.tracking"}}</span>
                                                                             <span>{{group.waypoint.tracking}}</span>
@@ -278,7 +278,7 @@
                                                                     {{#each group.entities as |entity index|}}
                                                                         <div class="flex flex-row">
                                                                             <div class="w-20 shrink-0">
-                                                                                <Image src={{entity.photo_url}} class="w-14 h-14 rounded-md shadow-sm" alt={{entity.name}} />
+                                                                                <Image src={{entity.photo_url}} class="w-14 h-14 rounded shadow-sm" alt={{entity.name}} />
                                                                             </div>
                                                                             <div class="flex-1">
                                                                                 <div class="text-sm font-bold">{{n-a entity.name (t "fleetops-ui.common.item-n" n=(add index 1))}}</div>
@@ -321,7 +321,7 @@
                                                             <div class="item-detail">
                                                                 <div class="flex flex-row">
                                                                     <div class="w-20 shrink-0">
-                                                                        <Image src={{entity.photo_url}} class="w-14 h-14 rounded-md shadow-sm" alt={{entity.name}} />
+                                                                        <Image src={{entity.photo_url}} class="w-14 h-14 rounded shadow-sm" alt={{entity.name}} />
                                                                     </div>
                                                                     <div class="flex-1">
                                                                         <div class="text-sm font-bold">{{n-a entity.name (t "fleetops-ui.common.item-n" n=(add index 1))}}</div>
@@ -355,7 +355,7 @@
                                                         <h1 class="font-bold text-sm">{{t "fleetops-ui.components.customer.orders.service-fee-s"}}</h1>
                                                     </div>
                                                     <div>
-                                                        <div class="order-view-purchase-rate-table-wrapper next-table-wrapper no-scroll h-auto table-fluid rounded-b-md">
+                                                        <div class="order-view-purchase-rate-table-wrapper next-table-wrapper no-scroll h-auto table-fluid rounded-b">
                                                             <table id="order-view-purchase-rate-table" class="table table-fixed flex-1">
                                                                 <thead>
                                                                     <tr>

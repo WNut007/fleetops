@@ -42,15 +42,10 @@
                 class="w-full form-input form-input-sm w-48"
             />
         </div>
-
-        {{#if this.loadEvents.isRunning}}
-            <div>
-                <Spinner />
-            </div>
-        {{/if}}
     </div>
 </div>
 <Table
+    @isLoading={{this.loadEvents.isRunning}}
     @rows={{this.events}}
     @columns={{this.columns}}
     @emptyStateComponent={{component

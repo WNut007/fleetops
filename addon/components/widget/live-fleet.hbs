@@ -1,6 +1,6 @@
 <div class="fleet-ops-widget fleet-ops-live-fleet flex flex-col h-full {{if this.isOverview 'sc-ov-map'}} {{@class}}" ...attributes>
     {{#unless this.isOverview}}
-    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t-md">
+    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t">
         <span class="sc-widget-label">{{t "widget.live-fleet.title"}}</span>
         <div class="flex items-center gap-3 sc-widget-sub">
             <span class="flex items-center" title={{t "fleetops-ui.components.widget.live-fleet.drivers"}}><FaIcon @icon="id-card" class="mr-1" />{{format-number this.drivers.length allowEmpty=true}}</span>
@@ -13,7 +13,7 @@
     </div>
     {{/unless}}
 
-    <div class="flex-1 relative border {{unless this.isOverview 'border-t-0 rounded-b-md'}} dark:border-gray-700 border-gray-200 overflow-hidden min-h-0 bg-gray-100 dark:bg-gray-900">
+    <div class="flex-1 relative border {{unless this.isOverview 'border-t-0 rounded-b'}} dark:border-gray-700 border-gray-200 overflow-hidden min-h-0 bg-gray-100 dark:bg-gray-900">
         <div class="fleetbase-leaflet-map-container absolute inset-0">
             <LeafletMap
                 class="w-full h-full"
@@ -158,7 +158,7 @@
             <div class="absolute inset-0 flex items-center justify-center text-xs text-red-500 z-[400]">{{this.error}}</div>
         {{else if (not this.totalMarkerCount)}}
             <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div class="text-center text-[11px] text-gray-500 dark:text-gray-400 bg-white/90 dark:bg-gray-900/90 rounded-md px-3 py-2 shadow-sm">
+                <div class="text-center text-[11px] text-gray-500 dark:text-gray-400 bg-white/90 dark:bg-gray-900/90 rounded px-3 py-2 shadow-sm">
                     <FaIcon @icon="map-location-dot" class="text-xl block mb-1 opacity-50" />
                     {{t "fleetops-ui.components.widget.live-fleet.no-active-drivers-or-vehicles-to"}}
                 </div>

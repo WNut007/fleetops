@@ -50,7 +50,7 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {{! Entry trigger toggle }}
-                <div class="flex items-start space-x-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                <div class="flex items-start space-x-3 p-3 rounded border border-gray-200 dark:border-gray-700">
                     <div class="flex-shrink-0 mt-0.5">
                         <Toggle @isToggled={{@resource.trigger_on_entry}} @onToggle={{fn (mut @resource.trigger_on_entry)}} />
                     </div>
@@ -65,7 +65,7 @@
                 </div>
 
                 {{! Exit trigger toggle }}
-                <div class="flex items-start space-x-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                <div class="flex items-start space-x-3 p-3 rounded border border-gray-200 dark:border-gray-700">
                     <div class="flex-shrink-0 mt-0.5">
                         <Toggle @isToggled={{@resource.trigger_on_exit}} @onToggle={{fn (mut @resource.trigger_on_exit)}} />
                     </div>

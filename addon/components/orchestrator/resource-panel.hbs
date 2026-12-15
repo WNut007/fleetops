@@ -31,11 +31,11 @@
     <div class="px-2 py-1.5 border-b dark:border-gray-700 flex-shrink-0 space-y-1">
         {{! Search input }}
         <div class="relative">
-            <FaIcon @icon="search" @size="xs" class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <span class="sc-search-input-icon" aria-hidden="true"><FaIcon @icon="search" /></span>
             {{#if (eq this.activeTab "vehicles")}}
                 <input
                     type="text"
-                    class="form-input form-input-sm w-full pl-7i pr-2 py-1 text-xs"
+                    class="form-input w-full pl-8i"
                     placeholder={{t "orchestrator.search-vehicles"}}
                     value={{this.vehicleSearch}}
                     {{on "input" this.onVehicleSearchInput}}
@@ -43,7 +43,7 @@
             {{else}}
                 <input
                     type="text"
-                    class="form-input form-input-sm w-full pl-7i pr-2 py-1 text-xs"
+                    class="form-input w-full pl-8i"
                     placeholder={{t "orchestrator.search-drivers"}}
                     value={{this.driverSearch}}
                     {{on "input" this.onDriverSearchInput}}

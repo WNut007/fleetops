@@ -1,5 +1,5 @@
 <div class="fleet-ops-widget fleet-ops-operations-pulse flex flex-col h-full {{@class}}" ...attributes>
-    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t-md">
+    <div class="flex items-center justify-between px-3 py-1.5 sc-widget-head rounded-t">
         <span class="sc-widget-label">
             {{t "widget.operations-pulse.title"}}
         </span>
@@ -8,7 +8,7 @@
         </button>
     </div>
 
-    <div class="flex-1 p-2.5 sc-widget-body rounded-b-md">
+    <div class="flex-1 p-2.5 sc-widget-body rounded-b">
         {{#if this.load.isRunning}}
             <div class="flex items-center justify-center h-full">
                 <Spinner />
@@ -18,7 +18,7 @@
         {{else}}
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-2 h-full">
                 {{#each this.tiles as |tile|}}
-                    <div class="fleet-ops-pulse-tile {{tile.meta.accent}} relative rounded-md border p-2 flex flex-col justify-between min-h-0 overflow-hidden">
+                    <div class="fleet-ops-pulse-tile {{tile.meta.accent}} relative rounded border p-2 flex flex-col justify-between min-h-0 overflow-hidden">
                         {{!-- Accent stripe along the left edge for instant status read --}}
                         <span class="fleet-ops-pulse-stripe absolute inset-y-0 left-0"></span>
 

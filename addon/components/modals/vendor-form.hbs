@@ -5,7 +5,7 @@
                 <div class="space-x-4 flex">
                     <button
                         type="button"
-                        class="outline-none flex-1 rounded-lg bg-white dark:bg-gray-900 border-2 border-transparent px-4 py-2 flex items-center justify-center
+                        class="outline-none flex-1 rounded bg-white dark:bg-gray-900 border-2 border-transparent px-4 py-2 flex items-center justify-center
                             {{if (eq @options.action 'select') 'border-blue-500'}}"
                         {{on "click" (fn (mut @options.action) "select")}}
                     >
@@ -18,7 +18,7 @@
                     </button>
                     <button
                         type="button"
-                        class="outline-none flex-1 rounded-lg bg-white dark:bg-gray-900 border-2 border-transparent px-4 py-2 flex items-center justify-center
+                        class="outline-none flex-1 rounded bg-white dark:bg-gray-900 border-2 border-transparent px-4 py-2 flex items-center justify-center
                             {{if (eq @options.action 'create') 'border-blue-500'}}"
                         {{on "click" (fn (mut @options.action) "create")}}
                     >
@@ -135,7 +135,7 @@
                         </div>
                     {{else}}
                         <div>
-                            <div class="rounded-md border border-blue-300 dark:border-blue-600 bg-blue-100 dark:bg-blue-500 text-blue-900 dark:text-white text-sm px-4 py-2 mb-4">
+                            <div class="rounded border border-blue-300 dark:border-blue-600 bg-blue-100 dark:bg-blue-500 text-blue-900 dark:text-white text-sm px-4 py-2 mb-4">
                                 <p class="mb-2">{{t "modals.vendor-form.reset-message"}}</p>
                                 <Button
                                     @type="default"

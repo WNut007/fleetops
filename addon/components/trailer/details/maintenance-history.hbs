@@ -3,37 +3,41 @@
         <Button @icon="plus" @text={{t "trailer.actions.log-maintenance"}} @size="xs" @type="primary" @onClick={{this.logMaintenance}} @permission="fleet-ops create maintenance" />
     </div>
 
-    {{#if this.loadMaintenanceHistory.isRunning}}
-        <div class="flex items-center justify-center py-10">
-            <Spinner />
-        </div>
-    {{else if this.maintenanceHistory.length}}
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-xs">
+    {{#if (or this.loadMaintenanceHistory.isRunning this.maintenanceHistory.length)}}
+        <div class="table-wrapper is-panel">
+            <table>
                 <thead>
-                    <tr class="border-b border-gray-200 dark:border-gray-700">
-                        <th class="text-left py-2 pr-4 font-semibold text-gray-500 uppercase tracking-wide">{{t "trailer.maintenance.summary"}}</th>
-                        <th class="text-left py-2 pr-4 font-semibold text-gray-500 uppercase tracking-wide">{{t "common.type"}}</th>
-                        <th class="text-left py-2 pr-4 font-semibold text-gray-500 uppercase tracking-wide">{{t "trailer.maintenance.odometer"}}</th>
-                        <th class="text-left py-2 pr-4 font-semibold text-gray-500 uppercase tracking-wide">{{t "trailer.maintenance.total-cost"}}</th>
-                        <th class="text-left py-2 pr-4 font-semibold text-gray-500 uppercase tracking-wide">{{t "trailer.maintenance.date"}}</th>
-                        <th class="py-2"></th>
+                    <tr>
+                        <th>{{t "trailer.maintenance.summary"}}</th>
+                        <th>{{t "common.type"}}</th>
+                        <th>{{t "trailer.maintenance.odometer"}}</th>
+                        <th>{{t "trailer.maintenance.total-cost"}}</th>
+                        <th>{{t "trailer.maintenance.date"}}</th>
+                        <th></th>
                     </tr>
                 </thead>
-                <tbody>
-                    {{#each this.maintenanceHistory as |record|}}
-                        <tr class="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">
-                            <td class="py-2 pr-4 font-medium">{{record.summary}}</td>
-                            <td class="py-2 pr-4 text-gray-500">{{n-a (smart-humanize record.type)}}</td>
-                            <td class="py-2 pr-4 text-gray-500">{{n-a record.odometer_reading}} {{record.odometer_unit}}</td>
-                            <td class="py-2 pr-4">{{#if record.total_cost}}{{format-currency record.total_cost record.currency}}{{else}}-{{/if}}</td>
-                            <td class="py-2 pr-4 text-gray-500">{{n-a (format-date-fns record.completed_at "dd MMM yyyy")}}</td>
-                            <td class="py-2 text-right">
-                                <Button @icon="eye" @size="xs" @helpText={{t "common.view"}} @onClick={{fn this.maintenanceActions.transition.view record}} />
-                            </td>
-                        </tr>
-                    {{/each}}
-                </tbody>
+                {{#if this.loadMaintenanceHistory.isRunning}}
+                    <tbody class="sc-skeleton-rows" aria-hidden="true">
+                        {{#each (array 1 2 3)}}
+                            <tr><td><span class="sc-skeleton-bar"></span></td><td><span class="sc-skeleton-bar"></span></td><td><span class="sc-skeleton-bar"></span></td><td><span class="sc-skeleton-bar"></span></td><td><span class="sc-skeleton-bar"></span></td><td></td></tr>
+                        {{/each}}
+                    </tbody>
+                {{else}}
+                    <tbody>
+                        {{#each this.maintenanceHistory as |record|}}
+                            <tr>
+                                <td>{{record.summary}}</td>
+                                <td>{{n-a (smart-humanize record.type)}}</td>
+                                <td>{{n-a record.odometer_reading}} {{record.odometer_unit}}</td>
+                                <td>{{#if record.total_cost}}{{format-currency record.total_cost record.currency}}{{else}}-{{/if}}</td>
+                                <td>{{n-a (format-date-fns record.completed_at "dd MMM yyyy")}}</td>
+                                <td class="text-right">
+                                    <Button @icon="eye" @size="xs" @helpText={{t "common.view"}} @onClick={{fn this.maintenanceActions.transition.view record}} />
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                {{/if}}
             </table>
         </div>
     {{else}}

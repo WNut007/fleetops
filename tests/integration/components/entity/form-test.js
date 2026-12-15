@@ -23,7 +23,7 @@ module('Integration | Component | entity/form', function (hooks) {
             assert.strictEqual(input.value, '', `${input.dataset.testEntityMoney}: empty, not "$0.00"`);
             assert.strictEqual(input.getAttribute('placeholder'), '0.00');
         }
-        assert.dom('.ui-money-input .rounded-l-md').doesNotExist('no currency selector box in the prefix');
+        assert.dom('.ui-money-input .rounded-l').doesNotExist('no currency selector box in the prefix');
         assert.notOk(this.element.textContent.includes('$'), 'no dollar sign anywhere');
     });
 });

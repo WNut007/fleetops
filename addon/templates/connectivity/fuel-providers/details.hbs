@@ -3,7 +3,7 @@
         <section class="sticky top-0 z-50 bg-white pt-4 shadow-sm dark:bg-gray-900">
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 lg:flex-row lg:items-start lg:justify-between md:px-6">
                 <div class="flex min-w-0 flex-1 items-start gap-3">
-                    <div class="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300">
+                    <div class="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300">
                         <FaIcon @icon="gas-pump" />
                     </div>
                     <div class="min-w-0">
@@ -85,7 +85,7 @@
         </section>
 
         {{#if this.activityError}}
-            <div role="alert" class="m-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+            <div role="alert" class="m-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
                 {{this.activityError}}
                 <Button @text={{t "fleetops-ui.templates.connectivity.fuel-providers.details.refresh"}} @size="xs" @onClick={{this.refreshActivity}} />
             </div>

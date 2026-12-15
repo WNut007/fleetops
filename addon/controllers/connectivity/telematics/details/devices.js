@@ -36,7 +36,7 @@ export default class ConnectivityTelematicsDetailsDevicesController extends Cont
     ];
     @tracked telematic;
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-updated_at';
     @tracked query;
     @tracked status;

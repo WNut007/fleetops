@@ -12,12 +12,12 @@
                 {{#if this.isSearching}}
                     <span class="sc-inline-spinner" data-test-order-search-spinner aria-hidden="true"></span>
                 {{else}}
-                    <FaIcon @icon="magnifying-glass" @size="xs" class="block align-baseline" />
+                    <FaIcon @icon="magnifying-glass" class="block align-baseline" />
                 {{/if}}
             </span>
             <input
                 type="search"
-                class="form-input form-input-sm w-full pl-7i"
+                class="form-input w-full pl-8i"
                 placeholder={{t "orchestrator.search-orders"}}
                 aria-label={{t "orchestrator.search-orders"}}
                 value={{this.orderSearch}}

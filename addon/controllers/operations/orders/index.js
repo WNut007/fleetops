@@ -63,7 +63,7 @@ export default class OperationsOrdersIndexController extends Controller {
     @tracked creating;
     @tracked page = 1;
     @tracked orderFilter;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked internal_id;
@@ -93,6 +93,9 @@ export default class OperationsOrdersIndexController extends Controller {
     @tracked prerenderRows = null;
     /** The orders page loaded by the controller when the route deferred it (map layout). */
     @tracked deferredOrders = null;
+
+    /** A deferred page is on its way (the rows on screen are the previous page's). */
+    @tracked ordersPending = false;
     #ordersQuery = null;
     #ordersLoad = null;
     #prerender = null;
@@ -117,6 +120,7 @@ export default class OperationsOrdersIndexController extends Controller {
             {
                 // round 2 J.45: split button (last used form + ฟอร์มด่วน / ฟอร์มเต็ม / นำเข้า Excel)
                 id: 'create',
+                type: 'primary', // the toolbar places the primary action last
                 component: 'order/new-order-button',
                 permission: 'fleet-ops create order',
             },
@@ -198,6 +202,7 @@ export default class OperationsOrdersIndexController extends Controller {
                 label: this.intl.t('column.route-type'),
                 valuePath: 'payload.waypoints.length',
                 cellComponent: 'cell/order-route-type',
+                cellKind: false,
                 cellClassNames: 'overflow-visible',
                 resizable: true,
             },
@@ -553,11 +558,17 @@ export default class OperationsOrdersIndexController extends Controller {
         return this.#ordersQuery ? this.deferredOrders : this.model;
     }
 
+    /** The table shows its skeleton rows: nothing loaded yet, or the next page is on its way. */
+    get isLoadingOrders() {
+        return this.ordersPending || !this.orders;
+    }
+
     /** Route model -> controller: a deferred page is loaded now only when the table or board is mounted. */
     useOrders(model) {
         const query = model?.deferredOrderQuery ?? null;
         this.#ordersQuery = query;
         this.#ordersLoad = null;
+        this.ordersPending = false;
         if (!query) {
             this.deferredOrders = null;
             return;
@@ -575,13 +586,20 @@ export default class OperationsOrdersIndexController extends Controller {
         const query = this.#ordersQuery;
         if (!query) return Promise.resolve(this.orders);
         if (this.#ordersLoad) return this.#ordersLoad;
+        this.ordersPending = true;
         this.#ordersLoad = this.store.query('order', query).then(
             (orders) => {
-                if (this.#ordersQuery === query && !this.isDestroying && !this.isDestroyed) this.deferredOrders = orders;
+                if (this.#ordersQuery === query && !this.isDestroying && !this.isDestroyed) {
+                    this.deferredOrders = orders;
+                    this.ordersPending = false;
+                }
                 return orders;
             },
             (error) => {
-                if (this.#ordersQuery === query) this.#ordersLoad = null;
+                if (this.#ordersQuery === query) {
+                    this.#ordersLoad = null;
+                    if (!this.isDestroying && !this.isDestroyed) this.ordersPending = false;
+                }
                 debug(`Failed to load orders: ${error?.message ?? error}`);
                 return null;
             }
@@ -625,6 +643,7 @@ export default class OperationsOrdersIndexController extends Controller {
         this.#stopPrerender();
         this.#ordersQuery = null;
         this.#ordersLoad = null;
+        this.ordersPending = false;
         this.deferredOrders = null;
         this.table = null;
         this.mountedLayouts = { map: false, table: false, kanban: false };

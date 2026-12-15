@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-3 p-3" ...attributes>
-    <section class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <section class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div class="flex flex-col gap-3 p-3 lg:flex-row lg:items-start lg:justify-between">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -25,7 +25,7 @@
             <div
                 class="fleet-ops-widget fleet-ops-kpi-tile fleetops-connectivity-kpi-tile
                     {{metric.accentClass}}
-                    relative min-h-[82px] overflow-hidden rounded-md border bg-white shadow-sm dark:bg-gray-800"
+                    relative min-h-[82px] overflow-hidden rounded border bg-white shadow-sm dark:bg-gray-800"
             >
                 <div class="flex h-full items-start justify-between gap-2 p-3">
                     <div class="min-w-0">
@@ -35,7 +35,7 @@
                             <div class="mt-1 truncate text-xs text-gray-500 dark:text-gray-300">{{metric.meta}}</div>
                         {{/if}}
                     </div>
-                    <div class="fleetops-connectivity-kpi-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-[13px]">
+                    <div class="fleetops-connectivity-kpi-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded text-[13px]">
                         <FaIcon @icon={{metric.icon}} />
                     </div>
                 </div>
@@ -44,7 +44,7 @@
     </section>
 
     <section class="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                 <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.device-event.details.event-details"}}</h3>
             </div>
@@ -90,7 +90,7 @@
             </div>
         </div>
 
-        <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                 <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.device-event.details.device-provider"}}</h3>
             </div>
@@ -164,21 +164,21 @@
     </section>
 
     <section class="grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                 <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.device-event.details.payload"}}</h3>
             </div>
             <pre class="max-h-80 overflow-auto bg-gray-900 p-3 text-[11px] leading-5 text-gray-100">{{n-a this.payloadJson}}</pre>
         </div>
 
-        <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                 <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.device-event.details.data"}}</h3>
             </div>
             <pre class="max-h-80 overflow-auto bg-gray-900 p-3 text-[11px] leading-5 text-gray-100">{{n-a this.dataJson}}</pre>
         </div>
 
-        <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-200 px-3 py-2 dark:border-gray-700">
                 <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.device-event.details.meta"}}</h3>
             </div>

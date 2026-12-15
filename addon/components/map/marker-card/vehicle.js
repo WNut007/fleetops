@@ -27,7 +27,7 @@ function distanceMeters(a, b) {
 
 /**
  * Vehicle card of the live map (click popup) and its hover tooltip; also the dashboard Live Fleet widget.
- * Theme tokens + Anuphan (styles: fleetops-engine.css "Vehicle card"), Phosphor icons.
+ * Theme tokens + Anuphan (styles: fleetops-engine.css "Vehicle card"), Bootstrap Icons.
  *
  * @vehicle   the live-map record (vehicle model or index payload)
  * @variant   "popup" (default: loads the card details once, shows close + footer actions) | "tooltip"
@@ -125,8 +125,8 @@ export default class MapMarkerCardVehicleComponent extends Component {
     }
 
     get arrowStyle() {
-        // navigation-arrow points north-west (-45 deg) in the Phosphor drawing
-        return htmlSafe(`transform: rotate(${(this.headingValue ?? 0) + 45}deg)`);
+        // the arrow (bi-cursor-fill) is drawn pointing north-east (45 deg)
+        return htmlSafe(`transform: rotate(${(this.headingValue ?? 0) - 45}deg)`);
     }
 
     get driver() {

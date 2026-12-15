@@ -32,7 +32,7 @@ export default class ManagementFleetsIndexController extends Controller {
         'name',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked service_area;

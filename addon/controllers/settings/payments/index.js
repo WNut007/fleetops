@@ -15,7 +15,7 @@ export default class SettingsPaymentsIndexController extends Controller {
     @tracked hasStripeConnectAccount = true;
     @tracked table;
     @tracked page = 1;
-    @tracked limit = 30;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked query = null;
     queryParams = ['page', 'limit', 'sort', 'query'];

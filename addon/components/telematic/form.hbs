@@ -2,12 +2,12 @@
 <div class="flex min-h-0 flex-1 flex-col" ...attributes>
     <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4">
-            <section class="rounded-md border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <section class="rounded border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-5">
                     {{#each this.setupSteps as |step index|}}
                         <button
                             type="button"
-                            class="rounded-md border p-2 text-left transition
+                            class="rounded border p-2 text-left transition
                                 {{if
                                     step.active
                                     'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/10'
@@ -17,7 +17,7 @@
                         >
                             <div class="flex items-center gap-2">
                                 <div
-                                    class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-xs
+                                    class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded text-xs
                                         {{if
                                             step.active
                                             'bg-blue-600 text-white dark:bg-blue-500'
@@ -41,7 +41,7 @@
             </section>
 
             {{#if (eq this.activeStep 0)}}
-                <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="mb-3">
                         <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.form.choose-provider"}}</h2>
                         <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.form.select-the-provider-that-will-supply"}}</p>
@@ -54,7 +54,7 @@
                             {{#each this.providerCards as |provider|}}
                                 <button
                                     type="button"
-                                    class="flex min-h-[128px] flex-col rounded-md border p-3 text-left transition
+                                    class="flex min-h-[128px] flex-col rounded border p-3 text-left transition
                                         {{if
                                             provider.selected
                                             'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-gray-800'
@@ -83,7 +83,7 @@
                 </section>
             {{else if (eq this.activeStep 1)}}
                 <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    <div class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
+                    <div class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
                         <div class="mb-3">
                             <div>
                                 <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.form.credentials"}}</h2>
@@ -106,7 +106,7 @@
                                 {{/each}}
                             </div>
                             {{#if this.hasAdvancedCredentialFields}}
-                                <details class="mt-4 rounded-md border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40">
+                                <details class="mt-4 rounded border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40">
                                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
                                         <span class="inline-flex items-center gap-2">
                                             <FaIcon @icon="sliders" />
@@ -132,14 +132,14 @@
                                 </details>
                             {{/if}}
                         {{else}}
-                            <div class="rounded-md border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300">
+                            <div class="rounded border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300">
                                 {{t "fleetops-ui.components.telematic.form.choose-a-provider-before-entering-credentials"}}
                             </div>
                         {{/if}}
                     </div>
 
                     {{#if this.selectedProvider}}
-                        <aside class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <aside class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                             <div class="flex items-start gap-3">
                                 <Image src={{this.selectedProvider.icon}} class="h-9 w-9 rounded" />
                                 <div class="min-w-0">
@@ -159,7 +159,7 @@
                     {{/if}}
                 </section>
             {{else if (eq this.activeStep 2)}}
-                <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="mb-3">
                         <div>
                             <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.form.test-connection"}}</h2>
@@ -168,7 +168,7 @@
                     </div>
 
                     <div
-                        class="rounded-md border p-4 text-xs transition
+                        class="rounded border p-4 text-xs transition
                             {{if (eq this.connectionState 'success') 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/10'}}
                             {{if (eq this.connectionState 'failed') 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/10'}}
                             {{if (eq this.connectionState 'testing') 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/10'}}
@@ -177,7 +177,7 @@
                         <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div class="flex min-w-0 items-start gap-3">
                                 <div
-                                    class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md
+                                    class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded
                                         {{if (eq this.connectionState 'success') 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'}}
                                         {{if (eq this.connectionState 'failed') 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'}}
                                         {{if (eq this.connectionState 'testing') 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 animate-pulse'}}
@@ -203,7 +203,7 @@
                                         <div class="mt-3 flex flex-wrap gap-2">
                                             {{#each this.connectionMetadataEntries as |item|}}
                                                 <span
-                                                    class="inline-flex items-center rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                                                    class="inline-flex items-center rounded border border-gray-200 bg-white px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                                                 >
                                                     <span class="mr-1 font-semibold text-gray-900 dark:text-gray-100">{{item.label}}</span>
                                                     {{item.value}}
@@ -280,7 +280,7 @@
 
                             {{#if this.showConnectionDiagnostics}}
                                 <div
-                                    class="mt-3 max-h-56 overflow-y-auto rounded-md border border-gray-800 bg-gray-900 p-3 font-mono text-[11px] leading-5 shadow-inner dark:border-gray-700 dark:bg-gray-900"
+                                    class="mt-3 max-h-56 overflow-y-auto rounded border border-gray-800 bg-gray-900 p-3 font-mono text-[11px] leading-5 shadow-inner dark:border-gray-700 dark:bg-gray-900"
                                 >
                                     {{#each this.connectionDiagnosticEntries as |entry|}}
                                         <div
@@ -302,7 +302,7 @@
 
                 </section>
             {{else if (eq this.activeStep 3)}}
-                <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="mb-3">
                         <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.form.configure-integration"}}</h2>
                         <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.form.name-the-connection-and-confirm-any"}}</p>
@@ -323,13 +323,13 @@
                                     </ClickToCopy>
                                     <small class="form-text text-muted mt-1">{{t "fleetops-ui.components.telematic.form.use-this-public-url-in-the"}}</small>
                                 {{else}}
-                                    <div class="rounded-md border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-800 dark:border-yellow-700 dark:bg-gray-800 dark:text-yellow-300">
+                                    <div class="rounded border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-800 dark:border-yellow-700 dark:bg-gray-800 dark:text-yellow-300">
                                         {{t "fleetops-ui.components.telematic.form.the-webhook-url-will-be-available"}}
                                     </div>
                                 {{/if}}
                             </InputGroup>
                         {{else}}
-                            <div class="rounded-md border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300 lg:col-span-2">
+                            <div class="rounded border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300 lg:col-span-2">
                                 {{t "fleetops-ui.components.telematic.form.this-provider-does-not-require-fleet"}}
                             </div>
                         {{/if}}
@@ -337,7 +337,7 @@
 
                 </section>
             {{else}}
-                <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="mb-3">
                         <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.form.hardware-identity"}}</h2>
                         <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.form.optional-blackbox-metadata-for-provider-hardware"}}</p>

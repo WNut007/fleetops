@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-4 p-4 md:p-6">
-    <section class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <section class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                 <div class="min-w-0">
@@ -118,7 +118,7 @@
                                             }}"
                                         {{on "click" (fn this.selectUnattachedDevice device)}}
                                     >
-                                        <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+                                        <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300">
                                             <FaIcon @icon="microchip" />
                                         </div>
                                         <div class="min-w-0 flex-1">
@@ -155,7 +155,7 @@
                             </div>
                         {{else}}
                             <div class="p-4">
-                                <div class="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-700 dark:bg-green-900/20 dark:text-green-300">
+                                <div class="rounded border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-700 dark:bg-green-900/20 dark:text-green-300">
                                     {{t "fleetops-ui.templates.connectivity.telematics.details.attachments.all-visible-synced-devices-are-mapped"}}
                                 </div>
                             </div>
@@ -198,7 +198,7 @@
                                                     src={{resource-image (or group.asset.photo_url group.asset.avatar_url) (if (eq group.asset.asset_class "trailer") "trailer" "vehicle")}}
                                                     @fallbackSrc={{(placeholder-image (if (eq group.asset.asset_class "trailer") "trailer" "vehicle"))}}
                                                     alt={{group.name}}
-                                                    class="h-10 w-9 flex-shrink-0 rounded-md object-cover"
+                                                    class="h-10 w-9 flex-shrink-0 rounded object-cover"
                                                 />
                                                 <div class="min-w-0">
                                                     <div class="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{{or
@@ -225,7 +225,7 @@
                                             {{/if}}
                                         </div>
 
-                                        <div class="overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
+                                        <div class="overflow-hidden rounded border border-gray-200 dark:border-gray-700">
                                             {{#each group.devices as |device|}}
                                                 <div class="flex min-h-[46px] items-center gap-3 border-b border-gray-200 px-3 py-2 last:border-b-0 dark:border-gray-700">
                                                     <div class="min-w-0 flex-1">
@@ -262,7 +262,7 @@
                             </div>
                         {{else}}
                             <div class="p-4">
-                                <div class="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                                <div class="rounded border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                                     {{t "fleetops-ui.templates.connectivity.telematics.details.attachments.no-visible-asset-groups-attach-a"}}
                                 </div>
                             </div>

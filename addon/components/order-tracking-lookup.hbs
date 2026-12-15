@@ -5,7 +5,7 @@
                 <Button @icon="rotate" @text={{t "fleetops-ui.components.order-tracking-lookup.lookup-another-order"}} @onClick={{this.lookupAnother}} />
             </div>
         {{/if}}
-        <div class="border border-gray-200 text-black dark:text-white sc-surface-box dark:border-gray-700 rounded-lg shadow-sm {{unless this.order 'p-4'}}">
+        <div class="border border-gray-200 text-black dark:text-white sc-surface-box dark:border-gray-700 rounded shadow-sm {{unless this.order 'p-4'}}">
             {{#if this.order}}
                 {{#let this.order as |order|}}
                     <div class="customer-order-details-container render-in-place">
@@ -136,7 +136,7 @@
                                     </div>
                                     <div>
                                         <div
-                                            class="rounded-md {{if order.has_driver_assigned 'bg-green-300 text-green-900' 'bg-yellow-300 text-yellow-900'}} px-2 py-0.5 text-xs flex-grow-0"
+                                            class="rounded {{if order.has_driver_assigned 'bg-green-300 text-green-900' 'bg-yellow-300 text-yellow-900'}} px-2 py-0.5 text-xs flex-grow-0"
                                         >
                                             {{#if order.has_driver_assigned}}
                                                 <span>{{t "fleetops-ui.components.order-tracking-lookup.driver-assigned"}}</span>
@@ -174,7 +174,7 @@
                                                 <div class="flex flex-row justify-between flex-grow-0">
                                                     <DisplayPlace @place={{group.waypoint}} @addressClass="text-xs truncate" {{set-width "140px"}} />
                                                     <div class="flex flex-col items-end flex-grow-0">
-                                                        <div class="rounded-md bg-yellow-300 text-yellow-900 px-2 py-0.5 text-xs flex-grow-0">{{t
+                                                        <div class="rounded bg-yellow-300 text-yellow-900 px-2 py-0.5 text-xs flex-grow-0">{{t
                                                                 "fleet-ops.operations.orders.index.view.tracking"
                                                             }}
                                                             {{group.waypoint.tracking}}</div>
@@ -186,7 +186,7 @@
                                                     {{#each group.entities as |entity index|}}
                                                         <div class="flex flex-row">
                                                             <div class="w-20 shrink-0">
-                                                                <Image src={{entity.photo_url}} class="w-14 h-14 rounded-md shadow-sm" alt={{entity.name}} />
+                                                                <Image src={{entity.photo_url}} class="w-14 h-14 rounded shadow-sm" alt={{entity.name}} />
                                                             </div>
                                                             <div class="flex-1">
                                                                 <div class="text-sm font-bold">{{n-a entity.name (t "fleetops-ui.common.item-n" n=(add index 1))}}</div>
@@ -213,7 +213,7 @@
                                             <div class="item-detail">
                                                 <div class="flex flex-row">
                                                     <div class="w-20 shrink-0">
-                                                        <Image src={{entity.photo_url}} class="w-14 h-14 rounded-md shadow-sm" alt={{entity.name}} />
+                                                        <Image src={{entity.photo_url}} class="w-14 h-14 rounded shadow-sm" alt={{entity.name}} />
                                                     </div>
                                                     <div class="flex-1">
                                                         <div class="text-sm font-bold">{{n-a entity.name (t "fleetops-ui.common.item-n" n=(add index 1))}}</div>

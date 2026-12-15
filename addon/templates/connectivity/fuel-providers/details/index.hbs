@@ -2,7 +2,7 @@
     {{#if this.details.totals}}
         <div class="grid grid-cols-4 gap-2">
             {{#each this.details.metrics as |metric|}}
-                <section class="min-w-0 rounded-md border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
+                <section class="min-w-0 rounded border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{metric.label}}</h2>
                         <FaIcon @icon={{metric.icon}} class="text-blue-500" />
@@ -15,7 +15,7 @@
             <div class="p-4 text-sm text-gray-500" role="status">{{t "fleetops-ui.templates.connectivity.fuel-providers.details.index.loading-integration-activity"}}</div>
         {{/unless}}{{/if}}
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
+        <section class="overflow-hidden rounded border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
             <div class="flex items-center justify-between gap-3 border-b border-gray-200 p-4 dark:border-gray-700">
                 <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.templates.connectivity.fuel-providers.details.index.latest-sync"}}</h2>
                 <Button
@@ -60,7 +60,7 @@
                 </div>
             {{/if}}
         </section>
-        <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.templates.connectivity.fuel-providers.details.index.account-import-settings"}}</h2>
             <dl class="mt-4 space-y-4 text-sm">
                 <div><dt class="text-xs text-gray-500 dark:text-gray-400">{{t "fleetops-ui.templates.connectivity.fuel-providers.details.index.environment"}}</dt><dd
@@ -91,6 +91,6 @@
     </div>
     {{#if @model.last_error}}<div
             role="alert"
-            class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300"
+            class="rounded border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300"
         >{{@model.last_error}}</div>{{/if}}
 </div>

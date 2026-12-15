@@ -24,7 +24,7 @@ export default class ManagementPlacesIndexController extends Controller {
         'state',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked postal_code;

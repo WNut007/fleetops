@@ -6,7 +6,7 @@
             {{#each this.workOrders as |workOrder|}}
                 <button
                     type="button"
-                    class="flex w-full items-start justify-between rounded-lg border border-gray-200 bg-white px-2 py-2 text-left text-sm dark:border-gray-700 dark:bg-gray-800"
+                    class="flex w-full items-start justify-between rounded border border-gray-200 bg-white px-2 py-2 text-left text-sm dark:border-gray-700 dark:bg-gray-800"
                     {{on "click" (fn this.view workOrder)}}
                 >
                     <div class="flex items-center gap-3">

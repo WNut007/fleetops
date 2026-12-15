@@ -36,7 +36,7 @@
                                 {{stop.smsText}}
                                 {{#if stop.expiresText}}· {{t "fleetops-ui.components.order.details.recipient-links.expires" at=stop.expiresText}}{{/if}}
                             </div>
-                            <button type="button" class="text-blue-600 dark:text-blue-400 hover:underline" {{on "click" (fn this.toggleChat stop)}}>
+                            <button type="button" class="sc-link" {{on "click" (fn this.toggleChat stop)}}>
                                 {{#if (eq this.openRoom stop.room_id)}}
                                     {{t "fleetops-ui.components.order.details.recipient-links.hide-chat"}}
                                 {{else}}

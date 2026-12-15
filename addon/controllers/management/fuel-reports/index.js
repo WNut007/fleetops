@@ -29,7 +29,7 @@ export default class ManagementFuelReportsIndexController extends Controller {
         'odometer',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked internal_id;

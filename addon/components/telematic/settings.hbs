@@ -2,13 +2,13 @@
 <div class="flex min-h-0 flex-1 flex-col" ...attributes>
     <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4">
-            <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="mb-3">
                     <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.settings.provider"}}</h2>
                     <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.settings.provider-identity-is-locked-after-the"}}</p>
                 </div>
 
-                <div class="flex flex-col gap-3 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40 md:flex-row md:items-start md:justify-between">
+                <div class="flex flex-col gap-3 rounded border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40 md:flex-row md:items-start md:justify-between">
                     <div class="flex min-w-0 items-start gap-3">
                         <Image src={{this.provider.icon}} class="h-10 w-10 flex-shrink-0 rounded" />
                         <div class="min-w-0">
@@ -26,7 +26,7 @@
             </section>
 
             <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <div class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
+                <div class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
                     <div class="mb-3">
                         <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.settings.connection"}}</h2>
                         <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.settings.update-connection-naming-and-saved-provider"}}</p>
@@ -50,7 +50,7 @@
                                 {{/each}}
                             </div>
                             {{#if this.hasAdvancedCredentialFields}}
-                                <details class="mt-4 rounded-md border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40">
+                                <details class="mt-4 rounded border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40">
                                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
                                         <span class="inline-flex items-center gap-2">
                                             <FaIcon @icon="sliders" />
@@ -76,14 +76,14 @@
                                 </details>
                             {{/if}}
                         {{else}}
-                            <div class="rounded-md border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300">
+                            <div class="rounded border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300">
                                 {{t "fleetops-ui.components.telematic.settings.this-provider-does-not-define-editable"}}
                             </div>
                         {{/if}}
                     </div>
                 </div>
 
-                <aside class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <aside class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="mb-3">
                         <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.settings.capabilities"}}</h2>
                         <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.settings.provider-supported-connectivity-features"}}</p>
@@ -95,7 +95,7 @@
                 </aside>
             </section>
 
-            <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="mb-3">
                     <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.settings.webhook"}}</h2>
                     <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.settings.provider-facing-url-used-for-inbound"}}</p>
@@ -111,18 +111,18 @@
                             <Input @value={{this.webhookUrl}} class="form-input w-full" readonly />
                         </ClickToCopy>
                     {{else}}
-                        <div class="rounded-md border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-800 dark:border-yellow-700 dark:bg-gray-800 dark:text-yellow-300">
+                        <div class="rounded border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-800 dark:border-yellow-700 dark:bg-gray-800 dark:text-yellow-300">
                             {{t "fleetops-ui.components.telematic.settings.webhook-url-unavailable-until-this-connection"}}
                         </div>
                     {{/if}}
                 {{else}}
-                    <div class="rounded-md border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300">
+                    <div class="rounded border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-300">
                         {{t "fleetops-ui.components.telematic.settings.this-provider-does-not-require-fleet"}}
                     </div>
                 {{/if}}
             </section>
 
-            <section class="rounded-md border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <section class="rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="mb-3">
                     <h2 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.settings.hardware-identity"}}</h2>
                     <p class="text-xs text-gray-500 dark:text-gray-300">{{t "fleetops-ui.components.telematic.settings.optional-blackbox-metadata-for-provider-hardware"}}</p>

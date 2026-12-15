@@ -1,4 +1,4 @@
-{{! Toolbar row (docs/ui-mockups/maptoolbar.png): a solid 52px band above the map, every control 34px on one line —
+{{! Toolbar row (docs/ui-mockups/maptoolbar.png): a solid band above the map, every control 38px on one line —
     view switch, then (map layout) the search box, then the status chips + ชั้นข้อมูล on the right. Nothing of it floats
     over the map. }}
 <MapContainer::Topbar class="next-topbar-{{this.layout}} sc-ops-toolbar">
@@ -36,7 +36,7 @@
 
 {{#if (or (eq this.layout "table") this.mountedLayouts.table)}}
 <div class="fleetops-layout-pane {{unless (eq this.layout 'table') 'is-hidden'}}">
-    {{#if (or this.prerenderRows this.orders)}}
+    {{! No rows yet (the orders page is deferred on the map layout) and every reload: the table's own skeleton rows. }}
     <Layout::Resource::Tabular
         @registry="fleet-ops:order:table"
         @resource="order"
@@ -48,6 +48,7 @@
         @onSubmitBulkSearch={{fn (mut this.bulk_query)}}
         @bulkSearchPlaceholder={{t "order.prompts.order-bulk-search"}}
         @data={{or this.prerenderRows this.orders}}
+        @isLoading={{this.isLoadingOrders}}
         @columns={{this.columns}}
         @page={{this.page}}
         @onPageChange={{fn (mut this.page)}}
@@ -78,10 +79,6 @@
         @tfootVerticalOffset="7"
         @tfootVerticalOffsetElements=".fleetops-layout-pane:not(.is-hidden) #next-view-section-subheader,.fleetops-layout-pane:not(.is-hidden) .next-table-wrapper > table > thead,.next-map-container-topbar"
     />
-    {{else}}
-        {{! The orders page is still loading (deferred on the map layout). }}
-        <div class="flex h-full w-full items-center justify-center py-20" data-test-orders-loading><Spinner /></div>
-    {{/if}}
 </div>
 {{/if}}
 
@@ -90,7 +87,7 @@
     <Layout::Section::Header
         @title={{t "menu.order-board"}}
         @subtitle={{this.orders.length}}
-        @subtitleClass="text-xs text-center font-semibold ml-2 w-6 h-6 rounded-full bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100 flex items-center justify-center"
+        @subtitleClass="sc-count-badge ml-2"
         @actionsWrapperClass="space-x-1"
     >
         <div class="flex flex-row items-center space-x-2">

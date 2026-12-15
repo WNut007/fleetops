@@ -10,7 +10,7 @@ const SUBJECT_TITLE_RULES = ['driver_without_vehicle', 'vehicle_without_driver',
 /** Pill counts the server summary line lists, in its order (RadarBriefing::summaryLine). */
 const SUMMARY_PILLS = ['overdue', 'due_week', 'unassigned', 'issues', 'inspections'];
 
-/** Phosphor icons for the 8 health categories (radar.png). */
+/** Icons for the 8 health categories (radar.png). */
 export const CATEGORY_ICONS = {
     maintenance: 'wrench',
     inspections: 'clipboard-text',

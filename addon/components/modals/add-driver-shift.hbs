@@ -23,7 +23,7 @@
             {{/if}}
 
             {{! ── Mode toggle ─────────────────────────────────────────────────────── }}
-            <div class="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-800 px-3 py-2">
+            <div class="flex items-center justify-between rounded bg-gray-50 dark:bg-gray-800 px-3 py-2">
                 <div>
                     <p class="font-medium dark:text-gray-100">{{t "scheduler.one-off-shift"}}</p>
                     <p class="text-gray-500 dark:text-gray-400 mt-0.5">{{t "scheduler.one-off-shift-help"}}</p>
@@ -86,7 +86,7 @@
                         {{#each this.dayOptions as |day|}}
                             <button
                                 type="button"
-                                class="flex-1 py-2 rounded-md text-xs font-semibold border transition-colors
+                                class="flex-1 py-2 rounded text-xs font-semibold border transition-colors
                                     {{if
                                         (this.isDaySelected day.code)
                                         'bg-accent-bg border-accent text-accent'
@@ -141,7 +141,7 @@
 
                 {{! Live recurrence preview }}
                 {{#if this.recurrenceSummary}}
-                    <div class="rounded-lg bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 px-3 py-2">
+                    <div class="rounded bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 px-3 py-2">
                         <p class="text-blue-700 dark:text-blue-300 font-medium">
                             <FaIcon @icon="rotate" class="mr-1.5" />
                             {{this.recurrenceSummary}}

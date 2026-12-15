@@ -24,7 +24,7 @@
     </ContentPanel>
     <ContentPanel @title={{t "custom-entity.fields.entity-image"}} @open={{true}} @wrapperClass="bordered-top">
         <div class="w-32 flex flex-col items-center">
-            <Image src={{@resource.photo_url}} alt={{@resource.name}} height="128" width="128" class="h-32 w-32 rounded-md" />
+            <Image src={{@resource.photo_url}} alt={{@resource.name}} height="128" width="128" class="h-32 w-32 rounded" />
             <UploadButton
                 @name={{t "common.photos"}}
                 @accept="image/*"

@@ -35,7 +35,7 @@ export default class ManagementContactsIndexController extends Controller {
         'phone',
     ]);
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked internal_id;

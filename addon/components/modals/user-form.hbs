@@ -2,7 +2,7 @@
     <div class="modal-body-container">
         <div class="flex">
             <div class="w-32 mb-6 mr-6">
-                <img src={{@options.user.avatar_url}} alt={{@options.user.name}} class="w-32 h-32 rounded-md" />
+                <img src={{@options.user.avatar_url}} alt={{@options.user.name}} class="w-32 h-32 rounded" />
                 <FileUpload @name="photos" @accept="image/*" @onFileAdded={{@options.uploadNewPhoto}} as |queue|>
                     <a tabindex={{0}} class="flex items-center px-0 mt-2 text-xs no-underline truncate btn btn-sm btn-default">
                         {{#if queue.files.length}}

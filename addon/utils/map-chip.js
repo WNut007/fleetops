@@ -1,13 +1,16 @@
-import { PHOSPHOR_PATHS } from '@fleetbase/ember-ui/utils/phosphor-paths';
+import { BOOTSTRAP_ICONS } from '@fleetbase/ember-ui/utils/bootstrap-icons';
+import { resolveIconName } from '@fleetbase/ember-ui/utils/icon-names';
 import escapeHtml from './escape-html';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** A Phosphor icon as an inline SVG string (for Leaflet tooltips built as HTML). */
+/** The same drawing as <PhIcon>, as an SVG string (for Leaflet tooltips built as HTML). */
 export function phIconHtml(name, size = 14) {
-    const path = PHOSPHOR_PATHS[name];
-    if (!path) return '';
-    return `<svg xmlns="${SVG_NS}" viewBox="0 0 256 256" fill="currentColor" width="${size}" height="${size}" class="ph-icon ph-${name}" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
+    const iconName = resolveIconName(name);
+    const shapes = BOOTSTRAP_ICONS[iconName];
+    if (!shapes) return '';
+    const paths = shapes.map(({ d, rule }) => `<path d="${d}"${rule ? ` fill-rule="${rule}"` : ''}/>`).join('');
+    return `<svg xmlns="${SVG_NS}" viewBox="0 0 16 16" fill="currentColor" width="${size}" height="${size}" class="ph-icon ph-${name} bi bi-${iconName}" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
 /** The text of a marker chip: "name · sub", the sub only when it adds something. */

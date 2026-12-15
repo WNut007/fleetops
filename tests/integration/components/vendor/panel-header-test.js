@@ -30,7 +30,7 @@ module('Integration | Component | vendor/panel-header', function (hooks) {
         assert.dom().includesText('+18005550100');
         assert.dom().includesText('100 Fleet St');
         assert.dom().includesText('https://example.test');
-        assert.dom('img').hasClass('rounded-md');
+        assert.dom('img').hasClass('rounded');
     });
 
     test('it falls back when vendor values are missing', async function (assert) {

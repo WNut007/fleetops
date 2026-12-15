@@ -46,7 +46,7 @@
         {{else if (eq this.activeTab "drivers")}}
             {{#each this.visibleDrivers as |driver|}}
                 <div
-                    class="fleet-ops-operations-monitor-row group flex items-start gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                    class="fleet-ops-operations-monitor-row group flex items-start gap-2 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
                     data-test-operations-monitor-row
                 >
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateDriver driver)}}>
@@ -124,7 +124,7 @@
         {{else if (eq this.activeTab "vehicles")}}
             {{#each this.visibleVehicles as |vehicle|}}
                 <div
-                    class="fleet-ops-operations-monitor-row group flex items-start gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                    class="fleet-ops-operations-monitor-row group flex items-start gap-2 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
                     data-test-operations-monitor-row
                 >
                     <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" {{on "click" (fn this.locateVehicle vehicle)}}>
@@ -188,7 +188,7 @@
                 {{#if (eq row.type "fleet")}}
                     <div
                         class="fleet-ops-operations-monitor-row fleet-ops-operations-monitor-row-depth-{{row.depth}}
-                            group flex items-start gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                            group flex items-start gap-2 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
                         data-test-operations-monitor-row
                     >
                         <button

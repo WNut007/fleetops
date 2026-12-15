@@ -70,7 +70,7 @@
                     </div>
                     {{#if this.isMultipleDropoffOrder}}
                         <DragSortList class="multi-drop-select-container overflow-visible" @items={{this.waypoints}} @dragEndAction={{this.sortWaypoints}} as |waypoint index|>
-                            <div id={{concat "waypoint_" (add index 1)}} class="border rounded-md px-3 py-2 shadow-sm border-gray-300 dark:border-gray-900 mb-3">
+                            <div id={{concat "waypoint_" (add index 1)}} class="border rounded px-3 py-2 shadow-sm border-gray-300 dark:border-gray-900 mb-3">
                                 <div class="flex items-start justify-between">
                                     <div class="flex items-center justify-between grip-cursor">
                                         <FaIcon @icon="grip-lines" @prefix="fas" class="mr-3 text-gray-100" />
@@ -271,7 +271,7 @@
                 <div class="space-y-2">
                     {{#each this.entities as |entity index|}}
                         <div>
-                            <div class="flex flex-row w-full rounded-md sc-surface-box shadow-sm p-3 relative">
+                            <div class="flex flex-row w-full rounded sc-surface-box shadow-sm p-3 relative">
                                 <div class="flex mr-3">
                                     <img src={{entity.photo_url}} class="w-12 h-12" alt={{or entity.name entity.public_id}} />
                                 </div>
@@ -400,7 +400,7 @@
                 <div class="space-y-4">
                     {{#if this.isUploading}}
                         <div
-                            class="dropzone w-full rounded-lg px-4 py-8 bg-gray-50 dark:bg-gray-900 bg-opacity-25 text-gray-900 dark:text-white text-center flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-blue-500"
+                            class="dropzone file-dropzone"
                         >
                             <div class="flex items-center justify-center py-5">
                                 <Spinner class="text-sm dar:text-gray-100" @loadingMessage={{concat (t "common.uploading") "..."}} />
@@ -417,13 +417,13 @@
                                     {{/if}}
                                 {{else if queue.files.length}}
                                     <div class="my-2">
-                                        <FaIcon @icon="folder-open" class="text-blue-500 mr-2" />
+                                        <FaIcon @icon="folder-open" class="sc-dropzone-icon" />
                                         {{t "dropzone.files-ready-for-upload" numOfFiles=(pluralize queue.files.length (t "dropzone.file"))}}
                                     </div>
                                     <div class="my-2">({{queue.progress}}%)</div>
                                 {{else}}
                                     <h4 class="font-semibold">
-                                        <FaIcon @icon="folder-open" @size="lg" class="text-blue-500 mr-2" />
+                                        <FaIcon @icon="folder-open" class="sc-dropzone-icon" />
                                         {{t "dropzone.upload-documents-files"}}
                                     </h4>
                                     <div>
@@ -451,7 +451,7 @@
                                 </div>
                                 <div class="space-y-2 mb-4">
                                     {{#each this.uploadQueue as |file|}}
-                                        <div class="flex items-center justify-between bg-blue-100 border border-blue-800 dark:border-blue-800 py-1.5 shadow-sm rounded-lg px-4">
+                                        <div class="flex items-center justify-between bg-blue-100 border border-blue-800 dark:border-blue-800 py-1.5 shadow-sm rounded px-4">
                                             <div class="text-xs text-blue-900 truncate">{{truncate-filename file.name 50}}</div>
                                             <div class="flex items-center text-sm">
                                                 <Spinner class="text-blue-900 mr-2" />

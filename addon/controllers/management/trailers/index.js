@@ -45,7 +45,7 @@ export default class ManagementTrailersIndexController extends Controller {
     ]);
     @tracked query = null;
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-created_at';
     @tracked public_id;
     @tracked name;

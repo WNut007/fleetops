@@ -3,7 +3,7 @@
  * string for canvas / Chart.js / Leaflet, which cannot read CSS variables. Falls back when the token is missing
  * (tests, no document).
  *
- *   themeColor('--accent', '#2e4d6b')        -> '#2e4d6b' (Slate) / '#1f4d2b' (Light Paper) / '#5fd49a' (Midnight)
+ *   themeColor('--accent', '#2563eb')        -> '#2563eb' (Slate) / '#1e40af' (Light Paper) / '#60a5fa' (Midnight)
  *   withAlpha('#2e4d6b', 0.2)                -> 'rgba(46, 77, 107, 0.2)'
  */
 export function themeColor(token, fallback = null) {

@@ -61,7 +61,7 @@
                                 <div class="field-name">{{t "modals.vehicle-details.driver-assigned"}}</div>
                                 <div class="field-value">
                                     {{#if @options.vehicle.driver}}
-                                        <DriverCard class="dark:bg-gray-800 rounded-md px-3 py-2" @driver={{@options.vehicle.driver}} @onClick={{@options.viewDriver}} />
+                                        <DriverCard class="dark:bg-gray-800 rounded px-3 py-2" @driver={{@options.vehicle.driver}} @onClick={{@options.viewDriver}} />
                                     {{else}}
                                         <span>{{t "modals.vehicle-details.no-driver-assigned"}}</span>
                                     {{/if}}

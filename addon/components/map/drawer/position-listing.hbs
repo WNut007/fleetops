@@ -28,12 +28,6 @@
                 class="w-full form-input form-input-sm"
             />
         </div>
-
-        {{#if this.loadPositions.isRunning}}
-            <div>
-                <Spinner />
-            </div>
-        {{/if}}
     </div>
 
     <div class="replay-controls">
@@ -116,6 +110,7 @@
     </div>
 </div>
 <Table
+    @isLoading={{this.loadPositions.isRunning}}
     @rows={{this.positions}}
     @columns={{this.columns}}
     @emptyStateComponent={{component

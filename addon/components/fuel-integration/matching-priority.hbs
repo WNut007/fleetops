@@ -1,5 +1,5 @@
 <div class="space-y-4" ...attributes>
-    <div class="rounded-md border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-800 dark:border-blue-900/60 dark:bg-blue-900/10 dark:text-blue-200">
+    <div class="rounded border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-800 dark:border-blue-900/60 dark:bg-blue-900/10 dark:text-blue-200">
         <div class="font-semibold text-blue-900 dark:text-blue-100">{{t "fleetops-ui.components.fuel-integration.matching-priority.how-matching-works"}}</div>
         <p class="mt-1">
             {{t "fleetops-ui.components.fuel-integration.matching-priority.fuel-transactions-arrive-with-vehicle-identifiers"}}
@@ -17,7 +17,7 @@
         {{#if this.hasSelectedFields}}
             <div class="space-y-2">
                 {{#each this.selectedFields as |field|}}
-                    <div class="rounded-md border border-gray-200 bg-white p-3 text-xs dark:border-gray-700 dark:bg-gray-800" data-test-matching-priority-row={{field.key}}>
+                    <div class="rounded border border-gray-200 bg-white p-3 text-xs dark:border-gray-700 dark:bg-gray-800" data-test-matching-priority-row={{field.key}}>
                         <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@
             </div>
         {{else}}
             <div
-                class="rounded-md border border-dashed border-gray-300 bg-white p-5 text-center text-xs leading-5 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                class="rounded border border-dashed border-gray-300 bg-white p-5 text-center text-xs leading-5 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                 data-test-matching-empty-state
             >
                 {{t "fleetops-ui.components.fuel-integration.matching-priority.no-automatic-identifiers-are-selected-imported"}}
@@ -88,7 +88,7 @@
                     {{#each this.availableFields as |field|}}
                         <button
                             type="button"
-                            class="rounded-md border border-gray-200 bg-white p-3 text-left text-xs transition hover:border-blue-300 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-400 dark:hover:bg-blue-900/10"
+                            class="rounded border border-gray-200 bg-white p-3 text-left text-xs transition hover:border-blue-300 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-400 dark:hover:bg-blue-900/10"
                             data-test-matching-available={{field.key}}
                             {{on "click" (fn this.addField field)}}
                         >

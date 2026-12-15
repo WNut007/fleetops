@@ -2,7 +2,7 @@
     <div class="space-y-2">
         {{#if this.queueFile.isRunning}}
             <div
-                class="dropzone w-full rounded-lg px-4 py-8 bg-gray-50 dark:bg-gray-900 bg-opacity-25 text-gray-900 dark:text-white text-center flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-blue-500"
+                class="dropzone w-full rounded px-4 py-8 bg-gray-50 dark:bg-gray-900 bg-opacity-25 text-gray-900 dark:text-white text-center flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-blue-500"
             >
                 <div class="flex items-center justify-center py-5">
                     <Spinner class="text-sm dar:text-gray-100" @loadingMessage={{concat (t "common.uploading") "..."}} />
@@ -53,7 +53,7 @@
                     </div>
                     <div class="space-y-2 mb-2">
                         {{#each this.uploadQueue as |file|}}
-                            <div class="flex items-center justify-between bg-blue-100 border border-blue-800 dark:border-blue-800 py-1.5 shadow-sm rounded-lg px-4">
+                            <div class="flex items-center justify-between bg-blue-100 border border-blue-800 dark:border-blue-800 py-1.5 shadow-sm rounded px-4">
                                 <div class="text-xs text-blue-900 truncate">{{truncate-filename file.name 50}}</div>
                                 <div class="flex items-center text-sm">
                                     <Spinner class="text-blue-900 mr-2" />

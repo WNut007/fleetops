@@ -1,6 +1,6 @@
 <div class="contents" {{did-update this.resourceChanged @resource.id @resource.public_id this.provider.key this.supported}}>
     {{#if this.supported}}
-        <section class="min-w-0 space-y-3 rounded-md border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800" data-test-telemetry-status>
+        <section class="min-w-0 space-y-3 rounded border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800" data-test-telemetry-status>
             <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">{{t "fleetops-ui.components.telematic.telemetry-status.live-telemetry"}}</h3>
             {{#if this.error}}<p class="break-words text-xs text-red-600 dark:text-red-400" role="alert">{{this.error}}</p>{{/if}}
             {{#if this.diagnostics}}

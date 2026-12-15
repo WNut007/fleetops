@@ -30,7 +30,7 @@ module('Integration | Component | sensor/panel-header', function (hooks) {
         assert.dom().includesText('SNS-22');
         assert.dom().includesText('72 %');
         assert.dom().includesText('BX-046');
-        assert.dom('img').hasClass('rounded-md');
+        assert.dom('img').hasClass('rounded');
     });
 
     test('it falls back when sensor values are missing', async function (assert) {

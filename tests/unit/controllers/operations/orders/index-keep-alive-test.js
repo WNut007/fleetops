@@ -99,9 +99,11 @@ module('Unit | Controller | operations/orders/index | keep-alive', function (hoo
 
         controller.useOrders({ deferredOrderQuery: { page: 2 } });
         assert.strictEqual(controller.orders, first, 'old rows stay');
+        assert.true(controller.isLoadingOrders, 'and the table knows a page is on its way');
         resolveSecond();
         await controller.loadOrders();
         assert.strictEqual(controller.orders, second);
+        assert.false(controller.isLoadingOrders);
     });
 
     test('the table and board layouts use the route page as before', function (assert) {
@@ -110,5 +112,7 @@ module('Unit | Controller | operations/orders/index | keep-alive', function (hoo
         controller.model = page;
         controller.useOrders(page);
         assert.strictEqual(controller.orders, page);
+        assert.false(controller.isLoadingOrders);
+        assert.strictEqual(controller.limit, 50, '50 rows a page');
     });
 });

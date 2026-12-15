@@ -15,7 +15,7 @@ export default class ConnectivityTelematicsDetailsSensorsController extends Cont
     @tracked queryParams = ['page', 'limit', 'sort', 'query', 'status', 'type', 'device_uuid', 'last_reading_at'];
     @tracked telematic;
     @tracked page = 1;
-    @tracked limit;
+    @tracked limit = 50;
     @tracked sort = '-updated_at';
     @tracked query;
     @tracked status;
