@@ -188,7 +188,7 @@ export default class ManagementFleetsIndexController extends Controller {
                 label: this.intl.t('column.manpower'),
                 valuePath: 'drivers_count',
                 resizable: true,
-                sortable: true,
+                sortable: false,
                 filterable: false,
             },
             {

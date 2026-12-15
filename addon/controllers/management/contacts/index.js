@@ -199,7 +199,7 @@ export default class ManagementContactsIndexController extends Controller {
                 permission: 'fleet-ops view place',
                 resourcePath: (contact) => relationValue(contact, 'place') ?? buildIdentityStub(contact, { type: 'place', nameKey: 'address', load: () => contact.get('place') }),
                 resizable: true,
-                sortable: true,
+                sortable: false,
                 filterable: true,
                 filterParam: 'address',
                 filterComponent: 'filter/string',

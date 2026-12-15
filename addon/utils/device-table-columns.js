@@ -33,6 +33,7 @@ export default function buildDeviceTableColumns(controller, options = {}) {
             sticky: true,
             label: controller.intl.t('fleetops-ui.js.utils.device-table-columns.telematic-device'),
             valuePath: 'displayName',
+            sortParam: 'name',
             cellComponent: 'cell/device-identity',
             action: viewDevice,
             permission: 'fleet-ops view device',

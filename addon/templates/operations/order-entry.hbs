@@ -8,7 +8,7 @@
             <span class="oe-head-hint">{{or this.order.order_config.name (t "order-entry.no-order-type")}}</span>
         </div>
         <nav class="oe-tabs" aria-label={{t "order-entry.sections-label"}} data-test-order-entry-nav>
-            {{#each this.sections as |section|}}
+            {{#each this.sections key="key" as |section|}}
                 <button
                     type="button"
                     class="oe-tab {{if (eq this.activeSection section.key) 'is-active'}} {{if section.complete 'is-complete'}}"
@@ -102,7 +102,7 @@
             </section>
         {{else}}
             <Order::Form @resource={{this.order}} @controller={{this}} class="oe-form" as |F|>
-                {{#each this.sections as |sec|}}
+                {{#each this.sections key="key" as |sec|}}
                     <section
                         class="oe-section sc-card {{if (eq this.activeSection sec.key) 'is-active'}} {{if sec.collapsed 'is-collapsed'}} {{if sec.maximised 'is-maximised'}}"
                         data-order-entry-section={{sec.key}}

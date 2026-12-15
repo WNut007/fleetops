@@ -92,7 +92,7 @@ export default class MaintenanceMaintenancesIndexController extends Controller {
                 cellComponent: 'cell/maintenance-subject-identity',
                 resourcePath: (maintenance) => relationValue(maintenance, 'maintainable') ?? buildIdentityStub(maintenance, { type: 'maintenance-subject', nameKey: 'maintainable_name' }),
                 resizable: true,
-                sortable: true,
+                sortable: false,
             },
             {
                 id: 'performed-by-name',
@@ -101,7 +101,7 @@ export default class MaintenanceMaintenancesIndexController extends Controller {
                 cellComponent: 'cell/facilitator-identity',
                 resourcePath: (maintenance) => relationValue(maintenance, 'performed_by') ?? buildIdentityStub(maintenance, { type: 'facilitator', nameKey: 'performed_by_name' }),
                 resizable: true,
-                sortable: true,
+                sortable: false,
             },
             {
                 id: 'type',

@@ -95,7 +95,7 @@ export default class ManagementContactsCustomersController extends ManagementCon
                 permission: 'fleet-ops view place',
                 resourcePath: (customer) => relationValue(customer, 'place') ?? buildIdentityStub(customer, { type: 'place', nameKey: 'address', load: () => customer.get('place') }),
                 resizable: true,
-                sortable: true,
+                sortable: false,
                 filterable: true,
                 filterParam: 'address',
                 filterComponent: 'filter/string',

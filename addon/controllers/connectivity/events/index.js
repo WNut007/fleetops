@@ -145,7 +145,7 @@ export default class ConnectivityEventsIndexController extends Controller {
             action: this.openDevice,
             permission: 'fleet-ops view device',
             resizable: true,
-            sortable: true,
+            sortable: false,
             filterable: true,
             filterComponent: 'filter/model',
             filterComponentPlaceholder: this.intl.t('filter-placeholders.select-device'),

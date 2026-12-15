@@ -165,7 +165,7 @@ export default class ManagementVehiclesIndexController extends Controller {
                 permission: 'fleet-ops view vehicle',
                 action: this.vehicleActions.transition.view,
                 resizable: true,
-                sortable: true,
+                sortable: false,
                 filterable: true,
                 filterComponent: 'filter/string',
                 filterParam: 'name',

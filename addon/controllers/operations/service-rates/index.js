@@ -92,7 +92,7 @@ export default class OperationsServiceRatesIndexController extends Controller {
                     relationValue(rate, 'service_area') ??
                     buildIdentityStub(rate, { type: 'service-area', name: rate.service_area_name ?? get(rate, 'service_area.name'), load: () => rate.get('service_area') }),
                 resizable: true,
-                sortable: true,
+                sortable: false,
                 filterable: true,
                 filterComponent: 'filter/model',
                 filterComponentPlaceholder: this.intl.t('filter-placeholders.select-service-area'),
@@ -107,7 +107,7 @@ export default class OperationsServiceRatesIndexController extends Controller {
                 resourcePath: (rate) =>
                     relationValue(rate, 'zone') ?? buildIdentityStub(rate, { type: 'zone', name: rate.zone_name ?? get(rate, 'zone.name'), load: () => rate.get('zone') }),
                 resizable: true,
-                sortable: true,
+                sortable: false,
                 filterable: true,
                 filterComponent: 'filter/model',
                 filterComponentPlaceholder: this.intl.t('filter-placeholders.select-zone'),
