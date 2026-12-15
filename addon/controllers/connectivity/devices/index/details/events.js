@@ -33,7 +33,7 @@ export default class ConnectivityDevicesIndexDetailsEventsController extends Con
     ];
     @tracked device;
     @tracked events_page = 1;
-    @tracked events_limit;
+    @tracked events_limit = 50;
     @tracked events_sort = '-created_at';
     @tracked events_query;
     @tracked events_event_type;

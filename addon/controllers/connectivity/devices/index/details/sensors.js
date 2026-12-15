@@ -13,7 +13,7 @@ export default class ConnectivityDevicesIndexDetailsSensorsController extends Co
     @tracked queryParams = ['sensors_page', 'sensors_limit', 'sensors_sort', 'sensors_query', 'sensors_status', 'sensors_type', 'sensors_last_reading_at'];
     @tracked device;
     @tracked sensors_page = 1;
-    @tracked sensors_limit;
+    @tracked sensors_limit = 50;
     @tracked sensors_sort = '-updated_at';
     @tracked sensors_query;
     @tracked sensors_status;

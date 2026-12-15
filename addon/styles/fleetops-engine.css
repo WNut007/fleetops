@@ -370,18 +370,21 @@ body[data-theme='dark'] .fleetops-provider-connections-panel .next-table-wrapper
     border: 0;
 }
 
+/* order configuration tabs: the shared underline tabs */
 .fleetops-pill-tabs > nav {
     display: flex;
     flex-direction: row;
+    border-bottom: 1px solid var(--border);
 }
 
 .fleetops-pill-tabs > nav > a.ui-tab {
-    border-radius: var(--radius);
-    border: 1px solid #374151;
-    background-color: #1f2937;
-    margin-right: 0.75rem;
-    padding: 0.15rem 1rem;
-    font-size: 0.85rem;
+    margin-bottom: -1px;
+    padding: 10px 16px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 20px;
+    white-space: nowrap;
 }
 
 .fleetops-route-stop-badge {
@@ -603,25 +606,14 @@ body[data-theme='light'] .fleetops-route-editor-stop-row {
     }
 }
 
-.fleetops-pill-tabs > nav > a.ui-tab.active {
-    background-color: var(--accent-bg);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-}
-
 .fleetops-pill-tabs > nav > a.ui-tab:hover {
-    opacity: 0.75;
+    color: var(--text);
 }
 
-body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab {
-    background-color: #e5e7eb;
-    border: 1px solid #d1d5db;
-}
-
-body[data-theme='light'] .fleetops-pill-tabs > nav > a.ui-tab.active {
-    background-color: var(--accent-bg);
-    border: 1px solid var(--accent);
-    color: var(--accent);
+.fleetops-pill-tabs > nav > a.ui-tab.active {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
 }
 
 .next-view-section-subheader .next-view-section-subheader-actions button.btn.order-config-select-button,
@@ -11069,7 +11061,7 @@ html body .inspection-flyout textarea.inspection-defect-comment.form-input:focus
 }
 
 /* Beats ember-ui's `input.form-input.form-input-sm` padding so the text clears the icon. */
-.fleet-ops-radar-search input.form-input.form-input-sm {
+body[data-theme] .fleet-ops-radar-search input.form-input.form-input-sm {
     height: 38px;
     padding-left: 32px;
     padding-right: 32px;
@@ -17396,15 +17388,15 @@ body[data-theme] main.next-view-container .next-view-section-body .kanban-board 
     padding: 16px 16px 10px;
 }
 
-.sc-sched-search .form-input {
-    padding-left: 34px;
+body[data-theme] .sc-sched-search input.form-input {
+    padding-left: 32px;
     padding-right: 32px;
 }
 
 .sc-sched-search-icon {
     position: absolute;
     inset: 0 auto 0 0;
-    width: 34px;
+    width: 35px; /* the 15px icon 10px from the edge */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -17966,13 +17958,13 @@ body .sc-detail-list--wide .sc-detail-value {
 .sc-hier-search > .ph-icon {
     position: absolute;
     top: 50%;
-    left: 11px;
+    left: 10px;
     transform: translateY(-50%);
     color: var(--text-muted);
     pointer-events: none;
 }
 
-.sc-hier-search .form-input {
+body[data-theme] .sc-hier-search input.form-input {
     width: 100%;
     padding-left: 32px;
 }
@@ -19351,7 +19343,7 @@ body[data-theme] .next-content-panel-wrapper.sc-panel-headless .next-content-pan
     color: var(--text-muted);
     pointer-events: none;
 }
-.sc-sched-driver-search input.form-input {
+body[data-theme] .sc-sched-driver-search input.form-input {
     padding-left: 32px;
 }
 
@@ -19459,13 +19451,13 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
 }
 .sc-fleetcal-search svg {
     position: absolute;
-    left: 11px;
+    left: 10px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-muted);
     pointer-events: none;
 }
-.sc-fleetcal-search input.form-input {
+body[data-theme] .sc-fleetcal-search input.form-input {
     padding-left: 32px;
 }
 .sc-fleetcal-side-title {
@@ -19673,6 +19665,16 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     scroll-margin-top: calc(var(--oe-head-h) + 8px);
 }
 
+/* Excel import: title left, actions right, spaced like every panel head */
+.oe-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
 /* header card (oebar.png). Top: row 1 title + hint | actions; row 2 numbered tabs | summary.
    Scrolled (.is-condensed): ONE sticky 56px row, white edge to edge with a soft shadow, content inside the 1600px cap. */
 .oe-head {
@@ -19756,9 +19758,9 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
 }
 .oe-tab.is-active {
     color: var(--text);
-    font-weight: 700;
+    font-weight: 600;
 }
-/* the section in view: orange underline */
+/* the section in view: accent underline */
 .oe-tab.is-active::after {
     content: '';
     position: absolute;
@@ -19766,7 +19768,7 @@ body[data-theme] main.next-view-container .next-view-section-container .next-vie
     right: 0;
     bottom: 0;
     height: 2px;
-    background-color: #e8590c;
+    background-color: var(--accent);
 }
 .oe-tab-num {
     display: inline-flex;
