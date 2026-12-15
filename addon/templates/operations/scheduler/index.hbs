@@ -62,7 +62,7 @@
 
             {{! Select all / count header }}
             <div class="sc-sched-count">
-                <span>{{t "scheduler.not-scheduled"}} <CountBadge @count={{this.unscheduledOrders.length}} @showZero={{true}} /></span>
+                <span>{{t "scheduler.not-scheduled"}} <CountBadge @count={{this.unscheduledTotal}} @showZero={{true}} /></span>
                 {{#if this.unscheduledOrders.length}}
                     <button type="button" class="sc-sched-link" {{on "click" this.selectAllOrders}}>
                         {{t "scheduler.select-all"}}
@@ -92,6 +92,11 @@
                         <span>{{t "scheduler.all-scheduled"}}</span>
                     </div>
                 {{/each}}
+                {{#if this.hasMoreUnscheduled}}
+                    <div class="sc-sched-more" data-test-sched-load-more>
+                        <Button @size="xs" @text={{t "fleetops-ui.components.map.order-list-overlay.load-more"}} @isLoading={{this.loadMoreUnscheduled.isRunning}} @onClick={{perform this.loadMoreUnscheduled}} />
+                    </div>
+                {{/if}}
             </div>
         </div>
 

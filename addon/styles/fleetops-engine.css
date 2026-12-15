@@ -17459,6 +17459,11 @@ body[data-theme] .sc-sched-search input.form-input {
     padding: 0 16px 16px;
 }
 
+.sc-sched-more {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 12px;
+}
 .sc-sched-empty {
     display: flex;
     flex-direction: column;

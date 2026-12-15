@@ -38,8 +38,18 @@ class StoreStub extends Service {
         this.pushed.push([modelName, payload]);
     }
 
+    orders = [];
+    queries = [];
+
     peekAll() {
-        return [];
+        return this.orders;
+    }
+
+    async query(_model, params) {
+        this.queries.push(params);
+        const found = this.orders.filter((order) => (params.scheduled_at_isNull ? !order.scheduled_at : order.scheduled_at));
+        found.meta = { total: params.scheduled_at_isNull ? 1846 : found.length, last_page: 1 };
+        return found;
     }
 }
 
@@ -127,5 +137,55 @@ module('Unit | Controller | operations/scheduler/index', function (hooks) {
         callback({ event: 'driver.updated', data: { id: 'driver_a', status: 'active' } });
 
         assert.deepEqual(store.pushed, [['driver', { driver: { id: 'driver_a', status: 'active' } }]]);
+    });
+
+    test('the board opens on today in day view and asks for another range once', async function (assert) {
+        const store = this.owner.lookup('service:store');
+        const { start, end } = this.controller.todayRange();
+        assert.strictEqual(end - start, 86400000, 'one day');
+
+        this.controller.viewRange = 'week';
+        this.controller.openOnToday({ scheduled: [], unscheduled: { orders: [], total: 0 }, start, end });
+        assert.strictEqual(this.controller.viewRange, 'day');
+
+        const dayStart = new Date(this.controller.viewDate);
+        dayStart.setHours(0, 0, 0, 0);
+        const range = (days, length) => {
+            const from = new Date(dayStart);
+            from.setDate(from.getDate() + days);
+            const to = new Date(from);
+            to.setDate(to.getDate() + length);
+            return { start: from, end: to };
+        };
+
+        this.controller.onDatesSet(range(0, 1));
+        await settled();
+        assert.strictEqual(store.queries.length, 0, 'today is already loaded by the route');
+
+        this.controller.onDatesSet(range(1, 1));
+        await settled();
+        this.controller.onDatesSet(range(1, 1));
+        await settled();
+        assert.strictEqual(store.queries.length, 1, 'tomorrow is asked for once');
+        const [from, to] = store.queries[0].scheduled_at.split(',').map((date) => new Date(date));
+        assert.strictEqual(from.getTime(), end.getTime(), 'from the end of today');
+        assert.strictEqual(to - from, 86399000, 'one day');
+    });
+
+    test('the not scheduled count is the total on the server, moved by what is scheduled here', async function (assert) {
+        const store = this.owner.lookup('service:store');
+        const order = { id: 'o1', status: 'created', scheduled_at: null };
+        store.orders = [order, { id: 'o2', status: 'created', scheduled_at: null }];
+        const { start, end } = this.controller.todayRange();
+        this.controller.openOnToday({ scheduled: [], unscheduled: { orders: store.orders, total: 1846 }, start, end });
+
+        assert.strictEqual(this.controller.unscheduledOrders.length, 2);
+        assert.strictEqual(this.controller.unscheduledTotal, 1846);
+        assert.true(this.controller.hasMoreUnscheduled);
+
+        store.orders = [{ ...order, scheduled_at: new Date() }, store.orders[1]];
+        this.controller._orderRevision += 1;
+        assert.strictEqual(this.controller.unscheduledOrders.length, 1);
+        assert.strictEqual(this.controller.unscheduledTotal, 1845);
     });
 });

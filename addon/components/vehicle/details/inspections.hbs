@@ -1,8 +1,6 @@
 <div class="vehicle-details-inspections p-4">
     {{#if this.loadInspections.isRunning}}
-        <div class="flex items-center justify-center py-10">
-            <Spinner />
-        </div>
+        <Skeleton::Form />
     {{else if this.inspections.length}}
         <div class="inspection-history">
             {{#each this.inspections as |inspection|}}

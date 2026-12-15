@@ -6,7 +6,7 @@ import { inject as service } from '@ember/service';
  *
  * Responsibilities:
  *   1. Access control — redirect if the user cannot list orders.
- *   2. Initial data loading — fetch active orders and drivers in parallel.
+ *   2. Initial data loading — today's scheduled orders, the first unscheduled orders and the drivers, in parallel.
  *   3. Socket subscription lifecycle — delegate to the controller.
  *
  * All post-load logic (filtering, event mapping, conflict detection) lives
@@ -14,34 +14,37 @@ import { inject as service } from '@ember/service';
  */
 /** The API returns at most this many records per page, whatever `limit` asks for. */
 export const ORDERS_PER_PAGE = 100;
-export const MAX_ORDER_PAGES = 5;
 
-/**
- * Active orders, newest first, across pages. One request with `limit: 500` came back with the
- * API's 100-record cap in its default order, so once a company had 100 active orders the
- * newest ones (the ones still to be scheduled) never reached the scheduler.
- */
-export async function loadActiveOrders(store, { perPage = ORDERS_PER_PAGE, maxPages = MAX_ORDER_PAGES } = {}) {
+/** Orders per page of the "not scheduled" list beside the timeline. */
+export const UNSCHEDULED_PER_PAGE = 30;
+
+const ORDER_QUERY = {
+    status: ['created', 'dispatched', 'active'],
+    with: ['payload', 'driverAssigned.vehicle'],
+};
+
+const toRecords = (batch) => (batch?.toArray ? batch.toArray() : Array.from(batch ?? []));
+
+/** Every active order scheduled from `start` up to (not including) `end`, both true instants. */
+export async function loadScheduledOrders(store, start, end, { perPage = ORDERS_PER_PAGE } = {}) {
+    const scheduled_at = `${start.toISOString()},${new Date(end.getTime() - 1000).toISOString()}`;
     const orders = [];
 
-    for (let page = 1; page <= maxPages; page++) {
-        const batch = await store.query('order', {
-            status: ['created', 'dispatched', 'active'],
-            with: ['payload', 'driverAssigned.vehicle'],
-            sort: '-created_at',
-            limit: perPage,
-            page,
-        });
-        const records = batch?.toArray ? batch.toArray() : Array.from(batch ?? []);
-        orders.push(...records);
-
-        const lastPage = batch?.meta?.last_page;
-        if (records.length < perPage || (lastPage && page >= lastPage)) {
-            break;
-        }
+    for (let page = 1, lastPage = 1; page <= lastPage; page++) {
+        const batch = await store.query('order', { ...ORDER_QUERY, scheduled_at, sort: '-created_at', limit: perPage, page });
+        orders.push(...toRecords(batch));
+        lastPage = Number(batch?.meta?.last_page) || 1;
     }
 
     return orders;
+}
+
+/** One page of the active orders that have no schedule yet, newest first, and how many there are in all. */
+export async function loadUnscheduledOrders(store, { page = 1, perPage = UNSCHEDULED_PER_PAGE, query = '' } = {}) {
+    const batch = await store.query('order', { ...ORDER_QUERY, scheduled_at_isNull: 1, sort: '-created_at', limit: perPage, page, ...(query ? { query } : {}) });
+    const orders = toRecords(batch);
+
+    return { orders, total: Number(batch?.meta?.total ?? orders.length) };
 }
 
 export default class OperationsSchedulerIndexRoute extends Route {
@@ -56,33 +59,29 @@ export default class OperationsSchedulerIndexRoute extends Route {
     }
 
     async model() {
-        // Load active orders (created, dispatched, active) alongside drivers.
-        // The broader status scope ensures dispatchers see each driver's full
-        // day — not just pre-dispatch orders — enabling accurate conflict
-        // detection and capacity visualisation.
-        const [orders, drivers] = await Promise.all([
-            loadActiveOrders(this.store),
+        // The board opens on today (company time) in day view. Only that day's jobs are loaded here; the controller
+        // loads the range of any other day or week when it is shown.
+        const controller = this.controllerFor('operations.scheduler.index');
+        const { start, end } = controller.todayRange();
+        const [scheduled, unscheduled, drivers] = await Promise.all([
+            loadScheduledOrders(this.store, start, end),
+            loadUnscheduledOrders(this.store),
             this.store.query('driver', {
                 with: ['currentShift'],
                 limit: 200,
             }),
         ]);
 
-        return { orders, drivers };
+        return { scheduled, unscheduled, drivers, start, end };
     }
 
     setupController(controller, model) {
         super.setupController(controller, model);
 
         // Set drivers on the controller so the resource timeline can render them.
-        // Orders are read reactively from the Ember Data store via computed getters,
-        // so we do not need to set them explicitly here.
+        // Orders are read reactively from the Ember Data store via computed getters.
         controller.set('drivers', model.drivers.toArray());
-
-        // Initialise viewDate to the current UTC instant.
-        // @event-calendar/core applies timezoneOffsetMins internally so the
-        // calendar opens on the correct company-local day automatically.
-        controller.set('viewDate', new Date());
+        controller.openOnToday(model);
 
         // Open SocketCluster subscriptions for real-time calendar updates.
         controller.subscribeToRealTimeUpdates();

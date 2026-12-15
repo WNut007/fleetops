@@ -12,6 +12,9 @@ import createFullCalendarEventFromOrder from '../../../utils/create-full-calenda
 import createFullCalendarEventFromScheduleItem from '../../../utils/create-full-calendar-event-from-schedule-item';
 import toCalendarDate from '../../../utils/to-calendar-date';
 import escapeHtml from '../../../utils/escape-html';
+import { loadScheduledOrders, loadUnscheduledOrders } from '../../../routes/operations/scheduler/index';
+
+const isUnscheduled = (order) => isNone(order.scheduled_at) || !isValidDate(new Date(order.scheduled_at));
 
 /** yyyy-mm-dd of a (company-local) calendar date — for "same day" comparisons. */
 function dayKey(date) {
@@ -83,7 +86,7 @@ export default class OperationsSchedulerIndexController extends Controller {
     // UI State
     @tracked calendar = null;
     @tracked viewDate = new Date();
-    @tracked viewRange = 'week';
+    @tracked viewRange = 'day';
     @tracked searchQuery = '';
     @tracked activeFilters = [];
     @tracked selectedOrderIds = new Set();
@@ -95,6 +98,18 @@ export default class OperationsSchedulerIndexController extends Controller {
     /** Visible range reported by the calendar (datesSet); drives the toolbar range label and the per-day load. */
     @tracked visibleStart = null;
     @tracked visibleEnd = null;
+
+    /**
+     * The "not scheduled" list is paged by the API: the ids it has returned, in order, how many there are in all
+     * (for the current search) and the last page loaded.
+     */
+    @tracked unscheduledIds = [];
+    @tracked unscheduledServerTotal = 0;
+    @tracked unscheduledPage = 1;
+    /** Ids of the scheduled orders loaded for a visible range: one of them that loses its schedule joins the list. */
+    @tracked scheduledIds = [];
+    /** Ranges already loaded ("start:end" in ms), so going back to a day asks for nothing. */
+    _loadedRanges = new Set();
 
     // Holds the order being dragged from the sidebar so onCalendarDrop can access it.
     _draggedOrder = null;
@@ -110,34 +125,42 @@ export default class OperationsSchedulerIndexController extends Controller {
 
     @computed('_orderRevision', 'store')
     get allActiveOrders() {
-        // Return all orders with an active status — no date window filtering.
-        // The calendar renders only what falls in the visible range; unscheduled
-        // orders appear in the sidebar panel. Past orders are kept for historical
-        // context and future orders are always visible regardless of current view.
+        // The orders loaded so far with an active status: the visible range is loaded when it is
+        // shown (loadVisibleRange) and the calendar renders only what falls in it.
         const statuses = ['created', 'dispatched', 'active'];
         return this.store.peekAll('order').filter((order) => statuses.includes(order.status));
     }
 
-    @computed('allActiveOrders.@each.scheduled_at', 'searchQuery', 'searchQuery.length', 'activeFilters.[]')
+    @computed('allActiveOrders.@each.scheduled_at', 'searchQuery', 'searchQuery.length', 'activeFilters.[]', 'unscheduledIds.[]', 'scheduledIds.[]')
     get unscheduledOrders() {
-        let orders = this.allActiveOrders.filter((o) => isNone(o.scheduled_at) || !isValidDate(new Date(o.scheduled_at)));
-        if (this.searchQuery && this.searchQuery.length >= 2) {
-            const q = this.searchQuery.toLowerCase();
-            orders = orders.filter((o) => {
-                return (
-                    (o.public_id ?? '').toLowerCase().includes(q) ||
-                    (o.tracking ?? '').toLowerCase().includes(q) ||
-                    (o.payload?.dropoff?.address ?? '').toLowerCase().includes(q) ||
-                    (o.dropoffName ?? '').toLowerCase().includes(q) ||
-                    (o.customer?.name ?? o.get?.('customer.name') ?? '').toLowerCase().includes(q)
-                );
-            });
+        const listed = new Set(this.unscheduledIds);
+        let orders = this.allActiveOrders.filter(isUnscheduled);
+        if (this.searchQuery) {
+            // the API answered the search; the order it matched is in the list it returned
+            orders = orders.filter((o) => listed.has(o.id));
         }
         this.activeFilters.forEach((filter) => {
             if (filter.type === 'type') orders = orders.filter((o) => o.type === filter.value);
             if (filter.type === 'priority') orders = orders.filter((o) => o.priority === filter.value);
         });
         return orders;
+    }
+
+    /** Orders without a schedule, on the server: the API's total, moved by what was scheduled or unscheduled here since. */
+    @computed('allActiveOrders.@each.scheduled_at', 'unscheduledIds.[]', 'scheduledIds.[]', 'unscheduledServerTotal', 'searchQuery')
+    get unscheduledTotal() {
+        const listed = new Set(this.unscheduledIds);
+        const scheduled = new Set(this.scheduledIds);
+        let total = this.unscheduledServerTotal;
+        this.allActiveOrders.forEach((order) => {
+            if (listed.has(order.id) && !isUnscheduled(order)) total -= 1;
+            if (!this.searchQuery && scheduled.has(order.id) && !listed.has(order.id) && isUnscheduled(order)) total += 1;
+        });
+        return Math.max(total, 0);
+    }
+
+    get hasMoreUnscheduled() {
+        return this.unscheduledIds.length < this.unscheduledServerTotal;
     }
 
     @computed('allActiveOrders.@each.{scheduled_at,driver_assigned_uuid,status}', 'currentUser.company.timezone', 'companyTimezone')
@@ -377,7 +400,69 @@ export default class OperationsSchedulerIndexController extends Controller {
     @task({ restartable: true })
     *searchTask(query) {
         yield new Promise((resolve) => setTimeout(resolve, 300));
-        this.searchQuery = query;
+        const search = String(query ?? '');
+        const result = yield loadUnscheduledOrders(this.store, { query: search.trim() });
+        this.searchQuery = search;
+        this.showUnscheduled(result);
+    }
+
+    /** The next page of the "not scheduled" list. */
+    @task({ drop: true })
+    *loadMoreUnscheduled() {
+        const page = this.unscheduledPage + 1;
+        const { orders, total } = yield loadUnscheduledOrders(this.store, { page, query: this.searchQuery.trim() });
+        this.unscheduledIds = [...new Set([...this.unscheduledIds, ...orders.map((o) => o.id)])];
+        this.unscheduledServerTotal = total;
+        this.unscheduledPage = page;
+        this._orderRevision += 1;
+    }
+
+    showUnscheduled({ orders, total }) {
+        this.unscheduledIds = orders.map((o) => o.id);
+        this.unscheduledServerTotal = total;
+        this.unscheduledPage = 1;
+        this._orderRevision += 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // Loading the visible range
+    // -------------------------------------------------------------------------
+
+    /** Today in company time as true instants: { start, end } (end not included). */
+    todayRange() {
+        const start = toCalendarDate(new Date(), this.companyTimezone);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 1);
+        return { start: this._reinterpretDateInTimezone(start, this.companyTimezone), end: this._reinterpretDateInTimezone(end, this.companyTimezone) };
+    }
+
+    /** Entering the board: today, day view, with the orders the route loaded for it. */
+    openOnToday({ scheduled, unscheduled, start, end }) {
+        this.viewRange = 'day';
+        this.viewDate = toCalendarDate(new Date(), this.companyTimezone);
+        this.searchQuery = '';
+        this._loadedRanges = new Set([`${start.getTime()}:${end.getTime()}`]);
+        this.scheduledIds = scheduled.map((o) => o.id);
+        this.showUnscheduled(unscheduled);
+    }
+
+    /** The jobs of the range on screen, once per range. The last range asked for wins. */
+    @task({ restartable: true })
+    *loadVisibleRange(calendarStart, calendarEnd) {
+        const start = this._reinterpretDateInTimezone(calendarStart, this.companyTimezone);
+        const end = this._reinterpretDateInTimezone(calendarEnd, this.companyTimezone);
+        const key = `${start.getTime()}:${end.getTime()}`;
+        if (this._loadedRanges.has(key)) return;
+
+        try {
+            const orders = yield loadScheduledOrders(this.store, start, end);
+            this._loadedRanges.add(key);
+            this.scheduledIds = [...new Set([...this.scheduledIds, ...orders.map((o) => o.id)])];
+            this._orderRevision += 1;
+        } catch (error) {
+            this.notifications.serverError(error);
+        }
     }
 
     @action onSearchInput(event) {
@@ -385,7 +470,7 @@ export default class OperationsSchedulerIndexController extends Controller {
     }
 
     @action clearSearch() {
-        this.searchQuery = '';
+        this.searchTask.perform('');
     }
 
     @task({ restartable: true })
@@ -404,6 +489,9 @@ export default class OperationsSchedulerIndexController extends Controller {
         this.visibleStart = info?.start ?? null;
         this.visibleEnd = info?.end ?? null;
         this._scrolledToJobFor = null;
+        if (this.visibleStart && this.visibleEnd) {
+            this.loadVisibleRange.perform(this.visibleStart, this.visibleEnd);
+        }
         this.scrollToFirstJob();
     }
 
