@@ -18,7 +18,7 @@ export default class OrderDetailsPayloadComponent extends Component {
             const places = this.args.resource.places ?? [];
             return [
                 {
-                    type: 'default',
+                    type: 'primary',
                     text: this.intl.t('order.actions.add-entity'),
                     icon: 'plus',
                     iconPrefix: 'fas',
@@ -34,7 +34,7 @@ export default class OrderDetailsPayloadComponent extends Component {
 
         return [
             {
-                type: 'default',
+                type: 'primary',
                 text: this.intl.t('order.actions.add-entity'),
                 icon: 'plus',
                 iconPrefix: 'fas',

@@ -8,7 +8,7 @@
         </div>
         <div>
             <Button
-                @type="magic"
+                @type="primary"
                 @icon="plus"
                 @text={{or @addText (t "activity.form.logic-builder.add-logic")}}
                 @onClick={{this.addLogic}}
@@ -46,7 +46,7 @@
                     </DropdownButton>
                     <Button
                         class="activity-logic-builder-add-condition"
-                        @type="default"
+                        @type="primary"
                         @size="xs"
                         @icon="plus"
                         @text={{t "fleetops-ui.components.activity.logic-builder.add-condition"}}
@@ -135,7 +135,7 @@
                             {{t "fleetops-ui.components.activity.logic-builder.add-your-first-activity-logic-to"}}
                         </div>
                         <Button
-                            @type="magic"
+                            @type="primary"
                             @icon="plus"
                             @size="xs"
                             @text={{or @addText (t "activity.form.logic-builder.add-logic")}}

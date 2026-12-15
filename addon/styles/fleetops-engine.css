@@ -6067,7 +6067,8 @@ body[data-theme='light'] .import-preview-table tbody tr:hover td {
 }
 
 .orders-route-type-cell {
-    display: inline-flex;
+    display: flex;
+    margin: -1px 0;
     align-items: center;
     overflow: visible;
 }
@@ -15209,13 +15210,14 @@ body[data-theme='light'] .oc-ov-card--end .oc-ov-tag {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    width: 100%;
-    height: 2.5rem;
+    align-self: flex-start;
+    height: var(--control-h);
+    padding: 0 14px;
     border-radius: var(--radius);
-    border: 1px dashed var(--oc-def-border);
-    background: transparent;
-    color: var(--oc-text2);
-    font-size: 0.875rem;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 13px;
     font-style: normal;
 }
 
@@ -17333,6 +17335,7 @@ body[data-theme] main.next-view-container .sc-ops-toolbar.next-topbar-map ~ .fle
 /* a title row below a toolbar card is the head of the content card under it */
 body[data-theme] main.next-view-container .next-view-section-container:has(> .sc-ops-toolbar) .next-view-section-subheader {
     margin-bottom: calc(-1 * var(--sc-card-gap));
+    border-top: 0;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     box-shadow: none;
@@ -19425,10 +19428,12 @@ body[data-theme] .sc-sched-driver-search input.form-input {
 /* ── cc-review-1 scheduler pages: the body holds two cards (left panel + calendar) on the page background ────── */
 body[data-theme] main.next-view-container .next-view-section-container .next-view-section-body.sc-split-cards {
     background-color: transparent;
+    border: 0;
     box-shadow: none;
     overflow: hidden;
 }
 .sc-split-cards .sc-card {
+    border: var(--sc-card-border, 1px solid var(--border));
     background-color: var(--surface);
     border-radius: var(--sc-card-radius);
     box-shadow: var(--sc-card-shadow, var(--shadow-sm));
@@ -19641,26 +19646,19 @@ body[data-theme] .sc-fleetcal-search input.form-input {
 
 /* ── Order entry, single order page (docs/order-entry/cc-order-entry.md week 1; neworder2/3.png, maximize.png) ──── */
 .oe-page {
-    /* oe_full.png: content at most 1600px wide, centred, 40px side margins (24px under 1440px). The controller
-       sets --oe-side in px from the page width, so the full-width condensed header steps out to the edges exactly */
-    --oe-side: 40px;
+    /* on the page gutter like every page (QMS .content) */
+    --oe-side: 0px;
     --oe-head-h: 56px;
     display: flex;
     flex-direction: column;
     gap: var(--sc-card-gap, 12px);
     height: 100%;
     overflow-y: auto;
-    padding: 0 max(40px, calc((100% - 1600px) / 2)) 24px;
+    padding: 0 0 48px;
     scroll-padding-top: calc(var(--oe-head-h) + 8px);
 }
-@media (max-width: 1439px) {
-    .oe-page {
-        --oe-side: 24px;
-        padding-left: 24px;
-        padding-right: 24px;
-    }
-}
 .oe-page .sc-card {
+    border: var(--sc-card-border, 1px solid var(--border));
     background-color: var(--surface);
     border-radius: var(--sc-card-radius);
     box-shadow: var(--sc-card-shadow, var(--shadow-sm));
@@ -19694,8 +19692,7 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     align-items: center;
     column-gap: 16px;
     flex-shrink: 0;
-    margin-top: 16px;
-    padding: 0 20px;
+    padding: 0 16px;
 }
 .oe-head-title {
     grid-area: title;
@@ -19703,11 +19700,11 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     align-items: baseline;
     gap: 10px;
     min-width: 0;
-    padding: 14px 0 12px;
+    padding: 10px 0;
 }
 .oe-head-title h1 {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 600;
     color: var(--text);
     white-space: nowrap;
 }
@@ -19741,8 +19738,8 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
-    margin: 0 -20px;
-    padding: 0 20px;
+    margin: 0 -16px;
+    padding: 0 16px;
     border-top: 1px solid var(--border);
 }
 .oe-tabs::-webkit-scrollbar {
@@ -19752,10 +19749,10 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 46px;
-    font-size: 14px;
-    color: var(--text-dim);
+    gap: 8px;
+    height: 42px;
+    font-size: 13px;
+    color: var(--text-muted);
     white-space: nowrap;
 }
 .oe-tab:hover {
@@ -19787,6 +19784,11 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     font-size: 10px;
     font-weight: 700;
 }
+.oe-tab.is-active .oe-tab-num:not(.is-done) {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--accent-fg);
+}
 .oe-tab-num.is-done {
     border-color: var(--complete);
     background-color: var(--complete);
@@ -19803,8 +19805,8 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     align-items: center;
     padding-left: 16px;
     border-top: 1px solid var(--border);
-    margin-right: -20px;
-    padding-right: 20px;
+    margin-right: -16px;
+    padding-right: 16px;
     font-size: 13px;
     color: var(--text-dim);
     white-space: nowrap;
@@ -19816,7 +19818,7 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     grid-template-areas: 'title tabs summary actions';
     height: 56px;
     margin: 0 calc(-1 * var(--oe-side));
-    padding: 0 var(--oe-side);
+    padding: 0 calc(var(--oe-side) + 16px);
     border-radius: 0;
     box-shadow: 0 4px 14px rgba(28, 37, 48, 0.1);
 }
@@ -19937,9 +19939,8 @@ body[data-theme] .sc-fleetcal-search input.form-input {
 .oe-section-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    min-height: 56px;
+    gap: 8px;
+    padding: 10px 16px;
 }
 .oe-section:not(.is-collapsed) .oe-section-header {
     border-bottom: 1px solid var(--border);
@@ -19949,19 +19950,21 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: var(--radius);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-dim);
-    background-color: var(--surface-2);
-    border: 1px solid var(--border);
+    font: 600 12px var(--font-mono, monospace);
+    color: var(--surface);
+    background-color: var(--text);
+}
+/* the section in view */
+.oe-section.is-active .oe-section-status {
+    color: var(--accent-fg);
+    background-color: var(--accent);
 }
 .oe-section-status.is-complete {
     color: var(--accent-fg);
     background-color: var(--complete);
-    border-color: var(--complete);
 }
 .oe-section-heading {
     display: flex;
@@ -19972,8 +19975,8 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     min-width: 180px;
 }
 .oe-section-heading h2 {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--text);
 }
 .oe-section-hint {
@@ -20036,7 +20039,7 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     background-color: var(--surface);
 }
 .oe-section-body {
-    padding: 4px 16px 16px;
+    padding: 16px;
 }
 
 /* the reused sub-forms: their panel headers stay as light sub-headings (they carry actions); fields 3 a row */
@@ -20047,6 +20050,10 @@ body[data-theme] .sc-fleetcal-search input.form-input {
     box-shadow: none;
     background: transparent;
     margin: 0;
+}
+/* the section body has the 16px; the reused forms inside add none */
+.oe-section-body .next-content-panel-body-wrapper {
+    padding: 0 !important;
 }
 .oe-section-body .next-content-panel-header {
     padding-left: 0;
@@ -20933,7 +20940,6 @@ body[data-theme] .sc-fleetcal-search input.form-input {
 .bi-step.is-active .oe-section-status {
     color: var(--accent-fg);
     background-color: var(--accent);
-    border-color: var(--accent);
 }
 .bi-card {
     padding: 16px;

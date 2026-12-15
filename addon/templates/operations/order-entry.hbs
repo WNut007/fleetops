@@ -95,7 +95,7 @@
     {{#if this.order}}
         {{#if this.profile}}
             {{! an order type with its own form profile keeps that form (Order Config decides the sections) }}
-            <section class="oe-section sc-card" data-order-entry-section="customer">
+            <section class="oe-section sc-card {{if (eq this.activeSection "customer") 'is-active'}}" data-order-entry-section="customer">
                 <div class="oe-section-body oe-legacy">
                     <Order::Form @resource={{this.order}} @controller={{this}} />
                 </div>
@@ -104,7 +104,7 @@
             <Order::Form @resource={{this.order}} @controller={{this}} class="oe-form" as |F|>
                 {{#each this.sections as |sec|}}
                     <section
-                        class="oe-section sc-card {{if sec.collapsed 'is-collapsed'}} {{if sec.maximised 'is-maximised'}}"
+                        class="oe-section sc-card {{if (eq this.activeSection sec.key) 'is-active'}} {{if sec.collapsed 'is-collapsed'}} {{if sec.maximised 'is-maximised'}}"
                         data-order-entry-section={{sec.key}}
                         aria-labelledby="oe-title-{{sec.key}}"
                         {{on "focusin" (fn this.onSectionFocus sec.key)}}

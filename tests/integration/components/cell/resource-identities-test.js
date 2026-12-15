@@ -5,8 +5,8 @@ import { hbs } from 'ember-cli-htmlbars';
 import { initialize } from '@fleetbase/fleetops-engine/instance-initializers/register-fleetops-resource-descriptors';
 
 /**
- * The one-line identity cells: a small image with the status dot, the name,
- * and the inline badges, all on one line and never a status badge.
+ * The one-line identity cells: the name only (QMS table rows), never a photo, a
+ * status dot or a second line of details.
  */
 module('Integration | Component | cell resource identities', function (hooks) {
     setupRenderingTest(hooks);
@@ -15,7 +15,7 @@ module('Integration | Component | cell resource identities', function (hooks) {
         initialize(this.owner);
     });
 
-    test('vehicle identity: name on line 1, plate · driver on line 2 (part 9a.3), no status text', async function (assert) {
+    test('vehicle identity: the name only, on one line', async function (assert) {
         this.set('vehicle', {
             resourceType: 'vehicle',
             displayName: 'Truck 104',
@@ -30,39 +30,16 @@ module('Integration | Component | cell resource identities', function (hooks) {
 
         assert.dom('[data-test-identity-cell]').exists({ count: 1 });
         assert.dom('[data-test-identity-label]').hasText('Truck 104');
-        assert.dom('[data-test-resource-identity-image]').hasClass('h-5');
-        assert.dom('[data-test-resource-identity-status-dot]').hasClass('text-status-online', 'status tokens (phase 3)');
-        assert.dom('[data-test-resource-identity-meta-badge][data-badge-key="plate"]').hasText('ABC-123');
-        assert.dom('[data-test-resource-identity-meta-badge][data-badge-key="driver"]').hasText('Ada Driver');
-        assert.dom('[data-test-resource-identity-status-badge]').doesNotExist('the status badge is gone');
-        assert.dom('[data-test-identity-cell]').doesNotIncludeText('Available');
-        assert.dom('[data-test-identity-sub]').hasText('ABC-123 · Ada Driver', 'one muted second line, no pill chips');
+        assert.dom('[data-test-identity-cell]').hasText('Truck 104', 'no plate, driver or status');
+        assert.dom('[data-test-identity-cell] img').doesNotExist();
     });
 
-    test('driver identity shows the assigned vehicle badge and tones the dot by status', async function (assert) {
+    test('driver identity is the driver name only', async function (assert) {
         this.set('driver', { resourceType: 'driver', name: 'Ada Driver', phone: '+15551234567', status: 'suspended', vehicle_name: 'Truck 10' });
 
-        await render(hbs`<Cell::DriverIdentity @row={{this.driver}} @column={{hash}} />`);
+        await render(hbs`<Cell::DriverIdentity @row={{this.driver}} @column={{(hash)}} />`);
 
-        assert.dom('[data-test-identity-label]').hasText('Ada Driver');
-        assert.dom('[data-test-resource-identity-meta-badge][data-badge-key="vehicle"]').hasText('Truck 10');
-        assert.dom('[data-test-resource-identity-status-dot]').hasClass('text-red-500');
-        assert.dom('[data-test-identity-cell]').doesNotIncludeText('+15551234567');
-        assert.dom('[data-test-identity-cell]').doesNotIncludeText('Suspended');
-    });
-
-    test('a badge that points back at the row itself is dropped', async function (assert) {
-        this.set('row', { id: 'vehicle_1', driver_name: 'Ada Driver', driver_uuid: 'driver_9', vehicle_name: 'Truck 1' });
-        this.set('driver', { resourceType: 'driver', id: 'driver_9', name: 'Ada Driver', vehicle: { id: 'vehicle_1', displayName: 'Truck 1' } });
-
-        await render(hbs`<Cell::DriverIdentity @row={{this.row}} @column={{hash resourcePath=this.resolveDriver}} />`);
-
-        assert.dom('[data-test-identity-label]').hasText('Ada Driver');
-        assert.dom('[data-test-resource-identity-meta-badge][data-badge-key="vehicle"]').doesNotExist('the vehicle row does not repeat itself in its driver cell');
-    });
-
-    hooks.beforeEach(function () {
-        this.set('resolveDriver', () => this.driver);
+        assert.dom('[data-test-identity-cell]').hasText('Ada Driver');
     });
 
     test('the column click chain runs and stops propagation', async function (assert) {
@@ -83,24 +60,22 @@ module('Integration | Component | cell resource identities', function (hooks) {
         assert.strictEqual(calls[0][1], this.vehicle);
     });
 
-    test('device identity keeps the attached-to badge and equipment, part and telematic identities render their tiles', async function (assert) {
+    test('device, equipment, part and telematic identities show their names', async function (assert) {
         this.set('device', { resourceType: 'device', name: 'GPS 1', imei: '123', attached_to_name: 'Truck 1', connection_status: 'online' });
         this.set('equipment', { resourceType: 'equipment', name: 'Lift', serial_number: 'SN-1', is_equipped: true });
         this.set('part', { resourceType: 'part', name: 'Filter', sku: 'FLT-1', is_low_stock: true, quantity_on_hand: 2 });
         this.set('telematic', { resourceType: 'telematic', name: 'Samsara', provider: 'samsara' });
 
         await render(hbs`
-            <Cell::DeviceIdentity @row={{this.device}} @column={{hash}} />
-            <Cell::EquipmentIdentity @row={{this.equipment}} @column={{hash}} />
-            <Cell::PartIdentity @row={{this.part}} @column={{hash}} />
-            <Cell::TelematicIdentity @row={{this.telematic}} @column={{hash}} />
+            <Cell::DeviceIdentity @row={{this.device}} @column={{(hash)}} />
+            <Cell::EquipmentIdentity @row={{this.equipment}} @column={{(hash)}} />
+            <Cell::PartIdentity @row={{this.part}} @column={{(hash)}} />
+            <Cell::TelematicIdentity @row={{this.telematic}} @column={{(hash)}} />
         `);
 
-        assert.dom('[data-resource-type="device"] [data-badge-key="attached-to"]').hasText('Truck 1');
-        assert.dom('[data-resource-type="device"] [data-test-resource-identity-status-dot]').hasClass('text-green-500');
-        assert.dom('[data-resource-type="equipment"] [data-test-resource-identity-status-dot]').hasClass('text-green-500');
-        assert.dom('[data-resource-type="part"] [data-test-resource-identity-status-dot]').hasClass('text-yellow-500');
-        assert.dom('[data-resource-type="part"] [data-badge-key="quantity"]').hasText('2 on hand');
+        assert.dom('[data-resource-type="device"]').hasText('GPS 1');
+        assert.dom('[data-resource-type="equipment"]').hasText('Lift');
+        assert.dom('[data-resource-type="part"]').hasText('Filter');
         assert.dom('[data-resource-type="telematic"] [data-test-identity-label]').hasText('Samsara');
     });
 

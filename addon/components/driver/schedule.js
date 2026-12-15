@@ -142,7 +142,7 @@ export default class DriverScheduleComponent extends Component {
     get shiftActionButtons() {
         return [
             {
-                type: 'default',
+                type: 'primary',
                 text: this.intl.t('scheduler.add-shift'),
                 icon: 'plus',
                 iconPrefix: 'fas',

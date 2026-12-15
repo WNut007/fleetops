@@ -298,8 +298,6 @@ export default class OperationsOrderEntryController extends Controller {
             else if (this.condensed && top < 8) this.condensed = false;
             const headBottom = head.getBoundingClientRect().bottom;
             page.style.setProperty('--oe-head-bottom', `${Math.round(headBottom)}px`);
-            const side = window.innerWidth < 1440 ? 24 : Math.max(40, (page.clientWidth - 1600) / 2);
-            page.style.setProperty('--oe-side', `${Math.floor(side)}px`);
             if (Date.now() < (this.spyPausedUntil ?? 0)) return;
             let active = null;
             for (const section of page.querySelectorAll('[data-order-entry-section]')) {

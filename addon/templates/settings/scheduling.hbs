@@ -96,7 +96,7 @@
                         <p class="sc-settings-row-help py-2">{{t "settings.scheduling.no-templates"}}</p>
                     {{/each}}
                     <div class="pt-2">
-                        <button type="button" class="sc-btn sc-btn--ghost sc-btn--34" {{on "click" this.createTemplate}} data-test-new-schedule-template>
+                        <button type="button" class="sc-btn sc-btn--primary" {{on "click" this.createTemplate}} data-test-new-schedule-template>
                             <PhIcon @name="plus" />{{t "settings.scheduling.new-template"}}
                         </button>
                     </div>

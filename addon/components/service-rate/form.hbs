@@ -158,7 +158,7 @@
                 <div>
                     <Button
                         @text={{t "service-rate.fields.add-drop-off-button"}}
-                        @icon="plus"
+                        @type="primary" @icon="plus"
                         @iconPrefix="fas"
                         @permission={{this.abilityPermission}}
                         @onClick={{@resource.addPerDropRateFee}}
@@ -221,7 +221,7 @@
                 />
 
                 <div class="flex flex-row items-center space-x-2">
-                    <Button @text={{t "fleetops-ui.components.service-rate.form.add-rule"}} @icon="plus" @iconPrefix="fas" @onClick={{@resource.addMultiZoneDistanceRule}} />
+                    <Button @text={{t "fleetops-ui.components.service-rate.form.add-rule"}} @type="primary" @icon="plus" @iconPrefix="fas" @onClick={{@resource.addMultiZoneDistanceRule}} />
                     <Button @text={{t "fleetops-ui.components.service-rate.form.add-fallback"}} @icon="route" @iconPrefix="fas" @onClick={{@resource.addMultiZoneDistanceFallbackRule}} />
                 </div>
             </div>
