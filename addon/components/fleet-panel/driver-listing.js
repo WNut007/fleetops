@@ -1,9 +1,8 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
-import { isBlank } from '@ember/utils';
-import { action, set } from '@ember/object';
-import { timeout, task } from 'ember-concurrency';
+import { action } from '@ember/object';
+import PagedList from '../../utils/paged-list';
 import contextComponentCallback from '@fleetbase/ember-core/utils/context-component-callback';
 
 export default class FleetPanelDriverListingComponent extends Component {
@@ -37,6 +36,12 @@ export default class FleetPanelDriverListingComponent extends Component {
      */
     @tracked fleet;
 
+    /** The fleet's drivers, one server page at a time (QMS pager). */
+    list = new PagedList((params) => this.store.query('driver', { fleet: this.fleet.id, ...params }), {
+        onLoaded: (drivers) => contextComponentCallback(this, 'onLoaded', drivers),
+        onError: (error) => this.notifications.serverError(error),
+    });
+
     /**
      * Creates an instance of FleetPanelDriverListingComponent.
      * @memberof FleetPanelDriverListingComponent
@@ -47,36 +52,12 @@ export default class FleetPanelDriverListingComponent extends Component {
 
         this.fleet = this.args.fleet;
         this.selectable = this.args.selectable === true || options.selectable === true;
-        this.search.perform({ limit: -1 });
+        this.list.load();
     }
 
-    /**
-     * Fetches fleet drivers based on the given parameters.
-     * @param {Object} params - Parameters to filter the drivers.
-     * @returns {Promise} Promise object representing the fetched drivers.
-     * @memberof FleetPanelDriverListringComponent
-     */
-    fetchFleetDrivers(params = {}) {
-        return this.store.query('driver', { fleet: this.fleet.id, ...params }).then((drivers) => {
-            set(this, 'drivers', drivers.toArray());
-            contextComponentCallback(this, 'onLoaded', drivers);
-
-            return drivers;
-        });
-    }
-
-    /**
-     * Searches for fleet drivers based on the given parameters.
-     * @task
-     * @param {Object} params - Search parameters.
-     * @memberof FleetPanelDriverListringComponent
-     */
-    @task({ restartable: true }) *search(params = {}) {
-        if (!isBlank(params.value)) {
-            yield timeout(300);
-        }
-
-        yield this.fetchFleetDrivers(params);
+    willDestroy() {
+        super.willDestroy(...arguments);
+        this.list.destroy();
     }
 
     /**
@@ -86,7 +67,7 @@ export default class FleetPanelDriverListingComponent extends Component {
      * @memberof FleetPanelDriverListringComponent
      */
     @action onInput({ target: { value } }) {
-        this.search.perform({ query: value });
+        this.list.search(value);
     }
 
     /**
@@ -98,7 +79,7 @@ export default class FleetPanelDriverListingComponent extends Component {
     @action async onAddDriver(driver) {
         try {
             await this.fetch.post('fleets/assign-driver', { driver: driver.id, fleet: this.fleet.id });
-            this.drivers.pushObject(driver);
+            this.list.add(driver);
             this.universe.trigger('fleet-ops.fleet.driver_assigned', this.fleet, driver);
         } catch (error) {
             this.notifications.serverError(error);
@@ -114,7 +95,7 @@ export default class FleetPanelDriverListingComponent extends Component {
     @action async onRemoveDriver(driver) {
         try {
             await this.fetch.post('fleets/remove-driver', { driver: driver.id, fleet: this.fleet.id });
-            this.drivers.removeObject(driver);
+            this.list.remove(driver);
             this.universe.trigger('fleet-ops.fleet.driver_unassigned', this.fleet, driver);
         } catch (error) {
             this.notifications.serverError(error);

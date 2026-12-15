@@ -8,6 +8,7 @@ import { isArray } from '@ember/array';
 import { htmlSafe } from '@ember/template';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 import getModelName from '@fleetbase/ember-core/utils/get-model-name';
+import PagedList from '../../../utils/paged-list';
 import ensureLeafletDrawEditNamespace from '../../../utils/leaflet-draw-namespace-guard';
 import { buildTrackableOption } from '../../../utils/trackable-option';
 
@@ -32,6 +33,16 @@ export default class MapDrawerPositionListingComponent extends Component {
     @tracked positionsLayer = null;
     @tracked positionOverlayIds = [];
     @tracked selectedTrackableModelName = null;
+
+    /** The table: one server page at a time (QMS pager). The map track and the replay keep their own `positions`. */
+    list = new PagedList(
+        async (params) => {
+            const positions = await this.store.query('position', { ...this.positionFilters, ...params });
+            positions.forEach((position, index) => position.set('index', (params.page - 1) * params.limit + index + 1));
+            return positions;
+        },
+        { onError: (error) => this.notifications.serverError(error) }
+    );
 
     /** Computed properties - read state from service */
     get isReplaying() {
@@ -181,6 +192,7 @@ export default class MapDrawerPositionListingComponent extends Component {
 
     willDestroy() {
         super.willDestroy?.();
+        this.list.destroy();
 
         // Clean up replay tracker
         this.positionPlayback.reset();
@@ -290,25 +302,26 @@ export default class MapDrawerPositionListingComponent extends Component {
         }
     }
 
+    get positionFilters() {
+        const filters = { sort: 'created_at', subject_uuid: this.resource?.id };
+
+        if (this.selectedOrder) {
+            filters.order_uuid = this.selectedOrder.id;
+        }
+
+        if (isArray(this.dateFilter) && this.dateFilter.length === 2) {
+            filters.created_at = this.dateFilter.join(',');
+        }
+
+        return filters;
+    }
+
     @task *loadPositions() {
         if (!this.resource) return;
 
         try {
-            const params = {
-                limit: 900,
-                sort: 'created_at',
-                subject_uuid: this.resource.id,
-            };
-
-            if (this.selectedOrder) {
-                params.order_uuid = this.selectedOrder.id;
-            }
-
-            if (isArray(this.dateFilter) && this.dateFilter.length === 2) {
-                params.created_at = this.dateFilter.join(',');
-            }
-
-            const positions = yield this.store.query('position', params);
+            this.list.load(1);
+            const positions = yield this.store.query('position', { ...this.positionFilters, limit: 900 });
             this.positions = isArray(positions)
                 ? positions.map((pos, index) => {
                       pos.set('index', index + 1);

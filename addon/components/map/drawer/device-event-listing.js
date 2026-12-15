@@ -3,9 +3,9 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import relationValue from '../../../utils/relation-value';
-import { task } from 'ember-concurrency';
 import { isArray } from '@ember/array';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
+import PagedList from '../../../utils/paged-list';
 import calculateMapDrawerDropdownPosition from '../../../utils/map-drawer-dropdown-position';
 
 export default class MapDrawerDeviceEventListingComponent extends Component {
@@ -16,10 +16,12 @@ export default class MapDrawerDeviceEventListingComponent extends Component {
     @service deviceActions;
     @service intl;
 
-    @tracked events = [];
     @tracked telematic = null;
     @tracked device = null;
     @tracked dateFilter = [format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'), format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd')];
+
+    /** One server page at a time (QMS pager), filtered on the server. */
+    list = new PagedList((params) => this.store.query('device-event', { ...this.filters, ...params }), { onError: (error) => this.notifications.serverError(error) });
 
     get columns() {
         return [
@@ -138,49 +140,46 @@ export default class MapDrawerDeviceEventListingComponent extends Component {
 
     constructor() {
         super(...arguments);
-        this.loadEvents.perform();
+        this.list.load(1);
     }
 
     @action onDeviceSelected(device) {
         this.device = device;
-        this.loadEvents.perform();
+        this.list.load(1);
     }
 
     @action onTelematicSelected(telematic) {
         this.telematic = telematic;
-        this.loadEvents.perform();
+        this.list.load(1);
     }
 
     @action onDateRangeChanged({ formattedDate }) {
         if (isArray(formattedDate) && formattedDate.length === 2) {
             this.dateFilter = formattedDate;
-            this.loadEvents.perform();
+            this.list.load(1);
         }
     }
 
-    @task *loadEvents() {
-        try {
-            const params = {
-                limit: 900,
-                sort: 'created_at',
-            };
+    willDestroy() {
+        super.willDestroy(...arguments);
+        this.list.destroy();
+    }
 
-            if (this.telematic) {
-                params.telematic = this.telematic.id;
-            }
+    get filters() {
+        const filters = { sort: 'created_at' };
 
-            if (this.device) {
-                params.device = this.device.id;
-            }
-
-            if (isArray(this.dateFilter) && this.dateFilter.length === 2) {
-                params.created_at = this.dateFilter.join(',');
-            }
-
-            const events = yield this.store.query('device-event', params);
-            this.positions = isArray(events) ? events : [];
-        } catch (error) {
-            this.notifications.serverError(error);
+        if (this.telematic) {
+            filters.telematic = this.telematic.id;
         }
+
+        if (this.device) {
+            filters.device = this.device.id;
+        }
+
+        if (isArray(this.dateFilter) && this.dateFilter.length === 2) {
+            filters.created_at = this.dateFilter.join(',');
+        }
+
+        return filters;
     }
 }

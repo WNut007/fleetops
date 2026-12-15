@@ -2,44 +2,34 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
-import { DRAWER_RENDER_STEP, renderWindow, hiddenRowCount } from '../../../utils/render-window';
+import PagedList from '../../../utils/paged-list';
 import calculateMapDrawerDropdownPosition from '../../../utils/map-drawer-dropdown-position';
 
 export default class MapDrawerVehicleListingComponent extends Component {
     @service vehicleActions;
+    @service store;
     @service mapManager;
     @service hostRouter;
     @service intl;
+    @service notifications;
     @tracked query = '';
-    /** Rows rendered in the drawer table; "show more" adds another step. */
-    @tracked renderLimit = DRAWER_RENDER_STEP;
 
-    get visibleVehicles() {
-        return renderWindow(this.filteredVehicles, this.renderLimit);
+    /** One server page at a time (QMS pager), searched on the server. */
+    list = new PagedList((params) => this.store.query('vehicle', { sort: '-created_at', ...params }), { onError: (error) => this.notifications.serverError(error) });
+
+    constructor() {
+        super(...arguments);
+        this.list.load();
     }
 
-    get hiddenCount() {
-        return hiddenRowCount(this.filteredVehicles, this.renderLimit);
+    willDestroy() {
+        super.willDestroy(...arguments);
+        this.list.destroy();
     }
 
-    @action showMore() {
-        this.renderLimit += DRAWER_RENDER_STEP;
-    }
-
-    get filteredVehicles() {
-        const vehicles = this.mapManager.livemap?.vehicles ?? [];
-        const query = this.query?.toLowerCase();
-        if (!query) {
-            return vehicles;
-        }
-
-        return vehicles.filter((vehicle) => {
-            const vehicleName = vehicle.searchString?.toLowerCase();
-            if (vehicleName) {
-                return vehicleName.includes(query.toLowerCase());
-            }
-            return true;
-        });
+    @action search({ target: { value } }) {
+        this.query = value;
+        this.list.search(value);
     }
 
     /** columns */

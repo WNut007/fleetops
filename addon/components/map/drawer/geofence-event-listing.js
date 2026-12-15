@@ -4,13 +4,20 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { next } from '@ember/runloop';
 
+const PER_PAGE = 20;
+
 export default class MapDrawerGeofenceEventListingComponent extends Component {
     @service intl;
     @service fetch;
+    @service notifications;
     @service geofenceEventBus;
     @service currentUser;
 
     @tracked isLoading = false;
+    /** Page 1 is the live feed; older pages come from the event log on the server (QMS pager). */
+    @tracked page = 1;
+    @tracked meta = null;
+    @tracked olderEvents = [];
 
     constructor() {
         super(...arguments);
@@ -21,21 +28,42 @@ export default class MapDrawerGeofenceEventListingComponent extends Component {
     }
 
     get events() {
-        return this.geofenceEventBus.events;
+        return this.page > 1 ? this.olderEvents : this.geofenceEventBus.events.slice(0, PER_PAGE);
     }
 
     @action
     async loadRecentEvents() {
+        this.page = 1;
         this.isLoading = true;
 
         try {
-            const response = await this.fetch.get('geofences/events', { per_page: 20 });
+            const response = await this.fetch.get('geofences/events', { per_page: PER_PAGE, page: 1 });
 
             if (response?.data) {
+                this.meta = { total: response.total, last_page: response.last_page };
                 this.geofenceEventBus.seedEvents(response.data.map((event) => this.geofenceEventBus.normalizeEvent(event.event_type, event)));
             }
         } catch (error) {
             // The live socket feed will still populate events if history loading fails.
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    @action
+    async goToPage(page) {
+        if (page === 1) return this.loadRecentEvents();
+
+        this.page = page;
+        this.isLoading = true;
+
+        try {
+            const response = await this.fetch.get('geofences/events', { per_page: PER_PAGE, page });
+            if (this.page !== page) return;
+            this.olderEvents = (response?.data ?? []).map((event) => this.geofenceEventBus.normalizeEvent(event.event_type, event));
+            this.meta = { total: response.total, last_page: response.last_page };
+        } catch (error) {
+            this.notifications.serverError(error);
         } finally {
             this.isLoading = false;
         }

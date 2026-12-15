@@ -117,4 +117,8 @@
             {{/each}}
         </div>
     {{/if}}
+
+    {{#if this.meta.total}}
+        <Pagination @meta={{this.meta}} @currentPage={{this.page}} @isLoading={{this.isLoading}} @onPageChange={{this.goToPage}} />
+    {{/if}}
 </div>

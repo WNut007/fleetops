@@ -1,26 +1,35 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
-import { render } from '@ember/test-helpers';
+import { click, render } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+import Service from '@ember/service';
 
 module('Integration | Component | fleet-panel/driver-listing', function (hooks) {
     setupRenderingTest(hooks);
 
-    test('it renders', async function (assert) {
-        // Set any properties with this.set('myProperty', 'value');
-        // Handle any actions with this.set('myAction', function(val) { ... });
+    test('it shows one server page of the fleet and asks for the next', async function (assert) {
+        const asked = [];
+        this.owner.register(
+            'service:store',
+            class extends Service {
+                query(modelName, params) {
+                    asked.push([modelName, params]);
+                    return Promise.resolve(Object.assign([{ id: `driver_${params.page}`, name: `Driver ${params.page}` }], { meta: { total: 31, current_page: params.page, last_page: 2 } }));
+                }
+            }
+        );
+        this.set('fleet', { id: 'fleet_1' });
 
-        await render(hbs`<FleetPanel::DriverListing />`);
+        await render(hbs`<FleetPanel::DriverListing @fleet={{this.fleet}} />`);
 
-        assert.dom(this.element).hasText('');
+        assert.deepEqual(asked, [['driver', { fleet: 'fleet_1', limit: 30, page: 1 }]]);
+        assert.dom(this.element).includesText('Driver 1');
+        assert.dom('[data-test-pagination]').exists();
 
-        // Template block usage:
-        await render(hbs`
-      <FleetPanel::DriverListing>
-        template block text
-      </FleetPanel::DriverListing>
-    `);
+        const buttons = this.element.querySelectorAll('[data-test-pagination] button');
+        await click(buttons[buttons.length - 1]);
 
-        assert.dom(this.element).hasText('template block text');
+        assert.deepEqual(asked.at(-1), ['driver', { fleet: 'fleet_1', limit: 30, page: 2 }]);
+        assert.dom(this.element).includesText('Driver 2');
     });
 });

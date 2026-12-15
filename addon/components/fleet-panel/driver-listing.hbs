@@ -5,7 +5,7 @@
                 <div class="fleet-driver-listing-search">
                     <Input @type="text" {{on "input" this.onInput}} placeholder={{t "fleet-panel.driver-listing.search-driver"}} class="w-64 form-input form-input-sm" />
                 </div>
-                {{#if this.search.isRunning}}
+                {{#if this.list.isLoading}}
                     <div class="mx-2">
                         <Spinner @iconClass="text-sky-500 fa-spin-800ms" />
                     </div>
@@ -38,7 +38,7 @@
                 </div>
             </div>
             <div class="h-48 overflow-y-scroll">
-                {{#if this.search.isRunning}}
+                {{#if this.list.isLoading}}
                     <div class="flex items-center justify-center p-4 dark:text-gray-100">
                         <div class="mr-2">
                             <Spinner @iconClass="text-sky-500" />
@@ -46,7 +46,7 @@
                         <span>{{t "fleet-panel.driver-listing.loading-driver"}}</span>
                     </div>
                 {{/if}}
-                {{#each this.drivers as |driver|}}
+                {{#each this.list.rows as |driver|}}
                     <div class="flex flex-row items-center justify-between text-xs py-2 px-3 text-gray-800 border-b border-gray-200 dark:border-gray-900 dark:text-gray-100">
                         <div class="flex flex-row items-center">
                             {{#if this.selectable}}
@@ -77,6 +77,7 @@
                     </div>
                 {{/each}}
             </div>
+            <Pagination @meta={{this.list.meta}} @currentPage={{this.list.page}} @isLoading={{this.list.isLoading}} @onPageChange={{this.list.load}} />
         </div>
     </div>
 </div>

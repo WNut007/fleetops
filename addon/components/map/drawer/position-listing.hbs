@@ -110,8 +110,8 @@
     </div>
 </div>
 <Table
-    @isLoading={{this.loadPositions.isRunning}}
-    @rows={{this.positions}}
+    @isLoading={{this.list.isLoading}}
+    @rows={{this.list.rows}}
     @columns={{this.columns}}
     @emptyStateComponent={{component
         "table/empty-state"
@@ -121,4 +121,4 @@
         description=(t "fleetops-ui.components.map.drawer.position-listing.hp.select-a-trackable-and-date-range")
     }}
 />
-<Spacer @height="400px" />
+<Pagination @meta={{this.list.meta}} @currentPage={{this.list.page}} @isLoading={{this.list.isLoading}} @onPageChange={{this.list.load}} />

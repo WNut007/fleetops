@@ -45,8 +45,8 @@
     </div>
 </div>
 <Table
-    @isLoading={{this.loadEvents.isRunning}}
-    @rows={{this.events}}
+    @isLoading={{this.list.isLoading}}
+    @rows={{this.list.rows}}
     @columns={{this.columns}}
     @emptyStateComponent={{component
         "table/empty-state"
@@ -56,4 +56,4 @@
         description=(t "fleetops-ui.components.map.drawer.device-event-listing.hp.events-appear-here-after-connected-devices")
     }}
 />
-<Spacer @height="200px" />
+<Pagination @meta={{this.list.meta}} @currentPage={{this.list.page}} @isLoading={{this.list.isLoading}} @onPageChange={{this.list.load}} />
