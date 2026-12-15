@@ -22656,3 +22656,26 @@ body[data-theme='dark'] .report-notice.is-error {
     border-radius: 50%;
     background: currentColor;
 }
+
+/* Customers of an order: one line each, photo + name */
+.sc-customer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.sc-customer-list > li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.sc-customer-list img {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+}

@@ -1,23 +1,11 @@
-<div class="relative flex items-center">
-    {{#each this.entries as |entry idx|}}
-        <div class="relative group {{if (gt idx 0) this.overlapClass}}" {{set-z-index (add 1 idx)}}>
-            <Image
-                src={{resource-image entry.photoUrl "customer"}}
-                @fallbackSrc={{(placeholder-image "customer")}}
-                alt={{or entry.name (t "fleetops-ui.components.order.customer-avatar-stack.unknown-customer")}}
-                class="{{this.sizeClass}} rounded-full ring-2 ring-gray-800 dark:ring-gray-700 shadow transition-shadow hover:shadow-md focus:shadow-md"
-                role="img"
-                tabindex="0"
-            />
-            <Attach::Tooltip @class="clean" @animation="scale" @placement="right">
-                <InputInfo>
-                    <div class="text-xs font-semibold">{{n-a entry.name (t "fleetops-ui.components.order.details.detail.no-customer")}}</div>
-                    <div class="text-xs">{{n-a entry.phone (t "fleetops-ui.components.order.customer-avatar-stack.no-phone")}}</div>
-                    <div class="text-xs max-w-xs truncate">{{n-a entry.address}}</div>
-                </InputInfo>
-            </Attach::Tooltip>
-        </div>
+{{! The customers of an order's stops: photo + name, one line per customer (QMS user cell: 26px photo, 8px gap). }}
+<ul class="sc-customer-list" ...attributes>
+    {{#each this.entries key="key" as |entry|}}
+        <li data-test-order-customer>
+            <Image src={{resource-image entry.photoUrl "customer"}} @fallbackSrc={{(placeholder-image "customer")}} alt="" />
+            <span class="truncate" data-test-order-customer-name data-sc-tooltip-overflow>{{or entry.name (t "fleetops-ui.components.order.customer-avatar-stack.unknown-customer")}}</span>
+        </li>
     {{else}}
-        <span class="text-gray-300" data-test-customer-avatar-stack-empty>{{t "fleetops-ui.components.order.details.detail.no-customer"}}</span>
+        <li class="text-gray-300" data-test-customer-avatar-stack-empty>{{t "fleetops-ui.components.order.details.detail.no-customer"}}</li>
     {{/each}}
-</div>
+</ul>

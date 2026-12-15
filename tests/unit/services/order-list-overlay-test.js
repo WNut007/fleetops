@@ -163,11 +163,32 @@ module('Unit | Service | order-list-overlay', function (hooks) {
 
         await service.searchTask.perform('  DSV ');
 
-        assert.deepEqual(api.requests.at(-1).params, { query: 'DSV', page: 1, limit: PAGE_SIZE });
+        assert.ok(
+            api.requests.some((r) => r.params.query === 'DSV' && r.params.page === 1 && r.params.limit === PAGE_SIZE),
+            'the list is asked for with the trimmed search'
+        );
         assert.deepEqual(
             service.orders.map((o) => o.id),
             ['DSV1', 'DSV2']
         );
+    });
+
+    test('the counts follow the pressed pill at once, and the search', async function (assert) {
+        const api = liveApi({ byFilter: { all: [order('DSV1'), order('DSV2'), order('ABC3')], unassigned: [order('DSV2')] }, counts: COUNTS });
+        const { service } = overlayWith(this.owner, { query: async () => [] }, api);
+        await service.load.perform();
+        assert.strictEqual(service.filterCounts.all, 45);
+
+        const pressed = service.setFilter('unassigned');
+        assert.strictEqual(service.total, 5, 'the count of the pill, before its list arrives');
+        await pressed;
+
+        await service.searchTask.perform('DSV');
+        assert.deepEqual(service.filterCounts, { all: 2, assigned: 0, unassigned: 1, gps_stale: 0 }, 'every pill counts the search');
+        assert.strictEqual(service.total, 1);
+
+        await service.searchTask.perform('');
+        assert.strictEqual(service.filterCounts.all, 45, 'back to every order without a search');
     });
 
     test('one card expanded at a time', function (assert) {

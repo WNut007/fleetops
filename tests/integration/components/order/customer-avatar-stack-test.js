@@ -1,7 +1,9 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'dummy/tests/helpers';
-import { render } from '@ember/test-helpers';
+import { render, findAll } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
+
+const names = () => findAll('[data-test-order-customer-name]').map((element) => element.textContent.trim());
 
 module('Integration | Component | order/customer-avatar-stack', function (hooks) {
     setupRenderingTest(hooks);
@@ -11,16 +13,22 @@ module('Integration | Component | order/customer-avatar-stack', function (hooks)
 
         await render(hbs`<Order::CustomerAvatarStack @waypoints={{this.waypoints}} />`);
 
-        assert.dom('[role="img"]').doesNotExist();
+        assert.dom('[data-test-order-customer]').doesNotExist();
         assert.dom('[data-test-customer-avatar-stack-empty]').exists();
     });
 
-    test('only stops with a customer get an avatar', async function (assert) {
-        this.set('waypoints', [{ address: 'A', customer: { public_id: 'customer_1', name: 'Somchai' } }, { address: 'B' }]);
+    test('each customer is listed once, with a photo and the name', async function (assert) {
+        this.set('waypoints', [
+            { address: 'A', customer: { public_id: 'customer_1', name: 'Somchai' } },
+            { address: 'B' },
+            { address: 'C', customer: { public_id: 'customer_2', name: 'Malee' } },
+            { address: 'D', customer: { public_id: 'customer_1', name: 'Somchai' } },
+        ]);
 
         await render(hbs`<Order::CustomerAvatarStack @waypoints={{this.waypoints}} />`);
 
-        assert.dom('[role="img"]').exists({ count: 1 });
+        assert.deepEqual(names(), ['Somchai', 'Malee']);
+        assert.dom('[data-test-order-customer] img').exists({ count: 2 });
         assert.dom('[data-test-customer-avatar-stack-empty]').doesNotExist();
     });
 
@@ -30,7 +38,7 @@ module('Integration | Component | order/customer-avatar-stack', function (hooks)
 
         await render(hbs`<Order::CustomerAvatarStack @waypoints={{this.waypoints}} @fallbackCustomer={{this.customer}} />`);
 
-        assert.dom('[role="img"]').exists({ count: 1 });
+        assert.deepEqual(names(), ['Kanchana']);
         assert.dom('[data-test-customer-avatar-stack-empty]').doesNotExist();
     });
 });

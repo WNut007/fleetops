@@ -111,6 +111,8 @@ export default class OrderListOverlayService extends Service {
         const next = normalizeFilter(filter);
         if (next === this.filter && this.loaded) return;
         this.filter = next;
+        // the panel's count belongs to the pressed pill at once; the list's own total replaces it when it arrives
+        this.total = this.filterCounts[next] ?? 0;
         this.#writeUrlFilter(next);
         return this.reloadList.perform();
     }
@@ -180,8 +182,12 @@ export default class OrderListOverlayService extends Service {
 
     /** The first page of the selected filter again, with fresh counts (a pill was pressed, or orders were deleted). */
     @task({ restartable: true }) *reloadList() {
-        const [counts, first] = yield Promise.all([this.fetchCounts(), this.fetchPage(filterParams(this.filter, this.searchQuery), 1)]);
-        this.#applyCounts(counts);
+        const [counts, first, searched] = yield Promise.all([
+            this.fetchCounts(),
+            this.fetchPage(filterParams(this.filter, this.searchQuery), 1),
+            this.searchQuery ? this.#searchCounts() : null,
+        ]);
+        this.#applyCounts(counts, searched);
         this.#applyPage(first, 1, true);
         this.expandedOrderId = null;
     }
@@ -193,8 +199,14 @@ export default class OrderListOverlayService extends Service {
         this.#applyPage(next, page, false);
     }
 
-    #applyCounts(counts = {}) {
-        const filters = counts.filters ?? {};
+    /** Each pill's count for the current search: the list's total per filter (the counts endpoint has no search). */
+    async #searchCounts() {
+        const pages = await Promise.all(ORDER_FILTERS.map((filter) => this.fetchPage(filterParams(filter, this.searchQuery), 1, 1)));
+        return Object.fromEntries(ORDER_FILTERS.map((filter, i) => [filter, pages[i].total ?? 0]));
+    }
+
+    #applyCounts(counts = {}, searched = null) {
+        const filters = searched ?? counts.filters ?? {};
         this.filterCounts = {
             all: filters.all ?? 0,
             assigned: filters.assigned ?? 0,
