@@ -101,6 +101,11 @@ module('Integration | Component | map/order-list-overlay', function (hooks) {
         assert.dom('[data-test-order-filter]').exists({ count: 4 });
         assert.dom('[data-test-order-filter="all"]').hasAttribute('aria-pressed', 'true');
         assert.dom('[data-test-order-filter="all"]').hasClass('is-selected');
+        assert.deepEqual(
+            [...document.querySelectorAll('[data-test-order-filter-count]')].map((count) => count.textContent.trim()),
+            ['2,446', '2,000', '446', '12'],
+            'each pill shows its count'
+        );
         assert.dom('[data-test-order-card]').exists({ count: 3 });
         assert.dom('[data-test-order-selection-bar]').doesNotExist('no bar without a selection');
     });

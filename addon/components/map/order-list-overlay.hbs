@@ -67,10 +67,9 @@
                             type="button"
                             class="sc-pill {{if pill.isSelected 'is-selected'}}"
                             aria-pressed={{if pill.isSelected "true" "false"}}
-                            title={{format-number pill.count allowEmpty=true}}
                             {{on "click" (fn this.selectFilter pill.filter)}}
                             data-test-order-filter={{pill.filter}}
-                        >{{pill.label}}</button>
+                        >{{pill.label}}<span class="sc-lm-chip-count" data-test-order-filter-count>{{format-number pill.count allowEmpty=true}}</span></button>
                     {{/each}}
                 </div>
                 {{#if this.selectedCount}}
