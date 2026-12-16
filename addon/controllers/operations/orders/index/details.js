@@ -309,6 +309,11 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
         this.leafletLayerVisibilityManager.showModelLayer(this.model.driver_assigned);
     }
 
+    async showOnMap() {
+        await this.syncRoutingControl();
+        this.syncMapContext();
+    }
+
     teardownRoutingControls() {
         if (this.routeControlTag) {
             this.mapManager.clearRoutingControlsByTag(this.routeControlTag);
@@ -321,6 +326,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
     }
 
     teardownRealtime() {
+        this.index.onMapShown = null;
         if (this.realtimeOrderPublicId) {
             this.orderSocketEvents.stop({ public_id: this.realtimeOrderPublicId });
             this.realtimeOrderPublicId = null;
@@ -328,9 +334,11 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
     }
 
     async setupDetailsSession() {
-        this.index.changeLayout('map');
+        // opened from the table: the pane stands beside the table; the route is drawn when the map is shown
+        const besideTable = this.index.layout === 'table';
+        this.index.onMapShown = besideTable ? () => this.showOnMap() : null;
+        if (!besideTable) this.index.changeLayout('map');
         await this.setupRealtime();
-        await this.syncRoutingControl();
-        this.syncMapContext();
+        if (!besideTable) await this.showOnMap();
     }
 }

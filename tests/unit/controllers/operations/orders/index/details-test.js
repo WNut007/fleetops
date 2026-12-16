@@ -27,6 +27,24 @@ module('Unit | Controller | operations/orders/index/details', function (hooks) {
         assert.strictEqual(overview.model, 'order_abc123');
     });
 
+    test('an order opened from the table stays beside the table; from the map it uses the map', async function (assert) {
+        const controller = this.owner.lookup('controller:operations/orders/index/details');
+        const calls = [];
+        controller.setupRealtime = async () => calls.push('realtime');
+        controller.showOnMap = async () => calls.push('map');
+        controller.index = { layout: 'table', changeLayout: (mode) => calls.push('layout ' + mode) };
+
+        await controller.setupDetailsSession();
+        assert.deepEqual(calls, ['realtime'], 'the layout is left alone');
+        controller.index.onMapShown();
+        assert.deepEqual(calls, ['realtime', 'map'], 'the route is drawn when the user switches to the map');
+
+        calls.length = 0;
+        controller.index = { layout: 'map', changeLayout: (mode) => calls.push('layout ' + mode) };
+        await controller.setupDetailsSession();
+        assert.deepEqual(calls, ['layout map', 'realtime', 'map']);
+    });
+
     test('refreshDetails refreshes only the order details route', async function (assert) {
         const controller = this.owner.lookup('controller:operations/orders/index/details');
         const route = this.owner.lookup('route:operations/orders/index/details');

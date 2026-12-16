@@ -36,6 +36,20 @@ module('Unit | Controller | operations/orders/index | keep-alive', function (hoo
         assert.strictEqual(controller.table, table, 'the mounted table stays usable');
     });
 
+    test('an order opened beside the table draws its route once, when the map is shown', function (assert) {
+        const controller = this.owner.lookup('controller:operations/orders/index');
+        let drawn = 0;
+        controller.changeLayout('table');
+        controller.onMapShown = () => drawn++;
+
+        controller.changeLayout('kanban');
+        assert.strictEqual(drawn, 0);
+        controller.changeLayout('map');
+        controller.changeLayout('table');
+        controller.changeLayout('map');
+        assert.strictEqual(drawn, 1);
+    });
+
     test('leaving the route drops the table reference and the mounted layouts', function (assert) {
         const controller = this.owner.lookup('controller:operations/orders/index');
         controller.table = { id: 'table' };

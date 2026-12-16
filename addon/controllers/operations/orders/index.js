@@ -607,6 +607,9 @@ export default class OperationsOrdersIndexController extends Controller {
         return this.#ordersLoad;
     }
 
+    /** The open order pane draws its route once the map is shown (opened from the table it has not yet). */
+    onMapShown = null;
+
     @action changeLayout(mode) {
         const previous = this.layout;
         this.layout = mode;
@@ -630,6 +633,12 @@ export default class OperationsOrdersIndexController extends Controller {
 
         if (mode === 'table') {
             this.isSearchVisible = false;
+        }
+
+        if (mode === 'map' && this.onMapShown) {
+            const show = this.onMapShown;
+            this.onMapShown = null;
+            show();
         }
     }
 

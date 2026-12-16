@@ -78,8 +78,8 @@ export default class OperationsOrdersIndexDetailsRoute extends Route {
     async setupController(controller, model) {
         super.setupController(...arguments);
 
-        // Change layout to map
-        controller.index?.changeLayout?.('map');
+        // Change layout to map, except beside the table the order was opened from
+        if (controller.index?.layout !== 'table') controller.index?.changeLayout?.('map');
 
         // load activity and reload order if lightweight payload
         await model.loadTrackingActivity();
