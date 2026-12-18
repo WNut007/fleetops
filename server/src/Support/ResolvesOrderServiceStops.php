@@ -7,7 +7,9 @@ use Fleetbase\FleetOps\Events\EntityCompleted;
 use Fleetbase\FleetOps\Events\WaypointActivityChanged;
 use Fleetbase\FleetOps\Events\WaypointCompleted;
 use Fleetbase\FleetOps\Flow\Activity;
+use Fleetbase\FleetOps\Models\InstallationJob;
 use Fleetbase\FleetOps\Models\Order;
+use Fleetbase\FleetOps\Models\OrderConfig;
 use Fleetbase\FleetOps\Models\Payload;
 use Fleetbase\FleetOps\Models\Place;
 use Fleetbase\FleetOps\Models\Proof;
@@ -155,17 +157,65 @@ trait ResolvesOrderServiceStops
      * The facts a flow condition can test about a stop (`stop.role`, `stop.type`, `stop.sequence`),
      * so one order flow can take different steps at the pickup and at the drops.
      */
-    protected function serviceStopFlowFacts(?array $stop): array
+    protected function serviceStopFlowFacts(?array $stop, ?bool $installation = null): array
     {
         if (!$stop) {
             return [];
         }
 
-        return ['stop' => [
+        $facts = [
             'role'     => $stop['role'] ?? ($stop['type'] === 'pickup' ? 'pickup' : 'dropoff'),
             'type'     => $stop['type'] ?? null,
             'sequence' => $stop['sequence'] ?? null,
-        ]];
+        ];
+
+        // `stop.installation` (yes/no), only for flows with installation steps
+        if ($installation !== null) {
+            $facts['installation'] = $installation ? 'yes' : 'no';
+        }
+
+        return ['stop' => $facts];
+    }
+
+    /**
+     * Whether steps are taken stop by stop. Orders whose flow has installation steps always are,
+     * also with a single drop, so the order's own status stays order-level.
+     */
+    protected function orderUsesServiceStopActivity(Order $order, ?OrderConfig $orderConfig): bool
+    {
+        return $this->payloadUsesServiceStopActivity($order->payload) || ($order->payload && Installations::appliesTo($orderConfig));
+    }
+
+    /** The installation job of the stop a step is for (the chosen stop, else the current one). */
+    protected function installationForStep(Order $order, ?OrderConfig $orderConfig, mixed $waypointKey = null): ?InstallationJob
+    {
+        if (!Installations::appliesTo($orderConfig)) {
+            return null;
+        }
+
+        $stop = is_string($waypointKey) && trim($waypointKey) !== ''
+            ? $this->resolveServiceStopFromKey($order->payload, trim($waypointKey))
+            : $this->payloadCurrentServiceStop($order->payload);
+
+        return Installations::jobForStop($order, $stop);
+    }
+
+    /** Tell the app how many photos of the step's stage are there already. */
+    protected function withInstallationProgress(Collection $activities, ?InstallationJob $job): Collection
+    {
+        if (!$job) {
+            return $activities;
+        }
+
+        $counts = null;
+
+        return $activities->each(function (Activity $activity) use ($job, &$counts) {
+            $photos = $activity->get('require_photos');
+            if (is_array($photos) && isset($photos['stage'])) {
+                $counts ??= Installations::photoCounts($job);
+                $activity->set('require_photos', $photos + ['have' => $counts[$photos['stage']] ?? 0]);
+            }
+        });
     }
 
     protected function payloadCurrentServiceStop(?Payload $payload): ?array
@@ -548,7 +598,7 @@ trait ResolvesOrderServiceStops
             return collect();
         }
 
-        $facts    = $this->serviceStopFlowFacts($stop);
+        $facts    = $this->serviceStopFlowFacts($stop, Installations::appliesTo($orderConfig) ? Installations::jobForStop($order, $stop) !== null : null);
         $waypoint = $stop['waypoint'] ?? null;
         if ($waypoint instanceof Waypoint) {
             return $orderConfig->currentActivity($waypoint)?->getNext($waypoint, $facts) ?? collect();

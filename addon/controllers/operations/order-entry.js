@@ -35,6 +35,8 @@ export function entryFingerprint(order) {
         idOf(payload?.dropoff) ?? payload?.dropoff?.address ?? null,
         idOf(payload?.return) ?? null,
         listOf(payload?.waypoints).map((waypoint) => idOf(waypoint?.place ?? waypoint) ?? waypoint?.place?.address ?? waypoint?.address ?? '?'),
+        listOf(payload?.waypoints).map((waypoint) => Boolean(waypoint?.installation)),
+        Boolean(order.dropoff_installation),
         listOf(payload?.entities).map((entity) => entity?.name ?? '?'),
     ]);
 }
@@ -489,7 +491,7 @@ export default class OperationsOrderEntryController extends Controller {
                 const { created: customFieldValues } = yield order.cfManager.saveTo(order);
                 order.custom_field_values.pushObjects(customFieldValues);
             }
-            const createdOrder = yield order.save();
+            const createdOrder = yield this.orderCreation.save(order);
             this.events.trackResourceCreated(order);
             this.universe.trigger('fleet-ops.order.created', createdOrder);
             this.draftKept = false;

@@ -80,6 +80,7 @@ export const vendorTypes = [
     { label: 'Technology Provider', value: 'tech_provider', description: 'Provides software or hardware services' },
     { label: 'Logistics Partner', value: 'logistics_partner', description: '3PL or logistics subcontractor' },
     { label: 'Insurance Provider', value: 'insurance_provider', description: 'Provides insurance services' },
+    { label: 'Installation Contractor', value: 'installation_contractor', description: 'Installs the goods at the customer, with its own crew' },
     { label: 'Towing Service', value: 'towing_service', description: 'Roadside assistance, towing, and recovery' },
     { label: 'Leasing Company', value: 'leasing_company', description: 'Provides rental or leased vehicles and equipment' },
     { label: 'Driver Staffing Agency', value: 'driver_staffing', description: 'Provides contract or temporary drivers' },

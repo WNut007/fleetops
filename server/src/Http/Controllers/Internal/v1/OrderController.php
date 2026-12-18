@@ -35,6 +35,7 @@ use Fleetbase\FleetOps\Models\ServiceQuote;
 use Fleetbase\FleetOps\Models\TrackingStatus;
 use Fleetbase\FleetOps\Models\Waypoint;
 use Fleetbase\FleetOps\Notifications\OrderPing;
+use Fleetbase\FleetOps\Support\Installations;
 use Fleetbase\FleetOps\Support\OrderEdit;
 use Fleetbase\FleetOps\Support\ResolvesOrderServiceStops;
 use Fleetbase\FleetOps\Support\Utils;
@@ -186,10 +187,17 @@ class OrderController extends FleetOpsController
             return $createOrderRequest->responseWithErrors($validator);
         }
 
+        // Installation service at a stop: order.installations
+        [$installations, $installationError] = Installations::normalizeInput($request->input('order.installations'), (string) session('company'));
+        if ($installationError) {
+            return response()->error(Installations::inputMessage($installationError), 422);
+        }
+
         try {
             $record = $this->model->createRecordFromRequest(
                 $request,
-                function ($request, &$input) {
+                function ($request, &$input) use ($installations) {
+                    unset($input['installations']);
                     $serviceQuote = ServiceQuote::resolveFromRequest($request);
 
                     $this->normalizeCustomerType($input);
@@ -220,6 +228,11 @@ class OrderController extends FleetOpsController
                         $resolvedOrderConfig = OrderConfig::defaultOrCreate();
                     }
 
+                    // an installation needs a flow with installation steps
+                    if ($installations && !Installations::appliesTo($resolvedOrderConfig)) {
+                        $resolvedOrderConfig = Installations::orderConfig() ?? $resolvedOrderConfig;
+                    }
+
                     if ($resolvedOrderConfig) {
                         $input['order_config_uuid'] = $resolvedOrderConfig->uuid;
                         $input['type']              = $resolvedOrderConfig->key;
@@ -245,7 +258,7 @@ class OrderController extends FleetOpsController
                         $input['orchestrator_priority'] = 50;
                     }
                 },
-                function (&$request, Order &$order, &$requestInput) {
+                function (&$request, Order &$order, &$requestInput) use ($installations) {
                     $input                   = $request->input('order');
                     $isIntegratedVendorOrder = isset($requestInput['integrated_vendor_order']);
                     $serviceQuote            = ServiceQuote::resolveFromRequest($request);
@@ -266,6 +279,8 @@ class OrderController extends FleetOpsController
                         ->insertPayload($payload)
                         ->insertWaypoints($waypoints)
                         ->insertEntities($entities);
+
+                    Installations::createForOrder($order, $installations);
 
                     // the tracking number was made before the payload existed
                     $order->syncTrackingNumberWithPickup();
@@ -1047,7 +1062,8 @@ class OrderController extends FleetOpsController
         // finished order, so a terminal status alone doesn't refuse it here.
         $orderConfig = $order->config();
         if ($orderConfig) {
-            [$activity, $refusal] = $orderConfig->authorizeTransition($order, $activity, $proof, $bypassProof, true);
+            $installation         = $this->installationForStep($order, $orderConfig);
+            [$activity, $refusal] = $orderConfig->authorizeTransition($order, $activity, $proof, $bypassProof, true, $installation, Installations::stepInput($request));
             if ($refusal) {
                 return response()->error($refusal, 422);
             }
@@ -1071,7 +1087,7 @@ class OrderController extends FleetOpsController
          * @var \Fleetbase\LaravelMysqlSpatial\Types\Point
          */
         $location                = $order->getLastLocation();
-        $usesServiceStopActivity = $this->payloadUsesServiceStopActivity($order->payload);
+        $usesServiceStopActivity = $this->orderUsesServiceStopActivity($order, $orderConfig);
         $isLifecycleActivity     = Utils::isActivity($activity) && in_array($activity->code, ['created', 'dispatched', 'started'], true);
 
         if (!$usesServiceStopActivity || $isLifecycleActivity) {
@@ -1104,7 +1120,17 @@ class OrderController extends FleetOpsController
         $currentStop               = $this->ensurePayloadCurrentServiceStop($order->payload);
         $isCompletingCurrentStop   = Utils::isActivity($activity) && $activity->complete();
 
+        // Without any position yet the step is recorded at the stop: an unrecorded step would leave
+        // the stop behind its installation job
+        $hasInstallations = Installations::appliesTo($orderConfig);
+        if (!$location && $hasInstallations && $currentStop) {
+            $location = $this->serviceStopLocationPoint($currentStop['place']);
+        }
+
         $this->updateCurrentServiceStopActivity($order, $activity, $location, $proof);
+        if ($hasInstallations) {
+            Installations::recordStep(Installations::jobForStop($order, $currentStop), $activity, Installations::stepInput($request), $this->resolveProof($proof));
+        }
 
         if (Utils::isActivity($activity) && $activity->is('canceled')) {
             if ($order->driverAssigned) {
@@ -1151,17 +1177,18 @@ class OrderController extends FleetOpsController
             'payload.waypointMarkers.trackingNumber.status',
         ]);
 
-        $canUpdateWaypointActivity = $this->payloadUsesServiceStopActivity($order->payload)
+        $orderConfig = $order->ensureOrderConfig();
+        if (!$orderConfig) {
+            return response()->error('No order config found for order.');
+        }
+
+        $canUpdateWaypointActivity = $this->orderUsesServiceStopActivity($order, $orderConfig)
             && ($order->started || $order->started_at || !in_array($order->status, ['created', 'dispatched']));
         $stop                      = null;
         if ($canUpdateWaypointActivity) {
             $stop = $request->filled('waypoint')
                 ? $this->resolveServiceStopFromKey($order->payload, $request->input('waypoint'))
                 : $this->payloadCurrentServiceStop($order->payload);
-        }
-        $orderConfig = $order->ensureOrderConfig();
-        if (!$orderConfig) {
-            return response()->error('No order config found for order.');
         }
         $activities = $stop ? $this->nextActivitiesForServiceStop($order, $order->payload, $stop) : $orderConfig->nextActivity();
 

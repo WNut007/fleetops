@@ -27,6 +27,7 @@ use Fleetbase\FleetOps\Models\ServiceQuote;
 use Fleetbase\FleetOps\Models\Waypoint;
 use Fleetbase\FleetOps\Support\AdhocDispatch\AdhocDispatch;
 use Fleetbase\FleetOps\Support\AdhocDispatch\AdhocOfferListing;
+use Fleetbase\FleetOps\Support\Installations;
 use Fleetbase\FleetOps\Support\OrderCustomFields;
 use Fleetbase\FleetOps\Support\OrderEdit;
 use Fleetbase\FleetOps\Support\OrderOffers;
@@ -1431,7 +1432,8 @@ class OrderController extends Controller
         // step that needs proof of delivery without it. With strict transitions the server's
         // activity definition replaces the one sent.
         if ($orderConfig && !($activity->is('dispatched') && $skipDispatch)) {
-            [$activity, $refusal] = $orderConfig->authorizeTransition($order, $activity, $proof);
+            $installation         = $this->installationForStep($order, $orderConfig, $request->input('waypoint'));
+            [$activity, $refusal] = $orderConfig->authorizeTransition($order, $activity, $proof, false, false, $installation, Installations::stepInput($request));
             if ($refusal) {
                 return response()->apiError($refusal, 422);
             }
@@ -1459,7 +1461,7 @@ class OrderController extends Controller
         /** @var \Fleetbase\LaravelMysqlSpatial\Types\Point */
         $location = $order->getLastLocation();
 
-        $usesServiceStopActivity = $this->payloadUsesServiceStopActivity($order->payload);
+        $usesServiceStopActivity = $this->orderUsesServiceStopActivity($order, $orderConfig);
         $isLifecycleActivity     = Utils::isActivity($activity) && in_array($activity->code, ['created', 'dispatched', 'started'], true);
 
         // Classic pickup/dropoff orders and static lifecycle statuses update the order.
@@ -1517,7 +1519,17 @@ class OrderController extends Controller
             return response()->apiError($refusal, 422);
         }
 
+        // Without any position yet the step is recorded at the stop: an unrecorded step would leave
+        // the stop behind its installation job
+        $hasInstallations = Installations::appliesTo($orderConfig);
+        if (!$location && $hasInstallations && $currentStop) {
+            $location = $this->serviceStopLocationPoint($currentStop['place']);
+        }
+
         $this->updateCurrentServiceStopActivity($order, $activity, $location, $proof);
+        if ($hasInstallations) {
+            Installations::recordStep(Installations::jobForStop($order, $currentStop), $activity, Installations::stepInput($request), $this->resolveProof($proof));
+        }
 
         if (Utils::isActivity($activity) && $activity->is('canceled')) {
             $order->driverAssigned?->unassignCurrentJob();
@@ -1565,7 +1577,12 @@ class OrderController extends Controller
             );
         }
 
-        $canUpdateServiceStopActivity = $this->payloadUsesServiceStopActivity($order->payload)
+        $orderConfig = $order->ensureOrderConfig();
+        if (!$orderConfig) {
+            return response()->apiError('No order config found for order.');
+        }
+
+        $canUpdateServiceStopActivity = $this->orderUsesServiceStopActivity($order, $orderConfig)
             && ($order->started || $order->started_at || !in_array($order->status, ['created', 'dispatched'], true));
         $stop = null;
         if ($canUpdateServiceStopActivity) {
@@ -1574,10 +1591,6 @@ class OrderController extends Controller
                 : $this->payloadCurrentServiceStop($order->payload);
         }
 
-        $orderConfig = $order->ensureOrderConfig();
-        if (!$orderConfig) {
-            return response()->apiError('No order config found for order.');
-        }
         $activities = $stop ? $this->nextActivitiesForServiceStop($order, $order->payload, $stop) : $orderConfig->nextActivity();
 
         // If activity is to complete order add proof of delivery properties if required
@@ -1601,6 +1614,10 @@ class OrderController extends Controller
 
             return $activity;
         });
+
+        if ($stop && Installations::appliesTo($orderConfig)) {
+            $activities = $this->withInstallationProgress($activities, Installations::jobForStop($order, $stop));
+        }
 
         return response()->json($activities);
     }

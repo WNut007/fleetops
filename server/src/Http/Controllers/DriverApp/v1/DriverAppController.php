@@ -2,6 +2,7 @@
 
 namespace Fleetbase\FleetOps\Http\Controllers\DriverApp\v1;
 
+use Fleetbase\FleetOps\Flow\Activity;
 use Fleetbase\FleetOps\Http\Controllers\Api\v1\DriverController as ApiDriverController;
 use Fleetbase\FleetOps\Http\Controllers\Api\v1\OrderController as ApiOrderController;
 use Fleetbase\FleetOps\Http\Middleware\AuthenticateDriverApp;
@@ -9,12 +10,15 @@ use Fleetbase\FleetOps\Http\Resources\v1\Driver as DriverResource;
 use Fleetbase\FleetOps\Http\Resources\v1\Order as OrderResource;
 use Fleetbase\FleetOps\Http\Resources\v1\Proof as ProofResource;
 use Fleetbase\FleetOps\Models\Driver;
+use Fleetbase\FleetOps\Models\InstallationJob;
 use Fleetbase\FleetOps\Models\Issue;
 use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Models\Position;
 use Fleetbase\FleetOps\Models\Proof;
 use Fleetbase\FleetOps\Support\DriverAppToken;
 use Fleetbase\FleetOps\Support\DriverRoute;
+use Fleetbase\FleetOps\Support\InstallationRules;
+use Fleetbase\FleetOps\Support\Installations;
 use Fleetbase\FleetOps\Support\MailText;
 use Fleetbase\FleetOps\Support\SocketChannels;
 use Fleetbase\Support\SocketCluster\SocketToken;
@@ -61,6 +65,11 @@ class DriverAppController extends Controller
             'stop_unknown'     => 'This stop is not part of the order.',
             'stop_done'        => 'This stop is already done.',
             'proof_mismatch'   => 'This proof belongs to another order or stop.',
+            'installation_not_found'  => 'Installation job not found.',
+            'installation_closed'     => 'This installation job is already closed.',
+            'installation_crew_empty' => 'Send at least one crew member with a name.',
+            'photo_stage_unknown'     => 'Choose which part of the installation the photo shows.',
+            'photo_job_mismatch'      => 'This stop has no such installation job.',
             'waypoint_required' => 'Choose the stop (waypoint).',
             'route_unavailable' => 'No route can be worked out for this order right now.',
             'issue_report_required'  => 'Describe the problem.',
@@ -94,6 +103,11 @@ class DriverAppController extends Controller
             'stop_unknown'     => 'จุดนี้ไม่ได้อยู่ในออเดอร์นี้',
             'stop_done'        => 'จุดนี้ทำเสร็จแล้ว',
             'proof_mismatch'   => 'หลักฐานนี้เป็นของออเดอร์หรือจุดอื่น',
+            'installation_not_found'  => 'ไม่พบใบงานติดตั้ง',
+            'installation_closed'     => 'ใบงานติดตั้งนี้ปิดแล้ว',
+            'installation_crew_empty' => 'กรุณาส่งชื่อทีมอย่างน้อย 1 คน',
+            'photo_stage_unknown'     => 'กรุณาเลือกช่วงของรูป (ก่อน / ระหว่าง / หลัง / ปัญหา)',
+            'photo_job_mismatch'      => 'จุดส่งนี้ไม่มีใบงานติดตั้งนี้',
             'waypoint_required' => 'กรุณาเลือกจุดส่ง',
             'route_unavailable' => 'ยังหาเส้นทางของออเดอร์นี้ไม่ได้',
             'issue_report_required'  => 'กรุณาระบุรายละเอียดปัญหา',
@@ -241,7 +255,7 @@ class DriverAppController extends Controller
         $query = Order::where('company_uuid', $driver->company_uuid)
             ->where('driver_assigned_uuid', $driver->uuid)
             ->whereNotNull('payload_uuid')
-            ->with(['trackingNumber', 'trackingStatuses', 'driverAssigned', 'vehicleAssigned', 'customer', 'facilitator', 'payload.entities.destination']);
+            ->with(['trackingNumber', 'trackingStatuses', 'driverAssigned', 'vehicleAssigned', 'customer', 'facilitator', 'payload.entities.destination', 'orderConfig']);
 
         if ($scope === 'history') {
             $query->whereIn('status', static::FINISHED_STATUSES)->orderByDesc('updated_at')->orderByDesc('id');
@@ -253,7 +267,10 @@ class DriverAppController extends Controller
                 ->orderByDesc('id');
         }
 
-        return OrderResource::collection($query->paginate($limit));
+        $orders = $query->paginate($limit);
+        $orders->getCollection()->each(fn (Order $order) => static::loadInstallations($order));
+
+        return OrderResource::collection($orders);
     }
 
     public function order(Request $request, string $id)
@@ -262,7 +279,52 @@ class DriverAppController extends Controller
             return $this->notFound($request);
         }
 
-        return app(ApiOrderController::class)->find($order->public_id, $request);
+        return static::withInstallations(app(ApiOrderController::class)->find($order->public_id, $request));
+    }
+
+    /** An order answer carries the installation job of each stop (`installations`, see Installations). */
+    protected static function withInstallations(mixed $response): mixed
+    {
+        if ($response instanceof OrderResource && $response->resource instanceof Order) {
+            static::loadInstallations($response->resource);
+        }
+
+        return $response;
+    }
+
+    protected static function loadInstallations(Order $order): void
+    {
+        if (Installations::appliesTo($order->orderConfig)) {
+            $order->setRelation('installations', collect(Installations::forDriver($order)));
+        }
+    }
+
+    /**
+     * PUT installation-jobs/{id}/crew {crew: [{uuid?, name, role, present}]} — tick who came, or add
+     * a name, on a job of one of the driver's own orders. Members left out of the list stay as they are.
+     */
+    public function installationCrew(Request $request, string $id)
+    {
+        $locale = $this->requestLocale($request);
+        $job    = InstallationJob::where('company_uuid', $this->driver($request)->company_uuid)
+            ->where(fn ($query) => $query->where('public_id', $id)->orWhere('uuid', $id))
+            ->first();
+        $order = $job ? $this->ownOrder($request, (string) $job->order_uuid) : null;
+        if (!$order) {
+            return $this->error('installation_not_found', 404, $locale);
+        }
+        if ($job->isClosed()) {
+            return $this->error('installation_closed', 422, $locale);
+        }
+
+        $crew = Installations::crewInput($request->input('crew'));
+        if (!$crew) {
+            return $this->error('installation_crew_empty', 422, $locale);
+        }
+
+        Installations::syncCrew($job, $crew);
+
+        return response()->json(collect(Installations::forDriver($order))->firstWhere('id', $job->public_id));
     }
 
     /**
@@ -332,13 +394,14 @@ class DriverAppController extends Controller
             return $this->error(str_contains((string) $text, 'already done') ? 'stop_done' : 'stop_unknown', $response->getStatusCode(), $locale);
         }
 
-        return $response;
+        return static::withInstallations($response);
     }
 
     /**
-     * POST orders/{id}/activity {code, proof_id?, waypoint?} — moves the order to the next step
+     * POST orders/{id}/activity {code, proof_id?, waypoint?, reason_code?, note?, accepted_by_name?} — moves the order to the next step
      * named by its code. The step's definition comes from the order config (the next-step list),
-     * never from the client, so the app cannot invent statuses or skip proof of delivery.
+     * never from the client, so the app cannot invent statuses or skip proof of delivery. An
+     * installation step also needs its photos, crew and details (422 in the driver's language).
      */
     public function activity(Request $request, string $id)
     {
@@ -361,7 +424,7 @@ class DriverAppController extends Controller
             'activity' => $step,
             'proof'    => $request->input('proof_id'),
             'waypoint' => $request->input('waypoint'),
-        ], fn ($value) => $value !== null));
+        ] + Installations::stepInput($request), fn ($value) => $value !== null));
 
         $response = app(ApiOrderController::class)->updateActivity($order->public_id, $forward);
 
@@ -373,9 +436,15 @@ class DriverAppController extends Controller
                     return $this->error($key, $response->getStatusCode(), $locale);
                 }
             }
+
+            // An installation step's refusal is already in the driver's language (InstallationRules)
+            $message = data_get($response->getData(true), 'error');
+            if (is_string($message) && InstallationRules::appliesTo(new Activity($step))) {
+                return response()->json(['errors' => [$message], 'code' => 'installation_requirement'], $response->getStatusCode());
+            }
         }
 
-        return $response;
+        return static::withInstallations($response);
     }
 
     /**
@@ -468,13 +537,75 @@ class DriverAppController extends Controller
         return app(ApiOrderController::class)->captureSignature($request, $order->public_id, $subjectId);
     }
 
+    /**
+     * POST orders/{id}/proofs/photo[/{stop}] {photos, remarks?, stage?, installation_job?, taken_at?,
+     * latitude?, longitude?, client_id?}. With `stage` the photo belongs to the stop's installation
+     * job. `client_id` names the photo on the phone: sent again (an answer lost on a bad connection),
+     * the stored proof is returned, so one photo never counts twice. Without them, as before.
+     */
     public function photo(Request $request, string $id, ?string $subjectId = null)
     {
         if (!$order = $this->ownOrder($request, $id)) {
             return $this->notFound($request);
         }
 
+        if ($request->filled('stage') || $request->filled('installation_job')) {
+            return $this->installationPhoto($request, $order, $subjectId);
+        }
+
         return app(ApiOrderController::class)->capturePhoto($request, $order->public_id, $subjectId);
+    }
+
+    protected function installationPhoto(Request $request, Order $order, ?string $subjectId)
+    {
+        $locale = $this->requestLocale($request);
+        $stage  = $request->input('stage');
+        if (!in_array($stage, InstallationJob::STAGES, true)) {
+            return $this->error('photo_stage_unknown', 422, $locale);
+        }
+
+        $jobs = collect(Installations::forDriver($order));
+        $job  = $request->filled('installation_job')
+            ? $jobs->firstWhere('id', $request->input('installation_job'))
+            : $jobs->firstWhere('stop', $subjectId);
+        if (!$job || ($subjectId !== null && $job['stop'] !== $subjectId)) {
+            return $this->error('photo_job_mismatch', 422, $locale);
+        }
+
+        $clientId = InstallationRules::text($request->input('client_id'));
+        if ($clientId !== null) {
+            $stored = Proof::where('order_uuid', $order->uuid)->where('data->client_id', $clientId)->whereNotNull('file_uuid')->first();
+            if ($stored) {
+                return new ProofResource($stored);
+            }
+        }
+
+        $takenAt = null;
+        try {
+            $takenAt = $request->filled('taken_at') ? Carbon::parse($request->input('taken_at'))->toIso8601String() : null;
+        } catch (Throwable) {
+            // a photo with an unreadable time is kept; the office then sees when it arrived
+        }
+        $located = static::validPoint($request->input('latitude'), $request->input('longitude'));
+
+        $data = array_filter([
+            'stage'                 => $stage,
+            'installation_job_uuid' => InstallationJob::where('public_id', $job['id'])->value('uuid'),
+            'client_id'             => $clientId,
+            'taken_at'              => $takenAt,
+            'latitude'              => $located ? (float) $request->input('latitude') : null,
+            'longitude'             => $located ? (float) $request->input('longitude') : null,
+        ], fn ($value) => $value !== null);
+
+        return app(ApiOrderController::class)->capturePhoto(
+            static::forwardRequest($request, [
+                'photos'  => $request->input('photos'),
+                'remarks' => InstallationRules::text($request->input('remarks')) ?? 'Installation photo: ' . $stage,
+                'data'    => $data,
+            ]),
+            $order->public_id,
+            $job['stop']
+        );
     }
 
     public function qr(Request $request, string $id, ?string $subjectId = null)

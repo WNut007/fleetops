@@ -22626,3 +22626,295 @@ body[data-theme='dark'] .report-notice.is-error {
 .sc-stop-text:hover {
     background: var(--surface-2);
 }
+
+/* ── Installation service: order form, order tab and the contractor's crew list ───────────────────────────────── */
+.sc-install {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+.sc-install-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+.sc-install-wide {
+    grid-column: 1 / -1;
+}
+.sc-install-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+.sc-install-crew {
+    display: grid;
+    gap: 8px;
+}
+.sc-install-crew-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.sc-install-crew-row > .form-input,
+.sc-install-crew-name {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+.sc-install-crew-name {
+    font-size: 13px;
+}
+.sc-install-crew-row > .sc-install-crew-role {
+    width: 140px;
+}
+form.sc-install-crew-row {
+    margin-top: 12px;
+}
+.sc-install-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.sc-install-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+}
+.sc-install-chip > span {
+    font-size: 12px;
+    color: var(--text-dim);
+}
+.sc-install-chip.is-on {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+}
+button.sc-install-chip:not(:disabled):hover {
+    border-color: var(--accent);
+}
+.sc-install-chip:focus-visible,
+.sc-install-photos button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.sc-install-table {
+    width: 100%;
+    font-size: 13px;
+    color: var(--text);
+}
+.sc-install-table th,
+.sc-install-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+.sc-install-table th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: var(--surface-2);
+}
+.sc-install-table .is-end {
+    text-align: right;
+}
+.sc-install-table .is-empty {
+    color: var(--text-dim);
+    text-align: center;
+}
+.sc-install-tab {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    color: var(--text);
+}
+.sc-install-tab .is-mono,
+.sc-install-table .is-mono,
+.sc-install-steps time {
+    font-family: 'Roboto Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+}
+.sc-install-card {
+    display: grid;
+    gap: 14px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.sc-install-card > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.sc-install-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+.sc-install-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+}
+.sc-install-card h4 > span,
+.sc-install-card > header > div > span {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-dim);
+}
+.sc-install-status {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    color: var(--progress);
+    background: var(--progress-bg);
+}
+.sc-install-status.is-pending {
+    color: var(--pending);
+    background: var(--pending-bg);
+}
+.sc-install-status.is-complete {
+    color: var(--complete);
+    background: var(--complete-bg);
+}
+.sc-install-status.is-danger {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+.sc-install-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 14px;
+    font-size: 13px;
+}
+.sc-install-facts dt {
+    margin-bottom: 2px;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+.sc-install-facts .is-text {
+    white-space: pre-line;
+}
+.sc-install-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.sc-install-steps {
+    display: grid;
+    border-top: 1px solid var(--border);
+}
+.sc-install-steps li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+}
+.sc-install-steps li.is-done {
+    color: var(--text);
+}
+.sc-install-steps time {
+    font-size: 12px;
+}
+.sc-install-failed {
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-radius: var(--radius);
+}
+.sc-install-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+}
+.sc-install-photos button {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.sc-install-photos img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.sc-install-signature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+}
+.sc-install-signature img {
+    width: 160px;
+    height: 80px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.sc-install-signature span {
+    display: block;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+.sc-install-empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 32px 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+.sc-install-lightbox {
+    max-width: min(1100px, 94vw);
+    max-height: 94vh;
+    margin: auto;
+    padding: 0;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+}
+.sc-install-lightbox::backdrop {
+    background: rgb(10 14 20 / 75%);
+}
+.sc-install-lightbox > img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(94vh - 76px);
+    margin: 0 auto;
+}
+.sc-install-lightbox > footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+.sc-install-lightbox > footer > div {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    min-width: 0;
+}
+.sc-install-lightbox a {
+    color: var(--accent);
+}

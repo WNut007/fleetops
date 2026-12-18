@@ -1,0 +1,117 @@
+{{! "งานติดตั้ง" tab: one card per stop with an installation job. }}
+<div class="sc-install-tab" {{did-update this.reload @resource.updated_at}} ...attributes>
+    {{#if (and this.load.isRunning (not this.jobs.length))}}
+        <Skeleton::Form class="p-4" />
+    {{else if this.failed}}
+        <div class="sc-install-empty">
+            {{t "installation.load-failed"}}
+            <Button @icon="refresh" @text={{t "installation.retry"}} @onClick={{this.reload}} />
+        </div>
+    {{/if}}
+    {{#each this.cards key="job.uuid" as |card|}}
+        <section class="sc-install-card" data-test-installation-card={{card.job.id}}>
+            <header>
+                <div>
+                    <h3>{{card.job.stop_name}}</h3>
+                    <span>{{t (concat "installation.types." card.job.job_type)}}</span>
+                </div>
+                <span class="sc-install-status is-{{card.tone}}" data-test-installation-status>{{t (concat "installation.status." card.job.status)}}</span>
+            </header>
+
+            {{#if card.isEditing}}
+                <Installation::Fields @job={{this.draft}} />
+                <div class="sc-install-actions">
+                    <Button @text={{t "common.cancel"}} @onClick={{this.cancelEdit}} />
+                    <Button @type="primary" @icon="check" @text={{t "common.save"}} @isLoading={{this.save.isRunning}} @onClick={{perform this.save card.job}} data-test-installation-save />
+                </div>
+            {{else}}
+                <dl class="sc-install-facts">
+                    <div><dt>{{t "installation.scheduled-at"}}</dt><dd class="is-mono">{{format-date-fns card.job.scheduled_at "dd/MM/yyyy HH:mm" fallback="-"}}</dd></div>
+                    <div><dt>{{t "installation.contractor"}}</dt><dd>{{n-a card.job.contractor_name}}</dd></div>
+                    {{#if card.items}}<div class="sc-install-wide"><dt>{{t "installation.items"}}</dt><dd>{{card.items}}</dd></div>{{/if}}
+                    {{#if card.job.notes}}<div class="sc-install-wide"><dt>{{t "installation.notes"}}</dt><dd class="is-text">{{card.job.notes}}</dd></div>{{/if}}
+                    <div class="sc-install-wide">
+                        <dt>{{t "installation.crew.title"}}</dt>
+                        <dd class="sc-install-chips">
+                            {{#each card.job.crew as |member|}}
+                                <span class="sc-install-chip {{if member.present 'is-on'}}" title={{if member.present (t "installation.crew.present") (t "installation.crew.not-present")}} data-test-installation-member>
+                                    {{#if member.present}}<PhIcon @name="check" @size="13" @label={{t "installation.crew.present"}} />{{/if}}
+                                    {{member.name}}
+                                    <span>{{t (concat "installation.roles." member.role)}}</span>
+                                </span>
+                            {{else}}
+                                {{t "installation.crew.none"}}
+                            {{/each}}
+                        </dd>
+                    </div>
+                </dl>
+                {{#if card.canEdit}}
+                    <div class="sc-install-actions">
+                        <Button @icon="pencil" @size="sm" @text={{t "installation.edit"}} @permission="fleet-ops update order" @onClick={{fn this.edit card.job}} data-test-installation-edit />
+                    </div>
+                {{/if}}
+            {{/if}}
+
+            <ol class="sc-install-steps">
+                {{#each card.steps as |step|}}
+                    <li class={{if step.at "is-done"}}>
+                        <span>{{t (concat "installation.status." step.code)}}</span>
+                        <time>{{format-date-fns step.at "dd/MM/yyyy HH:mm" fallback="-"}}</time>
+                    </li>
+                {{/each}}
+            </ol>
+
+            {{#if card.job.failed_reason_code}}
+                <p class="sc-install-failed" data-test-installation-failed>
+                    <strong>{{t (concat "installation.failed-reasons." card.job.failed_reason_code)}}</strong>
+                    {{card.job.failed_note}}
+                </p>
+            {{/if}}
+
+            {{#each card.stages as |stage|}}
+                <h4>{{t (concat "installation.stages." stage.key)}} <span>{{stage.photos.length}}</span></h4>
+                <div class="sc-install-photos">
+                    {{#each stage.photos as |photo|}}
+                        <button type="button" aria-label={{t "installation.open-photo"}} data-test-installation-photo {{on "click" (fn this.openPhoto card.job photo)}}>
+                            <img src={{photo.url}} alt={{t (concat "installation.stages." stage.key)}} loading="lazy" />
+                        </button>
+                    {{/each}}
+                </div>
+            {{else}}
+                <p class="sc-install-hint">{{t "installation.no-photos"}}</p>
+            {{/each}}
+
+            {{#if (or card.job.signature_url card.job.accepted_by_name)}}
+                <div class="sc-install-signature">
+                    {{#if card.job.signature_url}}<img src={{card.job.signature_url}} alt={{t "installation.signature"}} loading="lazy" />{{/if}}
+                    <div><span>{{t "installation.accepted-by"}}</span><strong>{{n-a card.job.accepted_by_name}}</strong></div>
+                </div>
+            {{/if}}
+        </section>
+    {{else}}
+        {{#if this.load.last.isSuccessful}}
+            {{#unless this.failed}}<div class="sc-install-empty">{{t "installation.none"}}</div>{{/unless}}
+        {{/if}}
+    {{/each}}
+
+    {{! a native dialog: above the panel whatever the panel clips, closes on Esc, gives the focus back }}
+    <dialog class="sc-install-lightbox" aria-label={{t "installation.photo"}} {{did-insert this.registerDialog}} {{on "keydown" this.onLightboxKey}} {{on "click" this.onLightboxClick}} {{on "close" this.onLightboxClose}}>
+        {{#if this.photo}}
+            <img src={{this.photo.url}} alt={{t (concat "installation.stages." this.photo.stage)}} />
+            <footer>
+                <div>
+                    <strong>{{t (concat "installation.stages." this.photo.stage)}} · {{this.photoPosition}}</strong>
+                    <span class="is-mono">{{format-date-fns this.photo.taken_at "dd/MM/yyyy HH:mm" fallback="-"}}</span>
+                    {{#if this.photo.latitude}}
+                        <a href={{this.photoMapUrl}} target="_blank" rel="noopener noreferrer" class="is-mono">{{this.photo.latitude}}, {{this.photo.longitude}}</a>
+                    {{else}}
+                        <span>{{t "installation.no-gps"}}</span>
+                    {{/if}}
+                </div>
+                <Button @icon="arrow-left" @helpText={{t "installation.previous"}} @onClick={{fn this.stepPhoto -1}} />
+                <Button @icon="arrow-right" @helpText={{t "installation.next"}} @onClick={{fn this.stepPhoto 1}} />
+                <Button @icon="times" @helpText={{t "common.close"}} @onClick={{this.closePhoto}} />
+            </footer>
+        {{/if}}
+    </dialog>
+</div>

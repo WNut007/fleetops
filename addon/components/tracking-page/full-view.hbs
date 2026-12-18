@@ -85,7 +85,9 @@
                     {{#if this.windowText}}<span class="tp-small"><span class="tp-muted">{{t "tracking-page.page.window"}}</span> {{this.windowText}}</span>{{/if}}
                 </div>
                 <span class="tp-chip {{if this.currentStop.complete 'tp-chip-accent'}}">
-                    {{#if this.currentStop.complete}}<FaIcon @icon="check" /> {{t "tracking-page.page.stop-complete"}}{{else}}{{t "tracking-page.page.stop-upcoming"}}{{/if}}
+                    {{#if this.installationLabel}}
+                        {{this.installationLabel}}
+                    {{else if this.currentStop.complete}}<FaIcon @icon="check" /> {{t "tracking-page.page.stop-complete"}}{{else}}{{t "tracking-page.page.stop-upcoming"}}{{/if}}
                 </span>
             </section>
         {{/if}}

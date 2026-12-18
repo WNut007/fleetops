@@ -4862,6 +4862,9 @@ tracking-page:
     stop-card-title: "Delivering to"
     stop-upcoming: "Upcoming"
     stop-complete: "Delivered"
+    installation-in-progress: "Installing"
+    installation-done: "Installed"
+    installation-problem: "Installation not completed"
     map-hidden: "The map is hidden now your order is delivered. We stop sharing the driver's location at your door."
     last-seen: "Last seen {minutes} min ago"
     recenter: "Center the map on the van"
@@ -10780,6 +10783,9 @@ fleetops-ui:
             fuel_supplier:
                 description: Provides fuel for vehicles
                 label: Fuel Supplier
+            installation_contractor:
+                description: Installs the goods at the customer, with its own crew
+                label: Installation Contractor
             insurance_provider:
                 description: Provides insurance services
                 label: Insurance Provider
@@ -11109,6 +11115,10 @@ order-status-pill:
     photo-taken: Photo taken
     delivered: Delivered
     completed: Completed
+    installing: Installing
+    installed: Installed
+    accepted: Accepted
+    accepted-with-notes: Accepted with notes
     canceled: Cancelled
     expired: Expired
     failed: Failed
@@ -11463,3 +11473,74 @@ report-centre:
     ready: "{name} is ready (link valid for 7 days)"
     download: Download
     failed: Export failed. Please try again
+
+installation:
+  tab: Installation
+  switch: Installation service
+  config-hint: This order will use the "Delivery + installation" order type, which has the installation steps
+  job-type: Job type
+  scheduled-at: Appointment
+  contractor: Installation contractor
+  select-contractor: Select an installation contractor
+  items: Items to install
+  unnamed-item: Item (no name yet)
+  notes: Notes
+  notes-placeholder: e.g. call before arriving
+  edit: Edit crew and appointment
+  saved: Installation saved
+  none: This order has no installation
+  load-failed: The installation could not be loaded
+  retry: Try again
+  no-photos: No photos yet
+  photo: Installation photo
+  open-photo: View larger photo
+  previous: Previous photo
+  next: Next photo
+  no-gps: No location
+  signature: Customer's signature
+  accepted-by: Accepted by
+  types:
+    install: Install
+    remove: Remove
+    repair: Repair
+  status:
+    pending: Pending
+    arrived: On site
+    delivered: Goods delivered
+    installing: Installing
+    installed: Installed
+    accepted: Accepted by customer
+    accepted_with_notes: Accepted with notes
+    failed: Installation failed
+  stages:
+    before: Before
+    during: During
+    after: After
+    problem: Problem / remark
+  roles:
+    lead: Lead technician
+    technician: Technician
+    helper: Helper
+    driver: Driver
+  failed-reasons:
+    customer_absent: Customer absent
+    site_not_ready: Site not ready
+    goods_damaged: Goods damaged
+    parts_missing: Parts missing
+    customer_changed_mind: Customer changed their mind
+    other: Other
+  crew:
+    title: Crew
+    name: Name
+    name-placeholder: e.g. Somchai Jaidee
+    role: Role
+    phone: Phone
+    add: Add name
+    remove: Remove
+    none: No crew named yet
+    present: On site
+    not-present: Not ticked as present
+    from-vendor: The contractor's crew
+    vendor-title: Installation crew
+    vendor-hint: Names that can be put on an installation job. They have no login
+    vendor-empty: No crew yet

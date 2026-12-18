@@ -4734,6 +4734,9 @@ tracking-page:
     stop-card-title: จัดส่งไปที่
     stop-upcoming: กำลังจะถึง
     stop-complete: ส่งถึงแล้ว
+    installation-in-progress: กำลังติดตั้ง
+    installation-done: ติดตั้งเสร็จแล้ว
+    installation-problem: ติดตั้งไม่สำเร็จ
     map-hidden: ซ่อนแผนที่แล้วเพราะส่งออเดอร์ถึงแล้ว เราหยุดแชร์ตำแหน่งคนขับเมื่อถึงหน้าประตูบ้านคุณ
     last-seen: เห็นล่าสุด {minutes} นาทีที่แล้ว
     recenter: จัดแผนที่ให้รถอยู่ตรงกลาง
@@ -10652,6 +10655,9 @@ fleetops-ui:
             fuel_supplier:
                 description: จัดหาน้ำมันให้รถ
                 label: ผู้จำหน่ายน้ำมัน
+            installation_contractor:
+                description: ติดตั้งสินค้าที่หน้างานลูกค้า มีทีมช่างของตัวเอง
+                label: ผู้รับเหมาติดตั้ง
             insurance_provider:
                 description: ให้บริการประกันภัย
                 label: บริษัทประกัน
@@ -10981,6 +10987,10 @@ order-status-pill:
   photo-taken: ถ่ายรูปแล้ว
   delivered: ส่งถึงแล้ว
   completed: เสร็จสิ้น
+  installing: กำลังติดตั้ง
+  installed: ติดตั้งเสร็จแล้ว
+  accepted: ลูกค้าตรวจรับแล้ว
+  accepted-with-notes: ตรวจรับแบบมีข้อสังเกต
   canceled: ยกเลิกแล้ว
   expired: หมดอายุ
   failed: ล้มเหลว
@@ -11335,3 +11345,74 @@ report-centre:
     ready: "ไฟล์ {name} พร้อมแล้ว (ลิงก์ใช้ได้ 7 วัน)"
     download: ดาวน์โหลด
     failed: ส่งออกไม่สำเร็จ กรุณาลองอีกครั้ง
+
+installation:
+  tab: งานติดตั้ง
+  switch: มีบริการติดตั้ง
+  config-hint: ออเดอร์นี้จะใช้รูปแบบงาน "ส่ง + ติดตั้ง" เพื่อให้มีขั้นตอนติดตั้ง
+  job-type: ประเภทงาน
+  scheduled-at: นัดติดตั้ง
+  contractor: ผู้รับเหมาติดตั้ง
+  select-contractor: เลือกผู้รับเหมาติดตั้ง
+  items: สินค้าที่ติดตั้ง
+  unnamed-item: สินค้า (ยังไม่มีชื่อ)
+  notes: หมายเหตุ
+  notes-placeholder: เช่น โทรแจ้งก่อนเข้าหน้างาน
+  edit: แก้ทีมและวันนัด
+  saved: บันทึกงานติดตั้งแล้ว
+  none: ออเดอร์นี้ไม่มีงานติดตั้ง
+  load-failed: โหลดงานติดตั้งไม่สำเร็จ
+  retry: ลองอีกครั้ง
+  no-photos: ยังไม่มีรูป
+  photo: รูปงานติดตั้ง
+  open-photo: ดูรูปขนาดใหญ่
+  previous: รูปก่อนหน้า
+  next: รูปถัดไป
+  no-gps: ไม่มีพิกัด
+  signature: ลายเซ็นลูกค้า
+  accepted-by: ผู้ตรวจรับ
+  types:
+    install: ติดตั้ง
+    remove: รื้อถอน
+    repair: ซ่อม / แก้งาน
+  status:
+    pending: รอดำเนินการ
+    arrived: ถึงหน้างาน
+    delivered: ส่งของแล้ว
+    installing: กำลังติดตั้ง
+    installed: ติดตั้งเสร็จแล้ว
+    accepted: ลูกค้าตรวจรับแล้ว
+    accepted_with_notes: ตรวจรับแบบมีข้อสังเกต
+    failed: ติดตั้งไม่สำเร็จ
+  stages:
+    before: ก่อนติดตั้ง
+    during: ระหว่างติดตั้ง
+    after: หลังติดตั้ง
+    problem: ปัญหา / ข้อสังเกต
+  roles:
+    lead: หัวหน้าช่าง
+    technician: ช่าง
+    helper: ผู้ช่วย
+    driver: คนขับ
+  failed-reasons:
+    customer_absent: ลูกค้าไม่อยู่
+    site_not_ready: หน้างานไม่พร้อม
+    goods_damaged: สินค้าเสียหาย
+    parts_missing: อะไหล่ไม่ครบ
+    customer_changed_mind: ลูกค้าเปลี่ยนใจ
+    other: อื่นๆ
+  crew:
+    title: ทีมช่าง
+    name: ชื่อช่าง
+    name-placeholder: เช่น สมชาย ใจดี
+    role: หน้าที่
+    phone: เบอร์โทร
+    add: เพิ่มชื่อ
+    remove: เอาออก
+    none: ยังไม่ได้ระบุทีม
+    present: มาหน้างาน
+    not-present: ยังไม่ได้ติ๊กว่ามา
+    from-vendor: ทีมของผู้รับเหมา
+    vendor-title: ทีมช่าง
+    vendor-hint: รายชื่อที่เลือกใส่งานติดตั้งได้ ไม่มีบัญชีเข้าระบบ
+    vendor-empty: ยังไม่มีรายชื่อช่าง

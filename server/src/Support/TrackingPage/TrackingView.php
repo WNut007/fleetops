@@ -3,9 +3,11 @@
 namespace Fleetbase\FleetOps\Support\TrackingPage;
 
 use Fleetbase\FleetOps\Models\Entity;
+use Fleetbase\FleetOps\Models\InstallationJob;
 use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Models\Place;
 use Fleetbase\FleetOps\Models\Proof;
+use Fleetbase\FleetOps\Support\Installations;
 use Fleetbase\FleetOps\Support\TrackingScope;
 use Fleetbase\FleetOps\Support\TrackingUpdate;
 use Fleetbase\FleetOps\Tracking\TrackingContextBuilder;
@@ -121,7 +123,7 @@ class TrackingView
         $entities   = $this->entitiesFor($order, $placeUuids, $scope);
         $showMap    = (bool) data_get($config, 'visibility.map', true);
         $location   = $showMap ? $data['location'] : null;
-        $stopsView  = $this->stops($own, collect($data['stops']), $stops);
+        $stopsView  = $this->stops($own, collect($data['stops']), $stops, $this->installationsFor($order));
 
         return [
             'level'           => $viewer === self::VIEWER_ACCOUNT ? 2 : 1,
@@ -192,13 +194,14 @@ class TrackingView
     /**
      * The customer's stops: where, when and their own status, never the pickup's place.
      */
-    protected function stops(Collection $own, Collection $data, Collection $all): array
+    protected function stops(Collection $own, Collection $data, Collection $all, array $installations = []): array
     {
         $byId = $data->keyBy(fn ($stop) => $stop['sequence']);
 
-        return $own->filter(fn (TrackingStop $stop) => $stop->type !== 'pickup')->map(function (TrackingStop $stop) use ($byId, $all) {
+        return $own->filter(fn (TrackingStop $stop) => $stop->type !== 'pickup')->map(function (TrackingStop $stop) use ($byId, $all, $installations) {
             $point = $stop->point();
             $entry = $byId->get($stop->sequence, []);
+            $key   = $stop->waypoint?->uuid ?? ($stop->type === 'dropoff' ? 'dropoff' : null);
 
             return [
                 'id'       => static::stopId($stop),
@@ -207,6 +210,8 @@ class TrackingView
                 'sequence' => $stop->sequence,
                 'status'   => $stop->status,
                 'complete' => $stop->completed,
+                // how the installation at this stop is going: null without one
+                'installation' => $installations[$key] ?? null,
                 'eta'      => $entry['eta'] ?? null,
                 'timeline' => $entry['timeline'] ?? [],
                 'place'    => [
@@ -221,6 +226,28 @@ class TrackingView
                 ],
             ];
         })->values()->all();
+    }
+
+    /**
+     * The installation state per stop (waypoint uuid, or "dropoff"), coarse on purpose: the customer
+     * never sees the crew, the contractor, costs or why it failed.
+     *
+     * @return array<string, string> waiting, in_progress, done or problem
+     */
+    protected function installationsFor(Order $order): array
+    {
+        if (!Installations::appliesTo($order->orderConfig)) {
+            return [];
+        }
+
+        return InstallationJob::where('order_uuid', $order->uuid)->get()->mapWithKeys(fn (InstallationJob $job) => [
+            $job->waypoint_uuid ?? 'dropoff' => match ($job->status) {
+                'installing'                                   => 'in_progress',
+                'installed', 'accepted', 'accepted_with_notes' => 'done',
+                'failed'                                       => 'problem',
+                default                                        => 'waiting',
+            },
+        ])->all();
     }
 
     /**
@@ -536,7 +563,8 @@ class TrackingView
 
     protected function proofsFor(array $subjectUuids): Collection
     {
-        return $subjectUuids === [] ? collect() : Proof::withoutGlobalScopes()->with('file')->whereIn('subject_uuid', $subjectUuids)->orderBy('created_at')->get();
+        return $subjectUuids === [] ? collect() : Proof::withoutGlobalScopes()->with('file')->whereIn('subject_uuid', $subjectUuids)->orderBy('created_at')->get()
+            ->reject(fn (Proof $proof) => data_get($proof->data, 'stage') === 'problem');
     }
 
     protected function findProof(string $publicId): ?Proof

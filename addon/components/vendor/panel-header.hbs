@@ -16,7 +16,7 @@
 >
     <:meta>
         <MetaChip @faIcon="id-card" @text={{this.businessId}} />
-        <MetaChip @faIcon="building" @text={{if this.type (smart-humanize this.type)}} />
+        <MetaChip @faIcon="building" @text={{if this.type (or (get-fleet-ops-option-label "vendorTypes" this.type) (smart-humanize this.type))}} />
         <MetaChip @faIcon="envelope" @text={{this.email}} />
         <MetaChip @faIcon="phone" @text={{this.phone}} />
         {{#if this.country}}

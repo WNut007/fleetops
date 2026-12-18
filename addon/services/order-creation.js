@@ -1,7 +1,9 @@
 import Service, { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import { set } from '@ember/object';
 import { next } from '@ember/runloop';
 import Evented from '@ember/object/evented';
+import { serializeInstallations } from '../utils/order-installations';
 
 export const SERVICE_QUOTE_REFRESH_REQUESTED = 'service-quote-refresh-requested';
 
@@ -50,6 +52,16 @@ export default class OrderCreationService extends Service.extend(Evented) {
 
     removeContext(key) {
         delete this.context[key];
+    }
+
+    /** Save a new order with the installation jobs entered at its stops (sent once, with the order). */
+    async save(order) {
+        set(order, 'installations', serializeInstallations(order));
+        try {
+            return await order.save();
+        } finally {
+            set(order, 'installations', null);
+        }
     }
 
     requestServiceQuoteRefresh(reason, order = this.order) {

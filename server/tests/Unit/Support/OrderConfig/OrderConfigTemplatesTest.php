@@ -2,6 +2,7 @@
 
 use Fleetbase\FleetOps\Support\OrderConfig\OrderConfigPolicies;
 use Fleetbase\FleetOps\Support\OrderConfig\OrderConfigTemplates;
+use Fleetbase\FleetOps\Support\OrderConfig\Templates\InstallationTemplate;
 use Fleetbase\FleetOps\Support\OrderConfig\Templates\PassengerTemplate;
 use Fleetbase\FleetOps\Support\OrderConfig\Templates\TransportTemplate;
 use Illuminate\Support\Arr;
@@ -54,6 +55,13 @@ test('the registry describes its templates and refuses unknown ones', function (
             'description' => (new PassengerTemplate())->description(),
             'steps'       => ['Trip requested', 'Finding a driver', 'Driver on the way', 'Driver has arrived', 'Trip in progress', 'Trip completed'],
             'summary'     => ['steps' => count((new PassengerTemplate())->attributes()['flow']), 'policies' => 6, 'triggers' => count((new PassengerTemplate())->attributes()['triggers']) + array_sum(array_map(fn ($activity) => count($activity['actions']), (new PassengerTemplate())->attributes()['flow'])), 'custom_fields' => count((new PassengerTemplate())->customFields())],
+        ],
+        [
+            'key'         => 'delivery-installation',
+            'name'        => 'ส่ง + ติดตั้ง',
+            'description' => (new InstallationTemplate())->description(),
+            'steps'       => ['Order Created', 'Order Dispatched', 'Order Started', 'Driver Enroute', 'Driver Arrived', 'Goods Delivered', 'Installing', 'Installed', 'Accepted By Customer'],
+            'summary'     => ['steps' => 13, 'policies' => 0, 'triggers' => 0, 'custom_fields' => 0],
         ],
     ])
         ->and(OrderConfigTemplates::has('passenger'))->toBeTrue()
@@ -199,7 +207,7 @@ test('extensions register their own templates by key, and an unknown template ma
 
         expect(OrderConfigTemplates::has('freight'))->toBeTrue()
             ->and(OrderConfigTemplates::get('freight'))->toBeInstanceOf(OrderConfigTemplatesFreightTemplate::class)
-            ->and(array_column(OrderConfigTemplates::describe(), 'key'))->toBe(['transport', 'passenger', 'freight'])
+            ->and(array_column(OrderConfigTemplates::describe(), 'key'))->toBe(['transport', 'passenger', 'delivery-installation', 'freight'])
             ->and(Arr::only(OrderConfigTemplates::attributes('freight'), ['name', 'key', 'namespace', 'tags']))->toBe([
                 'name'      => 'Freight',
                 'key'       => 'freight',

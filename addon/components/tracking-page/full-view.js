@@ -114,6 +114,12 @@ export default class TrackingPageFullViewComponent extends Component {
         return this.route.completed_stops + this.route.stops_before + 1;
     }
 
+    /** an installation at the stop says more than "upcoming" or "delivered", once it has begun */
+    get installationLabel() {
+        const state = this.currentStop?.installation;
+        return ['in_progress', 'done', 'problem'].includes(state) ? this.intl.t(`tracking-page.page.installation-${state.replace('_', '-')}`) : null;
+    }
+
     get currentStopNumber() {
         return this.stops.indexOf(this.currentStop) + 1;
     }

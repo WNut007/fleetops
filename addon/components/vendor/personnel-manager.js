@@ -3,6 +3,7 @@ import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
+import { CREW_ROLES } from '../../utils/order-installations';
 
 export default class VendorPersonnelManagerComponent extends Component {
     @service intl;
@@ -89,7 +90,8 @@ export default class VendorPersonnelManagerComponent extends Component {
     @task *loadPersonnel() {
         try {
             const response = yield this.fetch.get(`vendors/${this.args.vendor.id}/personnels`, {}, { namespace: 'int/v1' });
-            this.personnels = response.personnels ?? [];
+            // the installation crew has its own list on the vendor (vendor/crew-list)
+            this.personnels = (response.personnels ?? []).filter((person) => !CREW_ROLES.includes(person.role));
         } catch (error) {
             this.notifications.serverError(error);
         }

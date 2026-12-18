@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { task } from 'ember-concurrency';
+import { PHOTO_STAGES } from '../../../utils/order-installations';
 
 export default class OrderDetailsProofComponent extends Component {
     @service fetch;
@@ -86,6 +87,7 @@ export default class OrderDetailsProofComponent extends Component {
         const base = 'fleetops-ui.components.order.details.proof';
         if (manualCode) return `${base}.manual-code`;
         if (manualPhotoFor) return `${base}.manual-photo`;
+        if (PHOTO_STAGES.includes(proof.data?.stage)) return `installation.stages.${proof.data.stage}`;
         const remarks = proof.remarks ?? '';
         if (remarks === 'Verified by Photo') return `${base}.verified-by-photo`;
         if (remarks === 'Verified by Signature') return `${base}.verified-by-signature`;

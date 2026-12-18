@@ -4,6 +4,7 @@ namespace Fleetbase\FleetOps\Support\OrderConfig;
 
 use Fleetbase\FleetOps\Contracts\OrderConfigTemplate;
 use Fleetbase\FleetOps\Models\OrderConfig;
+use Fleetbase\FleetOps\Support\OrderConfig\Templates\InstallationTemplate;
 use Fleetbase\FleetOps\Support\OrderConfig\Templates\PassengerTemplate;
 use Fleetbase\FleetOps\Support\OrderConfig\Templates\TransportTemplate;
 use Fleetbase\Models\Company;
@@ -19,8 +20,9 @@ class OrderConfigTemplates
      * @var array<string, class-string<OrderConfigTemplate>>
      */
     protected static array $templates = [
-        'transport' => TransportTemplate::class,
-        'passenger' => PassengerTemplate::class,
+        'transport'               => TransportTemplate::class,
+        'passenger'               => PassengerTemplate::class,
+        InstallationTemplate::KEY => InstallationTemplate::class,
     ];
 
     /**
@@ -144,9 +146,15 @@ class OrderConfigTemplates
             ]));
         } else {
             $config = OrderConfig::firstOrCreate(
-                ['company_uuid' => $company->uuid, 'key' => $attributes['key'], 'namespace' => $attributes['namespace']],
+                ['company_uuid' => $company->uuid, 'namespace' => $attributes['namespace']],
                 $attributes
             );
+
+            // OrderConfig sets the key from the name on creation, which a Thai name doesn't survive
+            if ($config->wasRecentlyCreated && $config->key !== $attributes['key']) {
+                $config->key = $attributes['key'];
+                $config->saveQuietly();
+            }
         }
 
         if ($config->wasRecentlyCreated) {

@@ -94,6 +94,7 @@
   var T = {
     th: { loading: 'กำลังโหลด…', tracking: 'พัสดุ', stop: 'จุดส่งของคุณ', driver: 'คนขับ', plate: 'ทะเบียน', call: 'โทรหาคนขับ',
       waiting: 'รอคนขับเริ่มงาน', started: 'คนขับเริ่มงานแล้ว', picked_up: 'รับของแล้ว กำลังเดินทาง', on_the_way: 'กำลังมาส่งคุณ',
+      installing: 'กำลังติดตั้ง', installed: 'ติดตั้งเสร็จแล้ว', install_delivered: 'ติดตั้งเสร็จแล้ว', install_failed: 'ติดตั้งไม่สำเร็จ',
       delivered: 'ส่งแล้ว', failed: 'ส่งไม่สำเร็จ', canceled: 'งานถูกยกเลิก', progress: 'สถานะการจัดส่ง', proof: 'หลักฐานการส่ง',
       eta: 'ประมาณ {m} นาที · {d}', live_off: 'ตำแหน่งคนขับจะแสดงเมื่อคนขับแชร์ตำแหน่งสด', live_on: 'คนขับกำลังแชร์ตำแหน่งสด',
       chat: 'แชทกับคนขับ', send: 'ส่ง', placeholder: 'พิมพ์ข้อความ…', closed: 'ห้องแชทนี้ปิดแล้ว (ส่งของเสร็จเกิน 24 ชั่วโมง)',
@@ -102,6 +103,7 @@
       error: 'ส่งไม่สำเร็จ ลองอีกครั้ง', expired: 'ลิงก์นี้หมดอายุแล้ว', delivered_at: 'ส่งแล้วเมื่อ', km: 'กม.', m: 'ม.', empty: 'ยังไม่มีข้อความ' },
     en: { loading: 'Loading…', tracking: 'Parcel', stop: 'Your stop', driver: 'Driver', plate: 'Plate', call: 'Call the driver',
       waiting: 'Waiting for the driver to start', started: 'The driver has started', picked_up: 'Picked up, on the way', on_the_way: 'On the way to you',
+      installing: 'Installing', installed: 'Installed', install_delivered: 'Installed', install_failed: 'Installation not completed',
       delivered: 'Delivered', failed: 'Delivery failed', canceled: 'Job canceled', progress: 'Delivery progress', proof: 'Proof of delivery',
       eta: 'About {m} min · {d}', live_off: 'The driver\'s position shows while they share live location', live_on: 'The driver is sharing live location',
       chat: 'Chat with the driver', send: 'Send', placeholder: 'Type a message…', closed: 'This chat has closed (delivered more than 24 hours ago)',
@@ -141,7 +143,7 @@
 
     // status
     var head = el('div', 'card');
-    var st = el('div', 'status' + (state.status === 'delivered' ? ' done' : ''), t(state.status));
+    var st = el('div', 'status' + (state.status === 'delivered' ? ' done' : ''), t(state.installation && (state.status === 'delivered' || state.status === 'failed') ? 'install_' + state.status : state.status));
     head.appendChild(st);
     if (state.delivered) head.appendChild(el('div', 'meta', t('delivered_at') + ' ' + state.delivered.at_text[lang]));
     var tr = el('div', 'meta'); tr.appendChild(document.createTextNode(t('tracking') + ' ')); tr.appendChild(el('span', 'tracking', state.tracking || '-')); head.appendChild(tr);

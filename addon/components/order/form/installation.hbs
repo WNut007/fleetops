@@ -1,0 +1,31 @@
+{{! "มีบริการติดตั้ง" at one drop-off stop of a new order. }}
+<div class="sc-install" data-test-stop-installation ...attributes>
+    <Toggle @isToggled={{if this.job true false}} @onToggle={{this.toggle}} @label={{t "installation.switch"}} data-test-installation-switch />
+    {{#if this.job}}
+        {{#if this.changesConfig}}
+            <p class="sc-install-hint" data-test-installation-hint>
+                <PhIcon @name="info" @size="14" />
+                {{t "installation.config-hint"}}
+            </p>
+        {{/if}}
+        <Installation::Fields @job={{this.job}}>
+            {{#if this.items.length}}
+                <InputGroup @name={{t "installation.items"}} @wrapperClass="mb-0i sc-install-wide">
+                    <div class="sc-install-chips">
+                        {{#each this.items key="@index" as |item|}}
+                            <button
+                                type="button"
+                                class="sc-install-chip {{if item.selected 'is-on'}}"
+                                aria-pressed={{if item.selected "true" "false"}}
+                                {{on "click" (fn this.toggleItem item.entity)}}
+                            >
+                                {{#if item.selected}}<PhIcon @name="check" @size="13" />{{/if}}
+                                {{or item.entity.name (t "installation.unnamed-item")}}
+                            </button>
+                        {{/each}}
+                    </div>
+                </InputGroup>
+            {{/if}}
+        </Installation::Fields>
+    {{/if}}
+</div>

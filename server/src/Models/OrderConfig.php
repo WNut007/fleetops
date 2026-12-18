@@ -7,6 +7,8 @@ use Fleetbase\FleetOps\Casts\OrderConfigEntities;
 use Fleetbase\FleetOps\Flow\Activity;
 use Fleetbase\FleetOps\Support\AdhocDispatch\AdhocDispatch;
 use Fleetbase\FleetOps\Support\FleetOps;
+use Fleetbase\FleetOps\Support\InstallationRules;
+use Fleetbase\FleetOps\Support\Installations;
 use Fleetbase\FleetOps\Support\OrderConfig\OrderConfigPolicies;
 use Fleetbase\Models\Company;
 use Fleetbase\Models\Model;
@@ -561,10 +563,16 @@ class OrderConfig extends Model
      * - a config whose lifecycle turns dispatch off refuses `dispatched`
      * - an activity that needs proof of delivery (`require_pod`, or completing an order that
      *   requires proof) needs proof, unless `$bypassProof`
+     * - an installation step (`require_photos`, `require_crew`, `require_fields`) needs them on the
+     *   stop's installation job, read from the config's own definition of the step, unless
+     *   `$bypassProof`
+     *
+     * @param InstallationJob|null $installation      the job of the stop the step is for
+     * @param array                $installationInput `reason_code`, `note`, `accepted_by_name` sent with the step
      *
      * @return array{0: Activity, 1: ?string}
      */
-    public function authorizeTransition(Order $order, Activity $activity, mixed $proof = null, bool $bypassProof = false, bool $fromTerminal = false): array
+    public function authorizeTransition(Order $order, Activity $activity, mixed $proof = null, bool $bypassProof = false, bool $fromTerminal = false, ?InstallationJob $installation = null, array $installationInput = []): array
     {
         if (!$fromTerminal && $this->isTerminalActivityCode($order->status)) {
             return [$activity, 'This order has already finished.'];
@@ -587,6 +595,16 @@ class OrderConfig extends Model
         $requiresProof = $activity->get('require_pod') || ($activity->completesOrder() && $order->pod_required);
         if ($requiresProof && !$proof && !$bypassProof) {
             return [$activity, 'Proof of delivery is required for this activity or must be explicitly bypassed.'];
+        }
+
+        if (!$bypassProof) {
+            $step    = $this->getActivityByCode((string) $activity->get('code')) ?? $activity;
+            $refusal = InstallationRules::appliesTo($step)
+                ? InstallationRules::refusal($step, $installation, $installationInput, Installations::resolveProof($proof))
+                : null;
+            if ($refusal) {
+                return [$activity, InstallationRules::message($refusal, Installations::locale())];
+            }
         }
 
         return [$activity, null];

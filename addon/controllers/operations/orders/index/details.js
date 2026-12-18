@@ -6,6 +6,7 @@ import { inject as service } from '@ember/service';
 import { isArray } from '@ember/array';
 import { task } from 'ember-concurrency';
 import { colorForId, routeColorForStatus, routeStyleForStatus } from '../../../../utils/route-colors';
+import { hasInstallationSteps } from '../../../../utils/order-installations';
 import { buildRoutePointMarkerPresentation, buildRoutePointsFromPayload } from '../../../../utils/route-visualization';
 
 export default class OperationsOrdersIndexDetailsController extends Controller {
@@ -86,6 +87,9 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                 label: this.intl.t('fleetops-ui.js.controllers.operations.orders.index.details.overview'),
                 icon: 'folder-open',
             },
+            ...(hasInstallationSteps(this.model?.order_config)
+                ? [{ route: 'operations.orders.index.details.installation', model: this.model?.public_id, label: this.intl.t('installation.tab'), icon: 'wrench' }]
+                : []),
             ...(isArray(registeredTabs) ? registeredTabs : []).map((tab) => this.translatedTab(tab)),
         ];
     }

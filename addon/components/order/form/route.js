@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
-import { action, get } from '@ember/object';
+import { action, get, set } from '@ember/object';
 import { task } from 'ember-concurrency';
 import { colorForId, routeColorForStatus, routeStyleForStatus } from '../../../utils/route-colors';
 import { buildRoutePointMarkerPresentation, buildRoutePointsFromPayload, describeRoutePoint } from '../../../utils/route-visualization';
@@ -136,6 +136,11 @@ export default class OrderFormRouteComponent extends Component {
                     this.addWaypoint({ place: dropoff, customer: this.args.resource.customer });
                 }
 
+                // the installation at the drop-off goes along with it
+                const stops = this.args.resource.payload.waypoints;
+                if (dropoff) set(stops[stops.length - 1], 'installation', this.args.resource.dropoff_installation ?? null);
+                set(this.args.resource, 'dropoff_installation', null);
+
                 // clear pickup and dropoff
                 this.args.resource.payload.setProperties({ pickup: null, dropoff: null });
             } else {
@@ -151,6 +156,7 @@ export default class OrderFormRouteComponent extends Component {
 
             if (dropoff) {
                 this.setPayloadPlace('dropoff', dropoff);
+                set(this.args.resource, 'dropoff_installation', this.args.resource.payload.waypoints[1].installation ?? null);
             }
 
             this.clearWaypoints();

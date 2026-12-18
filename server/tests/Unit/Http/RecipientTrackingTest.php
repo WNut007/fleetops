@@ -88,6 +88,20 @@ test('a failed hand-over shows as failed, not delivered', function () {
     expect(RecipientTracking::timeline($events, 2)[3]['key'])->toBe('failed');
 });
 
+test('a stop with an installation shows it being done, then accepted', function () {
+    $at     = fn (string $code, string $time, array $more = []) => fleetops_track_event('stop', $code, "2026-12-07T{$time}Z", ['role' => 'dropoff', 'sequence' => 2] + $more);
+    $events = collect([$at('ARRIVED', '07:00:00'), $at('DELIVERED', '07:10:00'), $at('INSTALLING', '07:20:00')]);
+
+    $working  = RecipientTracking::timeline($events, 2, true);
+    $accepted = RecipientTracking::timeline($events->push($at('INSTALLED', '08:00:00'), $at('ACCEPTED', '08:10:00', ['complete' => true])), 2, true);
+
+    expect(array_column($working, 'key'))->toBe(['started', 'picked_up', 'on_the_way', 'installing', 'installed', 'delivered'])
+        ->and($working[3]['done'])->toBeTrue()
+        ->and($working[5]['done'])->toBeFalse()
+        ->and($accepted[4]['label']['th'])->toBe('ติดตั้งเสร็จแล้ว')
+        ->and($accepted[5]['done'])->toBeTrue();
+});
+
 test('first names drop Thai titles and the surname', function () {
     expect(RecipientTracking::firstName('คุณสมชาย ใจดี (QA)'))->toBe('สมชาย')
         ->and(RecipientTracking::firstName('นางสาว มาลี ตรงเวลา'))->toBe('มาลี')

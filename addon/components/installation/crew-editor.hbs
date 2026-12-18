@@ -1,0 +1,54 @@
+{{! The crew of an installation job: tick people from the contractor's list, or type a name. }}
+<div class="sc-install-crew" {{did-update this.reload @vendorId}} ...attributes>
+    {{#if this.suggestions.length}}
+        <div class="sc-install-chips" role="group" aria-label={{t "installation.crew.from-vendor"}}>
+            {{#each this.suggestions key="name" as |person|}}
+                <button
+                    type="button"
+                    class="sc-install-chip {{if person.selected 'is-on'}}"
+                    aria-pressed={{if person.selected "true" "false"}}
+                    disabled={{@disabled}}
+                    data-test-crew-suggestion={{person.name}}
+                    {{on "click" (fn this.togglePerson person)}}
+                >
+                    {{#if person.selected}}<PhIcon @name="check" @size="13" />{{/if}}
+                    {{person.name}}
+                    <span>{{person.roleLabel}}</span>
+                </button>
+            {{/each}}
+        </div>
+    {{/if}}
+
+    {{#each this.rows key="index" as |row|}}
+        <div class="sc-install-crew-row" data-test-crew-row>
+            <span class="sc-install-crew-name">{{row.member.name}}</span>
+            <Select
+                aria-label={{t "installation.crew.role"}}
+                class="sc-install-crew-role"
+                @options={{this.roles}}
+                @optionLabel="label"
+                @optionValue="value"
+                @value={{row.member.role}}
+                @onSelect={{fn this.setRole row.index}}
+                @disabled={{@disabled}}
+            />
+            <Button @icon="trash" @type="danger" @size="sm" @disabled={{@disabled}} @helpText={{t "installation.crew.remove"}} @onClick={{fn this.remove row.index}} />
+        </div>
+    {{/each}}
+
+    <div class="sc-install-crew-row">
+        <input
+            type="text"
+            class="form-input"
+            value={{this.name}}
+            placeholder={{t "installation.crew.name-placeholder"}}
+            aria-label={{t "installation.crew.name"}}
+            disabled={{@disabled}}
+            data-test-crew-name
+            {{on "input" this.setName}}
+            {{on "keydown" this.onKeydown}}
+            {{on "blur" this.add}}
+        />
+        <Button @icon="plus" @size="sm" @text={{t "installation.crew.add"}} @disabled={{or @disabled (not this.name)}} @onClick={{this.add}} data-test-crew-add />
+    </div>
+</div>

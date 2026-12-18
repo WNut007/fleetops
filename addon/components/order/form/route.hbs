@@ -157,6 +157,9 @@
                             {{/unless}}
                         </div>
                     </div>
+                    {{#unless (eq waypoint.type "pickup")}}
+                        <Order::Form::Installation @order={{@resource}} @waypoint={{waypoint}} @index={{index}} />
+                    {{/unless}}
                 </div>
             {{/let}}
         </DragSortList>
@@ -237,5 +240,8 @@
                 {{/if}}
             </InputGroup>
         </div>
+        {{#if @resource.payload.dropoff}}
+            <Order::Form::Installation @order={{@resource}} @index={{1}} />
+        {{/if}}
     {{/if}}
 </ContentPanel>

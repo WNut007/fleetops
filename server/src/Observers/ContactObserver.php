@@ -13,8 +13,8 @@ class ContactObserver
      */
     public function creating(Contact $contact)
     {
-        // Create a user account for the contact
-        if ($contact->doesntHaveUser()) {
+        // Create a user account for the contact; an installer is only a name on a job and never signs in
+        if ($contact->type !== 'installer' && $contact->doesntHaveUser()) {
             $contact->createUser();
         }
     }
@@ -33,7 +33,7 @@ class ContactObserver
         $contact->assertCustomerIdentityIsAvailable();
 
         // Get the contacts assosciated user
-        if ($contact->doesntHaveUser()) {
+        if ($contact->type !== 'installer' && $contact->doesntHaveUser()) {
             $contact->createUser();
         }
 

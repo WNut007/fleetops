@@ -329,7 +329,7 @@ test('internal order config controller describes what order configs can use, for
     expect($response->getStatusCode())->toBe(200)
         ->and(array_keys($body))->toBe(['templates', 'policies', 'actions', 'events', 'placeholders'])
         ->and($body['templates'])->toBe(Fleetbase\FleetOps\Support\OrderConfig\OrderConfigTemplates::describe())
-        ->and(array_column($body['templates'], 'key'))->toBe(['transport', 'passenger'])
+        ->and(array_column($body['templates'], 'key'))->toBe(['transport', 'passenger', 'delivery-installation'])
         ->and($body['policies'])->toBe(json_decode(json_encode(Fleetbase\FleetOps\Support\OrderConfig\OrderConfigPolicies::describe()), true))
         ->and(array_column($body['actions'], 'name'))->toContain('cancel', 'open_chat', 'set_meta', 'notify_driver')
         ->and($body['events'])->toBe(Fleetbase\FleetOps\Support\OrderConfig\OrderConfigTriggers::EVENTS)

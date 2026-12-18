@@ -17,6 +17,6 @@
     <:meta>
         <MetaChip @faIcon="paper-plane" @text={{if @resource.dispatched_at (t "fleetops-ui.components.order.panel-header.dispatched-at" date=(format-table-date @resource.dispatched_at))}} />
         <MetaChip @faIcon="clock" @text={{if @resource.created_at (t "fleetops-ui.components.order.panel-header.date-created" createdAt=(format-table-date @resource.created_at))}} />
-        <MetaChip @faIcon="tag" @text={{if @resource.type (t "fleetops-ui.components.order.panel-header.type" type=(smart-humanize @resource.type))}} />
+        <MetaChip @faIcon="tag" @text={{if @resource.type (t "fleetops-ui.components.order.panel-header.type" type=(or @resource.order_config.name (smart-humanize @resource.type)))}} />
     </:meta>
 </Layout::Resource::Panel::Identity>

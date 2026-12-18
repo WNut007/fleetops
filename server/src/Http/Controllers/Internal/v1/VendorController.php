@@ -9,6 +9,7 @@ use Fleetbase\FleetOps\Http\Resources\v1\Contact as ContactResource;
 use Fleetbase\FleetOps\Imports\VendorImport;
 use Fleetbase\FleetOps\Models\Contact;
 use Fleetbase\FleetOps\Models\Driver;
+use Fleetbase\FleetOps\Models\InstallationCrew;
 use Fleetbase\FleetOps\Models\Vendor;
 use Fleetbase\FleetOps\Models\VendorPersonnel;
 use Fleetbase\Http\Requests\ExportRequest;
@@ -259,7 +260,8 @@ class VendorController extends FleetOpsController
             'name'         => $request->input('name'),
             'email'        => $request->input('email'),
             'phone'        => $request->input('phone'),
-            'type'         => 'customer',
+            // an installer is only a name on a job: not a customer, and no login
+            'type'         => in_array($request->input('role'), InstallationCrew::ROLES, true) ? 'installer' : 'customer',
         ]);
     }
 

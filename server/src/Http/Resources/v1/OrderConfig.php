@@ -103,6 +103,8 @@ class OrderConfig extends FleetbaseResource
                 'complete'    => (bool) ($activity['complete'] ?? false),
                 'pod_method'  => $activity['pod_method'] ?? null,
                 'require_pod' => (bool) ($activity['require_pod'] ?? false),
+                // installation steps only
+                ...array_intersect_key($activity, array_flip(['require_photos', 'require_crew', 'require_fields'])),
                 'sequence'    => isset($activity['sequence']) ? (int) $activity['sequence'] : null,
                 'activities'  => static::projectTransitions($activity),
                 'logic'       => $activity['logic'] ?? null,

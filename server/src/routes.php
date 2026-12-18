@@ -87,6 +87,7 @@ Route::prefix(config('fleetops.api.routing.prefix'))->namespace('Fleetbase\Fleet
                     $router->post('orders/{id}/proofs/signature/{subjectId?}', 'DriverAppController@signature');
                     $router->post('orders/{id}/proofs/photo/{subjectId?}', 'DriverAppController@photo');
                     $router->post('orders/{id}/proofs/qr/{subjectId?}', 'DriverAppController@qr');
+                    $router->put('installation-jobs/{id}/crew', 'DriverAppController@installationCrew');
                     $router->get('issues', 'DriverAppController@issues');
                     // up to 3 photos of 10 MB each: a tighter limit than the group's
                     $router->post('issues', 'DriverAppController@reportIssue')->middleware('throttle:20,1,driver-app-issues');
@@ -1105,6 +1106,8 @@ Route::prefix(config('fleetops.api.routing.internal_prefix', 'int') . '/v1')
     ])
     ->group(function ($router) {
         $router->get('issues/{id}/timeline', 'IssueController@timeline');
+        $router->get('orders/{id}/installations', 'InstallationJobController@forOrder');
+        $router->put('installation-jobs/{id}', 'InstallationJobController@update');
         $router->get('vendors/{id}/personnels', 'VendorController@vendorPersonnels');
         $router->post('vendors/{id}/personnels', 'VendorController@addVendorPersonnel');
         $router->delete('vendors/{id}/personnels/{contact}', 'VendorController@removeVendorPersonnel');

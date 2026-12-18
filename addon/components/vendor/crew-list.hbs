@@ -1,0 +1,43 @@
+{{! "ทีมช่าง" of an installation contractor: names the office can put on a job. They have no login. }}
+<ContentPanel @title={{t "installation.crew.vendor-title"}} @open={{true}} @isLoading={{this.load.isRunning}} @wrapperClass="bordered-top" ...attributes>
+    <p class="sc-install-hint">{{t "installation.crew.vendor-hint"}}</p>
+    <table class="sc-install-table" data-test-vendor-crew>
+        <thead>
+            <tr>
+                <th>{{t "installation.crew.name"}}</th>
+                <th>{{t "installation.crew.role"}}</th>
+                <th>{{t "installation.crew.phone"}}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each this.crew as |person|}}
+                <tr data-test-vendor-crew-row>
+                    <td>{{person.name}}</td>
+                    <td>{{t (concat "installation.roles." person.role)}}</td>
+                    <td class="is-mono">{{n-a person.phone}}</td>
+                    <td class="is-end">
+                        <Button
+                            @icon="trash"
+                            @type="danger"
+                            @size="sm"
+                            @permission="fleet-ops update vendor"
+                            @helpText={{t "installation.crew.remove"}}
+                            @onClick={{perform this.remove person}}
+                        />
+                    </td>
+                </tr>
+            {{else}}
+                <tr><td colspan="4" class="is-empty">{{t "installation.crew.vendor-empty"}}</td></tr>
+            {{/each}}
+        </tbody>
+    </table>
+    {{#if (can "fleet-ops update vendor")}}
+        <form class="sc-install-crew-row" {{on "submit" this.submit}}>
+            <Input class="form-input" @type="text" @value={{this.name}} placeholder={{t "installation.crew.name-placeholder"}} aria-label={{t "installation.crew.name"}} data-test-vendor-crew-name />
+            <Select class="sc-install-crew-role" aria-label={{t "installation.crew.role"}} @options={{this.roles}} @optionLabel="label" @optionValue="value" @value={{this.role}} @onSelect={{fn (mut this.role)}} />
+            <Input class="form-input" @type="tel" @value={{this.phone}} placeholder={{t "installation.crew.phone"}} aria-label={{t "installation.crew.phone"}} />
+            <Button @buttonType="submit" @type="primary" @icon="plus" @text={{t "installation.crew.add"}} @isLoading={{this.add.isRunning}} @disabled={{not this.name}} />
+        </form>
+    {{/if}}
+</ContentPanel>

@@ -219,7 +219,8 @@ class RecipientTracking
         $chat    = new DriverChat($driver);
 
         $events    = static::events($order, $stop);
-        $timeline  = static::timeline($events, (int) $stop['sequence']);
+        $installs  = Installations::appliesTo($order->orderConfig) && Installations::jobForStop($order, $stop) !== null;
+        $timeline  = static::timeline($events, (int) $stop['sequence'], $installs);
         $delivered = collect($timeline)->firstWhere('key', 'delivered');
         $location  = DriverChat::pointOf($place->location);
 
@@ -250,8 +251,10 @@ class RecipientTracking
             ],
             'status'    => static::status($timeline, $order),
             'timeline'  => $timeline,
-            'delivered' => $delivered && $delivered['at'] ? ['at' => $delivered['at'], 'at_text' => $delivered['at_text'], 'proofs' => static::proofs($order, $stop)] : null,
-            'live'      => $live ? [
+            // the goods are installed here too: never who does it, or what it costs
+            'installation' => $installs,
+            'delivered'    => $delivered && $delivered['at'] ? ['at' => $delivered['at'], 'at_text' => $delivered['at_text'], 'proofs' => static::proofs($order, $stop)] : null,
+            'live'         => $live ? [
                 'active'     => true,
                 'location'   => $live['location'],
                 'expires_at' => $live['expires_at'],
@@ -298,9 +301,10 @@ class RecipientTracking
     }
 
     /**
-     * The four steps the recipient follows, each with when it happened (first time) or null.
+     * The four steps the recipient follows, each with when it happened (first time) or null. A stop
+     * with an installation has two more, and ends with the recipient's acceptance.
      */
-    public static function timeline(Collection $events, int $ownSequence): array
+    public static function timeline(Collection $events, int $ownSequence, bool $installation = false): array
     {
         $first = function (callable $match) use ($events) {
             $event = $events->first($match);
@@ -315,13 +319,19 @@ class RecipientTracking
         $delivered = $first(fn ($e) => $own($e) && $e['complete'] && !str_contains($e['code'], 'FAIL'));
         $failed    = $first(fn ($e) => $own($e) && $e['complete'] && str_contains($e['code'], 'FAIL'));
 
+        $installing = fn (string $code) => $first(fn ($e) => $own($e) && $e['code'] === $code);
+
         $steps = [
             ['key' => 'started', 'label' => ['th' => 'คนขับเริ่มงาน', 'en' => 'Driver started'], 'at' => $started],
             ['key' => 'picked_up', 'label' => ['th' => 'รับของแล้ว', 'en' => 'Picked up'], 'at' => $picked],
             ['key' => 'on_the_way', 'label' => ['th' => 'กำลังมาส่งคุณ', 'en' => 'On the way to you'], 'at' => $onTheWay],
+            ...($installation ? [
+                ['key' => 'installing', 'label' => ['th' => 'กำลังติดตั้ง', 'en' => 'Installing'], 'at' => $installing('INSTALLING')],
+                ['key' => 'installed', 'label' => ['th' => 'ติดตั้งเสร็จแล้ว', 'en' => 'Installed'], 'at' => $installing('INSTALLED')],
+            ] : []),
             $failed && !$delivered
-                ? ['key' => 'failed', 'label' => ['th' => 'ส่งไม่สำเร็จ', 'en' => 'Delivery failed'], 'at' => $failed]
-                : ['key' => 'delivered', 'label' => ['th' => 'ส่งแล้ว', 'en' => 'Delivered'], 'at' => $delivered],
+                ? ['key' => 'failed', 'label' => $installation ? ['th' => 'ติดตั้งไม่สำเร็จ', 'en' => 'Installation not completed'] : ['th' => 'ส่งไม่สำเร็จ', 'en' => 'Delivery failed'], 'at' => $failed]
+                : ['key' => 'delivered', 'label' => $installation ? ['th' => 'ตรวจรับแล้ว', 'en' => 'Accepted'] : ['th' => 'ส่งแล้ว', 'en' => 'Delivered'], 'at' => $delivered],
         ];
 
         return array_map(fn ($step) => array_merge($step, [
@@ -754,7 +764,7 @@ class RecipientTracking
         return Proof::where('order_uuid', $order->uuid)->whereIn('subject_uuid', $ids)
             ->when($dispatchedAt, fn ($query) => $query->where('created_at', '>=', $dispatchedAt))
             ->with('file')->orderBy('created_at')->get()
-            ->filter(fn (Proof $proof) => $proof->file)
+            ->filter(fn (Proof $proof) => $proof->file && data_get($proof->data, 'stage') !== 'problem')
             ->map(fn (Proof $proof) => ['type' => (string) $proof->file->type === 'signature' ? 'signature' : 'photo', 'url' => $proof->file_url])
             ->values()->all();
     }

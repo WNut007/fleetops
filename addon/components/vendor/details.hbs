@@ -45,6 +45,10 @@
             </div>
         </ContentPanel>
 
+        {{#if (eq @resource.type "installation_contractor")}}
+            <Vendor::CrewList @vendor={{@resource}} />
+        {{/if}}
+
         <CustomField::Yield @subject={{@resource}} @viewMode={{true}} @wrapperClass="bordered-top" />
     </div>
 {{/if}}

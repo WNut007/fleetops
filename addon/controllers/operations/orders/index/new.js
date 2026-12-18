@@ -96,7 +96,7 @@ export default class OperationsOrdersIndexNewController extends Controller {
             }
 
             // Save order
-            const createdOrder = yield order.save();
+            const createdOrder = yield this.orderCreation.save(order);
             this.events.trackResourceCreated(order);
 
             // Trigger created event

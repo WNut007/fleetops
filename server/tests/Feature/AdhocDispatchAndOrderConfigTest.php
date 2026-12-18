@@ -801,7 +801,7 @@ test('the create order config command lists templates and makes a company\'s con
 
     expect([$listed, $bare, $unknown, $noCompany, $missing, $made, $again, $named, $transport])->toBe([0, 0, 1, 1, 1, 0, 0, 0, 0])
         ->and($list->tables[0][0])->toBe(['Key', 'Name', 'Description'])
-        ->and(array_column($list->tables[0][1], 'key'))->toBe(['transport', 'passenger'])
+        ->and(array_column($list->tables[0][1], 'key'))->toBe(['transport', 'passenger', 'delivery-installation'])
         ->and($bareList->tables)->toHaveCount(1)
         ->and($nope->lines[0])->toBe('No order config template named limousine. Run with --list to see them.')
         ->and($none->lines[0])->toBe('Give the company with --company.')

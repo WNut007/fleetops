@@ -1,0 +1,33 @@
+{{! The office's fields of an installation job, shared by the order form and the order's installation tab. }}
+<div class="sc-install-fields" ...attributes>
+    <InputGroup @name={{t "installation.job-type"}} @wrapperClass="mb-0i">
+        <Select class="w-full" @options={{this.jobTypes}} @optionLabel="label" @optionValue="value" @value={{@job.job_type}} @onSelect={{fn this.set "job_type"}} @disabled={{@disabled}} data-test-installation-type />
+    </InputGroup>
+    <InputGroup @name={{t "installation.scheduled-at"}} @wrapperClass="mb-0i">
+        <DateTimeInput class="form-input" @value={{@job.scheduled_at}} @onUpdate={{fn this.set "scheduled_at"}} @disabled={{@disabled}} />
+    </InputGroup>
+    <InputGroup @name={{t "installation.contractor"}} @wrapperClass="mb-0i sc-install-wide">
+        <ModelSelect
+            @modelName="vendor"
+            @selectedModel={{@job.contractor}}
+            @query={{hash type="installation_contractor"}}
+            @placeholder={{t "installation.select-contractor"}}
+            @triggerClass="form-select form-input"
+            @infiniteScroll={{false}}
+            @renderInPlace={{true}}
+            @allowClear={{true}}
+            @disabled={{@disabled}}
+            @onChange={{fn this.set "contractor"}}
+            as |vendor|
+        >
+            {{vendor.name}}
+        </ModelSelect>
+    </InputGroup>
+    <InputGroup @name={{t "installation.crew.title"}} @wrapperClass="mb-0i sc-install-wide">
+        <Installation::CrewEditor @crew={{@job.crew}} @vendorId={{@job.contractor.id}} @onChange={{fn this.set "crew"}} @disabled={{@disabled}} />
+    </InputGroup>
+    {{yield}}
+    <InputGroup @name={{t "installation.notes"}} @wrapperClass="mb-0i sc-install-wide">
+        <Textarea class="form-input w-full" rows="2" @value={{@job.notes}} placeholder={{t "installation.notes-placeholder"}} disabled={{@disabled}} />
+    </InputGroup>
+</div>

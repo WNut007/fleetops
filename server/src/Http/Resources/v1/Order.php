@@ -79,6 +79,8 @@ class Order extends FleetbaseResource
             'qr_code'                              => $this->when($isInternal, $this->trackingNumber ? $this->trackingNumber->qr_code : null),
             'comments'                             => $this->when($isInternal, Comment::collection($this->comments)),
             'files'                                => $this->when($isInternal, $this->files, File::collection($this->files)),
+            // the installation job of each stop that has one, named by the stop's place id (driver app)
+            'installations'                        => $this->when($this->resource->relationLoaded('installations'), fn () => $this->resource->getRelation('installations')->all()),
             'purchase_rate'                        => new PurchaseRate($this->purchaseRate),
             'notes'                                => $this->notes,
             'type'                                 => $this->type,
