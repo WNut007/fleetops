@@ -1,6 +1,7 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import openingRecord from '@fleetbase/ember-ui/utils/opening-record';
 
 export default class OperationsOrdersIndexDetailsRoute extends Route {
     @service notifications;
@@ -75,17 +76,21 @@ export default class OperationsOrdersIndexDetailsRoute extends Route {
         });
     }
 
+    async loadDetails(model) {
+        await model.loadTrackingActivity();
+        if (model.meta?._index_resource) {
+            await model.reload();
+        }
+    }
+
     async setupController(controller, model) {
         super.setupController(...arguments);
 
         // Change layout to map, except beside the table the order was opened from
         if (controller.index?.layout !== 'table') controller.index?.changeLayout?.('map');
 
-        // load activity and reload order if lightweight payload
-        await model.loadTrackingActivity();
-        if (model.meta?._index_resource) {
-            await model.reload();
-        }
+        // load activity and reload order if lightweight payload: the pane waits for it with its skeleton
+        await (model.meta?._index_resource ? openingRecord.complete(model, this.loadDetails(model)) : this.loadDetails(model));
 
         await controller.setupDetailsSession();
     }
